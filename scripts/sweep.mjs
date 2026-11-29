@@ -206,6 +206,8 @@ async function main() {
     // v1.24: a frame of each new Moon track where its new thing is in view (a start-line frame would not show it):
     // a star landing ahead, a rocket lifting off, the car in the air over a big crater, the dark side's headlights
     const near = (test, back, fast = false) => `(() => { const r = __td.race, i = r.T.segs.findIndex((s, k) => k > 60 && (${test})); if (i < 0) return false; r.player.dist = (i - ${back}) * 200 - 3100; r.prevIdx = r.segAt(r.player.dist).index; ${fast ? "r.player.speed = r.stats.maxSpeed;" : ""} return true; })()`;
+    // v1.27: a Toy track frame puts the car at a place along the plastic track (an expression of the toy track T)
+    const toyNear = expr => `(() => { const r = __td.race, T = r.T, s = (${expr}); if (!(s > 0)) return false; r.player.dist = s; r.player.x = 0; r.prevIdx = Math.floor(s / 0.5) % T.N; if (__td.toyView) __td.toyView.snapCam = true; return true; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
@@ -214,7 +216,10 @@ async function main() {
       ["ocean-turtle", "ocean", played, "turtles", near("s.turtle", 32)], ["ocean-dark", "ocean", played, "midnight"],
       // v1.26: the new Glacier tracks, each where its new thing is in view: a bridge ahead, a snowball rolling in, penguins sliding, the storm
       ["glacier-bridge", "glacier", played, "icebridge", near("s.bridgeStart", 20)], ["glacier-ball", "glacier", played, "snowball", near("s.ball", 70)],
-      ["glacier-penguin", "glacier", played, "penguins", near("s.penguin", 24)], ["glacier-storm", "glacier", played, "snowstorm"]];
+      ["glacier-penguin", "glacier", played, "penguins", near("s.penguin", 24)], ["glacier-storm", "glacier", played, "snowstorm"],
+      // v1.27: the new Toy tracks: the double loop ahead, the car in the air over the toy box, the train rolling beside the car, the night room
+      ["toy-double", "toy", played, "double", toyNear("T.loops[0].s0 - 40")], ["toy-jump", "toy", played, "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 450],
+      ["toy-train", "toy", played, "choochoo", toyNear("T.train && T.train.s0 + 30")], ["toy-night", "toy", played, "bedtime"]];
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES) {
       await js("(localStorage.clear(), true)"); await load();
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }

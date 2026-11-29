@@ -9,7 +9,7 @@
 // hand puts you back. Jumps fly over gaps; too slow and you drop in (the hand again). Booster stations fling you.
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
-import { buildToyTrack, sampleAt, DS, LIMIT } from "./track.js";
+import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { weekBase } from "../rival-week.js";
 
@@ -154,7 +154,7 @@ export class ToyRace {
       const need = -G * T.uy[i] * (1 - (S.loopGrip || 0));
       if (p.speed * p.speed / T.R < need) {
         const lp = T.loops.find(l => p.dist % T.L >= l.s0 - 1 && p.dist % T.L <= l.s1 + 1);
-        this.fall(lp ? p.dist - (p.dist % T.L) + lp.s1 + 4 : p.dist + 20, "OOPS! TOO SLOW!");
+        this.fall(lp ? p.dist - (p.dist % T.L) + (lp.end ?? lp.s1) + 4 : p.dist + 20, "OOPS! TOO SLOW!");   // 🎢 after the whole double loop
         this.timers(dt, racing, p); return;
       }
     }
@@ -176,7 +176,8 @@ export class ToyRace {
 
     // jumps: launch at the start of a gap, fly, land after it (or drop in and get the hand)
     const j = sampleAt(T, p.dist);
-    if (!p.fly && (T.flag[j] & 2) && !(T.flag[i] & 2)) { p.fly = true; p.air = 0.01; p.vy = p.speed * Math.max(0.12, T.fy[i]) * 1.4 + 2; p.airT = 0; p.y0 = T.py[i]; h.sfx("jump"); }
+    if (!p.fly && (T.flag[j] & 2) && !(T.flag[i] & 2)) { p.fly = true; p.air = 0.01; p.airT = 0; p.y0 = T.py[i]; p.bigJump = T.gaps.some(g => g.big && j >= g.i0 && j <= g.i1); h.sfx("jump");
+      p.vy = p.bigJump ? clamp(p.speed * BIG.kick + 2.5, BIG.vy[0], BIG.vy[1]) : p.speed * Math.max(0.12, T.fy[i]) * 1.4 + 2; }
     if (p.fly) {
       p.air = p.air + p.vy * dt - 0.5 * G * dt * dt + (T.py[i] - T.py[j]);   // height above the track below us (exact
       p.vy -= G * dt; p.airT += dt;                                             // for any step size, v1.11)
@@ -192,6 +193,9 @@ export class ToyRace {
     if ((((j - k) % N) + N) % N > N / 2) k = j;   // moved backwards (a bump): nothing new was driven over
     while (k !== j && guard++ < 60) { k = (k + 1) % N; this.touch(k); }
     this.prevIdx = j;
+
+    // 🚆 the toy train whistles when it starts to roll beside the track
+    if (T.train) { const go = racing && trainRolling(T, p.dist); if (go && !this.trainGo) h.sfx("toot"); this.trainGo = go; }
 
     this.tickRivals(dt);
     this.timers(dt, racing, p);
@@ -227,8 +231,9 @@ export class ToyRace {
     if (p.airT > 0.35) {
       this.coins += 3; this.runStats.stunts++;
       this.boostT = Math.max(this.boostT, 0.9); this.nitro = Math.min(1, this.nitro + 0.1);
-      this.popup(["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
+      this.popup(p.bigJump ? "📦 MEGA JUMP!" : ["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
     }
+    p.bigJump = false;
   }
 
   touch(k) {
@@ -241,7 +246,7 @@ export class ToyRace {
       if (key !== this.lastPad) { this.lastPad = key; this.runStats.pads++; h.sfx("boost"); this.popup("BOOSTER!", "#3cf2ff"); this.fx.push({ type: "boost", t: this.t }); }
     }
     const lp = T.loopEnd.get(k);
-    if (lp) { this.runStats.loops++; this.coins += 3; this.popup("LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }
+    if (lp) { this.runStats.loops++; this.coins += 3; this.popup(lp.n ? "DOUBLE LOOP!" : "LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }
     const cs = T.coinsAt.get(k);
     if (cs) for (const c of cs) {
       if (c.taken) continue;
@@ -292,7 +297,7 @@ export class ToyRace {
       c.dist += c.speed * dt;
       // over a gap rivals fly in a neat arc (they never miss)
       const g = (T.flag[ci] & 2) && T.gaps.find(g => c.dist % T.L >= g.s0 && c.dist % T.L <= g.s1);
-      c.air = g ? 4.5 * Math.sin(Math.PI * ((c.dist % T.L) - g.s0) / (g.s1 - g.s0)) : 0;
+      c.air = g ? (g.big ? 8 : 4.5) * Math.sin(Math.PI * ((c.dist % T.L) - g.s0) / (g.s1 - g.s0)) : 0;
       if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); }
       const gap = c.dist - p.dist;
       if (this.state !== "demo" && p.fallT <= 0 && Math.abs(p.air - c.air) < 1.5 && Math.abs(gap) < 2.6 && Math.abs(p.x - c.x) < 1.6) {

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { toyPoint, DS, HW, WALL_H, startArch, startLine } from "./track.js";
+import { toyPoint, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE } from "./track.js";
 import { drawEmojiText } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
@@ -127,8 +127,29 @@ function spinWheels(w, ang) {
 }
 
 /* ---------- the playroom: a wooden floor, a play rug, walls, a big window and giant toys ---------- */
-function playroom(scene, T) {
-  const room = new THREE.Group();
+/* 💤 v1.27: Bedtime Dash's room at night. Glow-in-the-dark star wallpaper and a moon in the window (unlit, so they glow
+   in the dim room), and a night lamp on the floor. The lights themselves dim in ToyView.mood. */
+const nightPaper = () => { const t = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#1b2352"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff0a0"; for (let i = 0; i < 9; i++) { const x = (i * 83) % w, y = (i * 137) % h; c.font = "40px sans-serif"; c.fillText("★", x, y); } c.fillStyle = "#8fd8ff"; for (let i = 0; i < 14; i++) c.fillRect((i * 53 + 20) % w, (i * 97 + 40) % h, 3, 3); }, 1); t.repeat.set(10, 3); return t; };
+const nightWindow = () => canvasTex(320, 200, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#071040"); g.addColorStop(1, "#1d3a7a"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = "#ffffff"; for (let i = 0; i < 30; i++) c.fillRect((i * 71) % w, (i * 43) % h, 2, 2);
+  c.fillStyle = "#fff4c2"; c.beginPath(); c.arc(w * 0.68, h * 0.38, 46, 0, 7); c.fill();
+  c.fillStyle = "#0a1448"; c.beginPath(); c.arc(w * 0.68 + 22, h * 0.38 - 12, 42, 0, 7); c.fill();   // a crescent: the dark sky bites the moon
+});
+function nightLamp(room, p) {
+  const lamp = new THREE.Group(); lamp.userData.nightLamp = true;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(5, 6, 3, 20), std("#ffffff")); base.position.y = 1.5; lamp.add(base);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffd98a" })); dome.position.y = 3; lamp.add(dome);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobGlow(), color: "#ffcf70", transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.scale.set(40, 40, 1); glow.position.y = 7; lamp.add(glow);
+  lamp.position.set(p[0], 0, p[1]); room.add(lamp);
+  return lamp;
+}
+let glowT = null;
+const blobGlow = () => glowT ||= canvasTex(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.35, "rgba(255,255,255,0.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+
+export function playroom(scene, T) {
+  const room = new THREE.Group(), night = !!T.track.night;
   const floorTex = canvasTex(512, 512, (c, w, h) => {
     for (let i = 0; i < 8; i++) { c.fillStyle = ["#d9a066", "#cf9459", "#e0aa70", "#c98d52"][i % 4]; c.fillRect(0, i * h / 8, w, h / 8); c.fillStyle = "rgba(90,50,20,.25)"; c.fillRect(0, i * h / 8, w, 3); c.fillRect(((i * 197) % w), i * h / 8, 3, h / 8); }
   }, 24);
@@ -141,17 +162,23 @@ function playroom(scene, T) {
   }), roughness: 0.95 }));
   rug.rotation.x = -Math.PI / 2; rug.position.y = 0.15; rug.receiveShadow = true; room.add(rug);   // a little higher, so it never flickers into the floor far away
   // walls with star wallpaper, a baseboard and a big bright window
-  const paper = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#bfe4ff"; c.fillRect(0, 0, w, h); c.fillStyle = "#e9f6ff"; for (let i = 0; i < 9; i++) { const x = (i * 83) % w, y = (i * 137) % h; c.font = "40px sans-serif"; c.fillText("★", x, y); } }, 1);
-  paper.repeat.set(10, 3);
-  const wallMat = std("#ffffff", { map: paper, roughness: 0.9 });
+  let wallMat;
+  if (night) wallMat = new THREE.MeshBasicMaterial({ map: nightPaper() });
+  else {
+    const paper = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#bfe4ff"; c.fillRect(0, 0, w, h); c.fillStyle = "#e9f6ff"; for (let i = 0; i < 9; i++) { const x = (i * 83) % w, y = (i * 137) % h; c.font = "40px sans-serif"; c.fillText("★", x, y); } }, 1);
+    paper.repeat.set(10, 3);
+    wallMat = std("#ffffff", { map: paper, roughness: 0.9 });
+  }
   for (const [x, z, ry] of [[0, -700, 0], [0, 700, Math.PI], [-700, 0, Math.PI / 2], [700, 0, -Math.PI / 2]]) {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420), wallMat); wall.position.set(x, 210, z); wall.rotation.y = ry; wall.receiveShadow = true; room.add(wall);
     const base = new THREE.Mesh(new THREE.BoxGeometry(1400, 18, 4), std("#ffffff")); base.position.set(x, 9, z); base.rotation.y = ry; room.add(base);
   }
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(320, 200), new THREE.MeshBasicMaterial({ color: "#fffbe6" })); win.position.set(-150, 220, -698); room.add(win);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(320, 200), night ? new THREE.MeshBasicMaterial({ map: nightWindow() }) : new THREE.MeshBasicMaterial({ color: "#fffbe6" })); win.position.set(-150, 220, -698); room.add(win);
   for (const [w, h, x, y] of [[340, 14, -150, 320], [340, 14, -150, 120], [14, 214, -320, 220], [14, 214, 20, 220], [10, 200, -150, 220], [340, 8, -150, 220]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, 6), std("#ffffff")); f.position.set(x, y, -696); room.add(f); }
   // giant toys, scattered where the track isn't
-  const r = rng(T.track.seed * 31), near = (x, z, pad) => { for (let i = 0; i < T.N; i += 20) if (Math.hypot(T.px[i] - x, T.pz[i] - z) < pad) return true; return false; };
+  // 🚆 nothing stands on the toy train's rail either
+  const rail = []; if (T.train) for (let s = T.train.s0; s <= T.train.s1; s += 8) rail.push(toyPoint(T, s, T.train.side * RAIL_X, 0));
+  const r = rng(T.track.seed * 31), near = (x, z, pad) => { for (let i = 0; i < T.N; i += 20) if (Math.hypot(T.px[i] - x, T.pz[i] - z) < pad) return true; return rail.some(q => Math.hypot(q[0] - x, q[2] - z) < pad - 6); };
   const spot = pad => { for (let k = 0; k < 60; k++) { const x = (r() - 0.5) * 900, z = (r() - 0.5) * 700; if (!near(x, z, pad)) return [x, z]; } return null; };
   const letters = "ABCTURBO123";
   for (let k = 0; k < 14; k++) {
@@ -195,9 +222,112 @@ function playroom(scene, T) {
     }
     void col;
   }
-  mergeStatic(room, new Set(), ROOM_CELL);
+  const lamp = night ? nightLamp(room, spot(40) || [-260, 200]) : null;
+  mergeStatic(room, new Set(lamp ? [lamp] : []), ROOM_CELL);
   scene.add(room);
   return room;
+}
+
+/* ---------- 📦 v1.27: an open toy box on the floor under Toy Box Jump's big gap ---------- */
+export function toyBox(T) {
+  const g = T.gaps.find(q => q.big); if (!g) return null;
+  const s = (g.s0 + g.s1) / 2, i = Math.floor(s / DS) % T.N, c = toyPoint(T, s, 0, 0);
+  let low = Infinity; for (let k = g.i0; k <= g.i1; k++) low = Math.min(low, T.py[k % T.N]);
+  const L = g.s1 - g.s0 - 3, W = 2 * HW + 7, H = Math.max(1.5, Math.min(5, low - 1.4)), t = 0.6;
+  const box = new THREE.Group(); box.userData.toyBox = true;
+  const side = canvasTex(256, 64, (x, w, h) => { const cols = ["#e8262b", "#1f8cff", "#ffd400", "#2fbf3a"]; for (let k = 0; k < 8; k++) { x.fillStyle = cols[k % 4]; x.fillRect(k * w / 8, 0, w / 8 + 1, h); } x.fillStyle = "#ffffff"; x.font = "900 44px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; for (let k = 0; k < 4; k++) x.fillText("★", (k + 0.5) * w / 4, h / 2 + 2); });
+  const wall = plastic("#ffffff", { map: side }), inside = std("#ffd400", { roughness: 0.6 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; box.add(m); return m; };
+  add(new THREE.BoxGeometry(W, 0.4, L), inside, 0, 0.2, 0);
+  for (const x of [-W / 2, W / 2]) add(new RoundedBoxGeometry(t, H, L, 2, 0.2), wall, x, H / 2, 0);
+  for (const z of [-L / 2, L / 2]) add(new RoundedBoxGeometry(W, H, t, 2, 0.2), wall, 0, H / 2, z);
+  // toys inside: bouncy balls and blocks, peeking over the edge
+  const r = rng(T.track.seed * 53), cols = ["#ff4f4f", "#4fb6ff", "#ffd400", "#5be36a", "#ff8ad8", "#b46cff"];
+  for (let k = 0; k < 14; k++) {
+    const x = (r() - 0.5) * (W - 3), z = (r() - 0.5) * (L - 3), col = cols[k % cols.length];
+    if (k % 2) add(new THREE.SphereGeometry(1.2, 16, 12), plastic(col), x, Math.min(H - 0.4, 1.2 + r() * H * 0.6), z);
+    else add(new RoundedBoxGeometry(2, 2, 2, 2, 0.2), plastic(col), x, Math.min(H - 0.6, 1 + r() * H * 0.5), z).rotation.set(r(), r() * 3, r());
+  }
+  mergeStatic(box);
+  box.position.set(c[0], 0, c[2]); box.rotation.y = Math.atan2(T.fx[i], T.fz[i]);
+  return box;
+}
+
+/* ---------- 🚆 v1.27: the toy train on its rail beside Choo-Choo Chase ---------- */
+const railPoint = (T, s, out = V()) => { const p = toyPoint(T, s, T.train.side * RAIL_X, 0); return out.set(p[0], 0.3, p[2]); };
+export function trainMeshes(T) {
+  if (!T.train) return null;
+  const grp = new THREE.Group(), { s0, s1 } = T.train, n = Math.ceil(s1 - s0);
+  const rails = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.3, 1.04), std("#c3cad6", { metalness: 0.6, roughness: 0.3 }), n * 2 + 4);
+  const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(4.2, 0.22, 0.7), std("#8a5a2b", { roughness: 0.85 }), Math.ceil(n / 2) + 1);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), a = V(), b = V(), dir = V(), side = V(), one = V(1, 1, 1), Y = V(0, 1, 0);
+  let nr = 0, nt = 0;
+  for (let k = 0; k < n; k++) {
+    railPoint(T, s0 + k, a); railPoint(T, s0 + k + 1, b); dir.subVectors(b, a).normalize(); side.crossVectors(Y, dir);
+    q.setFromAxisAngle(Y, Math.atan2(dir.x, dir.z)); const mid = a.clone().add(b).multiplyScalar(0.5);
+    for (const x of [-1.45, 1.45]) { m4.compose(mid.clone().addScaledVector(side, x).setY(0.55), q, one); rails.setMatrixAt(nr++, m4); }
+    if (k % 2 === 0) { m4.compose(mid.clone().setY(0.3), q, one); ties.setMatrixAt(nt++, m4); }
+  }
+  rails.count = nr; ties.count = nt; grp.add(rails, ties);
+  for (const s of [s0, s1]) { const p = railPoint(T, s), stop = new THREE.Mesh(new RoundedBoxGeometry(3, 1.6, 1, 2, 0.2), plastic("#e8262b")); stop.position.set(p.x, 1, p.z); stop.rotation.y = Math.atan2(dir.x, dir.z); grp.add(stop); }
+  // the engine and its wagons, built facing +z (the way the train rolls)
+  const pieces = [];
+  const piece = (build) => { const g = new THREE.Group(), add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; }; build(add); mergeStatic(g); g.scale.setScalar(TRAIN_SCALE); grp.add(g); pieces.push(g); return g; };
+  const black = std("#1b1b22", { roughness: 0.7 }), wheel = new THREE.CylinderGeometry(0.62, 0.62, 0.4, 14), gold = std("#ffcf3a", { metalness: 0.6, roughness: 0.3 });
+  const wheels = (add, zs) => { for (const z of zs) for (const x of [-1.2, 1.2]) add(wheel, black, x, 0.95, z, 0, 0, Math.PI / 2); };
+  piece(add => {   // the engine: a red body, a green boiler, a tall chimney, a blue cab with a yellow roof
+    add(new RoundedBoxGeometry(2.4, 1.2, 4.8, 2, 0.2), plastic("#e8262b"), 0, 1.6, 0);
+    add(new THREE.CylinderGeometry(0.95, 0.95, 3, 18), plastic("#2fbf3a"), 0, 2.9, 0.7, Math.PI / 2);
+    add(new THREE.CylinderGeometry(0.55, 0.4, 1.5, 14), black, 0, 4.4, 1.7);
+    add(new THREE.CylinderGeometry(0.75, 0.55, 0.4, 14), black, 0, 5.2, 1.7);
+    add(new RoundedBoxGeometry(2.4, 2.2, 1.7, 2, 0.2), plastic("#1f6fff"), 0, 3.2, -1.5);
+    add(new RoundedBoxGeometry(2.8, 0.3, 2.1, 2, 0.1), plastic("#ffd400"), 0, 4.45, -1.5);
+    add(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 12), gold, 0, 2.9, 2.25, Math.PI / 2);
+    add(new THREE.ConeGeometry(1.1, 1, 4), plastic("#ffd400"), 0, 1.3, 2.6, Math.PI / 2, Math.PI / 4);
+    wheels(add, [-1.5, 0, 1.5]);
+  });
+  const cargo = [["#1f8cff", "ball"], ["#ffd400", "blocks"], ["#ff8ad8", "ball"]];
+  for (let k = 0; k < TRAIN_CARS; k++) piece(add => {
+    const [col, what] = cargo[k % cargo.length];
+    add(new RoundedBoxGeometry(2.4, 1.4, 4.4, 2, 0.2), plastic(col), 0, 1.7, 0);
+    if (what === "ball") add(new THREE.SphereGeometry(1.15, 18, 12), plastic(["#ff4f4f", "#5be36a"][k % 2]), 0, 3.2, 0);
+    else for (const [x, z, c] of [[-0.5, -0.9, "#e8262b"], [0.5, 0.2, "#2fbf3a"], [-0.3, 1.2, "#1f6fff"]]) add(new RoundedBoxGeometry(1, 1, 1, 2, 0.12), plastic(c), x, 2.9, z);
+    wheels(add, [-1.4, 1.4]);
+  });
+  // smoke puffs from the chimney while it rolls, from a small pool
+  const puffMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.7, depthWrite: false });
+  const puffs = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), puffMat.clone()); m.visible = false; m.userData.age = 9; grp.add(m); return m; });
+  return { grp, pieces, puffs, nextPuff: 0, puffT: 0 };
+}
+const tA = V(), tB = V(), tM = new THREE.Matrix4();
+export function placeTrain(tr, T, s, dt, rolling) {
+  tr.pieces.forEach((g, k) => {
+    const at = s - k * WAGON; railPoint(T, at - 0.6, tA); railPoint(T, at + 0.6, tB);
+    g.position.copy(tA).add(tB).multiplyScalar(0.5).setY(0); g.rotation.y = Math.atan2(tB.x - tA.x, tB.z - tA.z);
+  });
+  tr.puffT -= dt;
+  if (rolling && tr.puffT <= 0) {   // a new puff at the chimney's top
+    tr.puffT = 0.22; const m = tr.puffs[tr.nextPuff++ % tr.puffs.length], e = tr.pieces[0];
+    m.position.set(0, 5.6, 1.7).applyMatrix4(tM.compose(e.position, e.quaternion, e.scale)); m.userData.age = 0; m.visible = true;
+  }
+  for (const m of tr.puffs) {
+    if (!m.visible) continue;
+    m.userData.age += dt; const a = m.userData.age;
+    if (a > 1.4) { m.visible = false; continue; }
+    m.position.y += dt * 3; m.scale.setScalar(TRAIN_SCALE * (1 + a * 1.6)); m.material.opacity = 0.7 * (1 - a / 1.4);
+  }
+}
+
+/* ---------- 💤 v1.27: the player's headlights on Bedtime Dash: two soft beams and a pool of light on the track ahead ---------- */
+export function headlights() {
+  const g = new THREE.Group(); g.userData.headlights = true;
+  const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = false; g.add(m); return m; };
+  const beam = new THREE.MeshBasicMaterial({ color: "#fff1b8", transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (const x of [-0.55, 0.55]) { const c = add(new THREE.Mesh(new THREE.ConeGeometry(1.7, 11, 18, 1, true), beam), x, 0.72, -7); c.rotation.x = Math.PI / 2 + 0.04; }
+  for (const x of [-0.55, 0.55]) add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.05), new THREE.MeshBasicMaterial({ color: "#fffbe0" })), x, 0.72, -1.53);
+  const pool = add(new THREE.Mesh(new THREE.PlaneGeometry(6.5, 12), new THREE.MeshBasicMaterial({ map: blobGlow(), color: "#fff0b0", transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0.06, -9);
+  pool.rotation.x = -Math.PI / 2;
+  return g;
 }
 
 /* ---------- the track: plastic pieces with walls, stilts, a start arch, booster stations ---------- */
@@ -238,10 +368,10 @@ function trackMeshes(T, pal) {
   const st = new THREE.InstancedMesh(stilt, stMat, list.length), m4 = new THREE.Matrix4();
   list.forEach((p, k) => { m4.compose(V(p[0], p[1] / 2, p[2]), new THREE.Quaternion(), V(1, p[1], 1)); st.setMatrixAt(k, m4); });
   st.castShadow = false; grp.add(st);
-  // loop stands: two posts beside each loop, up to its middle
+  // loop stands: two posts beside each loop, up to its middle (a double loop has one at each end, outside both circles)
   for (const lp of T.loops) {
     const mid = (lp.s0 + lp.s1) / 2, c = toyPoint(T, lp.s0, 0, 0), top = toyPoint(T, mid, 0, 0);
-    for (const s of [lp.s0 + 2, lp.s1 - 2]) {
+    for (const s of [lp.first !== false && lp.s0 + 2, lp.last !== false && lp.s1 - 2].filter(Boolean)) {
       const b = toyPoint(T, s, s < mid ? -HW - 1.4 : HW + 1.4, 0), post = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, top[1] - 3, 10), stMat);
       post.position.set(b[0], (top[1] - 3) / 2, b[2]); post.castShadow = true; grp.add(post);
     }
@@ -319,11 +449,11 @@ export class ToyView {
     glCanvas.addEventListener("webglcontextlost", e => { e.preventDefault(); this.diag.why = "context lost"; this.lost = true; this.lostHidden = document.hidden; });
     glCanvas.addEventListener("webglcontextrestored", () => { this.lost = false; });
     this.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.3, 2000);
-    this.scene.add(new THREE.HemisphereLight("#fff6e0", "#c08a55", this.light ? 1.6 : 1.1));   // brighter without reflections
+    this.hemi = new THREE.HemisphereLight("#fff6e0", "#c08a55", this.light ? 1.6 : 1.1); this.scene.add(this.hemi);   // brighter without reflections
     const sun = this.sun = new THREE.DirectionalLight("#fff1d0", 2.4);
     sun.castShadow = !this.min; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 400 }); sun.shadow.bias = -0.0005;
     this.scene.add(sun, sun.target);
-    const rim = new THREE.DirectionalLight("#d6ecff", 0.9); rim.position.set(80, 60, 140); this.scene.add(rim);   // a cool rim light from behind
+    const rim = this.rim = new THREE.DirectionalLight("#d6ecff", 0.9); rim.position.set(80, 60, 140); this.scene.add(rim);   // a cool rim light from behind
     this.coinGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.18, 20); this.coinMat = std("#ffc21a", { metalness: 0.85, roughness: 0.25, emissive: "#7a5200", emissiveIntensity: 0.35 });
     this.boxTex = canvasTex(128, 128, (c, w) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, w); c.fillStyle = "#222"; c.font = "900 96px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", w / 2, w / 2 + 8); });
     this.trackId = null; this.cars = new Map(); this.camPos = V(); this.camUp = V(0, 1, 0); this.lastT = 0; this.sparks = [];
@@ -342,6 +472,10 @@ export class ToyView {
       const nb = T.boxes.length * 3;
       this.boxes = new THREE.InstancedMesh(new RoundedBoxGeometry(1.6, 1.6, 1.6, 2, 0.25), plastic("#ffffff", { map: this.boxTex, transparent: true, opacity: 0.95 }), Math.max(1, nb));
       this.boxes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, nb) * 3), 3); this.world.add(this.boxes);
+      // v1.27: the new Toy tracks' things (each null on a track without it), and the room's lights for this track
+      this.box = toyBox(T); if (this.box) this.world.add(this.box);
+      this.train = trainMeshes(T); if (this.train) this.world.add(this.train.grp);
+      this.mood(!!T.track.night);
       this.trackId = T.track.id;
     }
     // free the old cars (and the old shield) so GPU memory doesn't grow race after race
@@ -350,11 +484,23 @@ export class ToyView {
     if (this.shield) { this.scene.remove(this.shield); free(this.shield); }
     this.cars = new Map();
     const make = (key, def, ghost) => { const g = carMesh(def); this.carShadows(g); if (ghost) g.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.4; m.castShadow = false; } }); this.scene.add(g); this.cars.set(key, g); return g; };
-    make("p", race.player.def); race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); if (c.week) g.add(this.targetBadge()); });
+    const me = make("p", race.player.def); if (T.track.night) me.add(headlights());   // 💤 headlights on at bedtime
+    race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); if (c.week) g.add(this.targetBadge()); });
     if (race.trial && race.ghost) make("g", race.ghostDef, true);
     this.shield = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: "#3cf2ff", transparent: true, opacity: 0.18 })); this.scene.add(this.shield);
     this.snapCam = true;
     if (this.safe) { this.safe = false; this.goSafe(); }   // everything just built gets the safe look too
+  }
+
+  /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
+     every material keeps the shader it was built with) */
+  mood(night) {
+    const bg = night ? "#0d1233" : "#bfe4ff";
+    this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 140 : 260; this.scene.fog.far = night ? 700 : 900;
+    this.hemi.color.set(night ? "#a6b6ff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#3c3060" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.6 : 1);
+    this.sun.color.set(night ? "#c8d6ff" : "#fff1d0"); this.sun.intensity = night ? 1.1 : 2.4;
+    this.rim.intensity = night ? 0.5 : 0.9; this.scene.environmentIntensity = night ? 0.35 : 0.8;
+    this.night = night;
   }
 
   /* Right after the first frames, look at a few pixels: if the picture is blown out to plain white (or a shader
@@ -526,6 +672,7 @@ export class ToyView {
     }));
     this.boxes.instanceMatrix.needsUpdate = true; if (this.boxes.instanceColor) this.boxes.instanceColor.needsUpdate = true;
     for (const w of this.tm.wheels) w.rotation.y += dt * 14;
+    if (this.train) placeTrain(this.train, T, trainAt(T, p.dist), dt, trainRolling(T, p.dist));
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });
     // sun follows the player so the shadows are crisp nearby
     this.sun.position.copy(pg.position).add(V(-60, 120, -90)); this.sun.target.position.copy(pg.position);
@@ -596,7 +743,8 @@ export class ToyView {
     race.popups.forEach((q, i) => {
       // a newer popup pushes the older ones up a row, eased so nothing hops ("BAM!" and "BOOSTER!" once sat on top of each other)
       const row = race.popups.length - 1 - i; q.lift = q.lift === undefined ? row : q.lift + (row - q.lift) * 0.25;
-      const s = 1 + Math.min(0.3, q.age * 2); ctx.globalAlpha = 1 - q.age;
+      // v1.27: solid for most of its second, then a quick fade, so two at once are both readable (they faded from the start)
+      const s = 1 + Math.min(0.3, q.age * 2); ctx.globalAlpha = popupAlpha(q.age);
       ctx.font = `900 ${Math.round(H * 0.08 * s)}px system-ui,sans-serif`; ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       const qx = W / 2 + q.x * W, qy = H * 0.42 - q.age * H * 0.15 - q.lift * H * 0.11;
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
@@ -604,3 +752,5 @@ export class ToyView {
     ctx.globalAlpha = 1;
   }
 }
+/* how solid a popup is at its age (it lives one second): solid until 0.65 s, then it fades out */
+export const popupAlpha = age => Math.max(0, Math.min(1, (1 - age) / 0.35));

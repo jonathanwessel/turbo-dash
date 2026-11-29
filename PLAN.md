@@ -849,6 +849,37 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Tough): at the end of the game the top car of each kind takes every track of its kind that a world's special car
   does not, so a kind with more than a third of all tracks fails the strategy bots (v1.26.0 had 15 Tough of 44). Run
   `npm run bots` early, not only in the release check.
+  Notes: Decision, the Moon, Ocean and Glacier boxes' pattern: one new thing per track, each 0.15 above an old Toy track
+  and opened by a win on it (the last one after the Grand Prix), so the Toy Cup, Major Wind-Up and the old chain are
+  unchanged (the four old tracks are built exactly as before, compared sample by sample with the old track.js). 🎢 Double
+  Loop (12.35, after Bedroom Loop): its loop is two circles back to back, each passing beside the one before, counted as
+  two loops ("DOUBLE LOOP!" on the second), and a car too slow on either circle is put back after both. 📦 Toy Box Jump
+  (12.65, after Block Tower Run): one jump is a big one, a higher ramp and a 26-long gap over an open toy box full of
+  balls and blocks, with a booster before it. On the old jump formula the fastest cars flew for five seconds, so the big
+  jump throws a car up at 0.32 x its speed + 2.5, between 9 and 17: every car from a no-upgrade Zippy to a full Toy
+  Racer clears it, and a car at 0.8 x the starter speed drops in (the hand). Its coins climb in a line, the way
+  the cars fly (most of the 11 are picked up, checked for both cars). "📦 MEGA JUMP!" on landing. 🚆 Choo-Choo Chase
+  (12.95, after Cookie Jar Dash): a toy train (an engine and three wagons, smoke puffs from a pool) on a 120-long rail
+  on the floor beside the track. It waits until the car is 24 behind it, rolls at 0.6 of the car's pace with a whistle,
+  and the car catches and passes it beside the rail (its last wagon is never more than 30 ahead while it rolls, seen red
+  with a 60 lead). Drawn 1.5x: the first sweep frame showed it at the real toy size, and it read as more floor toys.
+  Only to see. 💤 Bedtime Dash (13.25, after the Grand Prix): the playroom at night, glowing star wallpaper,
+  a moon in the window, a night lamp, dim blue light and the player's headlights (two beams and a pool of light). Only
+  light colors and strengths change, so every material keeps its shader. Kinds from `scripts/probes/kinds.mjs`: Fast,
+  Fast, Fast, Grippy (the kinds are now 16 Fast, 17 Grippy, 15 Tough of 48). The Boost Buggy's power measured with
+  `node scripts/probes/best-table.mjs` (0.1% to 0.8% early, 3.4% to 4.9% full). The old Toy rows moved by up to 0.6%
+  because the probe's seeds follow the track order, and new tracks now sit between the old ones (the tracks themselves
+  are unchanged). Decision: no first-race tip (the booster carries every car over the big jump, and the rest is only to
+  see). Checks in `scripts/test-toy.mjs` for each new thing, each seen red with it broken (the fall spot, the train's
+  lead, the whistle, the booster, the launch's lower limit and the view's reset), and a check that three.js builds the
+  toy box, the train, the night room and the headlights in node and that the view's reset connects them.
+  Polish (picture leftovers, v1.22.0): a Toy popup stays solid until near the end of its second, then fades, so
+  "BOOSTER!" and "BAM!" at once are both readable (they faded from the start), with a check seen red on the old fade.
+  `npm run bots` early, on step 1: 13%, 5%, 1%, 1% apart, 29 of 29 cars ever the best (Rank 40 on day 517 to 526,
+  Toy opens on day 388 to 398).
+  Stopped at: step 1 (tracks, physics, drawing, tests, sweep frames `race-toy-double`, `-jump`, `-train`, `-night`,
+  `npm test` green, the bots green, swept at 1280x800). No screen's layout changed. Left: look at the race frames
+  again (bigger train, the jump frame in the air), `npm run sim` and `npm run career`, the release.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden

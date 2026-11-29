@@ -230,9 +230,16 @@ export const TRACKS = [
   { id: "aurora",     name: "Aurora Pass",    icon: "🌌", diff: 11.5, laps: 2, seed: 193, theme: "glacier", world: "glacier", after: "frozenlake" },
   { id: "penguins",   name: "Penguin Slide",  icon: "🐧", diff: 11.65, laps: 2, seed: 257, theme: "glacier", world: "glacier", after: "aurora", penguins: true },
   { id: "bedroom",   name: "Bedroom Loop",        icon: "🛏️", diff: 12.2, laps: 2, seed: 211, theme: "toy", world: "toy", pal: ["#ff7a1a", "#ff9b45"] },
+  // 🧸 v1.27: four more Toy tracks, each with one new thing, between the first four in difficulty (and one after the
+  // Grand Prix). Each opens with a win on the Toy track just below it, so the Toy Cup, Major Wind-Up and the old chain
+  // stay as they were.
+  { id: "double",    name: "Double Loop",         icon: "🎢", diff: 12.35, laps: 2, seed: 293, theme: "toy", world: "toy", after: "bedroom", pal: ["#ff3fa4", "#ff7cc4"], double: true },
   { id: "blocks",    name: "Block Tower Run",     icon: "🧱", diff: 12.5, laps: 2, seed: 223, theme: "toy", world: "toy", after: "bedroom", pal: ["#1f8cff", "#52aeff"] },
+  { id: "toybox",    name: "Toy Box Jump",        icon: "📦", diff: 12.65, laps: 2, seed: 305, theme: "toy", world: "toy", after: "blocks", pal: ["#ffb000", "#ffcb45"], bigJump: true },
   { id: "kitchen",   name: "Cookie Jar Dash",     icon: "🍪", diff: 12.8, laps: 2, seed: 227, theme: "toy", world: "toy", after: "blocks", pal: ["#2fbf3a", "#5bd865"] },
+  { id: "choochoo",  name: "Choo-Choo Chase",     icon: "🚆", diff: 12.95, laps: 2, seed: 311, theme: "toy", world: "toy", after: "kitchen", pal: ["#e8262b", "#ff5a5e"], train: true },
   { id: "grandprix", name: "Playroom Grand Prix", icon: "🏁", diff: 13.1, laps: 2, seed: 229, theme: "toy", world: "toy", after: "kitchen", pal: ["#a63cff", "#c070ff"] },
+  { id: "bedtime",   name: "Bedtime Dash",        icon: "💤", diff: 13.25, laps: 2, seed: 317, theme: "toy", world: "toy", after: "grandprix", pal: ["#12c9b8", "#4fe3d4"], night: true },
   { id: "summit",     name: "Glacier Summit", icon: "🏔️", diff: 11.8, laps: 2, seed: 197, theme: "glacier", world: "glacier", after: "aurora" },
   { id: "snowstorm",  name: "Snowstorm Run",  icon: "🌨️", diff: 11.95, laps: 2, seed: 269, theme: "glacierstorm", world: "glacier", after: "summit" },
 ];
@@ -251,6 +258,7 @@ const KIND_OF = {
   frozenlake: "fast", aurora: "grippy", icecave: "tough", summit: "tough",
   icebridge: "grippy", snowball: "tough", penguins: "fast", snowstorm: "grippy",
   grandprix: "fast", bedroom: "grippy", blocks: "tough", kitchen: "tough",
+  double: "fast", toybox: "fast", choochoo: "fast", bedtime: "grippy",
 };
 for (const t of TRACKS) t.kind = KIND_OF[t.id];
 // A track opens when the one before it is WON (1st place) on Normal or Hard. Easy is for practice and coins,
@@ -415,7 +423,7 @@ export const GOALS = [
   { id: "ocean1", icon: "🌊", name: "Win a race under the sea", goal: 1, reward: 8000, have: S => TRACKS.filter(t => t.world === "ocean" && S.best[t.id] === 1).length },
   { id: "glacier1", icon: "🧊", name: "Win a race on the ice", goal: 1, reward: 12000, have: S => TRACKS.filter(t => t.world === "glacier" && S.best[t.id] === 1).length },
   { id: "drift50", icon: "❄️", name: "Do 50 drift boosts", goal: 50, reward: 6000, have: S => S.stats.drifts || 0 },
-  { id: "toy1", icon: "🧸", name: "Win a race in Toy Track World", goal: 1, reward: 25000, have: S => ["bedroom", "blocks", "kitchen", "grandprix"].filter(id => S.best[id] === 1).length },
+  { id: "toy1", icon: "🧸", name: "Win a race in Toy Track World", goal: 1, reward: 25000, have: S => TRACKS.filter(t => t.world === "toy" && S.best[t.id] === 1).length },
   { id: "loops25", icon: "🎢", name: "Drive through 25 loop-the-loops", goal: 25, reward: 10000, have: S => S.stats.loops || 0 },
   { id: "pearls50", icon: "🦪", name: "Collect 50 pearls", goal: 50, reward: 5000, have: S => S.stats.pearls || 0 },
   { id: "trial1", icon: "⏱️", name: "Earn a Time Trial medal", goal: 1, reward: 300, have: S => Object.values(S.trialMedals || {}).filter(m => m > 0).length },

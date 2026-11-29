@@ -47,6 +47,15 @@ function planCurve(pts) {
   return { X, Z, H, N, step: L / N };
 }
 
+const RAMP = 12, GAPL = 16, LAND = 14, RAMP_H = 2.6, LAND_H = 1.4;   // a jump: ramp, gap and landing lengths, ramp and landing heights
+// 📦 v1.27: Toy Box Jump's big jump. A longer, higher ramp with a steeper lip, and a gap over an open toy box. It
+// throws the car up at kick x its speed + 2.5, never less than vy[0] or more than vy[1] (on the usual formula the
+// fastest cars flew for five seconds), so a car the booster flung clears it and a slow car without it drops in.
+export const BIG = { ramp: 18, gap: 26, land: 18, rampH: 4.2, landH: 1.6, lip: 0.35, kick: 0.32, vy: [9, 17] }, BIG_ARC = 4;   // BIG_ARC: how far the big gap's coins climb
+// 🚆 v1.27: Choo-Choo Chase's toy train. Its rail runs on the floor beside the track (RAIL_X from the middle) for
+// RAIL_LEN. It waits at its start until the car is TRAIN_LEAD behind it, then rolls along at TRAIN_PACE of the car's
+// pace, so the car catches it and passes it beside the rail (always near the car, never only far ahead).
+export const RAIL_X = 11, RAIL_LEN = 120, TRAIN_LEAD = 24, TRAIN_PACE = 0.6, TRAIN_CARS = 3, WAGON = 7.4, TRAIN_SCALE = 1.5;   // a wagon's spacing, and the train drawn 1.5x (small, it read as floor toys)
 const cache = new Map();
 export function buildToyTrack(track) {
   if (cache.has(track.id)) return cache.get(track.id);
@@ -83,9 +92,12 @@ export function buildToyTrack(track) {
     return -1;
   };
   const R = 7, loops = [], jumps = [], hills = [], boosts = [];
-  const nLoops = d >= 12.6 ? 2 : 1;
-  for (let k = 0; k < nLoops; k++) { const c = find(45, 30); if (c >= 0) loops.push(c); }
-  for (let k = 0; k < 2; k++) { const c = find(20, 40); if (c >= 0) jumps.push(c); }
+  const nLoops = d >= 12.6 ? 2 : 1, nC = track.double ? 2 : 1;   // 🎢 v1.27: on Double Loop every loop is two in a row
+  for (let k = 0; k < nLoops; k++) { const c = nC > 1 ? find(55, 40) : find(45, 30); if (c >= 0) loops.push(c); }
+  // 📦 v1.27: on Toy Box Jump the first jump is a big one, over an open toy box, with a booster before its ramp
+  let big = -1;
+  for (let k = 0; k < 2; k++) { const wide = track.bigJump && k === 0, c = wide ? find(46, 80) : find(20, 40); if (c >= 0) { jumps.push(c); if (wide) big = c; } }
+  if (big >= 0) boosts.push(big - Math.round(BIG.ramp / step) - Math.round(14 / step));
   for (const c of loops) boosts.push(c - Math.round(32 / step));               // a booster right before every loop
   for (let k = 0; k < 2; k++) { const c = find(6, 10, 300); if (c >= 0) boosts.push(c); }
   for (let k = 0; k < 4; k++) {
@@ -96,21 +108,24 @@ export function buildToyTrack(track) {
   // elevation of the plan (above BASE_Y), and the jump gaps
   const E = new Float64Array(NP), GAP = new Uint8Array(NP);
   for (const hl of hills) for (let i = -Math.ceil(hl.half); i <= hl.half; i++) { const u = (i + hl.half) / (2 * hl.half); E[(hl.c + i + NP) % NP] += hl.h * (1 - Math.cos(2 * Math.PI * u)) / 2; }
-  const RAMP = 12, GAPL = 16, LAND = 14, RAMP_H = 2.6, LAND_H = 1.4;
+  const gapLen = c => c === big ? BIG.gap : GAPL;
   for (const c of jumps) {
-    const a = Math.round(RAMP / step), g = Math.round(GAPL / step), l = Math.round(LAND / step);
-    for (let i = 0; i < a; i++) E[(c - a + i + NP) % NP] += RAMP_H * smooth(i / a);
-    for (let i = 0; i < g; i++) { E[(c + i) % NP] += RAMP_H + (LAND_H - RAMP_H) * i / g; GAP[(c + i) % NP] = 1; }
-    for (let i = 0; i < l; i++) E[(c + g + i) % NP] += LAND_H * (1 - smooth(i / l));
+    const J = c === big ? BIG : { ramp: RAMP, gap: GAPL, land: LAND, rampH: RAMP_H, landH: LAND_H, lip: 0 };
+    const a = Math.round(J.ramp / step), g = Math.round(J.gap / step), l = Math.round(J.land / step);
+    // the big ramp ends steeper (lip), so it throws the car higher and farther
+    for (let i = 0; i < a; i++) { const u = i / a; E[(c - a + i + NP) % NP] += J.rampH * ((1 - J.lip) * smooth(u) + J.lip * u * u); }
+    for (let i = 0; i < g; i++) { E[(c + i) % NP] += J.rampH + (J.landH - J.rampH) * i / g; GAP[(c + i) % NP] = 1; }
+    for (let i = 0; i < l; i++) E[(c + g + i) % NP] += J.landH * (1 - smooth(i / l));
   }
 
   // 3) the final path: walk the plan, and at each loop spot insert a full vertical circle
   const loopAt = new Map(loops.map(c => [c, true]));
   const lat = new Float64Array(NP);   // sideways shift so the loop's way out passes beside its way in
-  const SH = 8.4, BL = Math.round(25 / step);
+  // a double loop drifts twice as far sideways (each circle passes beside the one before it)
+  const SH = 8.4, SHT = SH * nC, BL = Math.round((nC > 1 ? 36 : 25) / step);
   for (const c of loops) for (let i = 0; i < BL; i++) {
-    lat[(c - BL + i + NP) % NP] += -SH / 2 * smooth(i / BL);
-    lat[(c + i) % NP] += SH / 2 * (1 - smooth(i / BL));
+    lat[(c - BL + i + NP) % NP] += -SHT / 2 * smooth(i / BL);
+    lat[(c + i) % NP] += SHT / 2 * (1 - smooth(i / BL));
   }
   const out = { px: [], py: [], pz: [], fx: [], fy: [], fz: [], ux: [], uy: [], uz: [], rx: [], ry: [], rz: [], k: [], bank: [], flag: [] };
   // flag bits: 1 loop, 2 gap, 4 booster
@@ -126,14 +141,21 @@ export function buildToyTrack(track) {
     const h = P.H[i], fwd = [Math.cos(h), 0, Math.sin(h)], right = [-Math.sin(h), 0, Math.cos(h)];
     if (loopAt.has(i)) {
       // the way in ends on the left (-SH/2) and the way out starts on the right (+SH/2), so the loop drifts sideways
-      const g0 = [P.X[i], BASE_Y + E[i], P.Z[i]], start = out.px.length, M = Math.round(2 * Math.PI * R / DS);
-      for (let m = 0; m < M; m++) {
-        const ph = (m / M) * 2 * Math.PI, side = SH * (m / M - 0.5);
-        const pos = [g0[0] + fwd[0] * R * Math.sin(ph) + right[0] * side, g0[1] + R * (1 - Math.cos(ph)), g0[2] + fwd[2] * R * Math.sin(ph) + right[2] * side];
-        const f = [fwd[0] * Math.cos(ph), Math.sin(ph), fwd[2] * Math.cos(ph)], u = [-fwd[0] * Math.sin(ph), Math.cos(ph), -fwd[2] * Math.sin(ph)];
-        push(pos, f, u, right, 0, 0, 1); planS.push(i);
+      const g0 = [P.X[i], BASE_Y + E[i], P.Z[i]], M = Math.round(2 * Math.PI * R / DS), group = [];
+      for (let n = 0; n < nC; n++) {
+        const start = out.px.length;
+        for (let m = 0; m < M; m++) {
+          const ph = (m / M) * 2 * Math.PI, side = SHT * ((n * M + m) / (nC * M) - 0.5);
+          const pos = [g0[0] + fwd[0] * R * Math.sin(ph) + right[0] * side, g0[1] + R * (1 - Math.cos(ph)), g0[2] + fwd[2] * R * Math.sin(ph) + right[2] * side];
+          const f = [fwd[0] * Math.cos(ph), Math.sin(ph), fwd[2] * Math.cos(ph)], u = [-fwd[0] * Math.sin(ph), Math.cos(ph), -fwd[2] * Math.sin(ph)];
+          push(pos, f, u, right, 0, 0, 1); planS.push(i);
+        }
+        // n: which circle of its group, first / last: the group's ends (the loop stands go there), end: where the
+        // whole group ends (a car that falls off any circle is put back after all of them)
+        const lp = { s0: start * DS, s1: out.px.length * DS, R, n, first: n === 0, last: n === nC - 1 };
+        group.push(lp); loopsOut.push(lp);
       }
-      loopsOut.push({ s0: start * DS, s1: out.px.length * DS, R });
+      for (const lp of group) lp.end = group[group.length - 1].s1;
     }
     finalOf[i] = out.px.length;
     const slope = (E[(i + 1) % NP] - E[(i - 1 + NP) % NP]) / (2 * step);
@@ -155,10 +177,22 @@ export function buildToyTrack(track) {
     for (let i = 0; i < T.py.length; i++) for (const x of [-O, O]) low = Math.min(low, T.py[i] + T.ry[i] * x - T.uy[i] * 0.35);
     if (low < FLOOR_GAP) for (let i = 0; i < T.py.length; i++) T.py[i] += FLOOR_GAP - low; }
   const fi = c => finalOf[(c + NP) % NP];
-  for (const c of jumps) { const a = fi(c), b = fi(c + Math.round(GAPL / step)); gapsOut.push({ s0: a * DS, s1: b * DS, i0: a, i1: b }); }
+  for (const c of jumps) { const a = fi(c), b = fi(c + Math.round(gapLen(c) / step)); gapsOut.push({ s0: a * DS, s1: b * DS, i0: a, i1: b, big: c === big }); }
   T.loops = loopsOut; T.gaps = gapsOut;
   // booster stations: 6 units long, the whole width of the track
   T.boosts = boosts.map((c, id) => { const a = fi(c); for (let j = 0; j < Math.round(6 / DS); j++) T.flag[(a + j) % N] |= 4; return { s0: a * DS, s1: (a + Math.round(6 / DS)) * DS, id }; });
+  // 🚆 the toy train's rail: the first stretch of RAIL_LEN with no loop or gap on it and only gentle curves, on the
+  // outside of those curves (so the rail never runs under the track's own inside), well clear of the start line
+  T.train = null;
+  if (track.train) {
+    const n = Math.round(RAIL_LEN / DS), ok = i => !(T.flag[i % N] & 3) && Math.abs(T.k[i % N]) < 0.02;
+    for (let a = Math.round(80 / DS); a + n < N - Math.round(60 / DS) && !T.train; a += 4) {
+      let fine = true; for (let i = a - Math.round(12 / DS); i <= a + n + Math.round(12 / DS) && fine; i++) fine = ok(i);
+      if (!fine) continue;
+      let turn = 0; for (let i = a; i <= a + n; i++) turn += T.k[i];
+      T.train = { s0: a * DS, s1: (a + n) * DS, side: turn > 0 ? -1 : 1 };   // k > 0 turns right: the outside is the left
+    }
+  }
 
   // coins: rows down the straights, a ring of coins around each loop, and an arc of coins over each gap
   const coins = [];
@@ -168,7 +202,8 @@ export function buildToyTrack(track) {
     for (let j = 0; j < 6; j++) { coins.push({ s: fi(i + Math.round(j * 3 / step)) * DS, x: clamp(x, -2.6, 2.6), h: 0 }); x += drift; }
   }
   for (const lp of loopsOut) for (let j = 1; j < 8; j++) coins.push({ s: lp.s0 + (lp.s1 - lp.s0) * j / 8, x: 0, h: 0, loop: true });
-  for (const g of gapsOut) for (let j = 0; j < 7; j++) { const u = (j + 0.5) / 7; coins.push({ s: g.s0 + (g.s1 - g.s0) * u, x: 0, h: 2.2 + 5 * Math.sin(Math.PI * u), air: true }); }
+  // over the big gap the coins climb in a line, the way a car flies over it (it lands lower than it takes off)
+  for (const g of gapsOut) { const n = g.big ? 11 : 7; for (let j = 0; j < n; j++) { const u = (j + 0.5) / n; coins.push({ s: g.s0 + (g.s1 - g.s0) * u, x: 0, h: g.big ? 1.8 + BIG_ARC * u : 2.2 + 5 * Math.sin(Math.PI * u), air: true }); } }
   T.coins = coins.sort((a, b) => a.s - b.s).map(c => ({ ...c, i: Math.floor(c.s / DS) % N, taken: false }));
   // power-up boxes: three across the track, a few times a lap
   const boxes = [];
@@ -204,3 +239,19 @@ export function startArch(T, height = 9) {
 /* the start line's four corners, lying on the road surface (banked or not): [near left, near right, far left, far right] */
 export const startLine = (T, half = 0.6) => [toyPoint(T, -half, -HW, 0.03), toyPoint(T, -half, HW, 0.03), toyPoint(T, half, -HW, 0.03), toyPoint(T, half, HW, 0.03)];
 export const sampleAt = (T, s) => Math.floor((((s % T.L) + T.L) % T.L) / DS) % T.N;
+/* 🚆 where the toy train's engine is along the track (s) for a car at race distance dist. It waits at the rail's start,
+   rolls once the car is TRAIN_LEAD behind it, stops at the rail's end, and is back at the start once the car is far past
+   (out of sight behind the camera). */
+const trainD = (T, dist) => { const tr = T.train; let d = (((dist - tr.s0) % T.L) + T.L) % T.L; if (d > T.L - TRAIN_LEAD) d -= T.L; return d; };
+const TRAIN_HEAD = TRAIN_CARS * WAGON + 2;   // the engine starts this far along the rail, so the last wagon sits on it
+export function trainAt(T, dist) {
+  const tr = T.train; if (!tr) return null;
+  const len = tr.s1 - tr.s0, d = trainD(T, dist);
+  const go = d >= -TRAIN_LEAD && d <= len / TRAIN_PACE + 40 ? clamp((d + TRAIN_LEAD) * TRAIN_PACE, 0, len - TRAIN_HEAD) : 0;
+  return tr.s0 + TRAIN_HEAD + go;
+}
+/* is the train rolling right now (it whistles when it starts) */
+export function trainRolling(T, dist) {
+  const tr = T.train; if (!tr) return false;
+  const d = trainD(T, dist); return d >= -TRAIN_LEAD && (d + TRAIN_LEAD) * TRAIN_PACE < tr.s1 - tr.s0 - TRAIN_HEAD;
+}
