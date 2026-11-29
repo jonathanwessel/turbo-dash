@@ -797,6 +797,24 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Legend 13, Boost Buggy 12, Wind-Up Rocket 11 of 40. Bots 13%, 5%, 1%, 1% apart. Sweep clean at 8 sizes after the fix.
   Not checked on a real tablet: how the whirlpool's pull and spin feel needs the owner's eyes.
 - [ ] **Glacier, 4 more tracks.** For example an ice bridge and a snowball roll.
+  Notes: decision, the Moon and Ocean boxes' pattern: one new thing per track, each 0.15 above an old Glacier track
+  and opened by a win on it (the last one after Glacier Summit), so the Glacier Cup, Fang and the old chain are
+  unchanged. 🌉 Ice Bridge (11.05, after Ice Cave): long bridges of ice over deep blue cracks, ice rails on both sides
+  keep the car on, nothing stands beside a bridge. ⛄ Snowball Roll (11.35, after Frozen Lake): every snowbank is a big
+  snowball that rolls in from beside the road and stops in its lane, a snowbank to the race (the same slowdown). 🐧
+  Penguin Slide (11.65, after Aurora Pass): rows of penguins slide on their bellies toward the road and stand up beside
+  it. Only to see. 🌨️ Snowstorm Run (11.95, after Glacier Summit): a new `glacierstorm` look, a gray sky with no sun or
+  northern lights, snow blowing sideways and a white haze, headlights on. Kinds from `scripts/probes/kinds.mjs`:
+  Grippy, Tough, Fast, Grippy. The Glacier goal counts any Glacier track. The Snow Cat's power and the Tough numbers
+  measured with `node scripts/probes/best-table.mjs` on each new track (power 2.1% to 4.8%, Tough 0.6% to 1.7%; old
+  numbers unchanged). The first Snowball Roll race says "⛄ Steer around the snowballs!" at GO, once (tip `balls`).
+  Decision: no hint for the bridges, the penguins or the storm (only to see, and the rails steer by themselves).
+  Physics and drawing checks for each new thing, each seen red with the thing removed. The road's layers now set
+  their color only when they fill, so the drawing test sees only what was drawn (the bridge colors showed up on Ice
+  Cave before, where nothing was drawn).
+  Stopped at: step 1 committed (tracks, physics, drawing, tip, sweep frames `race-glacier-bridge`, `-ball`,
+  `-penguin`, `-storm`, `npm test` green). Not swept. Left: the sweep's race frames, `npm run sim` and `npm run career`,
+  the release.
 - [ ] **Toy World, 4 more tracks,** with a double loop.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.

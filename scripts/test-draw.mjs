@@ -111,7 +111,7 @@ for (const [name, want, paint] of [["coin", COIN_TOP, (c, t) => drawCoin(c, 0, 0
   const W = 1152, H = 720;
   const paints = (trackId, weather) => {
     const seen = new Set(), ctx = new Proxy({}, { get: (_, k) => k === "font" ? "10px sans-serif" : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : k === "measureText" ? () => ({ width: 5 }) : () => {},
-      set: (_, k, v) => { if (k === "fillStyle" && typeof v === "string") seen.add(v); return true; } });
+      set: (_, k, v) => { if (k === "fillStyle" && typeof v === "string") seen.add(v); if (k === "strokeStyle" && typeof v === "string") seen.add("stroke:" + v); return true; } });
     const r = new Race({ width: W, height: H, getContext: () => null }, { sfx() {}, engine() {}, onFinish() {} }); r.ctx = ctx;
     const t = [...TRACKS, ...BONUS_TRACKS].find(x => x.id === trackId), car = CARS[0];
     r.setup(t, "race", car, statsFor(car, { engine: 3, turbo: 3, tires: 3, magnet: 0 }, {}), { diff: "normal", weather });
@@ -143,6 +143,13 @@ for (const [name, want, paint] of [["coin", COIN_TOP, (c, t) => drawCoin(c, 0, 0
   check(onlySea(whirl, "#0a3a66") && onlySea(whirl, "#031a33"), "the whirlpools are not drawn on Whirlpool Way");
   check(onlySea(turtle, "#2f8a3a") && onlySea(turtle, "#58b84a"), "the sea turtles are not drawn on Turtle Cove");
   check(onlySea(deep, "#9ffcff") && !has(deep, "rgba(255,255,255,0.45)") && has(kelp, "rgba(255,255,255,0.45)"), "the Midnight Zone's glowing fish are not drawn, or the bright surface still shows");
+  // 🧊 v1.26: each new Glacier track's own thing is painted there, and not on Ice Cave
+  const onlyIce = (s, c) => has(s, c) && !has(ice, c);
+  const bridge = paints("icebridge"), ball = paints("snowball"), pens = paints("penguins"), storm = paints("snowstorm");
+  check(onlyIce(bridge, "#0f2f5c") && onlyIce(bridge, "#8fd0f5") && onlyIce(bridge, "#5fa8de"), "the ice bridges (the deep crack, the bridge's side, the ice rails) are not drawn on Ice Bridge");
+  check(onlyIce(ball, "#a9cbe6") && onlyIce(ball, "rgba(255,255,255,0.8)"), "the rolling snowballs and their snow puffs are not drawn on Snowball Roll");
+  check(onlyIce(pens, "rgba(240,248,255,0.85)"), "the penguins sliding on their bellies are not drawn on Penguin Slide");
+  check(onlyIce(storm, "stroke:rgba(255,255,255,0.75)") && !has(storm, "#e8fbff"), "the Snowstorm Run's blowing snow is not drawn, or its sun still shows");
 }
 
 console.log(fails ? `\n✖ ${fails} of ${checks} drawing checks failed` : `All ${checks} drawing checks passed`);

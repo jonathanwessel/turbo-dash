@@ -211,7 +211,10 @@ async function main() {
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
       // v1.25: the new Ocean tracks, each where its new thing is in view: a ship ahead, a whirlpool, a turtle over the road, the dark deep
       ["ocean-ship", "ocean", played, "sunken", near("s.tunnelStart", 24)], ["ocean-whirl", "ocean", played, "whirlpool", near("s.whirlTop", 16)],
-      ["ocean-turtle", "ocean", played, "turtles", near("s.turtle", 32)], ["ocean-dark", "ocean", played, "midnight"]];
+      ["ocean-turtle", "ocean", played, "turtles", near("s.turtle", 32)], ["ocean-dark", "ocean", played, "midnight"],
+      // v1.26: the new Glacier tracks, each where its new thing is in view: a bridge ahead, a snowball rolling in, penguins sliding, the storm
+      ["glacier-bridge", "glacier", played, "icebridge", near("s.bridgeStart", 20)], ["glacier-ball", "glacier", played, "snowball", near("s.ball", 70)],
+      ["glacier-penguin", "glacier", played, "penguins", near("s.penguin", 40)], ["glacier-storm", "glacier", played, "snowstorm"]];
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES) {
       await js("(localStorage.clear(), true)"); await load();
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }

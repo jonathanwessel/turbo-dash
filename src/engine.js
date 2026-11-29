@@ -50,6 +50,17 @@ const WHIRL_LEN = 12;   // segments of pull before and after the middle
    middle about 32 segments ahead, where it is big enough to see (it crossed 52 ahead at first, a speck in the sweep). */
 export const TURTLE_FROM = 55, TURTLE_TO = 10;
 export const turtleX = (side, ahead) => { const u = clamp((TURTLE_FROM - ahead) / (TURTLE_FROM - TURTLE_TO), 0, 1); return side * (2.4 - 4.8 * u); };
+/* ⛄ Snowball Roll (v1.26): each snowbank is a big snowball that rolls in from beside the road and slows to a stop in
+   its lane. ballX: where it is (road half-widths) when the car is `ahead` segments before it. BALL_FROM ahead it is
+   off the road. The roll slows down at the end, so the ball is nearly in its lane long before the car gets there, and
+   it is a snowbank to hit or to steer around. */
+export const BALL_FROM = 140;
+export const ballX = (lane, side, ahead) => { const u = clamp(ahead / BALL_FROM, 0, 1); return lane + side * 2.2 * u * u * u; };
+/* 🐧 Penguin Slide (v1.26): penguins slide on their bellies down the snow toward the road, then stand up beside it and
+   flap as the car goes by. Only to see. penguinX: how far out they are (road half-widths) when the car is `ahead`
+   segments before them. They stand up PENGUIN_UP segments ahead. */
+export const PENGUIN_STOP = 1.6, PENGUIN_UP = 30;
+export const penguinX = ahead => PENGUIN_STOP + Math.max(0, ahead - PENGUIN_UP) * 0.045;
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeIn = (a, b, p) => a + (b - a) * p * p;
 const easeInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
@@ -209,7 +220,14 @@ export function buildTrack(track) {
     while (k < segs.length - 60 && segs.slice(k - 4, k + 6).some(q => q.ramp || q.gap || q.boxes || q.boost !== null || q.coins.length || q.snow != null)) k++;
     if (k >= segs.length - 60) break;
     segs[k].snow = [-0.55, 0, 0.55][Math.floor(r() * 3)];
+    if (track.snowballs) segs[k].ball = r() < 0.5 ? -1 : 1;   // ⛄ v1.26: the side the snowball rolls in from
     i = k;
+  }
+  // 🐧 Penguin Slide (v1.26): rows of three penguins that slide down the snow toward the road. Only to see.
+  if (track.penguins) for (let i = START + 40; i < segs.length - 40; i += 60 + Math.floor(r() * 45)) {
+    const side = r() < 0.5 ? -1 : 1;
+    for (let j = -2; j <= 10; j++) segs[i + j].sprites = segs[i + j].sprites.filter(q => Math.sign(q.offset) !== side);
+    for (const j of [0, 4, 8]) segs[i + j].penguin = side;
   }
   // 🌀 Whirlpool Way (v1.25): whirlpools in one lane, each pulling over WHIRL_LEN segments before and after its middle
   if (track.whirls) for (let i = START + 70; i < segs.length - 60; i += 95 + Math.floor(r() * 55)) {
@@ -233,6 +251,18 @@ export function buildTrack(track) {
     if (k >= segs.length - 80) break;
     for (let j = 0; j < len; j++) { const q = segs[k + j]; q.tunnel = true; q.sprites = []; if (tun === "ship") q.ship = true; }
     segs[k].tunnelStart = true; segs[k + len - 1].tunnelEnd = true;
+    i = k + len;
+  }
+  // 🌉 Ice Bridge (v1.26): long bridges of ice over deep cracks in the glacier. Ice rails on both sides keep the car
+  // on (the rails of a sharp curve), and nothing stands beside a bridge.
+  if (track.bridges) for (let i = START + 60; i < segs.length - 80; i += 150 + Math.floor(r() * 80)) {
+    const len = 36 + Math.floor(r() * 20);
+    let k = i;
+    const ok = k => segs.slice(k - 4, k + len + 4).every(q => Math.abs(q.curve) < 1.2 && !q.ramp && !q.gap && !q.finish);
+    while (k < segs.length - 80 && !ok(k)) k++;
+    if (k >= segs.length - 80) break;
+    for (let j = 0; j < len; j++) { const q = segs[k + j]; q.bridge = true; q.rail = true; q.sprites = []; }
+    segs[k].bridgeStart = true; segs[k + len - 1].bridgeEnd = true;
     i = k + len;
   }
   const T = { segs, length: segs.length * SEG, theme: th, track };
@@ -826,7 +856,8 @@ export class Race {
       if (s.rail) this.drawRails(ctx, s, F);
       if (s.tunnel) { const a = ctx.globalAlpha; ctx.globalAlpha = Math.min(1, a * 2.5); this.drawTunnel(ctx, s, F, th); ctx.globalAlpha = a; }   // tunnels turn solid quickly (v1.11: no see-through rock in the distance)
       if (s.ventTop) this.drawVent(ctx, s, F);
-      if (s.snow != null) this.drawSnowbank(ctx, s, F);
+      if (s.snow != null) { if (s.ball) this.drawSnowball(ctx, s, F, n); else this.drawSnowbank(ctx, s, F); }
+      if (s.penguin) this.drawPenguin(ctx, s, F, n);
       if (s.star != null && s.starLap !== Math.floor(p.dist / L)) this.drawStar(ctx, s, F, n);
       if (s.rocket) this.drawRocket(ctx, s, F, n);
       if (s.whirlTop) this.drawWhirlpool(ctx, s, F);
@@ -931,7 +962,7 @@ export class Race {
     // full-screen tints (tunnel shade, rain gray, sea blue) are a see-through layer over the canvas, which the
     // browser blends for free, instead of one more canvas-full of pixels every frame (v1.10). main.js shows it.
     this.tint = (this.inTunnel ? "linear-gradient(rgba(10,8,20,0.28),rgba(10,8,20,0.28))," : "") + (this.weather === "rain" ? "linear-gradient(rgba(40,60,90,0.18),rgba(40,60,90,0.18))," : "")
-      + (th.water ? "linear-gradient(rgba(20,120,170,0.04),rgba(10,70,120,0.16))," : "");
+      + (th.water ? "linear-gradient(rgba(20,120,170,0.04),rgba(10,70,120,0.16))," : "") + (th.storm ? "linear-gradient(rgba(235,240,248,0.22),rgba(235,240,248,0.06))," : "");
     if (this.drafting) {
       ctx.strokeStyle = "rgba(220,245,255,0.5)"; ctx.lineWidth = Math.max(1, H * 0.003); ctx.beginPath();
       for (let k = 0; k < 8; k++) { const sx = W / 2 + (k % 2 ? 1 : -1) * pw * (0.45 + (k >> 1) * 0.1), sy = ((t * 2.5 + k * 0.23) % 1) * H * 0.45 + H * 0.45; ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + H * 0.06); }
@@ -957,6 +988,20 @@ export class Race {
         ctx.globalAlpha = near ? 0.9 : 0.55; ctx.beginPath(); ctx.arc(fx, fy, sz, 0, 7); ctx.fill();
       }
       ctx.globalAlpha = 1;
+      if (th.storm) {
+        // 🌨️ Snowstorm Run (v1.26): thick snow blowing sideways in streaks, on top of the falling flakes
+        ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineCap = "round";
+        for (const near of [false, true]) {
+          const len = H * (near ? 0.05 : 0.025); ctx.lineWidth = Math.max(1, H * (near ? 0.007 : 0.004)); ctx.beginPath();
+          for (let i = near ? 0 : 1; i < (this.lite ? 60 : 130); i += near ? 4 : 1) {
+            if (!near && i % 4 === 0) continue;
+            const fx = (((i * 0.7548777 + t * (near ? 1.3 : 0.8) + this.skyX * 2) % 1) + 1) % 1 * (W + len * 2) - len, fy = (((i * 0.5698403 + t * 0.12 * (1 + i % 3)) % 1) + 1) % 1 * H;
+            ctx.moveTo(fx, fy); ctx.lineTo(fx - len, fy - len * 0.25);
+          }
+          ctx.stroke();
+        }
+        ctx.lineCap = "butt";
+      }
     }
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const q of this.popups) {
@@ -1084,6 +1129,50 @@ export class Race {
         ctx.fillStyle = "#bfefff";
         for (let k = 0; k < 4; k++) if (Math.sin(t * 4 + k * 1.9 + s.index) > 0.3) { const sx = x + rw * (k * 0.45 - 0.7), sy = y - rw * (0.3 + (k % 2) * 0.15), g = rw * 0.06; ctx.beginPath(); ctx.moveTo(sx, sy - g * 2); ctx.lineTo(sx + g, sy); ctx.lineTo(sx, sy + g * 2); ctx.lineTo(sx - g, sy); ctx.fill(); }
       }
+    });
+  }
+
+  // ⛄ A big snowball (v1.26) rolling in from beside the road and coming to rest in its lane, with a trail of snow
+  // puffs while it still rolls. It is a snowbank to the race: the same POOF and the same slowdown.
+  drawSnowball(ctx, s, F, n) {
+    if (s.p1.camera.z <= this.camDepth) return;
+    const w = s.p1.screen.w, r0 = w * 0.3, x = s.p1.screen.x + w * ballX(s.snow, s.ball, n), y = s.p1.screen.y;
+    if (r0 < 1.2 || x + r0 * 2 < 0 || x - r0 * 2 > this.canvas.width) return;
+    const moving = ballX(s.snow, s.ball, n + 6) - ballX(s.snow, s.ball, n), spin = -s.ball * (ballX(s.snow, s.ball, n) - s.snow) / 0.3;
+    this.clipped(ctx, s, y, () => {
+      ctx.fillStyle = "rgba(40,90,150,0.25)"; ctx.beginPath(); ctx.ellipse(x, y, r0 * 1.1, r0 * 0.18, 0, 0, 7); ctx.fill();
+      if (Math.abs(moving) > 0.01) {
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        for (let k = 1; k <= 3; k++) { const px = x + s.ball * r0 * (0.9 + k * 0.55), pr = r0 * (0.32 - k * 0.07); ctx.beginPath(); ctx.arc(px, y - pr, pr, 0, 7); ctx.fill(); }
+      }
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y - r0, r0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#cfe6f7"; ctx.beginPath(); ctx.arc(x + r0 * 0.25, y - r0 * 0.85, r0 * 0.8, 0, 7); ctx.arc(x, y - r0, r0, 0, 7, true); ctx.fill("evenodd");
+      if (r0 > 5) {
+        // two lumps of packed snow that turn as it rolls
+        ctx.fillStyle = "#a9cbe6";
+        for (const a of [spin, spin + Math.PI * 0.9]) { ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r0 * 0.55, y - r0 + Math.sin(a) * r0 * 0.55, r0 * 0.16, r0 * 0.1, a, 0, 7); ctx.fill(); }
+      }
+    });
+  }
+
+  // 🐧 A penguin (v1.26) sliding on its belly down the snow toward the road, then standing beside it and flapping.
+  drawPenguin(ctx, s, F, n) {
+    if (s.p1.camera.z <= this.camDepth) return;
+    const sc = s.p1.screen.scale, w = sc * 600 * F, x = s.p1.screen.x + s.p1.screen.w * s.penguin * penguinX(n), y = s.p1.screen.y, t = this.t;
+    if (w < 2 || x + w < 0 || x - w > this.canvas.width) return;
+    this.clipped(ctx, s, y, () => {
+      if (n <= PENGUIN_UP) { drawSprite(ctx, "penguin", x, y, w * (1 + 0.08 * Math.sin(t * 9 + s.index)), t * 2, s.index); return; }
+      // on its belly: head first toward the road, flippers out, a spray of snow behind
+      const d = -s.penguin;
+      ctx.fillStyle = "rgba(240,248,255,0.85)";
+      for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(x - d * w * (0.45 + k * 0.22), y - w * 0.08, w * (0.12 - k * 0.025), 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#1c2233"; ctx.beginPath(); ctx.ellipse(x, y - w * 0.16, w * 0.46, w * 0.16, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - d * w * 0.05, y - w * 0.3, w * 0.09, w * 0.06, d * -0.5, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(x, y - w * 0.09, w * 0.36, w * 0.08, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1c2233"; ctx.beginPath(); ctx.arc(x + d * w * 0.46, y - w * 0.22, w * 0.15, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x + d * w * 0.5, y - w * 0.26, w * 0.05, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ff9d00"; ctx.beginPath(); ctx.moveTo(x + d * w * 0.58, y - w * 0.25); ctx.lineTo(x + d * w * 0.74, y - w * 0.2); ctx.lineTo(x + d * w * 0.58, y - w * 0.16); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - d * w * 0.5, y - w * 0.12, w * 0.07, w * 0.04, 0, 0, 7); ctx.fill();
     });
   }
 
@@ -1240,8 +1329,9 @@ export class Race {
     this.clipped(ctx, s, a.y, () => {
       for (const side of [-1, 1]) {
         const xa = a.x + side * a.w * 1.22, xb = b.x + side * b.w * 1.22;
-        if (s.index % 2 === 0) { ctx.fillStyle = "#6d7480"; ctx.fillRect(xa - ha * 0.12, a.y - ha, ha * 0.24, ha); }
-        ctx.fillStyle = s.alt ? "#e6ebf1" : "#c9d1db";
+        // 🌉 a bridge's rails are clear blue ice (v1.26)
+        if (s.index % 2 === 0) { ctx.fillStyle = s.bridge ? "#5fa8de" : "#6d7480"; ctx.fillRect(xa - ha * 0.12, a.y - ha, ha * 0.24, ha); }
+        ctx.fillStyle = s.bridge ? (s.alt ? "#e8f8ff" : "#bfe6fb") : s.alt ? "#e6ebf1" : "#c9d1db";
         quad(ctx, xa, a.y - ha, xb, b.y - hb, xb, b.y - hb * 0.55, xa, a.y - ha * 0.55);
       }
     });
@@ -1289,9 +1379,23 @@ export class Race {
      last, one rectangle per band of equal strength. */
   drawRoad(ctx, shown, segs, b0, th, W, DRAW_DIST, FAR) {
     const N = segs.length, list = shown.map(n => segs[(b0 + n) % N]);
-    const layer = (style, fn) => { ctx.fillStyle = style; ctx.beginPath(); let any = false; for (let k = 0; k < list.length; k++) if (fn(list[k], shown[k] > FAR)) any = true; if (any) ctx.fill(); };
+    const layer = (style, fn) => { ctx.beginPath(); let any = false; for (let k = 0; k < list.length; k++) if (fn(list[k], shown[k] > FAR)) any = true; if (any) { ctx.fillStyle = style; ctx.fill(); } };   // the color is set only when the layer fills, so the drawing test sees what was drawn (v1.26)
     const q = (x1, y1, x2, y2, x3, y3, x4, y4) => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4); ctx.closePath(); };
     layer(th.grass[0], s => { const a = s.p1.screen, b = s.p2.screen; ctx.rect(0, b.y, W, a.y + 1 - b.y); return true; });
+    // 🌉 Ice Bridge (v1.26): under a bridge there is no snow, only a deep blue crack in the ice with light ice walls,
+    // and the bridge's own side under the road
+    layer("#0f2f5c", s => { if (!s.bridge) return false; const a = s.p1.screen, b = s.p2.screen; ctx.rect(0, b.y, W, a.y + 1 - b.y); return true; });
+    layer("#3f86c8", s => {
+      if (!s.bridge || s.index % 6 > 2) return false;
+      const { x: x1, y: y1, w: w1 } = s.p1.screen, { x: x2, y: y2, w: w2 } = s.p2.screen;
+      for (const side of [-1, 1]) for (const u of [2.2, 3.6]) q(x1 + side * w1 * u, y1 + 1, x1 + side * w1 * (u + 0.5), y1 + 1, x2 + side * w2 * (u + 0.5), y2, x2 + side * w2 * u, y2);
+      return true;
+    });
+    layer("#8fd0f5", s => {
+      if (!s.bridge) return false;
+      const { x: x1, y: y1, w: w1 } = s.p1.screen, { x: x2, y: y2, w: w2 } = s.p2.screen, d1 = w1 * 0.14, d2 = w2 * 0.14;
+      q(x1 - w1 * 1.18 - d1, y1 + 1, x1 + w1 * 1.18 + d1, y1 + 1, x2 + w2 * 1.18 + d2, y2, x2 - w2 * 1.18 - d2, y2); return true;
+    });
     for (const alt of [0, 1]) layer(th.rumble[alt], (s, far) => {
       if (s.alt !== alt || (far && !s.gap)) return false;
       const { x: x1, y: y1, w: w1 } = s.p1.screen, { x: x2, y: y2, w: w2 } = s.p2.screen, yb = y1 + 1, r1 = w1 / 6, r2 = w2 / 6;

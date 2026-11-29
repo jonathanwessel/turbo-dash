@@ -653,5 +653,61 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
   }
 }
 
+/* ---------- 🧊 four more Glacier tracks, one new thing each (v1.26) ---------- */
+{
+  const { ballX, BALL_FROM, penguinX, PENGUIN_STOP, PENGUIN_UP } = await import("../src/engine.js");
+  const { THEMES, GOALS, trackOpen } = await import("../src/data.js");
+  const at = i => i * SEG - (15 * SEG + SEG * 0.5) + 1;   // a segment index as a race distance (START = 15)
+  const ice = TRACKS.filter(t => t.world === "glacier").sort((a, b) => a.diff - b.diff), NEW = ["icebridge", "snowball", "penguins", "snowstorm"];
+  check("the Glacier has eight tracks, each a small step harder than the one before", ice.length === 8 && ice.every((t, i) => !i || (t.diff > ice[i - 1].diff && t.diff - ice[i - 1].diff <= 0.16)),
+    ice.map(t => t.id + " " + t.diff).join(", "));
+  check("each new Glacier track opens with a win on a Glacier track", NEW.every(id => track(track(id).after)?.world === "glacier"), "");
+  {
+    const S = { rank: 35, research: { moonTires: 1, snorkel: 1, iceStuds: 1 }, best: {}, bestD: { "icecave:normal": 1 }, opened: {}, parent: {} };
+    check("a win on Ice Cave opens Ice Bridge", trackOpen(S, track("icebridge")) && !trackOpen(S, track("snowball")), "");
+    S.best.snowstorm = 1;
+    check("the Glacier goal counts a win on a new Glacier track", GOALS.find(g => g.id === "glacier1").have(S) === 1, "");
+  }
+  const others = id => TRACKS.filter(t => t.id !== id && t.world !== "toy");
+  // 🌉 Ice Bridge: long bridges with ice rails on both sides, nothing beside them
+  {
+    const T = buildTrack(track("icebridge")), bridge = T.segs.filter(q => q.bridge), starts = T.segs.filter(q => q.bridgeStart).length;
+    check("Ice Bridge has long bridges with rails and nothing beside them", starts >= 3 && bridge.every(q => q.rail && !q.sprites.length && !q.ramp && !q.gap && !q.finish), `${starts} bridges, ${bridge.length} pieces`);
+    check("no other track has a bridge", others("icebridge").every(t => !buildTrack(t).segs.some(q => q.bridge)), "");
+    // steering hard into the edge on a bridge: the rail keeps the car on the road
+    const k = T.segs.findIndex(q => q.bridgeStart), r = scene("icebridge", { from: at(k + 2) }), p = r.player; p.speed = r.stats.maxSpeed * 0.7;
+    let widest = 0; run(r, 1.2, q => { q.input.right = true; if (q.segAt(p.dist).bridge) widest = Math.max(widest, Math.abs(p.offset)); });
+    check("the ice rails keep a car on a bridge", widest > 0.8 && widest <= RAIL_IN + 0.02, `widest ${widest.toFixed(2)}`);
+  }
+  // ⛄ Snowball Roll: every snowbank is a snowball that rolls in from the side and stops in its lane
+  {
+    const T = buildTrack(track("snowball")), banks = T.segs.filter(q => q.snow != null);
+    check("Snowball Roll's snowbanks are snowballs", banks.length >= 6 && banks.every(q => q.ball === 1 || q.ball === -1), `${banks.length} snowbanks`);
+    check("no other track has snowballs", others("snowball").every(t => !buildTrack(t).segs.some(q => q.ball)), "");
+    check("a snowball rolls in from beside the road and stops in its lane", Math.abs(ballX(0.55, 1, BALL_FROM)) > 2 && Math.abs(ballX(-0.55, -1, BALL_FROM)) > 2 && ballX(0.55, -1, 0) === 0.55 &&
+      Math.abs(ballX(0, 1, 40) - 0) < 0.1 && ballX(0, 1, 100) > ballX(0, 1, 60), "");
+    // a snowball slows a car the same as a snowbank does
+    const keep = id => {
+      const s = buildTrack(track(id)).segs.find((q, i) => i > 30 && q.snow != null), r = scene(id), p = r.player; p.offset = s.snow; const v = p.speed;
+      r.touch(r.T.segs[s.index]); return p.speed / v;
+    };
+    const ball = keep("snowball"), bank = keep("icecave");
+    check("a snowball slows the car like a snowbank", ball < 0.95 && Math.abs(ball - bank) < 1e-9, `keeps ${ball.toFixed(3)} vs ${bank.toFixed(3)}`);
+  }
+  // 🐧 Penguin Slide: rows of penguins slide toward the road and stand beside it. Only to see.
+  {
+    const T = buildTrack(track("penguins")), pens = T.segs.filter(q => q.penguin);
+    check("Penguin Slide has rows of penguins", pens.length >= 12 && pens.every(q => q.penguin === 1 || q.penguin === -1), `${pens.length} penguins`);
+    check("no other track has sliding penguins", others("penguins").every(t => !buildTrack(t).segs.some(q => q.penguin)), "");
+    check("a penguin slides in from far out and stops beside the road, off it", penguinX(120) > 4 && penguinX(PENGUIN_UP) === PENGUIN_STOP && penguinX(0) === PENGUIN_STOP && PENGUIN_STOP > RAIL_IN + 0.3, "");
+    check("nothing else stands where the penguins slide", pens.every(q => !q.sprites.some(u => Math.sign(u.offset) === q.penguin)), "");
+  }
+  // 🌨️ Snowstorm Run: a gray storm, no sun or northern lights, headlights on, still on the ice
+  {
+    const th = THEMES[track("snowstorm").theme];
+    check("Snowstorm Run is a snowstorm with headlights", th.storm === true && th.lights === true && th.noSun === true && !th.aurora && th.ice === true && th.snow === true && track("snowstorm").world === "glacier" && th !== THEMES.glacier, "");
+  }
+}
+
 console.log(failed ? `\n${failed} physics check(s) FAILED (${passed} passed)` : `\nAll ${passed} physics checks passed`);
 process.exit(failed ? 1 : 0);
