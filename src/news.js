@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.26.0",
+    pics: [["🧊", "Four new tracks on the ice"], ["⛄", "Steer around the snowballs"]],
+    notes: [
+      "The Glacier has four new tracks, each with something new to see, such as penguins sliding toward the road.",
+      "On Snowball Roll big snowballs roll onto the road and stop, so steer around them.",
+      "Ice Bridge crosses deep cracks in the ice. Snowstorm Run is raced in a storm with the headlights on.",
+      "The headlights now light up the road ahead. The Snow Cat comes after 100 drift boosts instead of 120.",
+      "Not checked on a real tablet yet, so please try Snowball Roll and Snowstorm Run.",
+    ],
+  },
+  {
     v: "1.25.0",
     pics: [["🌊", "Four new tracks under the sea"], ["🌀", "Steer away from whirlpools"]],
     notes: [

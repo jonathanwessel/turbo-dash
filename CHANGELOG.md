@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.26.0 — Glacier tracks ⛄🐧
+
+- **🧊 Four new Glacier tracks,** each with one new thing. Each sits between two of the old Glacier tracks, so there
+  is always one a little harder than the last, and each opens with a win on the Glacier track just below it:
+  - 🌉 **Ice Bridge:** long bridges of ice over deep blue cracks in the glacier, with ice rails on both sides.
+  - ⛄ **Snowball Roll:** big snowballs roll in from beside the road and stop in a lane. Hit one and it slows the car
+    like a snowbank, so steer around it. The first race there says "⛄ Steer around the snowballs!" at GO.
+  - 🐧 **Penguin Slide:** rows of penguins slide on their bellies toward the road, then stand up beside it.
+  - 🌨️ **Snowstorm Run:** a gray sky, thick snow blowing sideways and a white haze, headlights on.
+  The Cup, Fang and the Glacier goal stay as they were, and the goal counts a win on any Glacier track.
+- Polish: the headlights throw two bright beams and a pool of light on the road ahead (one faint beam before), on
+  Dark Side Dash, Midnight Zone, Snowstorm Run, the night tracks and in tunnels. The snowballs and penguins are the
+  new things to see, and steering round a snowball is the new thing to use.
+- Changed in the open: the 🧊 Snow Cat is earned with 100 drift boosts (was 120). The speed and coins strategy bots
+  never reached 120 once their Glacier races spread over eight tracks, and without the Snow Cat one car was the best
+  pick on more than a third of the tracks at the end.
+- Numbers: `npm run career` reaches Rank 40 on day 527 (Moon 107, Ocean 184, Glacier 273, Toy 397; 530 before). Track
+  kinds from `scripts/probes/kinds.mjs`: Ice Bridge Grippy, Snowball Roll Tough, Penguin Slide Fast, Snowstorm Run
+  Grippy. The Snow Cat's power measured on each new track (2.1% to 4.8%), and a Tough car's snowbank numbers (0.6%
+  to 1.7%). `npm run bots`: every way of playing is within 13%, 5%, 1% and 1% at Rank 10, 20, 30 and 40, and all 29
+  cars are the best pick somewhere on every kid seed.
+- **For the grown-ups:** the road's layers now set their color only when they draw, so the drawing test sees only
+  what was painted (the bridge colors counted as drawn on Ice Cave before). The first sweep frame of Penguin Slide
+  showed the sliding penguins as specks, so they slide in closer now. Not checked on a real tablet: how the
+  snowballs and the storm look on the tablet needs the owner's eyes.
+
 ## v1.25.0 — Ocean tracks 🌀🐢
 
 - **🌊 Four new Ocean tracks,** each with one new thing. Each sits between two of the old Ocean tracks, so there is

@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.26.0 ⛄ Glacier tracks (shipped)
+Four new Glacier tracks between the old four: Ice Bridge (ice bridges over deep cracks), Snowball Roll (snowballs roll
+in and stop in a lane, steer around), Penguin Slide (penguins slide toward the road) and Snowstorm Run (a storm with
+the headlights on). The headlights light up the road ahead. The Snow Cat comes after 100 drift boosts.
+- Lesson: at the end of the game the top car of each kind takes every track of its kind, so adding a track of one
+  kind moves the "no car on more than a third" line. The strategy bots caught it, the default career did not.
+
 ### v1.25.0 🌀 Ocean tracks (shipped)
 Four new Ocean tracks between the old four: Sunken Ship (tunnels through sunken ships), Whirlpool Way (whirlpools pull
 a car in and spin it), Turtle Cove (sea turtles swim over the road) and Midnight Zone (deep and dark, headlights on).

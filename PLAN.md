@@ -48,6 +48,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   run twice, and is taken on an early garage (low upgrades, no Lab) as well as a full one, because the Best gate races
   random early garages (v1.23.0, seen twice: v1.21.0's unseeded career moved by days, and v1.23.0's probe was 1% off
   for the same car and missed that the first Snow Cat power was worth 5.6% with no Lab).
+- **A new thing that moves does its moving near the car** (v1.26.0, seen three times: the Moon rockets, the Ocean
+  turtles and the Glacier penguins each moved only while far ahead, and the first sweep frame showed a speck). Its
+  motion happens within about 30 road pieces of the car, a physics check pins where it is at a near distance (seen red
+  on the far version), and its sweep frame is placed where it moves.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -796,8 +800,8 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Ocean lasts 88 days. The release check's own career run on the same commit: day 534 (107, 184, 275, 402, so 91 days). 29 of 29 cars ever the best (kid careers), at the end Loop
   Legend 13, Boost Buggy 12, Wind-Up Rocket 11 of 40. Bots 13%, 5%, 1%, 1% apart. Sweep clean at 8 sizes after the fix.
   Not checked on a real tablet: how the whirlpool's pull and spin feel needs the owner's eyes.
-- [ ] **Glacier, 4 more tracks.** For example an ice bridge and a snowball roll.
-  Notes: decision, the Moon and Ocean boxes' pattern: one new thing per track, each 0.15 above an old Glacier track
+- [x] **Glacier, 4 more tracks.** For example an ice bridge and a snowball roll.
+  Notes: v1.26.0. Decision, the Moon and Ocean boxes' pattern: one new thing per track, each 0.15 above an old Glacier track
   and opened by a win on it (the last one after Glacier Summit), so the Glacier Cup, Fang and the old chain are
   unchanged. 🌉 Ice Bridge (11.05, after Ice Cave): long bridges of ice over deep blue cracks, ice rails on both sides
   keep the car on, nothing stands beside a bridge. ⛄ Snowball Roll (11.35, after Frozen Lake): every snowbank is a big
@@ -837,8 +841,14 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   are narrower and shorter. Drawing checks for the ice wall and the rim (the rim seen red). Decided to leave: the
   headlights barely show on Snowstorm Run's white snow (the streaks carry the storm), and a car at the left edge under
   the steer buttons (an older leftover). The reviewer saw a boost pad at the start of a bridge, but no pad lies within
-  50 road pieces of one (measured), so nothing to change. Not swept yet.
-- [ ] **Toy World, 4 more tracks,** with a double loop.
+  50 road pieces of one (measured), so nothing to change (the pad in that frame lies before the bridge, on the snow).
+  Swept clean at 8 sizes after the fixes (the first try hung when another game's screenshot tool cleared this sweep's
+  headless browser, and ran clean on a quiet machine). Released as v1.26.0. Not checked on a real tablet: how the
+  snowballs, the storm and the brighter headlights look need the owner's eyes.
+- [ ] **Toy World, 4 more tracks,** with a double loop. Before the release, count the track kinds (Fast, Grippy,
+  Tough): at the end of the game the top car of each kind takes every track of its kind that a world's special car
+  does not, so a kind with more than a third of all tracks fails the strategy bots (v1.26.0 had 15 Tough of 44). Run
+  `npm run bots` early, not only in the release check.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
@@ -1206,3 +1216,13 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   `Stopped at:` line says "not swept". Also seen: two career runs of the same commit gave Rank 40 on day 530 and 534
   (the default career is unseeded), so a note quotes the release check's run. Next is **Glacier, 4 more tracks**.
   The v1.25.0 review's Midnight Zone headlight point is in the picture leftovers.
+- 2026-11-29: Glacier released as v1.26.0 (the run before built the tracks' data and drawing and stopped before any
+  check, with nothing in the box; this run continued from it). What came back: (1) a thing that moves far ahead is a
+  speck in the picture, now the third time (rockets, turtles, penguins), so it is a rule under "Rules from the owner".
+  (2) The strategy bots, not the default career, caught one car on more than a third of the tracks at the end: the
+  top car of each kind takes its kind's tracks, and the bots had not earned the Snow Cat (its drift goal sat right at
+  what a bot drifts). The Snow Cat goal moved from 120 to 100 in the open, and the Toy box now says to count kinds and
+  run the bots early. (3) A drawing check could not tell a color set from a color drawn (the road's layers set every
+  color every frame), so the layers set a color only when they fill. Also seen: another game's screenshot tool cleared
+  this sweep's headless browser mid-run, so the sweep hung; stopping it and sweeping again on a quiet machine worked.
+  Next is **Toy World, 4 more tracks**, then the Stunt Show. Two releases in a row moved the game forward.
