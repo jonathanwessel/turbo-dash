@@ -828,6 +828,16 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   speed bot had 125 at the end of v1.25.0, just over the 120 goal, and 105 now with its Glacier races spread over eight
   tracks). Changed in the open: the Snow Cat's goal is 100 drift boosts (was 120), nearer the "about 10 bot days into
   the world" the goals were set for in v1.19.0. Bots pass: 13%, 5%, 1%, 1% apart, 29 of 29 cars ever the best.
+  Step 4 (2026-11-29): `npm run check` green on step 3 (career Rank 40 on day 527: Moon 107, Ocean 184, Glacier 273,
+  Toy 397; at the end Loop Legend 13, Boost Buggy 12, Wind-Up Rocket 11, Snow Cat 5 of 44), sweep clean at 8 sizes.
+  Picture review (a helper that saw only the race frames): the crack under a bridge filled the whole width with
+  striped blue and read as flat tiles, so it now ends in snow with a light ice wall and a dark shadow under the bridge;
+  the snowball was small and pale on pale ice, so it is bigger (0.38 of the road, a snowbank is 0.3) with a blue rim;
+  the sliding penguins are a little bigger; the headlight beams reached the horizon and read as searchlights, so they
+  are narrower and shorter. Drawing checks for the ice wall and the rim (the rim seen red). Decided to leave: the
+  headlights barely show on Snowstorm Run's white snow (the streaks carry the storm), and a car at the left edge under
+  the steer buttons (an older leftover). The reviewer saw a boost pad at the start of a bridge, but no pad lies within
+  50 road pieces of one (measured), so nothing to change. Not swept yet.
 - [ ] **Toy World, 4 more tracks,** with a double loop.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.

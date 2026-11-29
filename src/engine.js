@@ -1064,12 +1064,12 @@ export class Race {
   // the headlights are on (one faint beam before, a picture review leftover from v1.25.0)
   drawHeadlights(ctx, x, y, pw, H) {
     ctx.save(); ctx.globalCompositeOperation = "lighter";
-    const top = H * 0.5, g = ctx.createLinearGradient(0, y, 0, top);
+    const top = y - (y - H * 0.5) * 0.72, g = ctx.createLinearGradient(0, y, 0, top);   // they ended at the horizon and read as searchlights
     g.addColorStop(0, "rgba(255,244,200,0.42)"); g.addColorStop(0.55, "rgba(255,244,200,0.16)"); g.addColorStop(1, "rgba(255,244,200,0)");
     ctx.fillStyle = g;
-    for (const side of [-1, 1]) quad(ctx, x + side * pw * 0.3 - pw * 0.1, y, x + side * pw * 0.3 + pw * 0.1, y, x + side * pw * 0.5 + pw * 0.95, top, x + side * pw * 0.5 - pw * 0.95, top);
-    const py = y - (y - top) * 0.42;
-    ctx.fillStyle = HEADLIGHT_POOL; ctx.beginPath(); ctx.ellipse(x, py, pw * 1.05, (y - top) * 0.16, 0, 0, 7); ctx.fill();
+    for (const side of [-1, 1]) quad(ctx, x + side * pw * 0.3 - pw * 0.1, y, x + side * pw * 0.3 + pw * 0.1, y, x + side * pw * 0.4 + pw * 0.6, top, x + side * pw * 0.4 - pw * 0.6, top);
+    const py = y - (y - top) * 0.55;
+    ctx.fillStyle = HEADLIGHT_POOL; ctx.beginPath(); ctx.ellipse(x, py, pw * 0.85, (y - top) * 0.2, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(255,250,220,0.8)"; ctx.beginPath(); ctx.ellipse(x - pw * 0.3, y, pw * 0.14, pw * 0.07, 0, 0, 7); ctx.ellipse(x + pw * 0.3, y, pw * 0.14, pw * 0.07, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
@@ -1141,7 +1141,7 @@ export class Race {
   // puffs while it still rolls. It is a snowbank to the race: the same POOF and the same slowdown.
   drawSnowball(ctx, s, F, n) {
     if (s.p1.camera.z <= this.camDepth) return;
-    const w = s.p1.screen.w, r0 = w * 0.3, x = s.p1.screen.x + w * ballX(s.snow, s.ball, n), y = s.p1.screen.y;
+    const w = s.p1.screen.w, r0 = w * 0.38, x = s.p1.screen.x + w * ballX(s.snow, s.ball, n), y = s.p1.screen.y;   // bigger than a snowbank (0.3) after the picture review
     if (r0 < 1.2 || x + r0 * 2 < 0 || x - r0 * 2 > this.canvas.width) return;
     const moving = ballX(s.snow, s.ball, n + 6) - ballX(s.snow, s.ball, n), spin = -s.ball * (ballX(s.snow, s.ball, n) - s.snow) / 0.3;
     this.clipped(ctx, s, y, () => {
@@ -1150,6 +1150,7 @@ export class Race {
         ctx.fillStyle = "rgba(255,255,255,0.8)";
         for (let k = 1; k <= 3; k++) { const px = x + s.ball * r0 * (0.9 + k * 0.55), pr = r0 * (0.32 - k * 0.07); ctx.beginPath(); ctx.arc(px, y - pr, pr, 0, 7); ctx.fill(); }
       }
+      ctx.fillStyle = "#6f9cc4"; ctx.beginPath(); ctx.arc(x, y - r0, r0 * 1.07, 0, 7); ctx.fill();   // a blue rim, so it stands out on the pale ice
       ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y - r0, r0, 0, 7); ctx.fill();
       ctx.fillStyle = "#cfe6f7"; ctx.beginPath(); ctx.arc(x + r0 * 0.25, y - r0 * 0.85, r0 * 0.8, 0, 7); ctx.arc(x, y - r0, r0, 0, 7, true); ctx.fill("evenodd");
       if (r0 > 5) {
@@ -1163,7 +1164,7 @@ export class Race {
   // 🐧 A penguin (v1.26) sliding on its belly down the snow toward the road, then standing beside it and flapping.
   drawPenguin(ctx, s, F, n) {
     if (s.p1.camera.z <= this.camDepth) return;
-    const sc = s.p1.screen.scale, w = sc * 600 * F, x = s.p1.screen.x + s.p1.screen.w * s.penguin * penguinX(n), y = s.p1.screen.y, t = this.t;
+    const sc = s.p1.screen.scale, w = sc * 760 * F, x = s.p1.screen.x + s.p1.screen.w * s.penguin * penguinX(n), y = s.p1.screen.y, t = this.t;
     if (w < 2 || x + w < 0 || x - w > this.canvas.width) return;
     this.clipped(ctx, s, y, () => {
       if (n <= PENGUIN_UP) { drawSprite(ctx, "penguin", x, y, w * (1 + 0.08 * Math.sin(t * 9 + s.index)), t * 2, s.index); return; }
@@ -1389,13 +1390,18 @@ export class Race {
     layer(th.grass[0], s => { const a = s.p1.screen, b = s.p2.screen; ctx.rect(0, b.y, W, a.y + 1 - b.y); return true; });
     // 🌉 Ice Bridge (v1.26): under a bridge there is no snow, only a deep blue crack in the ice with light ice walls,
     // and the bridge's own side under the road
-    layer("#0f2f5c", s => { if (!s.bridge) return false; const a = s.p1.screen, b = s.p2.screen; ctx.rect(0, b.y, W, a.y + 1 - b.y); return true; });
-    layer("#3f86c8", s => {
-      if (!s.bridge || s.index % 6 > 2) return false;
+    // The crack ends in snow on both sides (it filled the whole width at first, and the picture review read it as flat
+    // blue tiles): its far wall is a strip of light ice, and the deepest dark sits under the bridge.
+    const crack = (u0, u1) => s => {
+      if (!s.bridge) return false;
       const { x: x1, y: y1, w: w1 } = s.p1.screen, { x: x2, y: y2, w: w2 } = s.p2.screen;
-      for (const side of [-1, 1]) for (const u of [2.2, 3.6]) q(x1 + side * w1 * u, y1 + 1, x1 + side * w1 * (u + 0.5), y1 + 1, x2 + side * w2 * (u + 0.5), y2, x2 + side * w2 * u, y2);
+      for (const side of [-1, 1]) q(x1 + side * w1 * u0, y1 + 1, x1 + side * w1 * u1, y1 + 1, x2 + side * w2 * u1, y2, x2 + side * w2 * u0, y2);
       return true;
-    });
+    };
+    layer("#0f2f5c", crack(0, 4.6));
+    layer("#5fa0d8", crack(3.9, 4.6));
+    layer("#b9e2fa", crack(4.45, 4.6));
+    layer("#06162e", crack(1.2, 2.1));
     layer("#8fd0f5", s => {
       if (!s.bridge) return false;
       const { x: x1, y: y1, w: w1 } = s.p1.screen, { x: x2, y: y2, w: w2 } = s.p2.screen, d1 = w1 * 0.14, d2 = w2 * 0.14;
