@@ -821,6 +821,13 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   headlights throw two bright beams and a pool of light on the road ahead (Dark Side Dash, Midnight Zone, Snowstorm
   Run, tunnels and night tracks), with a drawing check (seen red with the pool removed). `npm run career` on step 1:
   Rank 40 on day 531 (Moon 109, Ocean 187, Glacier 278, Toy 399), no stuck gate.
+  Step 3 (2026-11-29): the release check failed at the strategy bots: the speed bot (all 3 seeds) and the coins bot
+  (2 seeds) ended with Boost Buggy the best pick on 15 of 44 tracks (a third is 14.7). At the end the top car of each
+  kind takes every track of its kind that a Glacier car does not, and these bots never earned the Snow Cat, which
+  took three Tough Glacier tracks on v1.25.0. The Snow Cat is earned with drift boosts, which the bots rarely do (the
+  speed bot had 125 at the end of v1.25.0, just over the 120 goal, and 105 now with its Glacier races spread over eight
+  tracks). Changed in the open: the Snow Cat's goal is 100 drift boosts (was 120), nearer the "about 10 bot days into
+  the world" the goals were set for in v1.19.0. Bots pass: 13%, 5%, 1%, 1% apart, 29 of 29 cars ever the best.
 - [ ] **Toy World, 4 more tracks,** with a double loop.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.

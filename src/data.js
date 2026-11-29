@@ -38,7 +38,7 @@ export const CARS = [
   // tier: upgrade prices like the world's shop car (at the end of the list so older cars keep their prices)
   { id: "hopper", name: "Moon Hopper", price: null, world: "moon", perk: "hop", earn: { stat: "rings", goal: 500 }, tier: 9, body: "#7dff6a", accent: "#ffffff", type: "rover", speed: 0.44, accel: 0.4, grip: 0.38 },
   { id: "diver", name: "Deep Diver", price: null, world: "ocean", perk: "steady", earn: { stat: "pearls", goal: 900 }, tier: 15, body: "#ff8a00", accent: "#ffffff", type: "sub", speed: 0.62, accel: 0.52, grip: 0.52 },
-  { id: "snowcat", name: "Snow Cat", price: null, world: "glacier", ice: true, perk: "studs", earn: { stat: "drifts", goal: 120 }, tier: 18, body: "#ff3d3d", accent: "#ffffff", type: "monster", speed: 0.8, accel: 0.68, grip: 0.66 },
+  { id: "snowcat", name: "Snow Cat", price: null, world: "glacier", ice: true, perk: "studs", earn: { stat: "drifts", goal: 100 }, tier: 18, body: "#ff3d3d", accent: "#ffffff", type: "monster", speed: 0.8, accel: 0.68, grip: 0.66 },
   { id: "buggy", name: "Boost Buggy", price: null, world: "toy", toy: true, perk: "boost", earn: { stat: "loops", goal: 80 }, tier: 20, body: "#2fbf3a", accent: "#ff2bd6", type: "sport", speed: 0.98, accel: 0.84, grip: 0.7 },
 ];
 
