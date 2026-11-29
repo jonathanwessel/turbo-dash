@@ -59,8 +59,9 @@ export const ballX = (lane, side, ahead) => { const u = clamp(ahead / BALL_FROM,
 /* 🐧 Penguin Slide (v1.26): penguins slide on their bellies down the snow toward the road, then stand up beside it and
    flap as the car goes by. Only to see. penguinX: how far out they are (road half-widths) when the car is `ahead`
    segments before them. They stand up PENGUIN_UP segments ahead. */
-export const PENGUIN_STOP = 1.6, PENGUIN_UP = 30;
+export const PENGUIN_STOP = 1.6, PENGUIN_UP = 14;   // they slid only while far away at first (30), specks in the sweep
 export const penguinX = ahead => PENGUIN_STOP + Math.max(0, ahead - PENGUIN_UP) * 0.045;
+export const HEADLIGHT_POOL = "rgba(255,240,190,0.3)";   // the pool of light the headlights throw on the road (v1.26)
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeIn = (a, b, p) => a + (b - a) * p * p;
 const easeInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
@@ -1059,13 +1060,17 @@ export class Race {
   }
 
   /* headlights: a soft cone of light on the road ahead of the car (night and tunnels) */
+  // v1.26: two bright beams that cross in front of the car and a pool of light on the road ahead, so a child sees
+  // the headlights are on (one faint beam before, a picture review leftover from v1.25.0)
   drawHeadlights(ctx, x, y, pw, H) {
     ctx.save(); ctx.globalCompositeOperation = "lighter";
-    const g = ctx.createLinearGradient(0, y, 0, H * 0.5);
-    g.addColorStop(0, "rgba(255,244,200,0.35)"); g.addColorStop(1, "rgba(255,244,200,0)");
+    const top = H * 0.5, g = ctx.createLinearGradient(0, y, 0, top);
+    g.addColorStop(0, "rgba(255,244,200,0.42)"); g.addColorStop(0.55, "rgba(255,244,200,0.16)"); g.addColorStop(1, "rgba(255,244,200,0)");
     ctx.fillStyle = g;
-    quad(ctx, x - pw * 0.45, y, x + pw * 0.45, y, x + pw * 1.6, H * 0.5, x - pw * 1.6, H * 0.5);
-    ctx.fillStyle = "rgba(255,250,220,0.5)"; ctx.beginPath(); ctx.ellipse(x - pw * 0.3, y, pw * 0.1, pw * 0.05, 0, 0, 7); ctx.ellipse(x + pw * 0.3, y, pw * 0.1, pw * 0.05, 0, 0, 7); ctx.fill();
+    for (const side of [-1, 1]) quad(ctx, x + side * pw * 0.3 - pw * 0.1, y, x + side * pw * 0.3 + pw * 0.1, y, x + side * pw * 0.5 + pw * 0.95, top, x + side * pw * 0.5 - pw * 0.95, top);
+    const py = y - (y - top) * 0.42;
+    ctx.fillStyle = HEADLIGHT_POOL; ctx.beginPath(); ctx.ellipse(x, py, pw * 1.05, (y - top) * 0.16, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,250,220,0.8)"; ctx.beginPath(); ctx.ellipse(x - pw * 0.3, y, pw * 0.14, pw * 0.07, 0, 0, 7); ctx.ellipse(x + pw * 0.3, y, pw * 0.14, pw * 0.07, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
 

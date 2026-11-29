@@ -815,6 +815,12 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Stopped at: step 1 committed (tracks, physics, drawing, tip, sweep frames `race-glacier-bridge`, `-ball`,
   `-penguin`, `-storm`, `npm test` green). Not swept. Left: the sweep's race frames, `npm run sim` and `npm run career`,
   the release.
+  Step 2 (2026-11-29): the sweep at 1280x800 was clean, and its race frames show the bridge, a snowball and the storm.
+  The penguins slid only while more than 30 road pieces ahead, specks in the frame, so they now slide until 14 ahead
+  (`PENGUIN_UP`), with a check that one still slides at 24 (seen red at 30). Polish (picture leftovers, v1.25.0): the
+  headlights throw two bright beams and a pool of light on the road ahead (Dark Side Dash, Midnight Zone, Snowstorm
+  Run, tunnels and night tracks), with a drawing check (seen red with the pool removed). `npm run career` on step 1:
+  Rank 40 on day 531 (Moon 109, Ocean 187, Glacier 278, Toy 399), no stuck gate.
 - [ ] **Toy World, 4 more tracks,** with a double loop.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.

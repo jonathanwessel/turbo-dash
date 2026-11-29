@@ -150,6 +150,9 @@ for (const [name, want, paint] of [["coin", COIN_TOP, (c, t) => drawCoin(c, 0, 0
   check(onlyIce(ball, "#a9cbe6") && onlyIce(ball, "rgba(255,255,255,0.8)"), "the rolling snowballs and their snow puffs are not drawn on Snowball Roll");
   check(onlyIce(pens, "rgba(240,248,255,0.85)"), "the penguins sliding on their bellies are not drawn on Penguin Slide");
   check(onlyIce(storm, "stroke:rgba(255,255,255,0.75)") && !has(storm, "#e8fbff"), "the Snowstorm Run's blowing snow is not drawn, or its sun still shows");
+  // 🔦 v1.26: on a dark track the headlights throw a pool of light on the road ahead (a picture review leftover)
+  const { HEADLIGHT_POOL } = await import("../src/engine.js");
+  check(has(paints("darkside"), HEADLIGHT_POOL) && has(deep, HEADLIGHT_POOL) && has(storm, HEADLIGHT_POOL) && !has(sunny, HEADLIGHT_POOL), "the headlights' pool of light is not drawn on the dark tracks, or it shows on a sunny day");
 }
 
 console.log(fails ? `\n✖ ${fails} of ${checks} drawing checks failed` : `All ${checks} drawing checks passed`);

@@ -699,7 +699,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
     const T = buildTrack(track("penguins")), pens = T.segs.filter(q => q.penguin);
     check("Penguin Slide has rows of penguins", pens.length >= 12 && pens.every(q => q.penguin === 1 || q.penguin === -1), `${pens.length} penguins`);
     check("no other track has sliding penguins", others("penguins").every(t => !buildTrack(t).segs.some(q => q.penguin)), "");
-    check("a penguin slides in from far out and stops beside the road, off it", penguinX(120) > 4 && penguinX(PENGUIN_UP) === PENGUIN_STOP && penguinX(0) === PENGUIN_STOP && PENGUIN_STOP > RAIL_IN + 0.3, "");
+    check("a penguin slides in from far out and stops beside the road, off it", penguinX(120) > 4 && penguinX(24) > PENGUIN_STOP + 0.4 && PENGUIN_UP <= 16 && penguinX(PENGUIN_UP) === PENGUIN_STOP && penguinX(0) === PENGUIN_STOP && PENGUIN_STOP > RAIL_IN + 0.3, "");
     check("nothing else stands where the penguins slide", pens.every(q => !q.sprites.some(u => Math.sign(u.offset) === q.penguin)), "");
   }
   // 🌨️ Snowstorm Run: a gray storm, no sun or northern lights, headlights on, still on the ice
