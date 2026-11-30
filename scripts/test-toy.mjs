@@ -140,8 +140,18 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   check(c.flips === 1 && c.points === 100 + STUNT.flip && !c.wobble && g.flips === 2 && g.points === 160 + 2 * STUNT.flip, `each whole flip adds its points (${c.points}, ${g.points})`);
   check(d.wobble && d.flips === 0 && d.points === 100, "landing halfway through a flip wobbles and scores no flip");
   check(e.flips === 1 && !e.wobble && f.flips === 0 && !f.wobble, "a flip all but done counts, and one barely started does no harm");
-  const goals = stuntGoals(2, 2, 2);
-  check(goals[0] < goals[1] && goals[1] < goals[2] && stuntMedal(goals, goals[0] - 1) === 0 && stuntMedal(goals, goals[0]) === 1 && stuntMedal(goals, goals[2]) === 3, `three medal scores, each harder (${goals.join(", ")})`);
+  // the medal scores: measured for every Toy track (src/stunt-table.js), still what the stunt bot measures today, bronze
+  // with no flip on either garage, silver past every run with no flip, gold within reach of a run that flips each jump
+  const { stuntTable, medalsFrom } = await import("./stuntbot.mjs");
+  for (const t of TRACKS.filter(t => t.world === "toy")) {
+    const goals = stuntGoals(t.id);
+    if (!goals) { check(false, `${t.id} has Stunt Show medal scores (run node scripts/probes/stunt-medals.mjs)`); continue; }
+    const row = stuntTable(t), now = medalsFrom(row), pts = ks => ks.flatMap(k => row[k].map(r => r.points));
+    check(now.join() === goals.join(), `${t.id}: the medal scores are what the stunt bot measures today (${goals.join("/")} vs ${now.join("/")}, run node scripts/probes/stunt-medals.mjs)`);
+    const ride = pts(["early-ride", "full-ride"]), flip = pts(["early-flip", "full-flip"]);
+    check(goals[0] < goals[1] && goals[1] < goals[2] && stuntMedal(goals, goals[0] - 1) === 0 && stuntMedal(goals, goals[0]) === 1 && stuntMedal(goals, goals[2]) === 3, `${t.id}: three medal scores, each harder (${goals.join(", ")})`);
+    check(Math.min(...ride) >= goals[0] && Math.max(...ride) < goals[1] && Math.min(...flip) >= goals[2], `${t.id}: bronze with no flip, silver and gold need flips, gold for flips on each jump on both garages (rides ${Math.min(...ride)} to ${Math.max(...ride)}, flips from ${Math.min(...flip)})`);
+  }
   // the run: alone, no Auto Steer, and the Turbo button in the air flips the car
   const NONE = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, FULL = { engine: 20, turbo: 20, tires: 20, magnet: 0 };
   const stunt = (id, carId = "toyRacer", ups = FULL) => {
@@ -174,6 +184,10 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   r = stunt("double"); const L = r.T.loops; p = put(r, L[0].s0 - 4, r.topSpeed() * 1.3);
   for (let k = 0; k < 400 && p.dist < L[1].s1 + 4; k++) { r.update(1 / 60); p.speed = Math.max(p.speed, r.topSpeed() * 1.3); }
   check(r.points === 2 * STUNT.loop, `the double loop scores two loops (${r.points})`);
+  // a jump still in the air at the finish line scores its air there (a fast car on Toy Box Jump finishes mid-leap)
+  r = stunt("toybox"); p = put(r, r.finishDist - 0.5, r.topSpeed()); p.fly = true; p.air = 3; p.vy = 4; p.airT = 1; r.update(1 / 60);
+  check(r.done && r.done.points === 100, `a jump still in the air at the finish scores its air (${r.done && r.done.points})`);
+  r = stunt("double"); p = put(r, L[1].s1 + 4, r.topSpeed()); r.points = 2 * STUNT.loop;
   // the finish hands the points over, and a race never has any
   p = put(r, r.finishDist - 0.5, r.topSpeed()); r.update(1 / 60);
   check(r.done && r.done.points === r.points && r.hud().points === r.points && r.hud().stunt, "the finish and the HUD carry the points");

@@ -212,6 +212,8 @@ export class ToyRace {
     this.timers(dt, racing, p);
 
     if (racing && !p.finished && p.dist >= this.finishDist) {
+      // 🎢 a jump still in the air at the finish line scores what it has done so far (its air and each whole flip)
+      if (this.stunt && p.fly && p.fallT <= 0) { const L = landing(p.airT, p.flipA); if (L.points) { this.points += L.points; this.popup((L.flips ? "FLIP! " : "") + "+" + L.points, "#ffd400"); } }
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);

@@ -933,6 +933,26 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   each seen red with its part broken (no flip turning, no queue cap, no wobble loss, no loop points, rivals in a run,
   a finish without points). Nothing on screen yet: no tab, no drawing of the flip. Left: steps 2 to 4. The flip's
   picture will need a 🔄 emoji picture (`npm run emoji`), or an emoji already in public/emoji (🎢 is).
+  Step 2 (2026-11-30): the stunt bot `scripts/stuntbot.mjs` (ride: the kid's steering, no flips; kid: taps in the air
+  now and then; flip: the good steering and a flip whenever one fits before landing), 8 pinned runs each on an early
+  Toy garage (Toy Racer +3, no Lab) and a full one (Wind-Up Rocket, every upgrade and Lab project). The medal scores
+  are written to `src/stunt-table.js` by `node scripts/probes/stunt-medals.mjs`: bronze is 70% of the lowest run with no
+  flip, silver is past every run with no flip (at least one flip), gold is 90% of the lowest run that flips on each jump,
+  each from whichever garage scores less, so upgrades never lock a medal away. Measured (bronze / silver / gold, rides
+  low to high, flip runs low): Bedroom Loop 400/800/1100 (630-730, 1230), Double Loop 550/1050/1300 (840-960, 1460),
+  Block Tower Run 400/800/1050 (620-720, 1220), Toy Box Jump 600/1000/1550 (870-910, 1760), Cookie Jar Dash
+  550/950/1250 (800-880, 1410), Choo-Choo Chase 400/750/800 (640-700, 940: one jump a lap, so silver is one flip and gold
+  two), Playroom Grand Prix 550/1000/1250 (840-940, 1420), Bedtime Dash 450/900/1100 (660-840, 1260). The kid bot that
+  taps at random lands bronze or silver most runs and gold now and then. Found and fixed: a full car on Toy Box Jump
+  crosses the finish line in the air on the last big jump and that jump scored nothing, so a jump in the air at the
+  finish now scores its air and whole flips there. Not fixed, a decision: on Bedtime Dash a full car clears both close
+  gaps in one leap and scores less air than an early car (660 vs 840 riding), which the medal scores absorb by taking
+  the lower garage. Decision: stunt medals will pay the same coins as the same track's Time Trial medals (`trialPay`),
+  once each, wired in step 3 with the save. Checks in `scripts/test-toy.mjs` (section 7): every Toy track has medal scores,
+  they equal what the bot measures today (so a track or points change forces the probe again), bronze needs no flip,
+  silver and gold need flips, gold reachable by flipping on both garages, and the finish-in-the-air jump. Each seen red
+  (the old finish, a changed table number, a missing track, flips worth 0). `npm test` and `npm run sim -- start`
+  green. Stopped at: step 2 done. Left: steps 3 and 4 (screens, save, reward, sweep pictures, release).
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and

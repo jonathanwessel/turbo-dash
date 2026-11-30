@@ -1,9 +1,12 @@
 // 🎢 The Stunt Show (Toy World): a run alone on a Toy track, scored on stunts, not on finishing place. Pure rules
 // only (no screen code), so the race, the node tests and the bots all use the same numbers.
 //   - each loop circle (a double loop is two),
-//   - each landed jump, by its air time (a faster car flies longer, so upgrades matter),
+//   - each landed jump, by its air time (a faster car flies longer, though it may clear two close gaps in one leap),
+//     and a jump still in the air at the finish line counts as landed there,
 //   - each whole flip: in a Stunt Show the Turbo button in the air flips the car over (on the ground it is Turbo).
 //     A car that lands halfway through a flip wobbles: no points for that flip and a little speed lost.
+import { STUNT_GOALS } from "./stunt-table.js";
+
 export const STUNT = {
   loop: 100,        // points for each loop circle
   airPerSec: 100,   // points for each second in the air on a landed jump
@@ -23,12 +26,8 @@ export function landing(airT, flipA) {
   return { flips: whole, wobble, points: air + whole * STUNT.flip };
 }
 
-/* the three medal scores [bronze, silver, gold] for a track, from what it holds: loop circles and jumps per lap.
-   A first guess (2026-11-30): bronze is the loops and a little air, silver the loops and good air, gold needs flips.
-   Step 2 of the Stunt Show box measures them with the race bot and replaces the shares. */
-export function stuntGoals(loops, jumps, laps) {
-  const round = x => Math.max(50, Math.round(x / 50) * 50);
-  const ride = laps * (loops * STUNT.loop + jumps * 60);
-  return [round(ride * 0.6), round(ride), round(ride + laps * jumps * STUNT.flip)];
-}
+/* the three medal scores [bronze, silver, gold] for a Toy track, measured with the stunt bot (2026-11-30, written to
+   src/stunt-table.js by scripts/probes/stunt-medals.mjs): bronze for driving it through, silver needs at least one flip,
+   gold needs flips on most jumps, each on whichever of an early and a full garage scores less */
+export const stuntGoals = trackId => STUNT_GOALS[trackId] || null;
 export const stuntMedal = (goals, points) => points >= goals[2] ? 3 : points >= goals[1] ? 2 : points >= goals[0] ? 1 : 0;
