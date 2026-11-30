@@ -43,6 +43,7 @@ const FIXTURES = {
   "v1.14 (bosses beaten as true)": { v: 23, coins: 9000, owned: ["zippy", "thunder", "starfire"], car: "thunder", rank: 24, bosses: { bruno: true, luna: true } },
   "v1.15 (boss rounds, a broken count)": { v: 24, coins: 9000, owned: ["zippy", "thunder"], car: "thunder", rank: 12, paints: ["stock", "bronze"], bosses: { bruno: 3, luna: "2", fang: -4, kraken: 0, windup: 2.6 } },
   "v1.9.1 (tracks stay open, seasonal Haunted Hill, bank server time)": { v: 22, name: "Carter", coins: 1500, owned: ["zippy", "bolt"], rank: 7, best: { fair: 1 }, bestD: { "fair:normal": 1 }, opened: { beach: 1, haunted: 1, nope: 1 }, bank: { bal: 500, low: 500, t: 1794100000000, paid: 0, news: 0, srv: 1794150000000 }, history: [{ d: "2026-11-09", t: "fair", df: "normal", p: 1, c: 400 }, { d: "<b>x</b>", t: "sunny", df: "normal", p: 1, c: 5 }, { d: "2026-11-09", t: "sunny", df: "normal", p: "1", c: 5 }] },
+  "v1.28 (stunt show, a broken score)": { v: 25, coins: 420000, owned: ["zippy", "toyRacer"], car: "toyRacer", rank: 37, world: "toy", research: { shrinkRay: 1 }, best: { bedroom: 1 }, bestD: { "bedroom:normal": 1 }, stunts: { bedroom: 1240, double: 860, sunny: 500, blocks: "lots" }, stuntMedals: { bedroom: 3, double: 2, sunny: 1, blocks: 7 } },
   "damaged save (wrong types, unknown ids)": { coins: "1500", owned: "zippy", car: "flyingCar", ups: { zippy: { engine: 99, turbo: -3, tires: "x" } }, best: { sunny: 0, desert: 7, snow: 2 }, rank: -2, diff: "insane", research: { coinBoost: 3.7, nope: 5 }, lab: { benches: [{ p: "gone", end: "soon" }, null] }, parent: null, missions: { day: 5 }, history: "lots", look: { zippy: { paint: "unpaid", sticker: null } } },
 };
 
@@ -92,6 +93,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (raw.world) check(name, S.world === raw.world, "world choice lost");
   if (raw.trials) check(name, Object.entries(raw.trials).every(([k, v]) => S.trials[k] === v), "trial times lost");
   if (raw.trialMedals) check(name, Object.entries(raw.trialMedals).every(([k, v]) => S.trialMedals[k] === v), "trial medals lost");
+  check(name, raw.v >= 25 || (Object.keys(S.stunts).length === 0 && Object.keys(S.stuntMedals).length === 0), "a save from before the Stunt Show has stunt scores");
+  if (raw.stunts) check(name, S.stunts.bedroom === 1240 && S.stunts.double === 860 && !("sunny" in S.stunts) && !("blocks" in S.stunts) && S.stuntMedals.bedroom === 3 && S.stuntMedals.double === 2 && !("sunny" in S.stuntMedals) && S.stuntMedals.blocks === 3, "stunt scores and medals not kept, or a broken one kept");
   if (raw.stats?.pearls) check(name, S.stats.pearls === raw.stats.pearls, "pearl count lost");
   if (name.startsWith("damaged missions")) check(name, S.missions === null && S.coins === 777, "broken missions were kept (they crash the result screen)");
   if (raw.name) check(name, S.name === raw.name, "player name lost");

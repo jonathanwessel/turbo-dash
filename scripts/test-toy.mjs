@@ -195,5 +195,39 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   check(!race.stunt && race.rivals.length > 0, "a normal race is not a Stunt Show");
 }
 
+// 8. 🎢 the Stunt Show on screen and in the save: the reward rule, the HUD, the flip drawn, and each part connected
+{
+  const fs2 = await import("node:fs");
+  const { stuntReward } = await import("../src/rules.js");
+  const { trialPay } = await import("../src/data.js");
+  const { stuntGoals } = await import("../src/stunt.js");
+  const t = TRACKS.find(x => x.id === "bedroom"), [b, sv, g] = stuntGoals(t.id), run = p => ({ points: p, coins: 10, time: 30, stats: { stunts: 2, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 2 } });
+  const S = { coins: 0, stunts: {}, stuntMedals: {}, stats: {}, school: { earned: 0, log: [], capT: 6, boosts: [] } };
+  let r = stuntReward(S, t, run(b - 10));
+  check(r.medal === 0 && r.pay === 0 && S.coins === 10 && S.stunts.bedroom === b - 10 && !S.stuntMedals.bedroom, "a run under bronze pays only its road coins and keeps the best points");
+  r = stuntReward(S, t, run(sv));
+  check(r.medal === 2 && r.pay === trialPay(t, 1) + trialPay(t, 2) && S.stuntMedals.bedroom === 2 && r.record, `bronze and silver at once pay both medals (${r.pay})`);
+  const c0 = S.coins; r = stuntReward(S, t, run(sv + 5));
+  check(r.pay === 0 && S.coins === c0 + 10 && r.record && S.stunts.bedroom === sv + 5, "a medal already won never pays twice");
+  r = stuntReward(S, t, run(g)); const c1 = S.coins; r = stuntReward(S, t, run(b));
+  check(S.stuntMedals.bedroom === 3 && S.stunts.bedroom === g && !r.record && r.medal === 1 && S.coins === c1 + 10, "a worse run keeps the best points and the gold");
+  check(S.stats.loops === 10, `a stunt run's loops count, as in a race (${S.stats.loops})`);
+  // the screen code is connected to the stunt run (a part that is never connected would sit quiet)
+  const main = fs2.readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), view = fs2.readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8");
+  const html = fs2.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  check(html.includes('data-rtab="stunt"') && html.includes('id="stunt-list"') && main.includes('if (raceTab === "stunt") paintStunts();'), "the Stunts tab and its list are on the track screen");
+  check(main.includes("boss, trial, stunt, ghost:") && main.includes('const trial = run.kind === "trial", stunt = run.kind === "stunt";'), "a stunt run starts the Toy race in its Stunt Show mode");
+  check(main.includes('if (run.kind === "stunt") { showStuntResult(r); return; }') && main.includes("stuntReward(S, t, r,"), "the finish of a stunt run goes to its own result card and reward");
+  check(main.includes('if (h.stunt) { setText("h-pos", String(h.points));'), "the HUD shows the points in a stunt run");
+  check(main.includes('if (stunt && !tipSeen("flip")) coach =') && main.includes('coach.stage === "fwait" && h.fly'), "the first stunt runs point a hand at 🚀 while the car flies");
+  check(view.includes("pg.rotateX(-flip * Math.PI * 2)") && view.includes("const flip = (p.flipA || 0) % 1"), "the 3D view turns the car over while it flips");
+  // the HUD's flight and flip count come from the race (the hand at 🚀 waits for both)
+  const { CARS } = await import("../src/data.js"), { ToyRace } = await import("../src/toy/race.js"), { statsFor } = await import("../src/stats.js");
+  const tr = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} }); tr.setup(TRACKS.find(x => x.id === "toybox"), "race", CARS[0], statsFor(CARS[0], { engine: 3, turbo: 3, tires: 3, magnet: 0 }, {}), { diff: "normal", stunt: true }); tr.state = "race"; tr.count = 0;
+  const big = tr.T.gaps.find(q => q.big), pp = tr.player; pp.dist = big.s0 - 70; pp.x = 0; pp.speed = tr.topSpeed(); tr.prevIdx = Math.floor(pp.dist / DS) % tr.T.N;
+  let flew = false; for (let k = 0; k < 900 && (pp.fly || pp.dist < big.s1 + 10); k++) { tr.update(1 / 60); if (tr.hud().fly) { flew = true; tr.useNitro(); } }
+  check(flew && tr.hud().flips >= 1 && !tr.hud().fly, `the HUD says when the car flies and counts landed flips (${tr.hud().flips})`);
+}
+
 console.log(fails ? `\n✖ ${fails} of ${checks} toy checks failed` : `All ${checks} toy checks passed`);
 process.exit(fails ? 1 : 0);

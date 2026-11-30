@@ -45,6 +45,11 @@ const EXTRA = {
   // v1.20: the Moon's track list with the Moon Hopper's counter chip (same save as above), and its tap into the Garage
   "s-tracks-earn": `(__td.S.world = "moon", __td.goHub(), ${tap("race")}, true)`,
   "s-garage-earntap": `(document.getElementById("ec-chip").click(), true)`,
+  // v1.28: Toy Track World's Stunts tab glowing before its first tap, the Stunts list with medals and best points, and the
+  // Stunt Show result card with a new medal (a copy of the Rank 16 save in Toy World, put back by the next picture's reload)
+  "s-tracks-stunttab": `(Object.assign(__td.S, __mid(), { rank: 37, world: "toy" }), __td.S.research = { ...__td.S.research, shrinkRay: 1 }, __td.S.opened = { ...__td.S.opened, bedroom: 1, double: 1, blocks: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.stunts; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.querySelector('[data-rtab="stunt"]').hidden)`,
+  "s-tracks-stunt": `(__td.S.stunts = { bedroom: 1240, double: 860 }, __td.S.stuntMedals = { bedroom: 3, double: 2 }, document.querySelector('[data-rtab="stunt"]').click(), !document.getElementById("stunt-list").hidden)`,
+  "s-result-stunt": `(__td.S.stunts = {}, __td.S.stuntMedals = {}, __td.stuntResult("bedroom", 870), !document.getElementById("s-result").hidden)`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit
@@ -210,6 +215,8 @@ async function main() {
     const near = (test, back, fast = false) => `(() => { const r = __td.race, i = r.T.segs.findIndex((s, k) => k > 60 && (${test})); if (i < 0) return false; r.player.dist = (i - ${back}) * 200 - 3100; r.prevIdx = r.segAt(r.player.dist).index; ${fast ? "r.player.speed = r.stats.maxSpeed;" : ""} return true; })()`;
     // v1.27: a Toy track frame puts the car at a place along the plastic track (an expression of the toy track T)
     const toyNear = expr => `(() => { const r = __td.race, T = r.T, s = (${expr}); if (!(s > 0)) return false; r.player.dist = s; r.player.x = 0; r.prevIdx = Math.floor(s / 0.5) % T.N; if (__td.toyView) __td.toyView.snapCam = true; return true; })()`;
+    // v1.28: places the car before the big jump and taps 🚀 as soon as it flies, so the frame shows it turning over
+    const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
@@ -221,7 +228,10 @@ async function main() {
       ["glacier-penguin", "glacier", played, "penguins", near("s.penguin", 24)], ["glacier-storm", "glacier", played, "snowstorm"],
       // v1.27: the new Toy tracks: the double loop ahead, the car in the air over the toy box, the train rolling beside the car, the night room
       ["toy-double", "toy", played, "double", toyNear("T.loops[0].s0 - 45")], ["toy-jump", "toy", played, "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
-      ["toy-train", "toy", played, "choochoo", toyNear("T.train && T.train.s0 + 30")], ["toy-night", "toy", played, "bedtime"]];
+      ["toy-train", "toy", played, "choochoo", toyNear("T.train && T.train.s0 + 30")], ["toy-night", "toy", played, "bedtime"],
+      // v1.28: a Stunt Show run on Toy Box Jump: the first run's hand at 🚀 while the car flies, and a flip in the air
+      ["toy-stunt-tip", "toy", played + " __td.stunt = true;", "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 600],
+      ["toy-stunt-flip", "toy", played + " __td.stunt = true; localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, flip: 1 }));", "toybox", stuntFlip, 700]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {
@@ -229,7 +239,7 @@ async function main() {
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }
       else {
         const find = trackId ? `x.id === ${JSON.stringify(trackId)}` : `x.world === ${JSON.stringify(world)}`;
-        await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; __td.show("s-tracks"); __td.startRace(t); return true; })()`);
+        await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; __td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else __td.startRace(t); return true; })()`);
         await wait(world === "toy" ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World
         if (post && !(await js(post))) { console.log(`race ${name.padEnd(10)} ✖ its new thing is not on the track`); report["race " + name] = { start: ["its new thing is not on the track"] }; continue; }
         if (post) await wait(after);

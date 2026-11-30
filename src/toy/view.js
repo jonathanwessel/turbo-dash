@@ -60,6 +60,7 @@ export function mergeStatic(root, skip = new Set(), cell = Infinity) {
 }
 
 const CAM_BACK = 7;      // how far behind the player the chase camera rides along the track
+const FLIP_MID = 0.7;    // 🎢 a flip turns the car around this height above its wheels (about the middle of its body)
 const ROOM_CELL = 250;   // the room is merged in squares this big (world units), so far-off toys can still be skipped
 let blobT = null;
 const blobTex = () => blobT ||= canvasTex(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "rgba(0,0,0,0.6)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, w, w); });
@@ -632,6 +633,10 @@ export class ToyView {
     // cars
     const pg = this.cars.get("p");
     const fr = this.place(pg, T, p.dist, p.x, Math.max(-12, p.air), -(race.steerVis || 0) * 0.18);
+    // 🎢 a Stunt Show flip (src/stunt.js): the whole toy turns nose first over its side axis, around its middle
+    const flip = (p.flipA || 0) % 1, pPos = pg.position.clone();   // the camera follows the car's place, not its flip
+    if (flip) { pg.translateY(FLIP_MID); pg.rotateX(-flip * Math.PI * 2); pg.translateY(-FLIP_MID); }
+    pg.userData.blob.visible = !flip;
     this.spinCar(pg, p.speed, dt, fast, t);
     const kick = (p.landN || 0) !== this.landSeen ? p.landV : 0; this.landSeen = p.landN || 0;
     this.bounce(pg, dt, kick, p.speed, race.steerVis || 0);
@@ -678,7 +683,7 @@ export class ToyView {
     if (this.train) placeTrain(this.train, T, trainAt(T, p.dist), dt, trainRolling(T, p.dist));
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });
     // sun follows the player so the shadows are crisp nearby
-    this.sun.position.copy(pg.position).add(V(-60, 120, -90)); this.sun.target.position.copy(pg.position);
+    this.sun.position.copy(pPos).add(V(-60, 120, -90)); this.sun.target.position.copy(pPos);
     // chase camera: behind and above, turning with the track (upside down in loops!)
     const falling = p.fallT > 0;
     if (!falling) {
@@ -689,9 +694,9 @@ export class ToyView {
       const k = this.snapCam ? 1 : 1 - Math.exp(-dt * 7);
       // smooth the camera's offset from the car, not its place in the room: smoothing the place made it trail
       // further behind the faster the car went (v1.13), so the car looked small at race speed
-      const off = want.sub(pg.position); if (this.snapCam || !this.camOff) this.camOff = off.clone(); else this.camOff.lerp(off, k);
-      this.camPos.copy(pg.position).add(this.camOff); this.camUp.lerp(fr.up, this.snapCam ? 1 : 1 - Math.exp(-dt * 5)).normalize(); this.snapCam = false;
-      this.look = pg.position.clone().addScaledVector(fr.fw, 8).addScaledVector(fr.up, 1.0);
+      const off = want.sub(pPos); if (this.snapCam || !this.camOff) this.camOff = off.clone(); else this.camOff.lerp(off, k);
+      this.camPos.copy(pPos).add(this.camOff); this.camUp.lerp(fr.up, this.snapCam ? 1 : 1 - Math.exp(-dt * 5)).normalize(); this.snapCam = false;
+      this.look = pPos.clone().addScaledVector(fr.fw, 8).addScaledVector(fr.up, 1.0);
     }
     const shake = race.shake > 0 ? race.shake * 0.4 : 0;
     this.camera.position.copy(this.camPos).add(V((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0));

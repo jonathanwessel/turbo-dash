@@ -428,6 +428,10 @@ export const GOALS = [
   { id: "pearls50", icon: "🦪", name: "Collect 50 pearls", goal: 50, reward: 5000, have: S => S.stats.pearls || 0 },
   { id: "trial1", icon: "⏱️", name: "Earn a Time Trial medal", goal: 1, reward: 300, have: S => Object.values(S.trialMedals || {}).filter(m => m > 0).length },
   { id: "trialGold5", icon: "⏱️", name: "Gold Time Trial medal on 5 tracks", goal: 5, reward: 2500, have: S => Object.values(S.trialMedals || {}).filter(m => m >= 3).length },
+  // 🎢 v1.28 Stunt Show: a medal pays like a Time Trial medal of the same track (about 1,000 to 3,800 coins), so the goals
+  // sit beside toy1 (25,000) and loops25 (10,000)
+  { id: "stunt1", icon: "🎢", name: "Earn a Stunt Show medal", goal: 1, reward: 5000, have: S => Object.values(S.stuntMedals || {}).filter(m => m > 0).length },
+  { id: "stuntGold4", icon: "🎢", name: "Gold Stunt Show medal on 4 tracks", goal: 4, reward: 20000, have: S => Object.values(S.stuntMedals || {}).filter(m => m >= 3).length },
   { id: "boss1", icon: "👑", name: "Beat a boss", goal: 1, reward: 4000, have: S => Object.keys(S.bosses || {}).length },
   { id: "school1", icon: "🚦", name: "Finish a Math or Word Lap", goal: 1, reward: 300, have: S => lapsDone(S) },
   { id: "license3", icon: "📚", name: "Finish 20 Math or Word Laps", goal: 20, reward: 2000, have: S => lapsDone(S) },

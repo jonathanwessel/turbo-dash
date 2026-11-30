@@ -6,7 +6,7 @@
 import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH, WORLDS, CUPS, BOSSES, BONUS_TRACKS } from "./data.js";
 import { WEEK_RIVAL } from "./rival-week.js";
 
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -27,6 +27,8 @@ const DEFAULTS = () => ({
   museum: [],          // [{ d: "YYYY-MM-DD" or "", icon, text }] firsts for the Museum, newest first
   opts: { tilt: false, flip: false, fx: "auto" }, // tilt to steer (flip = the tablet reports tilt the other way round); fx: effects
   trialMedals: {},     // trackId -> best medal (1 bronze, 2 silver, 3 gold)
+  stunts: {},          // 🎢 v25 (1.28): Toy trackId -> best Stunt Show points
+  stuntMedals: {},     // 🎢 v25 (1.28): Toy trackId -> best Stunt Show medal (1 bronze, 2 silver, 3 gold)
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -77,6 +79,10 @@ export function port(d) {
   s.world = WORLDS.some(w => w.id === d.world && !w.soon) ? d.world : "earth";
   s.trials = Object.fromEntries(Object.entries(obj(d.trials)).filter(([, v]) => typeof v === "number" && v > 0 && v < 3600).map(([k, v]) => [k, Math.round(v * 100) / 100]));
   s.trialMedals = Object.fromEntries(Object.entries(obj(d.trialMedals)).map(([k, v]) => [k, Math.round(num(v, 0, 0, 3))]).filter(([, v]) => v > 0));
+  // v25 (1.28): 🎢 Stunt Show best points and medals, Toy tracks only (a save before v25 has none)
+  const toyId = k => TRACKS.some(t => t.id === k && t.world === "toy");
+  s.stunts = Object.fromEntries(Object.entries(obj(d.stunts)).filter(([k, v]) => toyId(k) && typeof v === "number" && v > 0).map(([k, v]) => [k, Math.round(Math.min(v, 1e6))]));
+  s.stuntMedals = Object.fromEntries(Object.entries(obj(d.stuntMedals)).filter(([k]) => toyId(k)).map(([k, v]) => [k, Math.round(num(v, 0, 0, 3))]).filter(([, v]) => v > 0));
   // v24 (1.15): bosses count wins (boss rematches); up to v23 a beaten boss was `true`, which is one win
   s.bosses = Object.fromEntries(Object.entries(obj(d.bosses)).filter(([, v]) => v).map(([k, v]) => [k, v === true ? 1 : Math.round(num(+v, 1, 1, 9999))]));
   s.seen = Object.fromEntries(Object.entries(obj(d.seen)).filter(([, v]) => v === true));

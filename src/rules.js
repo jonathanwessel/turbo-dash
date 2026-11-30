@@ -2,6 +2,7 @@
 // No page and no storage here: every function takes the save (S), changes it, and returns what happened so the
 // screen can show it. The game (src/main.js) and the career simulator (scripts/career.mjs) both use these, so the
 // simulator checks the same rules the game plays by. Numbers live in REWARDS (src/data.js).
+import { stuntGoals, stuntMedal } from "./stunt.js";
 import { CARS, earnHave, REWARDS, UPGRADES, CUP_POINTS, TRACKS, PAINTS, BOSS_ROUNDS, prizeFor, diffOf, starsFor, trialMedal, trialPay, trackOpen, inSeason, GOOD_STUDENT } from "./data.js";
 
 export const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -95,6 +96,20 @@ export function trialReward(S, track, r, len, now = 0) {
   S.coins += student;
   addRaceStats(S, { ...r, stats: { ...r.stats, bams: 0 } });
   return { time, before, oldMedal, medal, record, pay, student };
+}
+/* 🎢 a Stunt Show run finished (src/stunt.js). Each new medal pays once, the same coins as that track's Time Trial
+   medal, and the coins grabbed on the road count as in a race. now (ms): the Good Student bonus, as in a Time Trial. */
+export function stuntReward(S, track, r, now = 0) {
+  const points = Math.round(r.points || 0), before = S.stunts[track.id] || 0, oldMedal = S.stuntMedals[track.id] || 0;
+  const goals = stuntGoals(track.id), medal = goals ? stuntMedal(goals, points) : 0, record = points > before;
+  let pay = 0; for (let m = oldMedal + 1; m <= medal; m++) pay += trialPay(track, m);
+  if (record) S.stunts[track.id] = points;
+  if (medal > oldMedal) S.stuntMedals[track.id] = medal;
+  S.coins += pay + r.coins;
+  const gs = now ? goodStudentPct(S, now) : 0, student = Math.round((pay + r.coins) * gs / 100);
+  S.coins += student;
+  addRaceStats(S, { ...r, stats: { ...r.stats, bams: 0 } });
+  return { points, before, oldMedal, medal, record, pay, student, goals };
 }
 /* every track open right now is written into S.opened, so it stays open for good (a grown-up changing the
    difficulty settings, or a season ending, never closes a track). Returns the tracks newly recorded. */

@@ -32,7 +32,7 @@ export class ToyRace {
     this.diff = diffOf(opts.diff);
     this.assist = Math.max(this.diff.assist, opts.helper || 0); this.pull = opts.helper || 0;
     // 🎢 a Stunt Show run (src/stunt.js): alone, scored on stunts, with no Auto Steer (the player does the stunts)
-    this.stunt = !!opts.stunt; this.points = 0;
+    this.stunt = !!opts.stunt; this.points = 0; this.flips = 0;
     this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const c of T.coins) c.taken = false;
     for (const b of T.boxes) b.until = [0, 0, 0];
@@ -244,7 +244,7 @@ export class ToyRace {
     let wobble = false;
     if (this.stunt) {   // 🎢 points for the air time and each whole flip; landing mid-flip wobbles (one popup, not two)
       const L = landing(p.airT, p.flipA); p.flipA = p.flipTo = 0; wobble = L.wobble;
-      this.points += L.points;
+      this.points += L.points; if (!L.wobble) this.flips += L.flips;
       if (L.wobble) { p.speed *= STUNT.wobble; this.shake = 0.3; this.popup("WOBBLE!", "#ffffff"); }
       else if (L.flips) this.popup((L.flips > 1 ? L.flips + "x " : "") + "FLIP! +" + L.points, "#ffd400");
       else if (L.points) this.popup("+" + L.points, "#5be36a");
@@ -343,7 +343,7 @@ export class ToyRace {
     const p = this.player, all = [p, ...this.rivals];
     const pos = p.finished ? this.order.indexOf(p) + 1 : 1 + this.rivals.filter(c => c.dist > p.dist).length;
     return {
-      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points,
+      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.fly && p.fallT <= 0,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.L) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed * 10), mph: Math.max(0, Math.round(p.speed / V0 * MPH)),
       progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week })),

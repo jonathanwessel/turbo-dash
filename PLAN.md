@@ -953,6 +953,28 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   silver and gold need flips, gold reachable by flipping on both garages, and the finish-in-the-air jump. Each seen red
   (the old finish, a changed table number, a missing track, flips worth 0). `npm test` and `npm run sim -- start`
   green. Stopped at: step 2 done. Left: steps 3 and 4 (screens, save, reward, sweep pictures, release).
+  Step 3 (2026-11-30): a "🎢 Stunts" tab on the track list, only in Toy Track World, glowing (outline color only) until
+  its first tap. Its list shows the open Toy tracks and the next one to open, each card with one line for the best run
+  (its medal and points) and one for the next medal and its coins. A stunt run is the Toy race in its Stunt Show mode
+  (no Auto Steer), the HUD shows the points where the place shows (the speedometer hides, as in a Time Trial), and the
+  3D view turns the whole car nose first over its side axis around its middle while it flips (the camera follows the
+  car's place, not its turn, and the round shadow hides mid-flip). The first stunt runs point the coach's hand at 🚀
+  with "Tap 🚀 to flip!" each time the car flies, until a flip lands or after 4 jumps (turbodash.tips, no save change).
+  The result card shows the points, a new medal line and the three medal scores. `stuntReward` in `src/rules.js` pays
+  each new medal once (`trialPay`, as decided in step 2), keeps the best points, and counts the run's loops (the Boost
+  Buggy's counter). Two goals: Earn a Stunt Show medal (5,000) and Gold Stunt Show medal on 4 tracks (20,000), set
+  beside toy1 (25,000) and loops25 (10,000). They add at most 2 to the Trophies gauge, and the career run never plays a
+  stunt run, so its numbers do not move. Save v25: `stunts` and `stuntMedals` (Toy track ids only), a port and the
+  fixture "v1.28 (stunt show, a broken score)". Checks in `scripts/test-toy.mjs` section 8 (the reward, the HUD's flight
+  and flip count, and that the tab, the run, the HUD, the result, the coach and the 3D flip are connected), each seen red
+  with its part broken, and the save fixture seen red with the port dropped. Sweep pictures: screens
+  `s-tracks:stunt-tab`, `s-tracks:stunt`, `s-result:stunt`, `s-result:stunt-again`, pictures `s-tracks-stunttab`,
+  `s-tracks-stunt`, `s-result-stunt`, and race frames `toy-stunt-tip` (the hand while the car flies) and `toy-stunt-flip`
+  (the car upside down mid-flip). The sweep found: five tabs scrolled sideways at 360 px wide (fixed: a narrow portrait
+  rule), the medal row on the track's name and the prize wrapping on short screens (fixed: one line each, no medal row),
+  and the lock covering the picture of a locked Stunts card (fixed: a smaller, lower lock on Trials and Stunts cards). The
+  audit now names the box a picture sits in (it said only `img.emo` twice). Stopped at: step 3 done, swept clean at
+  740x360 after the fixes, the all-size sweep and the picture helper next (step 4, the release).
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
