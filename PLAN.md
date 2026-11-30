@@ -20,6 +20,10 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    run that built it stopped there with the release half made). A step that changes `styles.css` or a screen's
    markup runs `npm run sweep` at every size before its commit, or its `Stopped at:` line says "not swept" (seen twice:
    v1.22.0's Garage at 1024x600, and v1.25.0's locked-card badge pushed the lock onto the track's picture).
+   A new thing's sweep frame goes to the picture helper (pictures only) in the step that adds it, not at the release
+   (seen three times: v1.24.0's rocket, crater and stars, v1.26.0's penguins and v1.27.0's train and night room each
+   read wrong, and each was found only in the release's review). A box's notes say "Released" only after the push
+   (v1.27.0's notes said it while the release was still uncommitted).
 2. **Release.** Run the release checklist below.
    - Green: publish, tick the boxes you finished, and add a one-line `Notes:` under each.
    - Red: fix it, or stash the broken part and publish what is green. Never push red.
@@ -897,11 +901,28 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   stands beside the track just after the start (a check, seen red at 0.35). The sweep frames moved where the things read
   (the loop from 45 back, the jump 0.75 s into the air). A second review passed the train. Left as picture leftovers:
   from behind, the double loop reads as one tall pink half-pipe, and a car in the air over the toy box has no shadow.
-  Release check on the release commit: Rank 40 on day 529 (Moon 107, Ocean 179, Glacier 273, Toy 398), bots 13%, 5%,
+  Release check on the release commit: Rank 40 on day 529 (Moon 108, Ocean 185, Glacier 276, Toy 401), bots 13%, 5%,
   1%, 1%. Released as v1.27.0. Not checked on a real tablet: the night room, the train and the big jump need the
   owner's eyes on the tablet.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.
+  Plan (2026-11-30, written before any code, so a run that stops early leaves a map). Decisions: the Stunt Show is
+  a tab on the track list, "Stunts", shown once Toy World is open, listing the open Toy tracks with a medal each, the
+  way Time Trials do. A stunt run is alone (no rivals, like a Time Trial), the track's laps, and the HUD shows the
+  points where the place shows in a race. Points: each loop circle, each landed jump by its air time (a faster car
+  flies longer, so upgrades matter), and a new thing to use: in a Stunt Show, the Turbo button in the air does a
+  flip (on the ground it is Turbo as always), with points when the car lands after a whole flip and a wobble (no
+  points, a little speed lost) when it lands mid-flip. Medals pay coins once each (like Time Trials) and two goals
+  count them; no rank gauge depends on them, so the career run and the bots stay as they are (checked).
+  Steps: (1) the rules in a pure module `src/stunt.js` (points, medal scores, the reward) with node tests, and the
+  flip and the stunt mode in `src/toy/race.js` with physics checks (a flip lands upright only after a whole turn, a
+  half flip wobbles, rivals are absent, the points add up the same as the events). (2) The medal scores measured with
+  the race bot on every Toy track, an early garage and a full one, with and without flips (bronze reachable on an
+  early Toy garage without flips, gold needs flips), written here. (3) The screens: the Stunts tab, the HUD points,
+  the flip drawn in the 3D view (the car turns over its side axis), the result card with the three medal scores, a
+  first-time picture explainer ("🔄 tap 🚀 in the air"), the save (`stunts`, `stuntMedals`, a port and a fixture),
+  and sweep pictures of the tab, a run in the air mid-flip and the result card, shown to the picture helper in the
+  same step. (4) The release.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
@@ -1290,3 +1311,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   follow the track order, so adding tracks between old ones moves the old rows by luck (up to 0.6% here) while the
   tracks themselves are unchanged (checked sample by sample). Three releases in a row moved the game forward. Next is
   **Stunt Show in Toy World**, with a picture leftover as polish.
+- 2026-11-30 (v1.27.0 shipped): the run before built and checked v1.27.0 and stopped with the release uncommitted, its
+  notes already saying "Released". This run committed it, and the picture helper then found the train unreadable and
+  the night room lit like day, so both were fixed before the push (the room reflection lit the floor, not the lamps;
+  the rail moved to the inside of the curve, which also cleared another stretch of track it came within 3.4 of). New
+  rules: a new thing's frame goes to the picture helper in the step that adds it (the third release in a row whose
+  review found its new things reading wrong), and "Released" only after the push. New tool: `npm run sweep -- --race
+  <frames>` takes only those race frames, about 12 s each, for picture fixes. Also seen: the career run's world days
+  move by a few days between two runs of the same commit (Toy 398 and 401), so a release's notes quote the check on
+  the release commit. The Stunt Show box now has a plan in four steps. Next is **Stunt Show in Toy World**, step 1.

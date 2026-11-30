@@ -15,7 +15,7 @@
 - Polish: a popup in Toy Track World ("BOOSTER!", "BAM!") stays solid until near the end of its second, then fades,
   so two at once are both readable. The train and the toy box are the new things to see, and the big jump is the new
   thing to use.
-- Numbers: the release check's `npm run career` reaches Rank 40 on day 529 (Moon 107, Ocean 179, Glacier 273, Toy 398; 527
+- Numbers: the release check's `npm run career` reaches Rank 40 on day 529 (Moon 108, Ocean 185, Glacier 276, Toy 401; 527
   on v1.26.0). Track kinds from `scripts/probes/kinds.mjs`: Double Loop, Toy Box Jump and Choo-Choo Chase
   Fast, Bedtime Dash Grippy. The Boost Buggy's power measured on each new track (0.1% to 0.8% early, 3.4% to 4.9%
   full). `npm run bots`: every way of playing is within 13%, 5%, 1% and 1% at Rank 10, 20, 30 and 40, and all 29
