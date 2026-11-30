@@ -6,6 +6,7 @@
 //   npm run sweep -- 1280x800 740x360   -> only these sizes
 //   npm run sweep -- --out <folder>     -> pictures somewhere else
 //   npm run sweep -- --no-race          -> skip the race frames
+//   npm run sweep -- --race toy-train,toy-night -> only these race frames, no screens (for fixing a picture, v1.27)
 // Never point this at the play server (port 5183): it serves the family's real game and save.
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -18,6 +19,7 @@ const ALL = ["740x360", "915x412", "1000x448", "1024x600", "1280x800", "1920x108
 const sizes = args.filter(a => /^\d+x\d+$/.test(a)).length ? args.filter(a => /^\d+x\d+$/.test(a)) : ALL;
 const outArg = args.indexOf("--out"), out = resolve(root, outArg >= 0 ? args[outArg + 1] : ".sweep");
 const RACES = !args.includes("--no-race");
+const raceArg = args.indexOf("--race"), ONLY = raceArg >= 0 ? args[raceArg + 1].split(",") : null;   // v1.27: only these race frames, and no screens
 const DEV = 5184, CDP = 9334, URL0 = `http://127.0.0.1:${DEV}/`;
 const EDGE = process.env.EDGE || "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const SHOTS = ["s-title", "s-hub", "s-traits", "s-garage", "s-rival", "s-tracks", "s-rank", "s-school", "s-lab", "s-trophies"];
@@ -159,7 +161,7 @@ async function main() {
     await load(); console.log(JSON.stringify(await js(args[probe + 1]), null, 1)); await shot("probe"); c.close(); return 0;
   }
   const report = {}, t0 = Date.now();
-  for (const size of sizes) {
+  for (const size of ONLY ? [] : sizes) {
     const [w, h] = size.split("x").map(Number), t = Date.now();
     await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
     await load();
@@ -218,9 +220,11 @@ async function main() {
       ["glacier-bridge", "glacier", played, "icebridge", near("s.bridgeStart", 20)], ["glacier-ball", "glacier", played, "snowball", near("s.ball", 70)],
       ["glacier-penguin", "glacier", played, "penguins", near("s.penguin", 24)], ["glacier-storm", "glacier", played, "snowstorm"],
       // v1.27: the new Toy tracks: the double loop ahead, the car in the air over the toy box, the train rolling beside the car, the night room
-      ["toy-double", "toy", played, "double", toyNear("T.loops[0].s0 - 26")], ["toy-jump", "toy", played, "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 450],
+      ["toy-double", "toy", played, "double", toyNear("T.loops[0].s0 - 45")], ["toy-jump", "toy", played, "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
       ["toy-train", "toy", played, "choochoo", toyNear("T.train && T.train.s0 + 30")], ["toy-night", "toy", played, "bedtime"]];
-    for (const [name, world, prep, trackId, post, after = 250] of FRAMES) {
+    if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
+    if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
+    for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {
       await js("(localStorage.clear(), true)"); await load();
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }
       else {
@@ -239,7 +243,7 @@ async function main() {
     }
   }
   c.close();
-  writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 1) + "\n");
+  if (!ONLY) writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 1) + "\n");
   const bad = Object.values(report).reduce((a, r) => a + Object.keys(r).length, 0);
   console.log(`\n${bad ? `✖ ${bad} problems` : "✔ Sweep clean"} at ${sizes.length} sizes in ${((Date.now() - t0) / 1000).toFixed(0)}s. Pictures and report.json in ${out}`);
   return bad ? 1 : 0;

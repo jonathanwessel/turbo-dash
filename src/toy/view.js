@@ -129,7 +129,7 @@ function spinWheels(w, ang) {
 /* ---------- the playroom: a wooden floor, a play rug, walls, a big window and giant toys ---------- */
 /* 💤 v1.27: Bedtime Dash's room at night. Glow-in-the-dark star wallpaper and a moon in the window (unlit, so they glow
    in the dim room), and a night lamp on the floor. The lights themselves dim in ToyView.mood. */
-const nightPaper = () => { const t = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#1b2352"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff0a0"; for (let i = 0; i < 9; i++) { const x = (i * 83) % w, y = (i * 137) % h; c.font = "40px sans-serif"; c.fillText("★", x, y); } c.fillStyle = "#8fd8ff"; for (let i = 0; i < 14; i++) c.fillRect((i * 53 + 20) % w, (i * 97 + 40) % h, 3, 3); }, 1); t.repeat.set(10, 3); return t; };
+const nightPaper = () => { const t = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#1b2352"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff6a8"; c.shadowColor = "#fff6a8"; c.shadowBlur = 10; for (let i = 0; i < 9; i++) { const x = (i * 83) % w, y = (i * 137) % h; c.font = "48px sans-serif"; c.fillText("★", x, y); } c.shadowBlur = 0; c.fillStyle = "#8fd8ff"; for (let i = 0; i < 14; i++) c.fillRect((i * 53 + 20) % w, (i * 97 + 40) % h, 3, 3); }, 1); t.repeat.set(10, 3); return t; };
 const nightWindow = () => canvasTex(320, 200, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#071040"); g.addColorStop(1, "#1d3a7a"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.fillStyle = "#ffffff"; for (let i = 0; i < 30; i++) c.fillRect((i * 71) % w, (i * 43) % h, 2, 2);
@@ -142,7 +142,7 @@ function nightLamp(room, p) {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffd98a" })); dome.position.y = 3; lamp.add(dome);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: blobGlow(), color: "#ffcf70", transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.scale.set(40, 40, 1); glow.position.y = 7; lamp.add(glow);
-  lamp.position.set(p[0], 0, p[1]); room.add(lamp);
+  lamp.scale.setScalar(1.8); lamp.position.set(p[0], 0, p[1]); room.add(lamp);
   return lamp;
 }
 let glowT = null;
@@ -153,17 +153,18 @@ export function playroom(scene, T) {
   const floorTex = canvasTex(512, 512, (c, w, h) => {
     for (let i = 0; i < 8; i++) { c.fillStyle = ["#d9a066", "#cf9459", "#e0aa70", "#c98d52"][i % 4]; c.fillRect(0, i * h / 8, w, h / 8); c.fillStyle = "rgba(90,50,20,.25)"; c.fillRect(0, i * h / 8, w, 3); c.fillRect(((i * 197) % w), i * h / 8, 3, h / 8); }
   }, 24);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), std("#ffffff", { map: floorTex, roughness: 0.55 }));
+  const dusk = night ? "#5a64a8" : "#ffffff";   // 💤 at night the floor and the rug are tinted dark blue (a color only, the same shader)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), std(dusk, { map: floorTex, roughness: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; room.add(floor);
   // a round play rug under the track, with rings of color
-  const rug = new THREE.Mesh(new THREE.CircleGeometry(300, 64), std("#ffffff", { map: canvasTex(512, 512, (c, w) => {
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(300, 64), std(dusk, { map: canvasTex(512, 512, (c, w) => {
     const cols = ["#4fb6ff", "#ffd400", "#ff6b9d", "#5be36a", "#b46cff", "#ff8a00"];
     for (let i = 0; i < 12; i++) { c.fillStyle = cols[i % cols.length]; c.beginPath(); c.arc(w / 2, w / 2, w / 2 * (1 - i / 12), 0, 7); c.fill(); }
   }), roughness: 0.95 }));
   rug.rotation.x = -Math.PI / 2; rug.position.y = 0.15; rug.receiveShadow = true; room.add(rug);   // a little higher, so it never flickers into the floor far away
   // walls with star wallpaper, a baseboard and a big bright window
   let wallMat;
-  if (night) wallMat = new THREE.MeshBasicMaterial({ map: nightPaper() });
+  if (night) wallMat = new THREE.MeshBasicMaterial({ map: nightPaper(), fog: false });   // the walls sit at the fog's far end: fogged, the stars went gray
   else {
     const paper = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#bfe4ff"; c.fillRect(0, 0, w, h); c.fillStyle = "#e9f6ff"; for (let i = 0; i < 9; i++) { const x = (i * 83) % w, y = (i * 137) % h; c.font = "40px sans-serif"; c.fillText("★", x, y); } }, 1);
     paper.repeat.set(10, 3);
@@ -173,7 +174,7 @@ export function playroom(scene, T) {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420), wallMat); wall.position.set(x, 210, z); wall.rotation.y = ry; wall.receiveShadow = true; room.add(wall);
     const base = new THREE.Mesh(new THREE.BoxGeometry(1400, 18, 4), std("#ffffff")); base.position.set(x, 9, z); base.rotation.y = ry; room.add(base);
   }
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(320, 200), night ? new THREE.MeshBasicMaterial({ map: nightWindow() }) : new THREE.MeshBasicMaterial({ color: "#fffbe6" })); win.position.set(-150, 220, -698); room.add(win);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(320, 200), night ? new THREE.MeshBasicMaterial({ map: nightWindow(), fog: false }) : new THREE.MeshBasicMaterial({ color: "#fffbe6" })); win.position.set(-150, 220, -698); room.add(win);
   for (const [w, h, x, y] of [[340, 14, -150, 320], [340, 14, -150, 120], [14, 214, -320, 220], [14, 214, 20, 220], [10, 200, -150, 220], [340, 8, -150, 220]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, 6), std("#ffffff")); f.position.set(x, y, -696); room.add(f); }
   // giant toys, scattered where the track isn't
   // 🚆 nothing stands on the toy train's rail either
@@ -222,7 +223,9 @@ export function playroom(scene, T) {
     }
     void col;
   }
-  const lamp = night ? nightLamp(room, spot(40) || [-260, 200]) : null;
+  // the lamp stands beside the track a little after the start, so it is in view in the first seconds (placed at random it was off screen)
+  let lampAt = null; if (night) for (let s = 40; s < 200 && !lampAt; s += 10) for (const x of [30, -30]) { const q = toyPoint(T, s, x, 0); if (!lampAt && !near(q[0], q[2], 26)) lampAt = [q[0], q[2]]; }
+  const lamp = night ? nightLamp(room, lampAt || spot(40) || [-260, 200]) : null;
   mergeStatic(room, new Set(lamp ? [lamp] : []), ROOM_CELL);
   scene.add(room);
   return room;
@@ -278,8 +281,8 @@ export function trainMeshes(T) {
   piece(add => {   // the engine: a red body, a green boiler, a tall chimney, a blue cab with a yellow roof
     add(new RoundedBoxGeometry(2.4, 1.2, 4.8, 2, 0.2), plastic("#e8262b"), 0, 1.6, 0);
     add(new THREE.CylinderGeometry(0.95, 0.95, 3, 18), plastic("#2fbf3a"), 0, 2.9, 0.7, Math.PI / 2);
-    add(new THREE.CylinderGeometry(0.55, 0.4, 1.5, 14), black, 0, 4.4, 1.7);
-    add(new THREE.CylinderGeometry(0.75, 0.55, 0.4, 14), black, 0, 5.2, 1.7);
+    add(new THREE.CylinderGeometry(0.6, 0.45, 2.4, 14), black, 0, 4.8, 1.7);
+    add(new THREE.CylinderGeometry(0.95, 0.6, 0.6, 14), black, 0, 6.2, 1.7);
     add(new RoundedBoxGeometry(2.4, 2.2, 1.7, 2, 0.2), plastic("#1f6fff"), 0, 3.2, -1.5);
     add(new RoundedBoxGeometry(2.8, 0.3, 2.1, 2, 0.1), plastic("#ffd400"), 0, 4.45, -1.5);
     add(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 12), gold, 0, 2.9, 2.25, Math.PI / 2);
@@ -295,8 +298,8 @@ export function trainMeshes(T) {
     wheels(add, [-1.4, 1.4]);
   });
   // smoke puffs from the chimney while it rolls, from a small pool
-  const puffMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.7, depthWrite: false });
-  const puffs = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), puffMat.clone()); m.visible = false; m.userData.age = 9; grp.add(m); return m; });
+  const puffMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthWrite: false });
+  const puffs = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), puffMat.clone()); m.visible = false; m.userData.age = 9; grp.add(m); return m; });
   return { grp, pieces, puffs, nextPuff: 0, puffT: 0 };
 }
 const tA = V(), tB = V(), tM = new THREE.Matrix4();
@@ -308,13 +311,13 @@ export function placeTrain(tr, T, s, dt, rolling) {
   tr.puffT -= dt;
   if (rolling && tr.puffT <= 0) {   // a new puff at the chimney's top
     tr.puffT = 0.22; const m = tr.puffs[tr.nextPuff++ % tr.puffs.length], e = tr.pieces[0];
-    m.position.set(0, 5.6, 1.7).applyMatrix4(tM.compose(e.position, e.quaternion, e.scale)); m.userData.age = 0; m.visible = true;
+    m.position.set(0, 6.8, 1.7).applyMatrix4(tM.compose(e.position, e.quaternion, e.scale)); m.userData.age = 0; m.visible = true;
   }
   for (const m of tr.puffs) {
     if (!m.visible) continue;
     m.userData.age += dt; const a = m.userData.age;
     if (a > 1.4) { m.visible = false; continue; }
-    m.position.y += dt * 3; m.scale.setScalar(TRAIN_SCALE * (1 + a * 1.6)); m.material.opacity = 0.7 * (1 - a / 1.4);
+    m.position.y += dt * 3; m.scale.setScalar(TRAIN_SCALE * (1 + a * 1.6)); m.material.opacity = 0.85 * (1 - a / 1.4);
   }
 }
 
@@ -322,10 +325,10 @@ export function placeTrain(tr, T, s, dt, rolling) {
 export function headlights() {
   const g = new THREE.Group(); g.userData.headlights = true;
   const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = false; g.add(m); return m; };
-  const beam = new THREE.MeshBasicMaterial({ color: "#fff1b8", transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const beam = new THREE.MeshBasicMaterial({ color: "#fff1b8", transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });   // faint: brighter, they read as a bubble on the car ahead
   for (const x of [-0.55, 0.55]) { const c = add(new THREE.Mesh(new THREE.ConeGeometry(1.7, 11, 18, 1, true), beam), x, 0.72, -7); c.rotation.x = Math.PI / 2 + 0.04; }
   for (const x of [-0.55, 0.55]) add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.05), new THREE.MeshBasicMaterial({ color: "#fffbe0" })), x, 0.72, -1.53);
-  const pool = add(new THREE.Mesh(new THREE.PlaneGeometry(6.5, 12), new THREE.MeshBasicMaterial({ map: blobGlow(), color: "#fff0b0", transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0.06, -9);
+  const pool = add(new THREE.Mesh(new THREE.PlaneGeometry(6.5, 12), new THREE.MeshBasicMaterial({ map: blobGlow(), color: "#ffd77a", transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })), 0, 0.06, -9);
   pool.rotation.x = -Math.PI / 2;
   return g;
 }
@@ -495,11 +498,11 @@ export class ToyView {
   /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
      every material keeps the shader it was built with) */
   mood(night) {
-    const bg = night ? "#0d1233" : "#bfe4ff";
-    this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 140 : 260; this.scene.fog.far = night ? 700 : 900;
-    this.hemi.color.set(night ? "#a6b6ff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#3c3060" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.6 : 1);
-    this.sun.color.set(night ? "#c8d6ff" : "#fff1d0"); this.sun.intensity = night ? 1.1 : 2.4;
-    this.rim.intensity = night ? 0.5 : 0.9; this.scene.environmentIntensity = night ? 0.35 : 0.8;
+    const bg = night ? "#1b2352" : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
+    this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 50 : 260; this.scene.fog.far = night ? 330 : 900;   // at night the far floor sinks into the dark
+    this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
+    this.sun.color.set(night ? "#9fb4ff" : "#fff1d0"); this.sun.intensity = night ? 0.35 : 2.4;
+    this.rim.intensity = night ? 0.35 : 0.9; this.scene.environmentIntensity = night ? 0.09 : 0.8;   // the room reflection lights the floor most: at 0.35 the night floor looked like day
     this.night = night;
   }
 

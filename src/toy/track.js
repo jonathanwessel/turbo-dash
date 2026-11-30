@@ -182,7 +182,9 @@ export function buildToyTrack(track) {
   // booster stations: 6 units long, the whole width of the track
   T.boosts = boosts.map((c, id) => { const a = fi(c); for (let j = 0; j < Math.round(6 / DS); j++) T.flag[(a + j) % N] |= 4; return { s0: a * DS, s1: (a + Math.round(6 / DS)) * DS, id }; });
   // 🚆 the toy train's rail: the first stretch of RAIL_LEN with no loop or gap on it and only gentle curves, on the
-  // outside of those curves (so the rail never runs under the track's own inside), well clear of the start line
+  // inside of those curves, well clear of the start line. v1.27: the inside is where the chase camera looks as the
+  // track turns (on the outside the train hid behind the track's edge), and the outside came within 3.4 of another
+  // stretch of track (a check keeps the rail clear of every piece)
   T.train = null;
   if (track.train) {
     const n = Math.round(RAIL_LEN / DS), ok = i => !(T.flag[i % N] & 3) && Math.abs(T.k[i % N]) < 0.02;
@@ -190,7 +192,7 @@ export function buildToyTrack(track) {
       let fine = true; for (let i = a - Math.round(12 / DS); i <= a + n + Math.round(12 / DS) && fine; i++) fine = ok(i);
       if (!fine) continue;
       let turn = 0; for (let i = a; i <= a + n; i++) turn += T.k[i];
-      T.train = { s0: a * DS, s1: (a + n) * DS, side: turn > 0 ? -1 : 1 };   // k > 0 turns right: the outside is the left
+      T.train = { s0: a * DS, s1: (a + n) * DS, side: turn > 0 ? 1 : -1 };   // k > 0 turns right: the inside is the right
     }
   }
 

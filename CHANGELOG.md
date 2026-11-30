@@ -15,13 +15,20 @@
 - Polish: a popup in Toy Track World ("BOOSTER!", "BAM!") stays solid until near the end of its second, then fades,
   so two at once are both readable. The train and the toy box are the new things to see, and the big jump is the new
   thing to use.
-- Numbers: `npm run career` reaches Rank 40 on day 525 (Moon 107, Ocean 182, Glacier 274, Toy 396; 527 before). Track kinds from `scripts/probes/kinds.mjs`: Double Loop, Toy Box Jump and Choo-Choo Chase
+- Numbers: the release check's `npm run career` reaches Rank 40 on day 529 (Moon 107, Ocean 179, Glacier 273, Toy 398; 527
+  on v1.26.0). Track kinds from `scripts/probes/kinds.mjs`: Double Loop, Toy Box Jump and Choo-Choo Chase
   Fast, Bedtime Dash Grippy. The Boost Buggy's power measured on each new track (0.1% to 0.8% early, 3.4% to 4.9%
   full). `npm run bots`: every way of playing is within 13%, 5%, 1% and 1% at Rank 10, 20, 30 and 40, and all 29
   cars are the best pick somewhere on every kid seed. At the end no car is the best on more than 14 of the 48 tracks.
 - **For the grown-ups:** on the old jump formula the fastest cars would have flown off the big ramp for five seconds,
   so the big jump has its own launch with a lower and an upper limit (every car the booster flings clears it). The
-  first sweep frame showed the train at real toy size, where it read as more floor toys, so it is drawn bigger. Not
+  first sweep frame showed the train at real toy size, where it read as more floor toys, so it is drawn bigger. The
+  picture review then found the train still hard to see and the night room lit like day, so before the release: the
+  train's rail moved to the inside of its curve, where the camera looks (on the outside it hid behind the track's edge,
+  and it came within 3.4 of another stretch of track, now a check), with a taller chimney and bigger smoke. At night the
+  room's reflection light (which lit the floor more than the lamps) is turned low, the floor and rug are tinted dark
+  blue, the far floor fades into the dark, the star wallpaper glows through the fog, and the night lamp stands where the
+  player sees it in the first seconds. `npm run sweep -- --race <frames>` takes only those race frames. Not
   checked on a real tablet: how the night room, the train and the big jump look and run on the tablet need the owner's
   eyes.
 

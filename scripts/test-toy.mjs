@@ -31,7 +31,7 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   const { CARS } = await import("../src/data.js");
   const { ToyRace, V0 } = await import("../src/toy/race.js");
   const { statsFor } = await import("../src/stats.js");
-  const { trainAt, trainRolling, TRAIN_LEAD, TRAIN_CARS, WAGON, BIG } = await import("../src/toy/track.js");
+  const { trainAt, trainRolling, TRAIN_LEAD, TRAIN_CARS, WAGON, BIG, toyPoint, RAIL_X, HW, TRAIN_SCALE } = await import("../src/toy/track.js");
   const tk = id => TRACKS.find(t => t.id === id), toys = TRACKS.filter(t => t.world === "toy").sort((a, b) => a.diff - b.diff);
   check(toys.length === 8 && toys.every((t, i) => !i || (t.diff > toys[i - 1].diff && t.diff - toys[i - 1].diff <= 0.16)), `Toy World has eight tracks, each a small step harder (${toys.map(t => t.id + " " + t.diff).join(", ")})`);
   check(["double", "toybox", "choochoo", "bedtime"].every(id => tk(tk(id).after)?.world === "toy"), "each new Toy track opens with a win on a Toy track");
@@ -80,6 +80,10 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
     check(TRACKS.filter(t => t.id !== "choochoo" && t.world === "toy").every(t => !buildToyTrack(t).train), "no other Toy track has a train");
     let clear = true; if (tr) for (let s = tr.s0 - 10; s <= tr.s1 + 10; s += DS) if (T.flag[Math.floor(s / DS) % T.N] & 3) clear = false;
     check(clear, "no loop or gap lies along the rail");
+    // v1.27: the train never runs into the track: every rail point is clear of every piece of track by its own half
+    // width plus the track's (seen red on the first side, which came within 3.4 of another stretch)
+    let near = Infinity; if (tr) for (let s = tr.s0 - 10; s <= tr.s1 + 10; s += 1) { const q = toyPoint(T, s, tr.side * RAIL_X, 0); for (let i = 0; i < T.N; i++) near = Math.min(near, Math.hypot(T.px[i] - q[0], T.pz[i] - q[2])); }
+    check(near > HW + 2.4 * TRAIN_SCALE / 1.5 + 1, `the train's rail is clear of the track everywhere (closest ${near.toFixed(1)})`);
     if (tr) {
       const ahead = d => trainAt(T, tr.s0 + d) - (tr.s0 + d);
       check(trainAt(T, tr.s0 - 80) === trainAt(T, tr.s0 - 200) && !trainRolling(T, tr.s0 - 80) && trainRolling(T, tr.s0 - TRAIN_LEAD + 1), "the train waits until the car comes, then rolls");
@@ -114,6 +118,11 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   check(count(hl, m => m.isMesh && m.material.blending === THREE.AdditiveBlending) >= 3, "the headlights have two beams and a pool of light");
   // reset() really adds them (a quiet "if" must not hide a part that was never connected)
   const src = fs.readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8"), reset = src.slice(src.indexOf("  reset(race) {"), src.indexOf("  /* 💤 the room's lights"));
+  // 💤 v1.27: the night is dark where the player looks. The room reflection lights the floor more than the lamps do (at
+  // 0.35 the night floor looked like day in the picture review), so at night it stays low, the floor and rug are tinted
+  // dark, and the stars on the walls ignore the fog (fogged, they went gray). Seen red at 0.35.
+  const envNight = +((src.match(/environmentIntensity = night \? ([\d.]+)/) || [])[1]);
+  check(envNight > 0 && envNight <= 0.12 && src.includes("std(dusk, { map: floorTex") && src.includes("std(dusk, { map: canvasTex") && src.includes("map: nightPaper(), fog: false"), `the night room is dark (room reflection ${envNight}, floor and rug tinted, stars glow through the fog)`);
   // the popups are solid for most of their second (two at once were both faded and hard to read), seen red on 1 - age
   check(view.popupAlpha(0) === 1 && view.popupAlpha(0.6) === 1 && view.popupAlpha(0.95) < 0.2 && view.popupAlpha(1) === 0 && src.includes("ctx.globalAlpha = popupAlpha(q.age)"), "a Toy popup stays solid until near its end, then fades");
   check(["toyBox(T)", "trainMeshes(T)", "this.mood(", "headlights()"].every(k => reset.includes(k)) && src.includes("placeTrain(this.train"), "the view's reset builds the toy box, the train, the night lights and the headlights, and draw moves the train");

@@ -389,6 +389,8 @@ box), Choo-Choo Chase (a toy train rolls beside the track) and Bedtime Dash (the
 Toy popups stay solid until near their end.
 - Lesson: a launch that grows with speed and slope has no ceiling. A new jump gets a lower and an upper limit, checked
   with the slowest and the fastest car that can reach it.
+- Lesson: in Toy World the room's reflection map lights the floor more than the lamps do, so a darker mood turns it
+  down, and a thing beside the track goes on the inside of the curve, where the chase camera looks.
 
 ### v1.26.0 ⛄ Glacier tracks (shipped)
 Four new Glacier tracks between the old four: Ice Bridge (ice bridges over deep cracks), Snowball Roll (snowballs roll

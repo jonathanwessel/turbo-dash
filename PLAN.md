@@ -888,8 +888,18 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Step 2 (2026-11-29): the second frames show the car in the air over the toy box and the bigger train beside the
   track. `npm run sim` green on every track and level. `npm run career`: Rank 40 on day 525 (Moon 107, Ocean 182,
   Glacier 274, Toy 396; 527 on v1.26.0), no stuck gate, at the end Loop Legend 14, Wind-Up Rocket 14, Boost Buggy 12 of
-  48. Released as v1.27.0 (the release check's numbers are in the changelog). Not checked on a real tablet: the night
-  room, the train and the big jump need the owner's eyes on the tablet.
+  48. Step 3 (2026-11-30): the picture review (a helper seeing only the frames) found the train unreadable (on the
+  outside of its curve it hid behind the track's edge) and the night room lit like day. Fixed: the rail runs on the
+  inside, where the camera looks (the outside also came within 3.4 of another stretch of track: a check now keeps the
+  rail clear of every piece, seen red on the old side); a taller chimney and bigger smoke; at night the room
+  reflection (it lit the floor more than the lamps: the floor stayed bright with the lamps near zero) goes from 0.35 to
+  0.09, the floor and rug are tinted dark blue, the fog closes in, the star wallpaper ignores the fog, and the night lamp
+  stands beside the track just after the start (a check, seen red at 0.35). The sweep frames moved where the things read
+  (the loop from 45 back, the jump 0.75 s into the air). A second review passed the train. Left as picture leftovers:
+  from behind, the double loop reads as one tall pink half-pipe, and a car in the air over the toy box has no shadow.
+  Release check on the release commit: Rank 40 on day 529 (Moon 107, Ocean 179, Glacier 273, Toy 398), bots 13%, 5%,
+  1%, 1%. Released as v1.27.0. Not checked on a real tablet: the night room, the train and the big jump need the
+  owner's eyes on the tablet.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
@@ -1010,6 +1020,10 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   both); at 740x360 the track picture on the "Win 🌑 first!" badge is about 25 px; a Turtle Cove turtle can pass over
   the yellow arrow signs and blur into them; at 360x740 a locked card's "Win 🌑 first!" sits below the screen's edge
   until the list is scrolled.
+  From the v1.27.0 picture review (new in v1.27.0 unless said): from the chase camera the double loop reads as one
+  tall pink half-pipe, cut at the top; a car in the air over the toy box has no shadow below it, so it seems to sit on
+  the box; the Wind-Up Rocket's gold key reads as a blob when it covers another car (older); a lighter wedge shows at
+  the top of the night room's picture; the booster gate's black blocks under its bar look like stray tires (older).
 
 
 ## Waiting for the owner (do not act on these)
