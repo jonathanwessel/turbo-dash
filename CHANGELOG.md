@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.27.0 — Toy tracks 🎢🚆
+
+- **🧸 Four new Toy Track World tracks,** each with one new thing. Each sits between two of the old Toy tracks, so
+  there is always one a little harder than the last, and each opens with a win on the Toy track just below it:
+  - 🎢 **Double Loop:** two loop-the-loops back to back. Both count as loops, and the second says "DOUBLE LOOP!".
+  - 📦 **Toy Box Jump:** a big jump over an open toy box full of balls and blocks, with a booster before the ramp and
+    "📦 MEGA JUMP!" on landing.
+  - 🚆 **Choo-Choo Chase:** a toy train waits beside the track, whistles and rolls along as the car comes, and the car
+    catches it and passes it.
+  - 💤 **Bedtime Dash:** the playroom at night, with glowing stars on the walls, a moon in the window, a night lamp
+    and the headlights on.
+  The Toy Cup, Major Wind-Up and the Toy goal stay as they were, and the goal counts a win on any Toy track.
+- Polish: a popup in Toy Track World ("BOOSTER!", "BAM!") stays solid until near the end of its second, then fades,
+  so two at once are both readable. The train and the toy box are the new things to see, and the big jump is the new
+  thing to use.
+- Numbers: `npm run career` reaches Rank 40 on day 525 (Moon 107, Ocean 182, Glacier 274, Toy 396; 527 before). Track kinds from `scripts/probes/kinds.mjs`: Double Loop, Toy Box Jump and Choo-Choo Chase
+  Fast, Bedtime Dash Grippy. The Boost Buggy's power measured on each new track (0.1% to 0.8% early, 3.4% to 4.9%
+  full). `npm run bots`: every way of playing is within 13%, 5%, 1% and 1% at Rank 10, 20, 30 and 40, and all 29
+  cars are the best pick somewhere on every kid seed. At the end no car is the best on more than 14 of the 48 tracks.
+- **For the grown-ups:** on the old jump formula the fastest cars would have flown off the big ramp for five seconds,
+  so the big jump has its own launch with a lower and an upper limit (every car the booster flings clears it). The
+  first sweep frame showed the train at real toy size, where it read as more floor toys, so it is drawn bigger. Not
+  checked on a real tablet: how the night room, the train and the big jump look and run on the tablet need the owner's
+  eyes.
+
 ## v1.26.0 — Glacier tracks ⛄🐧
 
 - **🧊 Four new Glacier tracks,** each with one new thing. Each sits between two of the old Glacier tracks, so there

@@ -51,7 +51,12 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A new thing that moves does its moving near the car** (v1.26.0, seen three times: the Moon rockets, the Ocean
   turtles and the Glacier penguins each moved only while far ahead, and the first sweep frame showed a speck). Its
   motion happens within about 30 road pieces of the car, a physics check pins where it is at a near distance (seen red
-  on the far version), and its sweep frame is placed where it moves.
+  on the far version), and its sweep frame is placed where it moves. It is also drawn big enough to read from the chase
+  camera (v1.27.0, the fourth time a first frame showed a new thing too small: the toy train at real toy size read as
+  more floor toys).
+- **A launch or push that grows with speed has a ceiling** (v1.27.0). A new jump, booster or wind is checked with the
+  slowest car that can reach it and the fastest full car, not only a middle one: on the old jump formula the big jump
+  would have thrown a full Toy Racer up for five seconds.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -845,7 +850,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Swept clean at 8 sizes after the fixes (the first try hung when another game's screenshot tool cleared this sweep's
   headless browser, and ran clean on a quiet machine). Released as v1.26.0. Not checked on a real tablet: how the
   snowballs, the storm and the brighter headlights look need the owner's eyes.
-- [ ] **Toy World, 4 more tracks,** with a double loop. Before the release, count the track kinds (Fast, Grippy,
+- [x] **Toy World, 4 more tracks,** with a double loop. Before the release, count the track kinds (Fast, Grippy,
   Tough): at the end of the game the top car of each kind takes every track of its kind that a world's special car
   does not, so a kind with more than a third of all tracks fails the strategy bots (v1.26.0 had 15 Tough of 44). Run
   `npm run bots` early, not only in the release check.
@@ -880,6 +885,11 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Stopped at: step 1 (tracks, physics, drawing, tests, sweep frames `race-toy-double`, `-jump`, `-train`, `-night`,
   `npm test` green, the bots green, swept at 1280x800). No screen's layout changed. Left: look at the race frames
   again (bigger train, the jump frame in the air), `npm run sim` and `npm run career`, the release.
+  Step 2 (2026-11-29): the second frames show the car in the air over the toy box and the bigger train beside the
+  track. `npm run sim` green on every track and level. `npm run career`: Rank 40 on day 525 (Moon 107, Ocean 182,
+  Glacier 274, Toy 396; 527 on v1.26.0), no stuck gate, at the end Loop Legend 14, Wind-Up Rocket 14, Boost Buggy 12 of
+  48. Released as v1.27.0 (the release check's numbers are in the changelog). Not checked on a real tablet: the night
+  room, the train and the big jump need the owner's eyes on the tablet.
 - [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
@@ -972,7 +982,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   child who cannot read never sees the lower lines. Done in v1.23.0: the Best card ends "faster here than" with a small
   picture of the car being driven and its name, kept together on one line.
   From the v1.22.0 picture review (all older than v1.22.0): on the Toy curve frame "BOOSTED!" and "BAM!" show at the
-  same time, faded and stacked, so neither can be read; cars at the left edge of a race pass under the horn and steer
+  same time, faded and stacked, so neither can be read (done in v1.27.0: a Toy popup stays solid until near its end); cars at the left edge of a race pass under the horn and steer
   buttons, and the gray steer arrow is faint on Glacier snow; the track list's corner signs and the special car's
   counter chip have no word, and "Trials" is a grown-up word; the 1280x800 and 1920x1080 sky seam (also in the box at
   the top of M2).
@@ -1257,3 +1267,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   color every frame), so the layers set a color only when they fill. Also seen: another game's screenshot tool cleared
   this sweep's headless browser mid-run, so the sweep hung; stopping it and sweeping again on a quiet machine worked.
   Next is **Toy World, 4 more tracks**, then the Stunt Show. Two releases in a row moved the game forward.
+- 2026-11-29 (v1.27.0): Toy World's four tracks released (Double Loop, Toy Box Jump, Choo-Choo Chase, Bedtime Dash),
+  built, checked and shipped in one run, with `npm run bots` run early as the box asked (green the first time, the
+  kinds counted: 16 Fast, 17 Grippy, 15 Tough of 48). What came back: the first sweep frame of a new thing showed it
+  too small to read, now the fourth time (rockets, turtles, penguins, the train), so the "moves near the car" rule now
+  also says big enough to read. New: a launch that grows with speed had no ceiling, and only a probe with the fastest
+  full car showed it, so a rule says to check a new launch at both ends. Also learned: the Best table's probe seeds
+  follow the track order, so adding tracks between old ones moves the old rows by luck (up to 0.6% here) while the
+  tracks themselves are unchanged (checked sample by sample). Three releases in a row moved the game forward. Next is
+  **Stunt Show in Toy World**, with a picture leftover as polish.

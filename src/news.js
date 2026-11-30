@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.27.0",
+    pics: [["🧸", "Four new toy tracks"], ["📦", "Jump over the toy box"]],
+    notes: [
+      "Toy Track World has four new tracks, each with something new, such as two loop-the-loops in a row.",
+      "On Toy Box Jump the car flies over a big open toy box. On Choo-Choo Chase a toy train races beside the track.",
+      "Bedtime Dash is raced in the playroom at night, with glowing stars on the walls and the headlights on.",
+      "Popups such as BOOSTER and BAM stay clear for longer, so two at once can both be read.",
+      "Not checked on a real tablet yet, so please try Bedtime Dash and the big jump on the tablet.",
+    ],
+  },
+  {
     v: "1.26.0",
     pics: [["🧊", "Four new tracks on the ice"], ["⛄", "Steer around the snowballs"]],
     notes: [

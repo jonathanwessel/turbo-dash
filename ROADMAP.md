@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.27.0 🎢 Toy tracks (shipped)
+Four new Toy tracks between the old four: Double Loop (two loops back to back), Toy Box Jump (a big jump over a toy
+box), Choo-Choo Chase (a toy train rolls beside the track) and Bedtime Dash (the playroom at night, headlights on).
+Toy popups stay solid until near their end.
+- Lesson: a launch that grows with speed and slope has no ceiling. A new jump gets a lower and an upper limit, checked
+  with the slowest and the fastest car that can reach it.
+
 ### v1.26.0 ⛄ Glacier tracks (shipped)
 Four new Glacier tracks between the old four: Ice Bridge (ice bridges over deep cracks), Snowball Roll (snowballs roll
 in and stop in a lane, steer around), Penguin Slide (penguins slide toward the road) and Snowstorm Run (a storm with

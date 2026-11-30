@@ -218,7 +218,7 @@ async function main() {
       ["glacier-bridge", "glacier", played, "icebridge", near("s.bridgeStart", 20)], ["glacier-ball", "glacier", played, "snowball", near("s.ball", 70)],
       ["glacier-penguin", "glacier", played, "penguins", near("s.penguin", 24)], ["glacier-storm", "glacier", played, "snowstorm"],
       // v1.27: the new Toy tracks: the double loop ahead, the car in the air over the toy box, the train rolling beside the car, the night room
-      ["toy-double", "toy", played, "double", toyNear("T.loops[0].s0 - 40")], ["toy-jump", "toy", played, "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 450],
+      ["toy-double", "toy", played, "double", toyNear("T.loops[0].s0 - 26")], ["toy-jump", "toy", played, "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 450],
       ["toy-train", "toy", played, "choochoo", toyNear("T.train && T.train.s0 + 30")], ["toy-night", "toy", played, "bedtime"]];
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES) {
       await js("(localStorage.clear(), true)"); await load();

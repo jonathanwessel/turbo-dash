@@ -1,3 +1,5 @@
+// 🧸 v1.27 probe: the Toy tracks' loops, gaps, boosters and train rail, what speed clears the big jump, a real run-up
+// to it for a slow and a fast car, and how far ahead the train's engine is as the car comes.   node scripts/probes/toy-new.mjs
 import { TRACKS, CARS } from "../../src/data.js";
 import { buildToyTrack, trainAt, DS } from "../../src/toy/track.js";
 import { ToyRace, V0 } from "../../src/toy/race.js";
