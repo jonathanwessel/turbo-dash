@@ -127,6 +127,59 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   check(view.popupAlpha(0) === 1 && view.popupAlpha(0.6) === 1 && view.popupAlpha(0.95) < 0.2 && view.popupAlpha(1) === 0 && src.includes("ctx.globalAlpha = popupAlpha(q.age)"), "a Toy popup stays solid until near its end, then fades");
   check(["toyBox(T)", "trainMeshes(T)", "this.mood(", "headlights()"].every(k => reset.includes(k)) && src.includes("placeTrain(this.train"), "the view's reset builds the toy box, the train, the night lights and the headlights, and draw moves the train");
 }
+// 7. 🎢 the Stunt Show (src/stunt.js and the stunt run in src/toy/race.js): points for loops, air time and whole flips
+{
+  const { CARS } = await import("../src/data.js");
+  const { ToyRace, V0 } = await import("../src/toy/race.js");
+  const { statsFor } = await import("../src/stats.js");
+  const { STUNT, landing, stuntGoals, stuntMedal } = await import("../src/stunt.js");
+  const tk = id => TRACKS.find(t => t.id === id);
+  // the rules on their own
+  const a = landing(0.2, 0), b = landing(1, 0), c = landing(1, 1), d = landing(1, 0.5), e = landing(1, 0.95), f = landing(1, 0.05), g = landing(1.6, 2);
+  check(a.points === 0 && b.points === 100 && !b.wobble && b.flips === 0, `a hop scores nothing and a second in the air scores 100 (${a.points}, ${b.points})`);
+  check(c.flips === 1 && c.points === 100 + STUNT.flip && !c.wobble && g.flips === 2 && g.points === 160 + 2 * STUNT.flip, `each whole flip adds its points (${c.points}, ${g.points})`);
+  check(d.wobble && d.flips === 0 && d.points === 100, "landing halfway through a flip wobbles and scores no flip");
+  check(e.flips === 1 && !e.wobble && f.flips === 0 && !f.wobble, "a flip all but done counts, and one barely started does no harm");
+  const goals = stuntGoals(2, 2, 2);
+  check(goals[0] < goals[1] && goals[1] < goals[2] && stuntMedal(goals, goals[0] - 1) === 0 && stuntMedal(goals, goals[0]) === 1 && stuntMedal(goals, goals[2]) === 3, `three medal scores, each harder (${goals.join(", ")})`);
+  // the run: alone, no Auto Steer, and the Turbo button in the air flips the car
+  const NONE = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, FULL = { engine: 20, turbo: 20, tires: 20, magnet: 0 };
+  const stunt = (id, carId = "toyRacer", ups = FULL) => {
+    const car = CARS.find(x => x.id === carId), r = new ToyRace(null, { sfx: n => r.sounds.push(n), engine() {}, onFinish: x => { r.done = x; } }); r.sounds = [];
+    r.setup(tk(id), "race", car, statsFor(car, ups, {}), { diff: "normal", stunt: true, autoSteer: 100 }); r.state = "race"; r.count = 0;
+    return r;
+  };
+  const put = (r, s, v) => { const p = r.player; p.dist = s; p.x = 0; p.speed = v; r.prevIdx = Math.floor(s / DS) % r.T.N; return p; };
+  let r = stunt("toybox");
+  check(r.stunt && r.rivals.length === 0 && r.autoLvl === 0, "a Stunt Show run is alone, with no Auto Steer");
+  // a flip on the big jump, tapped as the car takes off
+  const big = r.T.gaps.find(q => q.big); let p = put(r, big.s0 - 70, r.topSpeed()), tapped = false, before = 0;
+  for (let k = 0; k < 900 && (p.fly || p.dist < big.s1 + 10); k++) {
+    r.update(1 / 60);
+    if (p.fly && !tapped) { before = r.nitro; tapped = r.useNitro(); for (let n = 0; n < 6; n++) r.useNitro(); }
+  }
+  check(tapped && r.nitro >= before && r.popups.some(q => q.text.includes("FLIP!")) && r.points >= STUNT.flip, `Turbo in the air flips the car, keeps the tank, and the flip scores (${r.points} points)`);
+  // mashing in the air never queues more than the next flip
+  r = stunt("toybox"); p = put(r, big.s0 - 70, r.topSpeed()); let most = 0;
+  for (let k = 0; k < 900 && (p.fly || p.dist < big.s1 + 10); k++) { r.update(1 / 60); if (p.fly) { r.useNitro(); most = Math.max(most, p.flipTo - p.flipA); } }
+  check(most <= 2, `mashing Turbo queues at most the next flip (${most.toFixed(2)} turns ahead)`);
+  // a flip started just before landing wobbles: no flip points, speed lost
+  r = stunt("toybox"); p = put(r, big.s0 - 70, r.topSpeed()); let late = false, sp = 0, sp0 = 0;
+  for (let k = 0; k < 900 && (p.fly || p.dist < big.s1 + 10); k++) { const flying = p.fly, v0 = p.speed; r.update(1 / 60); if (flying && p.fly && p.vy < 0 && p.air < 3 && !late) { late = r.useNitro(); } if (flying && !p.fly) { sp = p.speed; sp0 = v0; } }
+  check(late && r.popups.some(q => q.text === "WOBBLE!") && r.points % STUNT.flip !== 0 && sp < sp0 * 0.9, `a flip still turning at the landing wobbles (${r.points} points)`);
+  // on the ground the button is Turbo, as in a race
+  r = stunt("bedroom"); p = put(r, 5, r.topSpeed()); r.nitro = 1;
+  check(r.useNitro() && r.nitroT > 0 && r.nitro === 0, "on the ground Turbo works as in a race");
+  // loops score: driving the double loop is two circles
+  r = stunt("double"); const L = r.T.loops; p = put(r, L[0].s0 - 4, r.topSpeed() * 1.3);
+  for (let k = 0; k < 400 && p.dist < L[1].s1 + 4; k++) { r.update(1 / 60); p.speed = Math.max(p.speed, r.topSpeed() * 1.3); }
+  check(r.points === 2 * STUNT.loop, `the double loop scores two loops (${r.points})`);
+  // the finish hands the points over, and a race never has any
+  p = put(r, r.finishDist - 0.5, r.topSpeed()); r.update(1 / 60);
+  check(r.done && r.done.points === r.points && r.hud().points === r.points && r.hud().stunt, "the finish and the HUD carry the points");
+  const race = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} }); race.setup(tk("bedroom"), "race", CARS[0], statsFor(CARS[0], NONE, {}), { diff: "normal" });
+  check(!race.stunt && race.rivals.length > 0, "a normal race is not a Stunt Show");
+}
 
 console.log(fails ? `\n✖ ${fails} of ${checks} toy checks failed` : `All ${checks} toy checks passed`);
 process.exit(fails ? 1 : 0);

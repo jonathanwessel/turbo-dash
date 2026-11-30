@@ -12,6 +12,7 @@ import { BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonus
 import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { weekBase } from "../rival-week.js";
+import { STUNT, landing } from "../stunt.js";
 
 export const V0 = 26;            // toy-world speed of a starter car (track units per second)
 const G = 30;                    // gravity
@@ -30,7 +31,9 @@ export class ToyRace {
     this.phys = PHYSICS[track.world] || PHYSICS.toy;
     this.diff = diffOf(opts.diff);
     this.assist = Math.max(this.diff.assist, opts.helper || 0); this.pull = opts.helper || 0;
-    this.autoLvl = mode === "race" ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
+    // 🎢 a Stunt Show run (src/stunt.js): alone, scored on stunts, with no Auto Steer (the player does the stunts)
+    this.stunt = !!opts.stunt; this.points = 0;
+    this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const c of T.coins) c.taken = false;
     for (const b of T.boxes) b.until = [0, 0, 0];
     this.power = null; this.shieldT = 0; this.magnetT = 0; this.hooks.onPower?.(null);
@@ -41,7 +44,7 @@ export class ToyRace {
     this.steerIn = 0; this.drafting = false; this.draftShown = false;
     this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 };
     const slot = k => ({ dist: -(Math.floor(k / 2) + 1) * 5, x: k % 2 ? 1.7 : -1.7 });
-    this.player = { isPlayer: true, def: car, speed: mode === "demo" ? V0 * 1.2 : 0, finished: false, air: 0, vy: 0, airT: 0, fly: false, fallT: 0, landV: 0, landN: 0, ...slot(5),
+    this.player = { isPlayer: true, def: car, speed: mode === "demo" ? V0 * 1.2 : 0, finished: false, air: 0, vy: 0, airT: 0, fly: false, fallT: 0, landV: 0, landN: 0, flipA: 0, flipTo: 0, ...slot(5),
       get offset() { return this.x / LIMIT; } };   // the classic engine's -1..1 across the road, for the race bot
     this.raceSeq = (this.raceSeq || 0) + 1; this.rand = rng(strSeed(track.id) * 97 + this.raceSeq);
     this.luck = rng(strSeed(track.id) * 131 + this.raceSeq + 7);   // power-up picks and boss Turbo timing (v1.11)
@@ -52,7 +55,7 @@ export class ToyRace {
       base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, sticker: "none", dirt: 0 };
-    if (this.trial) this.rivals = [];
+    if (this.trial || this.stunt) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
     const wk = mode === "race" && !opts.boss && !this.trial && opts.weekRival, wr = wk && this.rivals[wk.i];
@@ -85,6 +88,13 @@ export class ToyRace {
   }
   honk() { return honk(this, V0); }   // 📯 rivals within about a second of driving honk back
   useNitro() {
+    // 🎢 in a Stunt Show the Turbo button in the air starts one more flip (each tap one flip, done one after another)
+    const p = this.player;
+    // A tap while one flip still turns adds the next; more taps than that wait (mashing must not queue a wobble).
+    if (this.stunt && this.state === "race" && !p.finished && p.fly && p.fallT <= 0) {
+      if (p.flipTo - p.flipA <= 1) { p.flipTo = Math.max(p.flipTo, Math.ceil(p.flipA)) + 1; this.hooks.sfx("jump"); }
+      return true;
+    }
     if (this.state !== "race" || this.player.finished || this.nitro < 1) return false;
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
@@ -181,6 +191,7 @@ export class ToyRace {
     if (p.fly) {
       p.air = p.air + p.vy * dt - 0.5 * G * dt * dt + (T.py[i] - T.py[j]);   // height above the track below us (exact
       p.vy -= G * dt; p.airT += dt;                                             // for any step size, v1.11)
+      if (p.flipTo > p.flipA) p.flipA = Math.min(p.flipTo, p.flipA + dt / STUNT.flipTime);   // 🎢 a flip turns over
       if (p.air <= 0 && !(T.flag[j] & 2)) this.land();
       else if (p.air < -5 && (T.flag[j] & 2)) {
         const g = T.gaps.find(g => p.dist % T.L >= g.s0 - 2 && p.dist % T.L <= g.s1 + 2);
@@ -204,7 +215,7 @@ export class ToyRace {
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null });
+      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined });
     }
     h.engine(p.speed / V0, fast);
   }
@@ -221,17 +232,25 @@ export class ToyRace {
 
   fall(backTo, text) {
     const p = this.player;
-    p.fallT = 1.4; p.backTo = backTo; p.fly = false; this.hooks.sfx("bonk"); this.popup(text, "#ffffff"); this.shake = 0.3; this.fx.push({ type: "fall", t: this.t });
+    p.fallT = 1.4; p.backTo = backTo; p.fly = false; p.flipA = p.flipTo = 0; this.hooks.sfx("bonk"); this.popup(text, "#ffffff"); this.shake = 0.3; this.fx.push({ type: "fall", t: this.t });
   }
 
   land() {
     const p = this.player; p.landV = Math.max(0, -p.vy); p.landN = (p.landN || 0) + 1; p.fly = false; p.air = 0; p.vy = 0;
-    if (this.state === "demo" || p.finished) return;
+    if (this.state === "demo" || p.finished) { p.flipA = p.flipTo = 0; return; }
     this.hooks.sfx("land"); this.shake = Math.max(this.shake, 0.15);
+    let wobble = false;
+    if (this.stunt) {   // 🎢 points for the air time and each whole flip; landing mid-flip wobbles (one popup, not two)
+      const L = landing(p.airT, p.flipA); p.flipA = p.flipTo = 0; wobble = L.wobble;
+      this.points += L.points;
+      if (L.wobble) { p.speed *= STUNT.wobble; this.shake = 0.3; this.popup("WOBBLE!", "#ffffff"); }
+      else if (L.flips) this.popup((L.flips > 1 ? L.flips + "x " : "") + "FLIP! +" + L.points, "#ffd400");
+      else if (L.points) this.popup("+" + L.points, "#5be36a");
+    }
     if (p.airT > 0.35) {
       this.coins += 3; this.runStats.stunts++;
-      this.boostT = Math.max(this.boostT, 0.9); this.nitro = Math.min(1, this.nitro + 0.1);
-      this.popup(p.bigJump ? "📦 MEGA JUMP!" : ["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
+      if (!wobble) { this.boostT = Math.max(this.boostT, 0.9); this.nitro = Math.min(1, this.nitro + 0.1); }
+      if (!this.stunt) this.popup(p.bigJump ? "📦 MEGA JUMP!" : ["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
     }
     p.bigJump = false;
   }
@@ -246,7 +265,7 @@ export class ToyRace {
       if (key !== this.lastPad) { this.lastPad = key; this.runStats.pads++; h.sfx("boost"); this.popup("BOOSTER!", "#3cf2ff"); this.fx.push({ type: "boost", t: this.t }); }
     }
     const lp = T.loopEnd.get(k);
-    if (lp) { this.runStats.loops++; this.coins += 3; this.popup(lp.n ? "DOUBLE LOOP!" : "LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }
+    if (lp) { this.runStats.loops++; this.coins += 3; if (this.stunt) this.points += STUNT.loop; this.popup(lp.n ? "DOUBLE LOOP!" : "LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }
     const cs = T.coinsAt.get(k);
     if (cs) for (const c of cs) {
       if (c.taken) continue;
@@ -322,7 +341,7 @@ export class ToyRace {
     const p = this.player, all = [p, ...this.rivals];
     const pos = p.finished ? this.order.indexOf(p) + 1 : 1 + this.rivals.filter(c => c.dist > p.dist).length;
     return {
-      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime,
+      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.L) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed * 10), mph: Math.max(0, Math.round(p.speed / V0 * MPH)),
       progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week })),

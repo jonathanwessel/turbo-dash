@@ -923,6 +923,16 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   first-time picture explainer ("🔄 tap 🚀 in the air"), the save (`stunts`, `stuntMedals`, a port and a fixture),
   and sweep pictures of the tab, a run in the air mid-flip and the result card, shown to the picture helper in the
   same step. (4) The release.
+  Stopped at: step 1 done (2026-11-30). `src/stunt.js`: 100 points a loop circle, 100 a second of air on a landed
+  jump (hops under 0.35 s score nothing), 150 a whole flip, a flip takes 0.6 s, one within 0.12 of whole counts as
+  whole (or as not started), a landing mid-flip wobbles (no flip points, 85% of the speed kept, no landing boost),
+  and `stuntGoals` is a first guess for step 2 to measure. `src/toy/race.js`: `opts.stunt` makes a run alone with no
+  Auto Steer, Turbo in the air queues one flip at a time (mashing never queues more than the next), the points go to
+  the HUD and to `onFinish`, and one popup per landing (FLIP! +n, WOBBLE! or +n) in place of the race's BIG JUMP!.
+  A normal race runs exactly as before (`npm run sim -- start` green). Checks in `scripts/test-toy.mjs` (section 7),
+  each seen red with its part broken (no flip turning, no queue cap, no wobble loss, no loop points, rivals in a run,
+  a finish without points). Nothing on screen yet: no tab, no drawing of the flip. Left: steps 2 to 4. The flip's
+  picture will need a 🔄 emoji picture (`npm run emoji`), or an emoji already in public/emoji (🎢 is).
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
