@@ -632,8 +632,8 @@ function paintStunts() {
     // pushed onto the track's name on a short screen)
     return `<button class="track-card trial-card stunt-card ${open ? "" : "locked"}" data-stunt="${i}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
       <div class="tc-icon">${t.icon}</div>${tcName(t.name)}
-      <div class="tc-time">${best ? (STUNT_MEDALS[medal] || "🎢") + " " + best : "🎢 no points yet"}</div>
-      ${medal < 3 ? `<div class="tc-prize">${STUNT_MEDALS[medal + 1]} ${goals[medal]} for 🪙${trialPay(t, medal + 1)}</div>` : ""}
+      ${best ? `<div class="tc-time">${STUNT_MEDALS[medal] || "🎢"} ${best}</div>` : ""}
+      ${medal < 3 ? `<div class="tc-prize"><span>${STUNT_MEDALS[medal + 1]} ${goals[medal]}</span> <span>for 🪙${trialPay(t, medal + 1)}</span></div>` : ""}
       ${open ? "" : `<div class="tc-lock">🔒<small>Open this track first</small></div>`}</button>`;
   }).join("");
 }
@@ -657,7 +657,7 @@ function showStuntResult(r) {
   countUp($("r-prize"), pay + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;
   $("r-unlock").hidden = medal <= oldMedal;
-  if (medal > oldMedal) $("r-unlock").textContent = `${STUNT_MEDALS[medal]} New medal on ${t.name}!`;
+  if (medal > oldMedal) $("r-unlock").textContent = `${STUNT_MEDALS[medal]} New medal!`;   // the heading below names the track
   if (!$("r-unlock").hidden) $("r-goal").hidden = true;   // one "what changed" line
   $("r-cup").hidden = false;
   $("r-cup").innerHTML = `<div class="rc-head">🎢 Stunt Show — ${t.icon} ${t.name}</div>

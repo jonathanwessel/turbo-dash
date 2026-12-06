@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.28.0",
+    pics: [["🎢", "Stunt Show in Toy Track World"], ["🚀", "Tap in the air to flip"], ["🥇", "Win medals for stunts"]],
+    notes: [
+      "Toy Track World has a new Stunts tab. The car drives alone and scores points for loops, jumps and flips.",
+      "In a stunt run the rocket button flips the car in the air. A whole flip scores, half a flip wobbles.",
+      "Each toy track has a bronze, a silver and a gold medal, and each new medal pays coins once.",
+      "Not checked on a real tablet yet, so please try a flip on Toy Box Jump and see if the timing feels fair.",
+    ],
+  },
+  {
     v: "1.27.0",
     pics: [["🧸", "Four new toy tracks"], ["📦", "Jump over the toy box"]],
     notes: [

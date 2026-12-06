@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.28.0 — Stunt Show 🎢🥇
+
+- **🎢 Stunt Show in Toy Track World.** A new "Stunts" tab on the track list (only in Toy Track World, glowing until
+  its first tap) lists the open Toy tracks. A stunt run is the car alone on the track, scored on stunts, not on place:
+  100 points for each loop circle, 100 for each second in the air on a landed jump, and 150 for each whole flip. The
+  points show where the place shows in a race.
+- **🔄 Flips.** In a stunt run, the 🚀 button in the air flips the car over, one flip per tap (on the ground it is
+  Turbo as always). Land a whole flip for points. Land halfway through and the car wobbles: no flip points and a little
+  speed lost. The first stunt runs show a hand at 🚀 with "Tap 🚀 to flip!" each time the car flies.
+- **🥉🥈🥇 Medals.** Each Toy track has three medal scores: bronze for driving it through, silver needs a flip, gold
+  needs flips on most jumps. Each new medal pays coins once, the same as that track's Time Trial medal. Two new goals:
+  a first Stunt Show medal, and gold on 4 tracks.
+- Polish: the Stunts tab, the flip and the medal row are the new things to see, and the flip is the new thing to use.
+  A Stunts card shows the best run (only once there is one) and the next medal with its coins, and on a narrow card
+  the line breaks before "for", never inside the prize. The picture review found the coin count popups ("+15") reading
+  as stunt points beside a points counter still at 0, so a stunt run has none (the coin counter still counts, and a race
+  keeps them), with a check seen red on the old popup.
+- Numbers: the medal scores come from a stunt bot (`scripts/stuntbot.mjs`, 8 pinned runs each on an early and a full
+  Toy garage, written to `src/stunt-table.js` by `scripts/probes/stunt-medals.mjs`), from whichever garage scores less,
+  so upgrades never lock a medal away. The career run never plays a stunt run, so its numbers do not move: the release
+  check's `npm run career` reaches Rank 40 on day 525 (Moon 107, Ocean 182, Glacier 273, Toy 395; 529 on v1.27.0's
+  check, the usual drift between runs), and `npm run bots` keeps every way of playing within 13%, 5%, 1% and 1% at
+  Rank 10, 20, 30 and 40, with all 29 cars the best pick somewhere on every kid seed.
+- **For the grown-ups:** save v25 keeps the best points and medals (`stunts`, `stuntMedals`), with a port and a
+  fixture. A full car on Toy Box Jump crossed the finish line in the air and its last jump scored nothing, so a jump
+  still in the air at the finish now scores there. Not checked on a real tablet: how the flip's timing feels on the
+  tablet needs the owner's eyes.
+
 ## v1.27.0 — Toy tracks 🎢🚆
 
 - **🧸 Four new Toy Track World tracks,** each with one new thing. Each sits between two of the old Toy tracks, so

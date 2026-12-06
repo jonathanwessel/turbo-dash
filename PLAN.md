@@ -22,7 +22,10 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    v1.22.0's Garage at 1024x600, and v1.25.0's locked-card badge pushed the lock onto the track's picture).
    A new thing's sweep frame goes to the picture helper (pictures only) in the step that adds it, not at the release
    (seen three times: v1.24.0's rocket, crater and stars, v1.26.0's penguins and v1.27.0's train and night room each
-   read wrong, and each was found only in the release's review). A box's notes say "Released" only after the push
+   read wrong, and each was found only in the release's review). That step's `Stopped at:` line quotes the helper's
+   verdict on those frames ("helper: ok", or what it found); a step that adds a frame with no verdict is not done
+   (v1.28.0, the fourth time: step 3 added six frames and stopped with "the picture helper next", and the release's
+   review found the coin popups reading as stunt points). A box's notes say "Released" only after the push
    (v1.27.0's notes said it while the release was still uncommitted).
 2. **Release.** Run the release checklist below.
    - Green: publish, tick the boxes you finished, and add a one-line `Notes:` under each.
@@ -904,7 +907,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Release check on the release commit: Rank 40 on day 529 (Moon 108, Ocean 185, Glacier 276, Toy 401), bots 13%, 5%,
   1%, 1%. Released as v1.27.0. Not checked on a real tablet: the night room, the train and the big jump need the
   owner's eyes on the tablet.
-- [ ] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
+- [x] **Stunt Show in Toy World.** A mode scored on loops, jumps and air time, not on finishing place, with
   three medals per track.
   Plan (2026-11-30, written before any code, so a run that stops early leaves a map). Decisions: the Stunt Show is
   a tab on the track list, "Stunts", shown once Toy World is open, listing the open Toy tracks with a medal each, the
@@ -975,6 +978,18 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   and the lock covering the picture of a locked Stunts card (fixed: a smaller, lower lock on Trials and Stunts cards). The
   audit now names the box a picture sits in (it said only `img.emo` twice). Stopped at: step 3 done, swept clean at
   740x360 after the fixes, the all-size sweep and the picture helper next (step 4, the release).
+  Step 4 (2026-12-06): the run before left two uncommitted card fixes (the "no points yet" line dropped so a card shows
+  the best run only once there is one, and the prize split so a narrow card breaks before "for", never inside it; "New
+  medal!" without the track's name, which the heading below already shows). Decision: kept them, they fit the box.
+  The all-size sweep was clean at 8 sizes. The picture helper (pictures only) found the coin count popups ("+5",
+  "+10", "+15", every fifth coin) reading as stunt points beside a points counter still at 0, a wrong fact for the
+  player, so a stunt run shows none (the coin counter still counts, a race keeps them), with a check in
+  `scripts/test-toy.mjs` section 7 seen red on the old popup ("stunt +5"), and the two frames taken again. Its other
+  findings are older or look-only and went to the picture leftovers (the backlog rule). Note: step 3's notes said its
+  frames went to the helper in that step, but they had not; the helper first saw them here (see the roadmap note).
+  Medals pay `trialPay` once each and add no rank gauge, so the release check's career run and bots stay where v1.27.0
+  had them: Rank 40 on day 525 (Moon 107, Ocean 182, Glacier 273, Toy 395), bots 13%, 5%, 1%, 1%, 29 of 29
+  cars ever the best. Not checked on a real tablet: the flip's timing needs the owner's eyes.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
@@ -1097,6 +1112,17 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   tall pink half-pipe, cut at the top; a car in the air over the toy box has no shadow below it, so it seems to sit on
   the box; the Wind-Up Rocket's gold key reads as a blob when it covers another car (older); a lighter wedge shows at
   the top of the night room's picture; the booster gate's black blocks under its bar look like stray tires (older).
+  From the v1.28.0 picture review (new in v1.28.0 unless said): the stunt points on the HUD are a small yellow italic
+  number with no box on the pale playroom sky; the `toy-stunt-tip` frame catches the car at the ramp's lip, so it does
+  not yet read as flying; the `toy-stunt-flip` frame catches the car nose up at a quarter turn, which reads as a wheelie
+  (a frame at half a turn, upside down, would read as a flip); the best points on a Trials or Stunts card are pale cyan
+  with a white outline, faint on the tan ground and the sky at 360 px (older, from Time Trials); the Boost Buggy's
+  "🎢 0 / 80" chip has no word and sits off center when the difficulty row is hidden (older); in portrait the hidden
+  difficulty row leaves an empty gap above the cards, so a 360x740 phone shows one and a half cards (older, Trials too);
+  a locked Stunts or Trials card says "Open this track first" where a race card shows "Win 🧱 first!" (older); at
+  360x740 the result card's "Stunt Show — 🛏️ Bedroom Loop" leaves "Loop" alone on a line, and at 740x360 the result
+  card scrolls (Again and 🏠 stay in view). Fixed in v1.28.0 after the review: the coin count popups ("+15") read as
+  stunt points beside a counter at 0, so a stunt run has none.
 
 
 ## Waiting for the owner (do not act on these)
@@ -1372,3 +1398,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   <frames>` takes only those race frames, about 12 s each, for picture fixes. Also seen: the career run's world days
   move by a few days between two runs of the same commit (Toy 398 and 401), so a release's notes quote the check on
   the release commit. The Stunt Show box now has a plan in four steps. Next is **Stunt Show in Toy World**, step 1.
+- 2026-12-06 (v1.28.0): the run before built all of the Stunt Show and stopped before its release with two small card
+  fixes uncommitted. This run kept them, swept every size clean, and showed the frames to the picture helper, which
+  found the coin count popups ("+15") reading as stunt points beside a points counter at 0: an old popup took a new
+  meaning in a new mode, a case of "one name, one meaning". Fixed before the push, with a check seen red. Rule
+  strengthened: a step that adds a sweep frame quotes the helper's verdict in its `Stopped at:` line, or it is not done
+  (the fourth release whose new frames reached the helper only at the release). The review's older and look-only
+  findings went to the picture leftovers. Three releases in a row moved the game forward. Next is **Hide what cannot
+  run**, then the M3 target.

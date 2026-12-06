@@ -274,7 +274,8 @@ export class ToyRace {
       const reachH = c.air ? Math.abs(p.air - c.h) < 2.6 + (this.magnetT > 0 ? 3 : 0) : p.air < 1.6;
       if (reachH && Math.abs(c.x - p.x) < 1.25 + S.magnet * 4 + (this.magnetT > 0 ? 5 : 0)) {
         c.taken = true; this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); h.sfx("coin");
-        if (this.coins % 5 === 0) this.popup("+" + this.coins, "#ffd400");
+        // v1.28: no coin count popup in a Stunt Show, where "+15" read as stunt points beside a points counter at 0
+        if (this.coins % 5 === 0 && !this.stunt) this.popup("+" + this.coins, "#ffd400");
       }
     }
     const b = T.boxAt.get(k);

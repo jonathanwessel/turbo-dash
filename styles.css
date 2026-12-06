@@ -1388,7 +1388,8 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 /* v1.28: five tabs (Stunts in Toy Track World) fit a 360 px wide phone in portrait */
 @media (orientation: portrait) and (max-width: 440px) { .race-tabs { gap: 4px; } .race-tabs button { padding: 5px 8px; font-size: clamp(13px, 3.9vw, 18px); } }
 /* v1.28: a Stunt card's next medal and its coins stay on one line */
-.track-card.stunt-card .tc-prize { white-space: nowrap; padding: 2px 8px; font-size: clamp(13px, 3.4vmin, 19px); }
+.track-card.stunt-card .tc-prize { padding: 2px 8px; font-size: clamp(12px, 3vmin, 17px); }
+.track-card.stunt-card .tc-prize span { white-space: nowrap; }   /* a narrow card breaks the line before "for", never inside it */
 @media (max-height: 430px) and (orientation: landscape) { .track-card.stunt-card .tc-prize { font-size: 12px; padding: 2px 5px; } }
 /* v1.28: on a locked Trials or Stunts card (fewer rows than a race card, so its picture sits lower) the lock is smaller
    and lower, clear of the picture */

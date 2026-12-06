@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.28.0 🥇 Stunt Show (shipped)
+A Stunts tab in Toy Track World: the car alone on a Toy track, scored on loops, air time and flips (🚀 in the air
+flips the car), with three medals per track that each pay coins once.
+- Lesson: a score that grows with car speed can shrink too (a fast car clears two close gaps in one leap and flies
+  less), so medal scores are measured on an early and a full garage and take the lower.
+
 ### v1.27.0 🎢 Toy tracks (shipped)
 Four new Toy tracks between the old four: Double Loop (two loops back to back), Toy Box Jump (a big jump over a toy
 box), Choo-Choo Chase (a toy train rolls beside the track) and Bedtime Dash (the playroom at night, headlights on).

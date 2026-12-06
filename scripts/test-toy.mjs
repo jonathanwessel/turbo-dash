@@ -193,6 +193,14 @@ for (const t of TRACKS.filter(t => t.world === "toy")) {
   check(r.done && r.done.points === r.points && r.hud().points === r.points && r.hud().stunt, "the finish and the HUD carry the points");
   const race = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} }); race.setup(tk("bedroom"), "race", CARS[0], statsFor(CARS[0], NONE, {}), { diff: "normal" });
   check(!race.stunt && race.rivals.length > 0, "a normal race is not a Stunt Show");
+  // v1.28 picture review: a coin count popup ("+15") read as stunt points beside the points counter, so a Stunt Show
+  // has none (the coins still count, on the coin counter), and a race keeps them
+  const coinPop = q => q.color === "#ffd400" && /^\+\d+$/.test(q.text);
+  const grab = rr => { const c = rr.T.coins.find(q => !q.air && !q.loop); rr.coins = 4; const pp = put(rr, c.s - 2 * DS, 8); for (let k = 0; k < 30 && !c.taken; k++) { pp.x = c.x; rr.update(1 / 60); } return c.taken; };
+  r = stunt("bedroom"); const took = grab(r);
+  const race2 = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} }); race2.setup(tk("bedroom"), "race", CARS[0], statsFor(CARS[0], NONE, {}), { diff: "normal" }); race2.state = "race"; race2.count = 0;
+  const took2 = grab(race2);
+  check(took && r.coins >= 5 && !r.popups.some(coinPop) && took2 && race2.popups.some(coinPop), `a Stunt Show shows no coin count popup, a race does (stunt ${r.popups.map(q => q.text)}, race ${race2.popups.map(q => q.text)})`);
 }
 
 // 8. 🎢 the Stunt Show on screen and in the save: the reward rule, the HUD, the flip drawn, and each part connected
