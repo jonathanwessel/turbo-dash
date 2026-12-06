@@ -988,8 +988,8 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   findings are older or look-only and went to the picture leftovers (the backlog rule). Note: step 3's notes said its
   frames went to the helper in that step, but they had not; the helper first saw them here (see the roadmap note).
   Medals pay `trialPay` once each and add no rank gauge, so the release check's career run and bots stay where v1.27.0
-  had them: Rank 40 on day 525 (Moon 107, Ocean 182, Glacier 273, Toy 395), bots 13%, 5%, 1%, 1%, 29 of 29
-  cars ever the best. Not checked on a real tablet: the flip's timing needs the owner's eyes.
+  had them. Release check on the release commit: Rank 40 on day 523 (Moon 106, Ocean 182, Glacier 273, Toy 395; 525 on
+  the pass before the commit), bots 13%, 5%, 1%, 1%, 29 of 29 cars ever the best. Released as v1.28.0. Not checked on a real tablet: the flip's timing needs the owner's eyes.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and

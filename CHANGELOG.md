@@ -20,7 +20,7 @@
 - Numbers: the medal scores come from a stunt bot (`scripts/stuntbot.mjs`, 8 pinned runs each on an early and a full
   Toy garage, written to `src/stunt-table.js` by `scripts/probes/stunt-medals.mjs`), from whichever garage scores less,
   so upgrades never lock a medal away. The career run never plays a stunt run, so its numbers do not move: the release
-  check's `npm run career` reaches Rank 40 on day 525 (Moon 107, Ocean 182, Glacier 273, Toy 395; 529 on v1.27.0's
+  check's `npm run career` reaches Rank 40 on day 523 (Moon 106, Ocean 182, Glacier 273, Toy 395; 529 on v1.27.0's
   check, the usual drift between runs), and `npm run bots` keeps every way of playing within 13%, 5%, 1% and 1% at
   Rank 10, 20, 30 and 40, with all 29 cars the best pick somewhere on every kid seed.
 - **For the grown-ups:** save v25 keeps the best points and medals (`stunts`, `stuntMedals`), with a port and a
