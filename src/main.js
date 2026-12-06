@@ -739,7 +739,10 @@ function paintWorlds() {
   // the open worlds, then a "More worlds" button for every world still to come (it opens a preview card)
   const open = WORLDS.filter(w => !w.soon && worldOpen(S, w.id)), later = lockedWorlds();
   $("world-bar").hidden = open.length + (later.length ? 1 : 0) < 2;
-  $("world-bar").innerHTML = open.map(w => `<button data-world="${w.id}" class="${S.world === w.id ? "on" : ""}">${w.name}</button>`).join("")
+  // v1.28.1: with four worlds or more, a short screen shows each world as its picture only (styles.css), so the buttons,
+  // the tabs and the difficulties keep to two rows and the track cards keep their room
+  $("world-bar").classList.toggle("many", open.length + (later.length ? 1 : 0) >= 4);
+  $("world-bar").innerHTML = open.map(w => `<button data-world="${w.id}" class="${S.world === w.id ? "on" : ""}" aria-label="${w.name}"><span class="wi">${w.icon}</span><span class="wn">${w.name}</span></button>`).join("")
     + (later.length ? `<button data-peek class="peek">More worlds</button>` : "");
 }
 $("world-bar").addEventListener("click", e => {
@@ -1191,7 +1194,7 @@ function openRank() {
   const fr = frontsNow(), ready = rankReady(), maxed = S.rank >= rankCap();
   $("rk-num").textContent = S.rank; $("rk-title").textContent = rankTitle(S.rank);
   const un = rankUnlock(S.rank + 1);
-  $("rk-next").textContent = maxed ? "Top rank for now! More ranks are coming in new versions." : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
+  $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming in new versions.") : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
   const todo = fr.filter(f => f.need > 0 && f.have < f.need);   // gauges still to fill (a 0 / 0 gauge is already full)
   const lowest = todo.length ? todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a)) : null;
   $("fronts").innerHTML = fr.map(f => {

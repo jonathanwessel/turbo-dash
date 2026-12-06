@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.28.1",
+    pics: [],
+    notes: [
+      "On a tablet or phone that cannot show 3D, Toy Track World is now hidden with its cars, goals and research.",
+      "On such a device Racer Rank stops at 35, so no gauge waits on a world it cannot show.",
+      "With four worlds or more, the world buttons on a phone or tablet show only their pictures.",
+      "Not checked on a real device yet. A device that shows 3D should look and play the same as before.",
+    ],
+  },
+  {
     v: "1.28.0",
     pics: [["🎢", "Stunt Show in Toy Track World"], ["🚀", "Tap in the air to flip"], ["🥇", "Win medals for stunts"]],
     notes: [

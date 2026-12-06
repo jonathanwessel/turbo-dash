@@ -445,6 +445,13 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .world-bar button.soon { opacity: .45; }
 .track-top { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; align-items: center; }
 .track-top .world-bar { flex-basis: 100%; }
+.world-bar .wi { display: none; }
+/* v1.28.1: four worlds or more show as pictures only below a big screen, so the header keeps to two rows (with names it
+   took three and the Earth track cards' rows ran into each other at 740x360 and 1024x600, and a 360 px phone scrolled
+   sideways). The name stays as each button's label. */
+@media (max-width: 1199px), (max-height: 699px) {
+  .world-bar.many .wi { display: inline; } .world-bar.many .wn { display: none; } .world-bar.many button { padding-left: 10px; padding-right: 10px; }
+}
 @media (min-width: 1000px) { .track-top .world-bar { flex-basis: auto; } }
 
 /* ---------- v0.11: Auto Steer ---------- */

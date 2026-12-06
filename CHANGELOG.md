@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.28.1 — Hide what cannot run 🧸
+
+- **🧸 A device that cannot show 3D.** At start the game asks the browser for 3D (WebGL). With none, or when even the
+  simplest 3D look keeps stopping or cannot start (remembered for that browser version, so an updated browser tries
+  again, and a tap on ✨ Effects tries again too), Toy Track World is hidden, with everything only it gives: its tracks,
+  cars, cup, boss, goals, Lab research and Racer Rank unlocks, and daily missions never name a Toy track. "Own every
+  car", "Open every track" and "Win on every track" count what the device can show. Racer Rank stops at 35, where Toy
+  Track World would open, so no gauge waits on a world the device cannot show ("Top rank for now!"). Settings' version
+  line says "3D off". A device that shows 3D plays exactly as before.
+- Polish: with four worlds or more, the world buttons show only their pictures (🌍 🌙 🌊 🧊 🧸, the name stays as the
+  button's label) on every screen smaller than 1200x700, so the world bar, the tabs and the difficulties keep to two
+  rows. With names they took three, and the Earth track cards' rows ran into each other at 740x360 and 1024x600, and a
+  360 px phone scrolled sideways (a late player's track list, which no sweep screen had before: `s-tracks:allworlds`
+  now). Big screens keep the names.
+- Numbers: `npm run check` has a new step, the career run on a device with no 3D (`CAREER_NO3D=1 npm run career`):
+  Rank 35 on day 383 with no stuck gate. With the cap left at 40 it was stuck at Rank 36 on Research (168 of 170, the
+  Toy research is hidden), seen red. It gates the gauges and the cap only, not the end variety (there Snow Cat is the
+  best pick on 15 of 40 tracks, the Glacier's end). The main career is unchanged: Rank 40 on day 526 (Moon 107, Ocean
+  183, Glacier 271, Toy 393).
+- **For the grown-ups:** one switch in the rules (`DEVICE.no3d` in `src/data.js`), so the game, the tests and the
+  career run share it, and `scripts/test-no3d.mjs` (28 checks, each seen red with its part broken). No save change.
+  Not checked on a real device: no device without 3D was at hand, and the headless browser always shows 3D, so the
+  sweep plays "no 3D" through a test switch.
+
 ## v1.28.0 — Stunt Show 🎢🥇
 
 - **🎢 Stunt Show in Toy Track World.** A new "Stunts" tab on the track list (only in Toy Track World, glowing until

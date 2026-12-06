@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.28.1 🧸 Hide what cannot run (shipped)
+On a device that cannot show 3D, Toy Track World and all it gives are hidden and Racer Rank stops at 35, proved by a
+career run with no 3D in the release check. On a short screen four worlds or more show as pictures on the world bar.
+- Lesson: a world that may not run on every device is a gauge that may never fill. A rank cap belongs to the worlds
+  the device can show, and the career run plays both kinds of device.
+
 ### v1.28.0 🥇 Stunt Show (shipped)
 A Stunts tab in Toy Track World: the car alone on a Toy track, scored on loops, air time and flips (🚀 in the air
 flips the car), with three medals per track that each pay coins once.

@@ -253,6 +253,8 @@ window.__sweep = async (only) => {
   {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research });
     const far = () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.no3d(true); };
+    // the full game far in (3D on): all five worlds on the world bar, on Earth, whose cards have the most rows
+    await go("s-tracks:allworlds", async () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.goHub(); await wait(60); td.openTracks(); await wait(60); }, "#s-tracks");
     await go("s-tracks:no3d", async () => { far(); td.goHub(); await wait(60); td.openTracks(); await wait(60);
       if ([...document.querySelectorAll("#world-bar button")].some(b => b.dataset.world === "toy" || b.dataset.peek !== undefined)) throw new Error("Toy Track World on the world bar with no 3D"); }, "#s-tracks");
     await go("s-garage:no3d", async () => { await hub("garage")(); await wait(60); document.getElementById("g-gridbtn").click(); await wait(60); const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; await wait(100);

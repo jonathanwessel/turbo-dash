@@ -64,6 +64,14 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A launch or push that grows with speed has a ceiling** (v1.27.0). A new jump, booster or wind is checked with the
   slowest car that can reach it and the fastest full car, not only a middle one: on the old jump formula the big jump
   would have thrown a full Toy Racer up for five seconds.
+- **A 3D world is hidden where it cannot run** (v1.28.1). Everything a 3D world gives (its tracks, cars, cup, boss,
+  goals, research, rank unlocks) carries its `world`, so `shown()` in `src/data.js` hides it on a device with no 3D,
+  and the ranks it adds sit above the first 3D world's rank, where that device's cap stops. A new 3D world (Cloud
+  Kingdom) keeps both true, and the no-3D career step in `npm run check` proves it.
+- **The world bar is a bar that grows** (v1.28.1, the third time a fuller state than the sweep's saves broke a screen:
+  v1.22.0's home line, v1.24.1's What's new card, and now four world buttons pushing the Earth cards into each other at
+  740x360). The sweep fills it with every world the game can show (`s-tracks:allworlds`), on Earth, whose cards have
+  the most rows, at every size. A new world, tab or chip on the track list is checked there in the release that adds it.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -990,7 +998,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Medals pay `trialPay` once each and add no rank gauge, so the release check's career run and bots stay where v1.27.0
   had them. Release check on the release commit: Rank 40 on day 523 (Moon 106, Ocean 182, Glacier 273, Toy 395; 525 on
   the pass before the commit), bots 13%, 5%, 1%, 1%, 29 of 29 cars ever the best. Released as v1.28.0. Not checked on a real tablet: the flip's timing needs the owner's eyes.
-- [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
+- [x] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
   Notes (2026-12-06). Decisions: one switch in the rules, `DEVICE.no3d` in `src/data.js`, so the game, the tests and
   the career run share it. With it on, the 3D worlds (`nextGen`) never open or show, and so are hidden everything only
@@ -1013,8 +1021,23 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   day 526 (Moon 107, Ocean 183, Glacier 271, Toy 393). Sweep: screens `s-tracks:no3d`, `s-garage:no3d`, `s-lab:no3d`,
   `s-trophies:no3d`, `s-rank:no3d` and pictures `s-tracks-no3d`, `s-garage-no3d`, `s-rank-no3d` (each fails when a
   Toy thing shows), through `__td.no3d()`, which remembers nothing.
-  Stopped at: built and checked in node, not swept yet. Left: the sweep at every size, the picture helper on the new
-  frames, the release (v1.28.1).
+  The first try sweep found the track list's header taking three rows on Earth with four worlds or more (the world bar
+  wrapped), so the Earth cards' rows ran into each other at 740x360 and 1024x600, and a 360 px phone scrolled sideways.
+  It is older than this box (the full game far in shows it, now the screen `s-tracks:allworlds`), found because "no 3D"
+  swept a late Earth track list for the first time. Fixed: with four worlds or more the world buttons show only their
+  pictures (🌍 🌙 🌊 🧊 🧸, the name as each button's label) below 1200x700. At Racer Rank's cap a device with no 3D
+  reads "Top rank for now!" without "More ranks are coming in new versions", which would be a wrong fact there.
+  Sweep clean at 8 sizes (the six the rule touches swept again after it). Picture helper (pictures only) on the no-3D
+  track lists, Garage and Racer Rank: no overlap and nothing reads like a manual; it found the cap's gauges counting
+  toward a rank that cannot come (older, a wrong fact, now a fix box below) and that a picture-only world button does
+  not name its world (look only, a picture leftover), and older findings already listed. Release check on the working
+  tree: Rank 40 on day 527 (Moon 107, Ocean 186, Glacier 275, Toy 398), no 3D Rank 35 on day 382, bots 13%, 5%, 1%,
+  1%. Not checked on a real device: no device without 3D was at hand.
+- [ ] **The top rank shows no gauges to fill** (added 2026-12-06 from the v1.28.1 picture review). At Racer Rank's cap
+  the screen says "Top rank for now!" above four gauges counting toward a rank that cannot come (574 / 3063 Wins on the
+  review's save), so a child fills bars that do nothing. Older than v1.28.1 (Rank 40 does it too), but a device with no
+  3D now reaches it at Rank 35. At the cap show the four gauges full with a ✔, or hide them, and add the cap's screen
+  to the sweep (both kinds of device), with a check seen red on today's screen.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
   every gauge can still be filled.
 
@@ -1146,6 +1169,13 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   360x740 the result card's "Stunt Show — 🛏️ Bedroom Loop" leaves "Loop" alone on a line, and at 740x360 the result
   card scrolls (Again and 🏠 stay in view). Fixed in v1.28.0 after the review: the coin count popups ("+15") read as
   stunt points beside a counter at 0, so a stunt run has none.
+  From the v1.28.1 picture review (new in v1.28.1 unless said): with four worlds or more the world buttons show only
+  their pictures below 1200x700, and a child may not tell that 🌊 is Deep Blue or 🧊 is Glacier Rink (a short word under
+  each picture, if two rows still fit); the Garage's ??? cards' "0 / 900" pearl picture is too small to recognize at
+  740x360 (older); "Beat Fang the Ice Wolf" leaves "Wolf" alone on a line at 360x740 (older); at 800x1280 the track
+  cards lay out their stars and trophy two different ways (older); the 🧠 count shows on Racer Rank with no word (older).
+  The other findings were already listed: white prices the player cannot pay yet, and no word on the rival chip, the
+  kind badges or the coin prize.
 
 
 ## Waiting for the owner (do not act on these)
@@ -1429,3 +1459,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   (the fourth release whose new frames reached the helper only at the release). The review's older and look-only
   findings went to the picture leftovers. Three releases in a row moved the game forward. Next is **Hide what cannot
   run**, then the M3 target.
+- 2026-12-06 (v1.28.1): **Hide what cannot run** built and checked in one run, for v1.28.1. A device with no 3D hides
+  Toy Track World and all it gives, and its rank cap stops at 35, proved by a new no-3D career step in `npm run check`
+  (seen red: stuck at Rank 36 with the old cap). What came back: a fuller state than the sweep's saves broke a screen
+  for the third time (the world bar with four worlds pushed the Earth cards into each other; before it, v1.22.0's home
+  line and v1.24.1's What's new card), so a rule says the world bar is a bar that grows, swept full (`s-tracks:allworlds`).
+  Also a rule that a 3D world's things carry their world, so the next 3D world (Cloud Kingdom) hides the same way. Own
+  slip: a source file saved during a sweep reloaded its page, as the checklist warns; the sweep ran again. New fix box
+  from the picture review: the top rank's gauges. One fix release after three that moved the game forward. Next is
+  **The top rank shows no gauges to fill**, then the M3 target.
