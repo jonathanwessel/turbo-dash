@@ -1032,7 +1032,9 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   toward a rank that cannot come (older, a wrong fact, now a fix box below) and that a picture-only world button does
   not name its world (look only, a picture leftover), and older findings already listed. Release check on the working
   tree: Rank 40 on day 527 (Moon 107, Ocean 186, Glacier 275, Toy 398), no 3D Rank 35 on day 382, bots 13%, 5%, 1%,
-  1%. Not checked on a real device: no device without 3D was at hand.
+  1%. Release check on the release commit: Rank 40 on day 529 (Moon 108, Ocean 184, Glacier 274, Toy 401), no 3D
+  Rank 35 on day 382, bots 13%, 5%, 1%, 1%. Released as v1.28.1. Not checked on a real device: no device without 3D was
+  at hand.
 - [ ] **The top rank shows no gauges to fill** (added 2026-12-06 from the v1.28.1 picture review). At Racer Rank's cap
   the screen says "Top rank for now!" above four gauges counting toward a rank that cannot come (574 / 3063 Wins on the
   review's save), so a child fills bars that do nothing. Older than v1.28.1 (Rank 40 does it too), but a device with no

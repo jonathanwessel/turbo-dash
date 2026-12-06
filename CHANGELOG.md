@@ -15,10 +15,11 @@
   360 px phone scrolled sideways (a late player's track list, which no sweep screen had before: `s-tracks:allworlds`
   now). Big screens keep the names.
 - Numbers: `npm run check` has a new step, the career run on a device with no 3D (`CAREER_NO3D=1 npm run career`):
-  Rank 35 on day 383 with no stuck gate. With the cap left at 40 it was stuck at Rank 36 on Research (168 of 170, the
+  Rank 35 on day 382 on the release commit (383 on the first run), with no stuck gate. With the cap left at 40 it was stuck at Rank 36 on Research (168 of 170, the
   Toy research is hidden), seen red. It gates the gauges and the cap only, not the end variety (there Snow Cat is the
-  best pick on 15 of 40 tracks, the Glacier's end). The main career is unchanged: Rank 40 on day 526 (Moon 107, Ocean
-  183, Glacier 271, Toy 393).
+  best pick on 15 of 40 tracks, the Glacier's end). The main career is unchanged: Rank 40 on day 529 on the release commit
+  (Moon 108, Ocean 184, Glacier 274, Toy 401; 526 on the first run, the usual drift), and `npm run bots` keeps every
+  way of playing within 13%, 5%, 1% and 1% at Rank 10, 20, 30 and 40.
 - **For the grown-ups:** one switch in the rules (`DEVICE.no3d` in `src/data.js`), so the game, the tests and the
   career run share it, and `scripts/test-no3d.mjs` (28 checks, each seen red with its part broken). No save change.
   Not checked on a real device: no device without 3D was at hand, and the headless browser always shows 3D, so the
