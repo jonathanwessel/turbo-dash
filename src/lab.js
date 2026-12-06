@@ -1,6 +1,6 @@
 // Turbo Lab: Professor Bolt researches permanent boosts for every car. Real-time timers that keep going while
 // the tablet is off. Paid with coins only; a running project can be rushed for extra coins.
-import { RESEARCH, researchCost, researchTime, researchChips, researchRank, benchesFor, BENCH_RANKS } from "./data.js";
+import { RESEARCH, shown, researchCost, researchTime, researchChips, researchRank, benchesFor, BENCH_RANKS } from "./data.js";
 import { S, save } from "./save.js";
 
 const fmt = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
@@ -60,11 +60,12 @@ export function createLab({ $, sfx, spend, celebrate, onChange }) {
         <button class="rush" data-rush="${i}">⚡ Rush 🪙${rushCost(b)}</button></div>`;
     }).join("") + (bs.length < 4 ? `<div class="bench locked"><div class="bi">🔒</div><small>Rank ${BENCH_RANKS[bs.length]}</small></div>` : "");
 
-    const tiers = [...new Set(RESEARCH.map(r => r.tier))].sort((a, b) => a - b);   // every tier, so new worlds' kits always show
+    // 🧸 v1.28.1: a device that cannot show 3D never sees the 3D worlds' research (DEVICE in data.js)
+    const tiers = [...new Set(RESEARCH.filter(shown).map(r => r.tier))].sort((a, b) => a - b);   // every tier, so new worlds' kits always show
     // open tiers, plus the next locked one (its cards dimmed); tiers further out stay hidden
-    const nextTier = tiers.find(t => S.rank < RESEARCH.find(r => r.tier === t).rank);
-    $("lab-list").innerHTML = tiers.filter(t => S.rank >= RESEARCH.find(r => r.tier === t).rank || t === nextTier).map(tier => {
-      const items = RESEARCH.filter(r => r.tier === tier), needRank = items[0].rank, open = S.rank >= needRank;
+    const nextTier = tiers.find(t => S.rank < RESEARCH.find(r => shown(r) && r.tier === t).rank);
+    $("lab-list").innerHTML = tiers.filter(t => S.rank >= RESEARCH.find(r => shown(r) && r.tier === t).rank || t === nextTier).map(tier => {
+      const items = RESEARCH.filter(r => shown(r) && r.tier === tier), needRank = items[0].rank, open = S.rank >= needRank;
       // each row of projects gets a number badge (no grown-up word); a locked row says which Rank opens it
       return `<div class="tier-head"><span class="tier-n">${tier}</span>${open ? "" : `🔒 Rank ${needRank}`}</div>` + items.map(r => {
         const lvl = levelOf(r.id), max = lvl >= r.max, running = busy(r.id), cost = max ? 0 : researchCost(r, lvl), chips = max ? 0 : researchChips(r, lvl);

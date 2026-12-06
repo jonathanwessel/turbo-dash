@@ -248,6 +248,21 @@ window.__sweep = async (only) => {
   await go("s-parent", () => { td.show("s-title"); for (let i = 0; i < 5; i++) document.getElementById("ver").click(); });
   await go("s-preview", () => { td.show("s-tracks"); td.openPreview("moon"); });
   await go("s-preview:toy", () => td.openPreview("toy"), "#s-preview");
+  // 🧸 v1.28.1: a device that cannot show 3D, far into the game (Rank 37 with the Shrink Ray): no Toy world, cars,
+  // research or Toy goals anywhere, and the Racer Rank screen tops out at Rank 35
+  {
+    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research });
+    const far = () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.no3d(true); };
+    await go("s-tracks:no3d", async () => { far(); td.goHub(); await wait(60); td.openTracks(); await wait(60);
+      if ([...document.querySelectorAll("#world-bar button")].some(b => b.dataset.world === "toy" || b.dataset.peek !== undefined)) throw new Error("Toy Track World on the world bar with no 3D"); }, "#s-tracks");
+    await go("s-garage:no3d", async () => { await hub("garage")(); await wait(60); document.getElementById("g-gridbtn").click(); await wait(60); const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; await wait(100);
+      if ([...document.querySelectorAll(".gg-head")].some(h => /^Toy/.test(h.textContent))) throw new Error("Toy cars in the Garage with no 3D"); }, "#s-garage");
+    document.getElementById("g-gridbtn").click();
+    await go("s-lab:no3d", async () => { await hub("lab")(); await wait(60); if (document.querySelector('#lab-list [data-info="shrinkRay"]')) throw new Error("Toy research in the Lab with no 3D"); }, "#s-lab");
+    await go("s-trophies:no3d", async () => { await hub("trophy")(); await wait(60); if (/Toy Track World|Stunt Show/.test(document.getElementById("goals").textContent)) throw new Error("Toy goals with no 3D"); }, "#s-trophies");
+    await go("s-rank:no3d", async () => { td.S.rank = 35; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 35 with no 3D"); }, "#s-rank");
+    td.no3d(false); Object.assign(td.S, JSON.parse(keep)); td.goHub();
+  }
   for (const s of ["s-pvend", "s-name", "s-rankup", "s-cupend", "s-log", "s-grownup", "s-reset", "s-rest", "s-update", "s-pause", "s-leave", "s-boss"]) await go(s, () => td.show(s));
   await go("s-result:pick", async () => { td.showResult({ place: 3, coins: 108, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [2, 1, 0, 3, 4, 5] }); }, "#s-result");
   await go("s-result:done", async () => { document.querySelector('.chest[data-i="1"]').click(); await wait(900); }, "#s-result");

@@ -50,8 +50,14 @@ const EXTRA = {
   "s-tracks-stunttab": `(Object.assign(__td.S, __mid(), { rank: 37, world: "toy" }), __td.S.research = { ...__td.S.research, shrinkRay: 1 }, __td.S.opened = { ...__td.S.opened, bedroom: 1, double: 1, blocks: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.stunts; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.querySelector('[data-rtab="stunt"]').hidden)`,
   "s-tracks-stunt": `(__td.S.stunts = { bedroom: 1240, double: 860 }, __td.S.stuntMedals = { bedroom: 3, double: 2 }, document.querySelector('[data-rtab="stunt"]').click(), !document.getElementById("stunt-list").hidden)`,
   "s-result-stunt": `(__td.S.stunts = {}, __td.S.stuntMedals = {}, __td.stuntResult("bedroom", 870), !document.getElementById("s-result").hidden)`,
+  // v1.28.1: a device that cannot show 3D, far into the game (a copy of the Rank 16 save at Rank 37 with every world
+  // kit): the world bar with no Toy Track World, the Garage's car list ending at the Glacier cars, and Racer Rank 35 at
+  // the top (the next picture turns 3D back on)
+  "s-tracks-no3d": `(Object.assign(__td.S, __mid(), { rank: 37, world: "earth" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }, __td.no3d(true), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), ![...document.querySelectorAll("#world-bar button")].some(b => b.dataset.world === "toy" || b.dataset.peek !== undefined))`,
+  "s-garage-no3d": `(__td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), (() => { const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; })(), ![...document.querySelectorAll(".gg-head")].some(h => /^Toy/.test(h.textContent)))`,
+  "s-rank-no3d": `(__td.S.rank = 35, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden)`,
   // v1.20: the Stop playing? card a back press on Main Street opens
-  "s-leave": `(__td.goHub(), __td.show("s-leave"), true)`,
+  "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit
   "s-traits-kinds": `(Object.assign(__td.S, __mid()), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.kinds; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-traits").hidden)`,
   "s-tracks-kinds": `(document.getElementById("tr-ok").click(), !document.getElementById("s-tracks").hidden && !!document.querySelector("#s-tracks .tc-kind.spot"))`,
@@ -198,7 +204,7 @@ async function main() {
       if ((await js(expr)) === false) { (report[size] ||= {})["picture " + name] = ["the screen for this picture did not open"]; console.log(`   ✖ picture ${name}: the screen did not open`); }
       await wait(700); await shot(`${size}-${name}`);
     }
-    await js("(document.getElementById('ls-close')?.click(), localStorage.clear(), true)");   // the next size starts from a brand-new save again
+    await js("(document.getElementById('ls-close')?.click(), __td.no3d(false), localStorage.clear(), true)");   // the next size starts from a brand-new save again
     const n = Object.keys(issues).length;
     console.log(`${size.padEnd(10)} ${n ? "✖ " + n + " screens with problems" : "✔ every screen fits"}  (${((Date.now() - t) / 1000).toFixed(0)}s)`);
     for (const [k, v] of Object.entries(issues)) console.log(`   ${k}: ${[].concat(v).slice(0, 4).join(" | ")}`);

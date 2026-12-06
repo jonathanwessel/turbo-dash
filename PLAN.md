@@ -992,6 +992,29 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   the pass before the commit), bots 13%, 5%, 1%, 1%, 29 of 29 cars ever the best. Released as v1.28.0. Not checked on a real tablet: the flip's timing needs the owner's eyes.
 - [ ] **Hide what cannot run.** On a device that cannot show 3D, Toy World goals, cars and missions are hidden
   and never block a gauge.
+  Notes (2026-12-06). Decisions: one switch in the rules, `DEVICE.no3d` in `src/data.js`, so the game, the tests and
+  the career run share it. With it on, the 3D worlds (`nextGen`) never open or show, and so are hidden everything only
+  they give: their tracks, cars (the Toy Cup's car by the cup's world), cups, bosses, goals (toy1, loops25, stunt1,
+  stuntGold4), research (Lab tier 7) and rank unlocks; "Own every car", "Open every track" and "Win on every track"
+  count what the device can show; a daily track mission never names a hidden track (one picked earlier moves). The
+  rank cap stops at the first 3D world's rank (35): Ranks 36 to 40 came with Toy Track World ("each new world adds
+  5"). When: at start the game asks the browser for WebGL (none means no 3D), and it remembers "no 3D" for this
+  browser version (`turbodash.3d`, not the save) when the simplest 3D look stops too or the 3D view cannot start; an
+  updated browser, or a tap on ✨ Effects, tries again. A failed download of the 3D code is not "no 3D" (it may be the
+  network), as before. Settings' version line says "3D off". Checks: `scripts/test-no3d.mjs` (28, in `npm test`): with
+  3D nothing changes; with none, exactly the Toy things are hidden, the counts, the cap, the unlocks, the missions, and
+  that the start probe, the three failure places, the world bar, Trophies, Racer Rank, the Lab and the Garage use it.
+  Each seen red with its part broken (worldOpen, the mission filter, a goal not marked, the cap, the start probe, the
+  Lab filter, the moved mission). `npm run check` has a new step, the career run with `CAREER_NO3D=1`: Rank 35 on day
+  383, no stuck gate, fronts at the cap Wins 4395/3063, Trophies 863/547, Garage 625/428, Research 160/164. Seen red
+  with the cap left at 40: stuck at Rank 36 on Research 168/170 (the Toy research is hidden). Decision: that run gates
+  the gauges and the cap only, not the end variety (Snow Cat is the best pick on 15 of its 40 tracks, the Glacier's
+  end; variety is the full game's gate, held by the main run and the bots). The main career is unchanged: Rank 40 on
+  day 526 (Moon 107, Ocean 183, Glacier 271, Toy 393). Sweep: screens `s-tracks:no3d`, `s-garage:no3d`, `s-lab:no3d`,
+  `s-trophies:no3d`, `s-rank:no3d` and pictures `s-tracks-no3d`, `s-garage-no3d`, `s-rank-no3d` (each fails when a
+  Toy thing shows), through `__td.no3d()`, which remembers nothing.
+  Stopped at: built and checked in node, not swept yet. Left: the sweep at every size, the picture helper on the new
+  frames, the release (v1.28.1).
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
   every gauge can still be filled.
 

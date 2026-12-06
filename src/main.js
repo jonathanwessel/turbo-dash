@@ -1,4 +1,4 @@
-import { earnLine, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, RANK_CAP, RANK_UNLOCKS, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
+import { earnLine, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
@@ -59,6 +59,25 @@ const TIERS = ["full", "light", "min"];
 let toyDiag = (() => { try { return JSON.parse(localStorage.getItem("turbodash.3d")) || {}; } catch (e) { return {}; } })();
 const saveDiag = () => { try { localStorage.setItem("turbodash.3d", JSON.stringify(toyDiag)); } catch (e) { /* private mode */ } };
 /* Tablets get the light 3D look (Effects: Auto or Simple); Full forces the shiny one. After a 3D crash, always light. */
+/* 🧸 v1.28.1 Can this device show 3D at all? Not when the browser gives no WebGL, or when even the simplest 3D look
+   kept stopping or could not start (remembered for this browser version, so an updated browser tries again, and
+   changing ✨ Effects tries again too). Then the 3D worlds and all they give are hidden (DEVICE in data.js). */
+function canGL() {
+  if (!window.WebGLRenderingContext) return false;
+  try { const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl"); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch (e) { return false; }
+}
+function set3d() {
+  if (toyDiag.no3d && toyDiag.no3d !== navigator.userAgent) { delete toyDiag.no3d; saveDiag(); }
+  DEVICE.no3d = !!toyDiag.no3d || !canGL();
+  if (DEVICE.no3d) { toyFailed = true; if (S.world === "toy") S.world = "earth"; }
+}
+function hide3d(why) {
+  console.warn("Turbo Dash: no 3D on this device,", why);
+  toyDiag.no3d = navigator.userAgent; saveDiag();
+  DEVICE.no3d = toyFailed = true;
+  if (S.world === "toy") { S.world = "earth"; save(); }
+}
+set3d();
 const toyTier = () => { const base = S.opts.fx === "full" ? 0 : S.opts.fx === "simple" || matchMedia("(pointer: coarse)").matches ? 1 : 0; return TIERS[Math.min(2, Math.max(base, toyDiag.floor || 0))]; };
 function loadToy() {
   return toyLoading ||= import("./toy/view.js").then(m => { ToyView = m.ToyView; }).catch(e => { toyFailed = true; console.warn("Turbo Dash: Toy Track World couldn't load", e); });
@@ -75,13 +94,13 @@ function recoverToy() {
   if (racing && !v?.lostHidden && toyLosses >= 2) {
     const was = TIERS.indexOf(v?.tier || "full");
     toyDiag.crashes = (toyDiag.crashes || 0) + 1; toyDiag.lastCrash = was; toyDiag.floor = Math.max(toyDiag.floor || 0, was + 1);
-    if (toyDiag.floor > 2) { toyDiag.floor = 2; toyFailed = true; }   // even the minimal 3D stopped: this device can't do it yet
+    if (toyDiag.floor > 2) { toyDiag.floor = 2; hide3d("the simplest 3D look stopped too"); }   // even the minimal 3D stopped: this device can't do it yet
     saveDiag(); toyLosses = 0;
   }
   const fresh = glCanvas.cloneNode(false); glCanvas.replaceWith(fresh); glCanvas = fresh;   // a lost canvas can't draw again
   try { v.dispose ? v.dispose() : v.renderer.dispose(); } catch (e) { /* already gone */ }
   toyRace.view = null;
-  if (!toyFailed) try { toyRace.view = new ToyView(glCanvas, canvas, { tier: toyTier() }); toyRace.view.setLite(qLevel(ladders.toy) <= 1); toyDiag.tier = toyRace.view.tier; saveDiag(); } catch (e) { toyFailed = true; }
+  if (!toyFailed) try { toyRace.view = new ToyView(glCanvas, canvas, { tier: toyTier() }); toyRace.view.setLite(qLevel(ladders.toy) <= 1); toyDiag.tier = toyRace.view.tier; saveDiag(); } catch (e) { hide3d(e); }
   if (!toyFailed) {
     glCanvas.hidden = race !== toyRace;
     if (racing && toyRace.state === "race" && !toyRace.player.finished && !paused) pause();
@@ -99,7 +118,7 @@ function engineFor(track) {
   if (toy) {
     toyRace ||= new ToyRace(null, hooks);
     if (toyRace.view?.lost) recoverToy();   // lost while another track was on screen: rebuild before racing
-    if (!toyRace.view) try { toyRace.view = new ToyView(glCanvas, canvas, { tier: toyTier() }); toyRace.view.setLite(qLevel(ladders.toy) <= 1); toyDiag.gpu = toyRace.view.gpu; toyDiag.tier = toyRace.view.tier; saveDiag(); } catch (e) { toyFailed = true; console.warn("Turbo Dash: no 3D on this device", e); return null; }
+    if (!toyRace.view) try { toyRace.view = new ToyView(glCanvas, canvas, { tier: toyTier() }); toyRace.view.setLite(qLevel(ladders.toy) <= 1); toyDiag.gpu = toyRace.view.gpu; toyDiag.tier = toyRace.view.tier; saveDiag(); } catch (e) { hide3d(e); return null; }
   }
   race = toy ? toyRace : classic;
   glCanvas.hidden = !toy; canvas.classList.toggle("over", toy);
@@ -736,10 +755,10 @@ $("world-bar").addEventListener("click", e => {
    nothing saved: the result card says how to open the world for real. ---------- */
 const UPS3 = { engine: 3, turbo: 3, tires: 3, magnet: 0 };
 const worldCar = w => CARS.find(c => c.world === w.id && c.price != null) || CARS.find(c => c.world === w.id) || CARS[0];
-const lockedWorlds = () => WORLDS.filter(w => !w.soon && !worldOpen(S, w.id));
+const lockedWorlds = () => WORLDS.filter(w => worldShown(w) && !worldOpen(S, w.id));
 const howToOpen = w => [S.rank < w.rank ? `Rank ${w.rank}` : "", w.kit && !S.research[w.kit] ? `the ${RESEARCH.find(r => r.id === w.kit)?.name || "World Kit"} research` : ""].filter(Boolean).join(" and ");
 function openPreview(worldId) {
-  const w = WORLDS.find(x => x.id === worldId); if (!w || w.soon) return;
+  const w = WORLDS.find(x => x.id === worldId); if (!worldShown(w)) return;
   if (run.kind === "cup" && run.i > 0) { sfx("nope"); return; }   // never in the middle of a cup
   const car = worldCar(w), track = TRACKS.find(t => t.world === w.id);
   $("pv-name").textContent = w.name;
@@ -1140,11 +1159,11 @@ $("gift-take").onclick = () => {
 };
 
 /* ---------- trophy room + goals ---------- */
-const claimable = () => GOALS.filter(g => !S.claimed.includes(g.id) && g.have(S) >= g.goal);
+const claimable = () => GOALS.filter(g => shown(g) && !S.claimed.includes(g.id) && g.have(S) >= g.goal);
 function openTrophies() {
-  $("shelf").innerHTML = TRACKS.map(t => { const b = Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) < 99 ? Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) : 0; return `<div class="${b ? "" : "none"}"><b>${b ? (MEDAL[b] || "🏁") : "🏆"}</b>${t.icon} ${t.name}</div>`; }).join("");
+  $("shelf").innerHTML = TRACKS.filter(shown).map(t => { const b = Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) < 99 ? Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) : 0; return `<div class="${b ? "" : "none"}"><b>${b ? (MEDAL[b] || "🏁") : "🏆"}</b>${t.icon} ${t.name}</div>`; }).join("");
   const rank = g => S.claimed.includes(g.id) ? 2 : g.have(S) >= g.goal ? 0 : 1;
-  const list = [...GOALS].sort((a, b) => rank(a) - rank(b));
+  const list = GOALS.filter(shown).sort((a, b) => rank(a) - rank(b));
   $("goals").innerHTML = list.map(g => {
     const have = Math.min(g.goal, g.have(S)), done = S.claimed.includes(g.id), ready = !done && have >= g.goal;
     return `<div class="goal ${ready ? "ready" : done ? "done" : ""}"><span class="gi">${g.icon}</span>
@@ -1167,11 +1186,11 @@ $("goals").addEventListener("click", e => {
 
 /* ---------- racer rank: all four fronts must be full ---------- */
 const frontsNow = () => { const need = rankNeeds(S.rank, S); return FRONTS.map(f => ({ ...f, have: f.have(S), need: need[f.id] })); };
-const rankReady = () => S.rank < RANK_CAP && frontsNow().every(f => f.have >= f.need);
+const rankReady = () => S.rank < rankCap() && frontsNow().every(f => f.have >= f.need);
 function openRank() {
-  const fr = frontsNow(), ready = rankReady(), maxed = S.rank >= RANK_CAP;
+  const fr = frontsNow(), ready = rankReady(), maxed = S.rank >= rankCap();
   $("rk-num").textContent = S.rank; $("rk-title").textContent = rankTitle(S.rank);
-  const un = RANK_UNLOCKS[S.rank + 1];
+  const un = rankUnlock(S.rank + 1);
   $("rk-next").textContent = maxed ? "Top rank for now! More ranks are coming in new versions." : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
   const todo = fr.filter(f => f.need > 0 && f.have < f.need);   // gauges still to fill (a 0 / 0 gauge is already full)
   const lowest = todo.length ? todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a)) : null;
@@ -1190,7 +1209,7 @@ $("rk-up").onclick = () => {
   const { coins: reward, chip: gotChip } = rankUp(S, dayKey(new Date()), rankTitle(S.rank + 1));
   save(); chipToast(gotChip);
   $("ru-num").textContent = S.rank; $("ru-title").textContent = `You are a ${rankTitle(S.rank)}!`;
-  const un = RANK_UNLOCKS[S.rank];
+  const un = rankUnlock(S.rank);
   $("ru-unlock").textContent = un ? `${un.icon} ${un.text} unlocked!` : "";
   $("ru-coins").textContent = reward;
   show("s-rankup"); sfx("win"); confetti(180);
@@ -1542,7 +1561,7 @@ function goHub() {
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { sfx("click"); back(); });
 
 const FX_NAMES = { auto: "Auto", full: "Full", simple: "Simple" };
-$("set-fx").onclick = () => { S.opts.fx = { auto: "full", full: "simple", simple: "auto" }[S.opts.fx] || "auto"; save(); setLite(); toyDiag.floor = 0; saveDiag(); paintToggles(); sfx("click"); };
+$("set-fx").onclick = () => { S.opts.fx = { auto: "full", full: "simple", simple: "auto" }[S.opts.fx] || "auto"; save(); setLite(); toyDiag.floor = 0; delete toyDiag.no3d; saveDiag(); toyFailed = false; set3d(); paintToggles(); sfx("click"); };
 function paintToggles() {
   $("set-fx-now").textContent = FX_NAMES[S.opts.fx] + (S.opts.fx === "auto" ? ` (${["", "simple", "lighter", "full"][ladders.classic.level]} now)` : "");
   $("set-tilt").hidden = !tiltSupported; $("set-flip").hidden = !tiltSupported || !S.opts.tilt;
@@ -1699,13 +1718,13 @@ document.querySelectorAll("[data-backto]").forEach(b => b.addEventListener("clic
 function openProgress() {
   const st = S.stats, hrs = st.playMs / 3600000, rate = S.races ? Math.round(100 * S.wins / S.races) : 0;
   const time = hrs < 1 ? Math.round(hrs * 60) + " min" : hrs.toFixed(1) + " h";
-  const tiles = [["⏱️", time, "played"], ["🏁", S.races, "races"], ["🏆", S.wins, `wins (${rate}%)`], ["🪙", Math.round(st.coinsEarned).toLocaleString(), "coins earned"], ["⭐", "Rank " + S.rank, rankTitle(S.rank)], ["🚗", S.owned.filter(id => CARS.some(c => c.id === id)).length + " / " + CARS.length, "cars"]];
+  const tiles = [["⏱️", time, "played"], ["🏁", S.races, "races"], ["🏆", S.wins, `wins (${rate}%)`], ["🪙", Math.round(st.coinsEarned).toLocaleString(), "coins earned"], ["⭐", "Rank " + S.rank, rankTitle(S.rank)], ["🚗", S.owned.filter(id => CARS.some(c => c.id === id && shown(c))).length + " / " + CARS.filter(shown).length, "cars"]];
   $("pg-tiles").innerHTML = tiles.map(([i, v, l]) => `<div class="pg-tile"><span>${i}</span><b>${v}</b><small>${l}</small></div>`).join("");
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = dayKey(d); return { n: S.days[k] || 0, l: d.toLocaleDateString([], { weekday: "narrow" }), today: i === 13 }; });
   const max = Math.max(1, ...days.map(d => d.n));
   $("pg-days").innerHTML = days.map(d => `<div class="pg-day ${d.today ? "today" : ""}"><i style="height:${Math.round(100 * d.n / max)}%"></i><b>${d.n || ""}</b><small>${d.l}</small></div>`).join("");
   // the next rank: each gauge, and a rough "hours of play" from his own pace so far
-  const fr = frontsNow().filter(f => f.need > 0), maxed = S.rank >= RANK_CAP;
+  const fr = frontsNow().filter(f => f.need > 0), maxed = S.rank >= rankCap();
   let est = 0;
   for (const f of fr) if (f.have < f.need) { const perHour = hrs > 0.2 ? f.have / hrs : 0; est = Math.max(est, perHour > 0 ? (f.need - f.have) / perHour : Infinity); }
   $("pg-next").innerHTML = maxed ? "Top rank for now! 🎉" : `<b>Next: Rank ${S.rank + 1}</b> ${fr.map(f => `<span class="${f.have >= f.need ? "ok" : ""}">${f.icon} ${Math.min(f.have, f.need)}/${f.need}</span>`).join(" ")}
@@ -1724,7 +1743,7 @@ const NAMES3D = { full: "full", light: "light", min: "minimal" };
 $("btn-settings").onclick = () => {
   sfx("click");
   const chip = (toyDiag.gpu || "").replace(/^ANGLE \(|\)$/g, "").replace(/, (OpenGL|Vulkan)[^,]*$/i, "").slice(0, 40);
-  $("set-ver").textContent = (VERSION === "dev" ? "dev build" : "v" + VERSION) + (toyDiag.tier ? `, 3D ${NAMES3D[toyDiag.tier]}${toyDiag.crashes ? `, stopped ${toyDiag.crashes}×` : ""}${chip ? ` (${chip})` : ""}` : "");
+  $("set-ver").textContent = (VERSION === "dev" ? "dev build" : "v" + VERSION) + (DEVICE.no3d ? ", 3D off" : toyDiag.tier ? `, 3D ${NAMES3D[toyDiag.tier]}${toyDiag.crashes ? `, stopped ${toyDiag.crashes}×` : ""}${chip ? ` (${chip})` : ""}` : "");
   paintToggles(); show("s-settings");
 };
 /* Grown-up check: a two-digit multiplication typed on a number pad (no answers to pick from), and a
@@ -1810,7 +1829,9 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 }
 
 if (import.meta.env.DEV) import("./dev/audit.js");
-if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
+if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
+  // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
+  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (S.world === "toy") S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 👑 v1.15 sweep: a boss's intro after `wins` wins, and a boss race's result card (the sweep and probes only)
   bossIntro: (id, wins) => { const b = BOSSES.find(x => x.id === id); if (wins) { S.bosses[id] = wins; if (!S.owned.includes(b.car)) grantCar(S, b.car); } else delete S.bosses[id]; openBossIntro(b); },
   bossResult: (id, place) => { const b = BOSSES.find(x => x.id === id), keep = currentTrack; run = { kind: "boss", boss: b }; currentTrack = TRACKS.find(t => t.id === b.track); showResult({ place, coins: 90, time: 60, stats: { stunts: 0, turbos: 2, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: place === 1 ? [0, 1] : [1, 0] }); currentTrack = keep; } };   // the track goes back, so later sweep cards are not on the boss's track

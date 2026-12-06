@@ -24,15 +24,16 @@ const STEPS = [
   ["boss rounds", "node scripts/sim.mjs boss"],          // v1.15: every round of every boss can be won
   ["best badges", "node scripts/sim.mjs best"],          // v1.17: each Best badge names a car the sim finds fastest (or within 4%)
   ["career", "node scripts/career.mjs"],
+  ["career, no 3D", "node scripts/career.mjs", { CAREER_NO3D: "1" }],   // v1.28.1: on a device that cannot show 3D every gauge still fills to its cap
   ["strategy bots", "node scripts/bots.mjs"],            // v1.20: speed, grip, coins and Auto Steer each reach every rank within 25% of the best
   ["install test", "node scripts/install-test.mjs"],
   ["update test", "node scripts/update-test.mjs"],
 ];
 const t0 = Date.now(), times = [];
-for (const [name, cmd] of STEPS) {
+for (const [name, cmd, env] of STEPS) {
   console.log(`\n=== ${name}: ${cmd}`);
   const t = Date.now();
-  const r = spawnSync(cmd, { cwd: root, stdio: "inherit", shell: true });
+  const r = spawnSync(cmd, { cwd: root, stdio: "inherit", shell: true, env: { ...process.env, ...env } });
   times.push(`${name} ${((Date.now() - t) / 1000).toFixed(0)}s`);
   if (r.status !== 0) {
     console.error(`\n✖ CHECK FAILED at "${name}" (exit ${r.status ?? r.signal}). Nothing after it ran.`);

@@ -281,7 +281,17 @@ export const inSeason = (season, date = new Date()) => {
 export const trackOpen = (S, t) => (t.world === "earth" || worldOpen(S, t.world)) && (!!S.opened?.[t.id] || !!S.best[t.id] || (!t.season &&
   (!t.after || S.bestD[t.after + ":normal"] === 1 || S.bestD[t.after + ":hard"] === 1 || (easyCounts(S) && S.bestD[t.after + ":easy"] === 1))));
 /* A world opens at its rank once its World Kit research is done (Earth is always open). */
-export const worldOpen = (S, id) => { const w = WORLDS.find(x => x.id === id); return !!w && (!w.rank || (S.rank >= w.rank && (!w.kit || (S.research?.[w.kit] || 0) >= 1))); };
+export const worldOpen = (S, id) => { const w = WORLDS.find(x => x.id === id); return !!w && !(DEVICE.no3d && w.nextGen) && (!w.rank || (S.rank >= w.rank && (!w.kit || (S.research?.[w.kit] || 0) >= 1))); };
+/* 🧸 v1.28.1 A device that cannot show 3D (no WebGL at all, or even the simplest 3D look kept crashing): the 3D
+   worlds (nextGen) and everything only they give, their tracks, cars, goals, research, cup, boss and rank unlocks,
+   are hidden, and the rank cap stops at the first 3D world's rank, so no gauge ever waits on a world the device cannot
+   show. Set by main.js when it finds out (and by the career run's CAREER_NO3D=1), never by a race. */
+export const DEVICE = { no3d: false };
+export const worldShown = w => !!w && !w.soon && !(DEVICE.no3d && w.nextGen);
+// a track, car, cup, boss, goal, research or rank unlock: shown unless its world is hidden (a cup's car by the cup's world)
+export const shown = x => worldShown(WORLDS.find(w => w.id === (x.world || (x.cup && CUPS.find(c => c.id === x.cup)?.world) || "earth")));
+export const rankCap = () => DEVICE.no3d ? Math.min(RANK_CAP, ...WORLDS.filter(w => w.nextGen).map(w => w.rank)) : RANK_CAP;
+export const rankUnlock = r => { const u = RANK_UNLOCKS[r]; return u && shown(u) ? u : null; };
 
 /* Worlds and their physics. Earth is today's game; other worlds change how cars move. */
 export const WORLDS = [
@@ -390,7 +400,8 @@ export const STICKERS = [
 ];
 
 const YEAR_ROUND = TRACKS.filter(t => !t.season);   // seasonal tracks never count toward a goal
-const tracksOpen = S => YEAR_ROUND.filter(t => trackOpen(S, t)).length;
+const tracksOpen = S => YEAR_ROUND.filter(t => shown(t) && trackOpen(S, t)).length;
+const yearRound = () => YEAR_ROUND.filter(shown);
 export const GOALS = [
   { id: "win1", icon: "🏆", name: "Win a race", goal: 1, reward: 100, have: S => S.wins },
   { id: "win5", icon: "🏆", name: "Win 5 races", goal: 5, reward: 250, have: S => S.wins },
@@ -402,11 +413,11 @@ export const GOALS = [
   { id: "turbo25", icon: "🚀", name: "Use Turbo 25 times", goal: 25, reward: 200, have: S => S.stats.turbos },
   { id: "bam10", icon: "💥", name: "BAM 10 cars with Turbo", goal: 10, reward: 250, have: S => S.stats.bams },
   { id: "car2", icon: "🚗", name: "Buy a new car", goal: 1, reward: 150, have: S => S.owned.length - 1 },
-  { id: "carall", icon: "🚗", name: "Own every car", goal: CARS.length, reward: 1500, have: S => S.owned.length },
+  { id: "carall", icon: "🚗", name: "Own every car", get goal() { return CARS.filter(shown).length; }, reward: 1500, have: S => S.owned.filter(id => shown(CARS.find(c => c.id === id) || {})).length },
   { id: "paint1", icon: "🎨", name: "Paint your car", goal: 1, reward: 100, have: S => S.paints.length - 1 },
   { id: "maxup", icon: "⭐", name: "Max out an upgrade", goal: UPGRADE_MAX, reward: 300, have: S => Math.max(0, ...Object.values(S.ups).flatMap(u => Object.values(u))) },
-  { id: "tracks", icon: "🗺️", name: "Open every track", goal: YEAR_ROUND.length, reward: 500, have: tracksOpen },
-  { id: "golds", icon: "🥇", name: "Win on every track", goal: YEAR_ROUND.length, reward: 1500, have: S => YEAR_ROUND.filter(t => S.best[t.id] === 1).length },
+  { id: "tracks", icon: "🗺️", name: "Open every track", get goal() { return yearRound().length; }, reward: 500, have: tracksOpen },
+  { id: "golds", icon: "🥇", name: "Win on every track", get goal() { return yearRound().length; }, reward: 1500, have: S => yearRound().filter(t => S.best[t.id] === 1).length },
   { id: "gift3", icon: "🎁", name: "Open gifts 3 days in a row", goal: 3, reward: 300, have: S => S.giftStreak },
   { id: "lab1", icon: "🔬", name: "Finish a research", goal: 1, reward: 150, have: S => Object.values(S.research).reduce((a, b) => a + b, 0) },
   { id: "lab10", icon: "🔬", name: "Finish 10 research levels", goal: 10, reward: 500, have: S => Object.values(S.research).reduce((a, b) => a + b, 0) },
@@ -423,15 +434,15 @@ export const GOALS = [
   { id: "ocean1", icon: "🌊", name: "Win a race under the sea", goal: 1, reward: 8000, have: S => TRACKS.filter(t => t.world === "ocean" && S.best[t.id] === 1).length },
   { id: "glacier1", icon: "🧊", name: "Win a race on the ice", goal: 1, reward: 12000, have: S => TRACKS.filter(t => t.world === "glacier" && S.best[t.id] === 1).length },
   { id: "drift50", icon: "❄️", name: "Do 50 drift boosts", goal: 50, reward: 6000, have: S => S.stats.drifts || 0 },
-  { id: "toy1", icon: "🧸", name: "Win a race in Toy Track World", goal: 1, reward: 25000, have: S => TRACKS.filter(t => t.world === "toy" && S.best[t.id] === 1).length },
-  { id: "loops25", icon: "🎢", name: "Drive through 25 loop-the-loops", goal: 25, reward: 10000, have: S => S.stats.loops || 0 },
+  { id: "toy1", world: "toy", icon: "🧸", name: "Win a race in Toy Track World", goal: 1, reward: 25000, have: S => TRACKS.filter(t => t.world === "toy" && S.best[t.id] === 1).length },
+  { id: "loops25", world: "toy", icon: "🎢", name: "Drive through 25 loop-the-loops", goal: 25, reward: 10000, have: S => S.stats.loops || 0 },
   { id: "pearls50", icon: "🦪", name: "Collect 50 pearls", goal: 50, reward: 5000, have: S => S.stats.pearls || 0 },
   { id: "trial1", icon: "⏱️", name: "Earn a Time Trial medal", goal: 1, reward: 300, have: S => Object.values(S.trialMedals || {}).filter(m => m > 0).length },
   { id: "trialGold5", icon: "⏱️", name: "Gold Time Trial medal on 5 tracks", goal: 5, reward: 2500, have: S => Object.values(S.trialMedals || {}).filter(m => m >= 3).length },
   // 🎢 v1.28 Stunt Show: a medal pays like a Time Trial medal of the same track (about 1,000 to 3,800 coins), so the goals
   // sit beside toy1 (25,000) and loops25 (10,000)
-  { id: "stunt1", icon: "🎢", name: "Earn a Stunt Show medal", goal: 1, reward: 5000, have: S => Object.values(S.stuntMedals || {}).filter(m => m > 0).length },
-  { id: "stuntGold4", icon: "🎢", name: "Gold Stunt Show medal on 4 tracks", goal: 4, reward: 20000, have: S => Object.values(S.stuntMedals || {}).filter(m => m >= 3).length },
+  { id: "stunt1", world: "toy", icon: "🎢", name: "Earn a Stunt Show medal", goal: 1, reward: 5000, have: S => Object.values(S.stuntMedals || {}).filter(m => m > 0).length },
+  { id: "stuntGold4", world: "toy", icon: "🎢", name: "Gold Stunt Show medal on 4 tracks", goal: 4, reward: 20000, have: S => Object.values(S.stuntMedals || {}).filter(m => m >= 3).length },
   { id: "boss1", icon: "👑", name: "Beat a boss", goal: 1, reward: 4000, have: S => Object.keys(S.bosses || {}).length },
   { id: "school1", icon: "🚦", name: "Finish a Math or Word Lap", goal: 1, reward: 300, have: S => lapsDone(S) },
   { id: "license3", icon: "📚", name: "Finish 20 Math or Word Laps", goal: 20, reward: 2000, have: S => lapsDone(S) },
@@ -470,9 +481,9 @@ export const RANK_UNLOCKS = {
   30: { icon: "🧊", text: "Glacier Rink (research Ice Studs)" },
   31: { icon: "🏆", text: "Glacier Cup" },
   33: { icon: "🐺", text: "Boss: Fang the Ice Wolf" },
-  35: { icon: "🧸", text: "TOY TRACK WORLD (research the Shrink Ray)" },
-  36: { icon: "🏆", text: "Toy Cup" },
-  38: { icon: "🤖", text: "Boss: Major Wind-Up" },
+  35: { world: "toy", icon: "🧸", text: "TOY TRACK WORLD (research the Shrink Ray)" },
+  36: { world: "toy", icon: "🏆", text: "Toy Cup" },
+  38: { world: "toy", icon: "🤖", text: "Boss: Major Wind-Up" },
 };
 const MEDAL_PTS = [0, 3, 2, 1], CUP_PTS = [0, 8, 5, 3];
 /* Track Mastery: keep winning a track on a difficulty to earn up to 5 stars (each one is a trophy point). */
@@ -663,11 +674,11 @@ export const RESEARCH = [
   { id: "driftMaster", tier: 6, rank: 31, max: 5, icon: "❄️", name: "Drift Master", desc: "Bigger drift boosts", tag: "Bigger drifts", c0: 84000, t0: 14400, needs: ["iceStuds"] },
   { id: "snowplow", tier: 6, rank: 32, max: 5, icon: "🚜", name: "Snowplow", desc: "Snowbanks slow you less", tag: "Plow snow", c0: 88000, t0: 14400, needs: ["iceStuds"] },
   // tier 7: the Shrink Ray opens Toy Track World (Rank 35), then plastic-track tech
-  { id: "shrinkRay", tier: 7, rank: 35, max: 1, icon: "🪄", name: "Shrink Ray", desc: "Shrink down to toy size!", tag: "Toy size", c0: 250000, t0: 43200 },
-  { id: "loopGrip", tier: 7, rank: 35, max: 5, icon: "🎢", name: "Loop Grip", desc: "Stay on loops when slower", tag: "Loop grip", c0: 120000, t0: 18000, needs: ["shrinkRay"] },
-  { id: "boosterTune", tier: 7, rank: 36, max: 5, icon: "⚡", name: "Booster Tune", desc: "Boosters fling you farther", tag: "Bigger boosts", c0: 125000, t0: 18000, needs: ["shrinkRay"] },
-  { id: "wallBumpers", tier: 7, rank: 37, max: 5, icon: "🧽", name: "Wall Bumpers", desc: "Walls slow you less", tag: "Soft walls", c0: 130000, t0: 18000, needs: ["shrinkRay"] },
-  { id: "windUp", tier: 7, rank: 38, max: 5, icon: "🔑", name: "Wind-Up Motor", desc: "Speed up faster on toy tracks", tag: "Toy speed", c0: 135000, t0: 18000, needs: ["shrinkRay"] },
+  { id: "shrinkRay", world: "toy", tier: 7, rank: 35, max: 1, icon: "🪄", name: "Shrink Ray", desc: "Shrink down to toy size!", tag: "Toy size", c0: 250000, t0: 43200 },
+  { id: "loopGrip", world: "toy", tier: 7, rank: 35, max: 5, icon: "🎢", name: "Loop Grip", desc: "Stay on loops when slower", tag: "Loop grip", c0: 120000, t0: 18000, needs: ["shrinkRay"] },
+  { id: "boosterTune", world: "toy", tier: 7, rank: 36, max: 5, icon: "⚡", name: "Booster Tune", desc: "Boosters fling you farther", tag: "Bigger boosts", c0: 125000, t0: 18000, needs: ["shrinkRay"] },
+  { id: "wallBumpers", world: "toy", tier: 7, rank: 37, max: 5, icon: "🧽", name: "Wall Bumpers", desc: "Walls slow you less", tag: "Soft walls", c0: 130000, t0: 18000, needs: ["shrinkRay"] },
+  { id: "windUp", world: "toy", tier: 7, rank: 38, max: 5, icon: "🔑", name: "Wind-Up Motor", desc: "Speed up faster on toy tracks", tag: "Toy speed", c0: 135000, t0: 18000, needs: ["shrinkRay"] },
   { id: "warmEngine", tier: 6, rank: 33, max: 5, icon: "♨️", name: "Warm Engine", desc: "Speed up faster on ice", tag: "Ice speed", c0: 92000, t0: 14400, needs: ["iceStuds"] },
 ];
 export const researchCost = (r, lvl) => r.cost ? r.cost(lvl) : Math.round(r.c0 * Math.pow(1.45, lvl) / 10) * 10;   // lvl = current level (0-based next)

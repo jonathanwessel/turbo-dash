@@ -1,5 +1,5 @@
 // Garage: browse and buy cars, buy upgrades, buy paint and stickers. All prices are in coins earned by racing.
-import { CARS, CUPS, WORLDS, BOSSES, BUILDINGS, UPGRADES, UPGRADE_MAX, PAINTS, STICKERS, TRACKS, upgradeCost, worldOpen, trackOpen, traitOf, perkOf, earnLine } from "./data.js";
+import { CARS, CUPS, WORLDS, shown, worldShown, BOSSES, BUILDINGS, UPGRADES, UPGRADE_MAX, PAINTS, STICKERS, TRACKS, upgradeCost, worldOpen, trackOpen, traitOf, perkOf, earnLine } from "./data.js";
 import { bestTracks } from "./best.js";
 import { drawCar } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
@@ -52,7 +52,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   let idx = 0, t = 0, zoom = 0, tab = "up";
 
   let grid = false;
-  function open(carId = S.car) { idx = Math.max(0, CARS.findIndex(c => c.id === carId)); grid = false; showGrid(); render(); }
+  function open(carId = S.car) { idx = Math.max(0, CARS.findIndex(c => c.id === carId && shown(c))); grid = false; showGrid(); render(); }
 
   /* ▦ All cars: a card per car, by world, with how to get it. Owned cars in full color, cars you can buy now
      dimmed, and the rest as dark shapes still to discover. Tap a card to see that car. */
@@ -61,7 +61,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     $("g-gridbtn").classList.toggle("on", grid); $("g-gridbtn").textContent = grid ? "🚗 One car" : "▦ All cars";
     if (!grid) return;
     const html = [];
-    for (const w of WORLDS) {
+    for (const w of WORLDS.filter(worldShown)) {
       const list = CARS.map((c, i) => [c, i]).filter(([c]) => worldOf(c) === w.id); if (!list.length) continue;
       html.push(`<h3 class="gg-head">${w.name}<small>${list.filter(([c]) => S.owned.includes(c.id)).length} / ${list.length}</small></h3>`);
       for (const [c, i] of list) {
@@ -113,8 +113,8 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     $("g-best").innerHTML = bestOn.length ? `<b>Best</b>${bestOn.slice(0, 5).map(t => `<i>${t.icon}</i>`).join("")}${bestOn.length > 5 ? `<small>+${bestOn.length - 5} more</small>` : ""}` : "";
     const here = worldOf(car);
     // like the race screen: the worlds he can race in (or owns a car from), plus just the next one as a goal
-    const nextW = WORLDS.find(w => !w.soon && !worldOpen(S, w.id));
-    const chips = WORLDS.filter(w => CARS.some(c => worldOf(c) === w.id) && (worldOpen(S, w.id) || (w === nextW && S.rank >= (w.rank || 0) - 5) || CARS.some(c => worldOf(c) === w.id && S.owned.includes(c.id))));
+    const nextW = WORLDS.find(w => worldShown(w) && !worldOpen(S, w.id));
+    const chips = WORLDS.filter(w => worldShown(w) && CARS.some(c => worldOf(c) === w.id) && (worldOpen(S, w.id) || (w === nextW && S.rank >= (w.rank || 0) - 5) || CARS.some(c => worldOf(c) === w.id && S.owned.includes(c.id))));
     $("g-worlds").hidden = chips.length < 2;
     // v1.19: with cars from more than three worlds the names ran sideways into the upgrade cards (1024x600), so then
     // each chip shows its world's picture instead of its name
@@ -169,8 +169,10 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     sfx("click"); idx = i; zoom = 1; render();
   });
   $("g-trait").onclick = () => { sfx("click"); onTrait?.(CARS[idx]); };
-  $("g-prev").onclick = () => { sfx("click"); idx = (idx + CARS.length - 1) % CARS.length; zoom = 1; render(); };
-  $("g-next").onclick = () => { sfx("click"); idx = (idx + 1) % CARS.length; zoom = 1; render(); };
+  // ◀ ▶ step over cars of a world this device cannot show (🧸 v1.28.1)
+  const step = d => { do idx = (idx + d + CARS.length) % CARS.length; while (!shown(CARS[idx])); };
+  $("g-prev").onclick = () => { sfx("click"); step(-1); zoom = 1; render(); };
+  $("g-next").onclick = () => { sfx("click"); step(1); zoom = 1; render(); };
   document.querySelectorAll("[data-gtab]").forEach(b => b.onclick = () => { sfx("click"); tab = b.dataset.gtab; render(); });
   $("g-action").onclick = () => {
     const car = CARS[idx];
@@ -221,7 +223,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     if (!S.owned.includes(car.id) && carKnown(car)) { ctx.font = `${Math.round(H * 0.16)}px system-ui`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; drawEmojiText(ctx, "🔒", W - 8, H * 0.2); }
   }
 
-  const affordable = () => CARS.some(c => c.price != null && !S.owned.includes(c.id) && S.coins >= c.price) || S.owned.some(id => UPGRADES.some(u => upsOf(id)[u.id] < UPGRADE_MAX && S.coins >= upgradeCost(id, upsOf(id)[u.id], S.research.pitCrew || 0)));
+  const affordable = () => CARS.some(c => shown(c) && c.price != null && !S.owned.includes(c.id) && S.coins >= c.price) || S.owned.some(id => UPGRADES.some(u => upsOf(id)[u.id] < UPGRADE_MAX && S.coins >= upgradeCost(id, upsOf(id)[u.id], S.research.pitCrew || 0)));
   // the picture guard (scripts/guard.mjs) holds the car still: one fixed pose, no bounce left over from the clock
   const pose = at => { t = at; zoom = 0; draw(0); };
   return { open, render, draw, affordable, pose };

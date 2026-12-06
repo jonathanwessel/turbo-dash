@@ -18,11 +18,16 @@ const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 noba
 // "noseason" never: npm run career -- 12 1000 2 bank season
 const SEASON = process.argv[6] || "calendar";
 import {
-  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, RANK_CAP,
+  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, shown, rankCap,
   upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle,
 } from "../src/data.js";
 
 const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 1000);
+// 🧸 v1.28.1 CAREER_NO3D=1 plays the career on a device that cannot show 3D: the 3D worlds and all they give are
+// hidden (DEVICE in src/data.js) and the cap is the first 3D world's rank. `npm run check` runs it too, so a gauge
+// that waits on a hidden world fails the check.
+if (process.env.CAREER_NO3D === "1") DEVICE.no3d = true;
+const RANK_CAP = rankCap(), LIVE_CARS = CARS.filter(shown), LIVE_TRACKS = TRACKS.filter(shown);
 const SNAP = process.env.CAREER_SNAP ? { rank: +process.env.CAREER_SNAP.split(":")[0], file: process.env.CAREER_SNAP.split(":").slice(1).join(":") } : null;
 const NO_UPS = () => ({ engine: 0, turbo: 0, tires: 0, magnet: 0 });
 
@@ -70,7 +75,7 @@ function rankUps() {
 }
 function claimGoals() {
   for (const c of earnCars(S, today())) gate("car:" + c.id, `Earned the ${c.name} (${c.earn.goal} ${c.earn.stat})`);   // 🌟 v1.19
-  for (const g of GOALS) if (!S.claimed.includes(g.id) && g.have(S) >= g.goal) { S.claimed.push(g.id); S.coins += g.reward; } }
+  for (const g of GOALS) if (shown(g) && !S.claimed.includes(g.id) && g.have(S) >= g.goal) { S.claimed.push(g.id); S.coins += g.reward; } }
 
 function reward(track, r, diff, opts = {}) {
   raceNo++; clock += 75 + 35;
@@ -174,7 +179,7 @@ function spend() {
     if (b.p) continue;
     for (const id of labOrder) {
       const r = RESEARCH.find(x => x.id === id), l = lv(id);
-      if (l >= r.max || S.rank < researchRank(r, l) || (r.needs || []).some(n => lv(n) < 1) || benches().some(x => x.p === id)) continue;
+      if (!shown(r) || l >= r.max || S.rank < researchRank(r, l) || (r.needs || []).some(n => lv(n) < 1) || benches().some(x => x.p === id)) continue;
       const cost = researchCost(r, l), chips = researchChips(r, l);
       if (S.coins >= cost && S.chips >= chips && (id === "autoSteer" || id.startsWith("rb") || STRAT.lab.includes(id) || cost <= S.coins * 0.5)) {
         S.coins -= cost; S.chips -= chips; b.p = id; b.end = clock + researchTime(r, l); labSpent[id] = (labSpent[id] || 0) + cost; break;
@@ -264,7 +269,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
 }
 
 const months = d => d < 60 ? `day ${d}` : `day ${d} (~${(d / 30).toFixed(1)} months)`;
-console.log(`\nCareer: ${RACES_PER_DAY} races a day (${Math.round(RACES_PER_DAY * 75 / 60)} min), rank cap ${RANK_CAP}\n`);
+console.log(`\nCareer: ${RACES_PER_DAY} races a day (${Math.round(RACES_PER_DAY * 75 / 60)} min), rank cap ${RANK_CAP}${DEVICE.no3d ? " (a device with no 3D)" : ""}\n`);
 for (const g of gates) console.log(`  ${months(g.day).padEnd(24)} race ${String(g.race).padStart(5)}  ${g.text}`);
 console.log(`\nAfter ${Math.min(day, MAX_DAYS)} days: rank ${S.rank}, Auto Steer ${lv("autoSteer")}, coins ${S.coins}, chips ${S.chips}, research levels ${Object.values(S.research).reduce((a, b) => a + b, 0)}, cars ${S.owned.length}/${CARS.length}`);
 console.log(`Rival of the week: beaten ${weekBeats} times below the cap, bonus coins ${weekBonus}`);
@@ -279,17 +284,19 @@ const at = key => gates.find(g => g.key === key)?.day;
 // 🏆 v1.21 the M2 target, read by the game's own Best rule: every car is the best pick of the bot's garage on an open
 // track at some point, and at the end (every car the bot owns, as upgraded as it got them) no car is the best pick
 // on more than a third of the tracks
-const never = CARS.filter(c => !(c.id in bestDay)), endBest = {};
-for (const t of TRACKS) { const b = bestCar(t, mine(), upsOf, S.research); endBest[b.name] = (endBest[b.name] || 0) + 1; }
+const never = LIVE_CARS.filter(c => !(c.id in bestDay)), endBest = {};
+for (const t of LIVE_TRACKS) { const b = bestCar(t, mine(), upsOf, S.research); endBest[b.name] = (endBest[b.name] || 0) + 1; }
 const endTop = Math.max(...Object.values(endBest)), place = [];
-console.log(`Best pick at some point: ${CARS.length - never.length} of ${CARS.length} cars${never.length ? " (never: " + never.map(c => c.name + (closest[c.id] ? ` ${(100 * closest[c.id].gap).toFixed(1)}% short on ${closest[c.id].track} day ${closest[c.id].day} (${closest[c.id].by})` : " not owned")).join(", ") + ")" : ""}. At the end: ` + Object.entries(endBest).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ") + ` of ${TRACKS.length} tracks`);
+console.log(`Best pick at some point: ${LIVE_CARS.length - never.length} of ${LIVE_CARS.length} cars${never.length ? " (never: " + never.map(c => c.name + (closest[c.id] ? ` ${(100 * closest[c.id].gap).toFixed(1)}% short on ${closest[c.id].track} day ${closest[c.id].day} (${closest[c.id].by})` : " not owned")).join(", ") + ")" : ""}. At the end: ` + Object.entries(endBest).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ") + ` of ${LIVE_TRACKS.length} tracks`);
 // the first half is not met yet (PLAN.md, M2 "Side cars have a place"). Its count changes from run to run (20 to 24
 // of 29 over six seeds), so `npm run bots` holds a floor on its seeded kid runs, where it repeats exactly
-if (endTop * 3 > TRACKS.length) place.push(`at the end one car is the best pick on ${endTop} of ${TRACKS.length} tracks (a third at most)`);
-const worlds = [...new Set(TRACKS.map(t => t.world))].filter(w => w !== "earth");
+// v1.28.1: the no-3D run gates only the gauges and the cap. Its end is the Glacier's, where Snow Cat leads (15 of 40
+// tracks on its first run), and the variety at the end is the full game's gate, held by the main run and the bots
+if (!DEVICE.no3d && endTop * 3 > LIVE_TRACKS.length) place.push(`at the end one car is the best pick on ${endTop} of ${LIVE_TRACKS.length} tracks (a third at most)`);
+const worlds = [...new Set(LIVE_TRACKS.map(t => t.world))].filter(w => w !== "earth");
 const opened = w => Math.min(...gates.filter(g => g.key.startsWith("open:") && TRACKS.find(t => "open:" + t.id === g.key)?.world === w).map(g => g.day));
 // CAREER_JSON=<file> writes the run's numbers for scripts/bots.mjs
-const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: CARS.length - never.length, never: never.map(c => c.id), endTop, gates: gates.map(g => [g.key, g.day, g.race]) }) + "\n"); };
+const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), endTop, gates: gates.map(g => [g.key, g.day, g.race]) }) + "\n"); };
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank
 // cap not reached within the days played. A short run (npm run career -- 12 100) fails on purpose: the cap is

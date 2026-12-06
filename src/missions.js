@@ -1,5 +1,5 @@
 // Daily missions: three small picture tasks a day (same three all day). Finishing all three pays a Brain Chip.
-import { TRACKS, OPEN_RANK, REWARDS } from "./data.js";
+import { TRACKS, OPEN_RANK, REWARDS, shown } from "./data.js";
 import { S, save } from "./save.js";
 
 export const MISSIONS_RANK = OPEN_RANK.missions;
@@ -17,13 +17,17 @@ const KINDS = [
 function rng(seed) { return () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }; }
 
 export function todaysMissions(today, openTracks) {
-  if (S.missions?.day === today) return S.missions;
+  if (S.missions?.day === today) {
+    // 🧸 v1.28.1: a track mission picked before this device was found unable to show 3D moves to an open track it can show
+    for (const m of S.missions.list) if (m.track && !shown(TRACKS.find(t => t.id === m.track) || {})) { const t = TRACKS.find((x, i) => shown(x) && openTracks(i)); if (t) { m.track = t.id; save(); } }
+    return S.missions;
+  }
   const r = rng([...today].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0);
   const pool = KINDS.slice(), list = [];
   while (list.length < 3) {
     const k = pool.splice(Math.floor(r() * pool.length), 1)[0];
     const m = { kind: k.id, goal: k.goal(), have: 0, claimed: false, reward: REWARDS.mission(S.rank) };
-    if (k.id === "track") { const opts = TRACKS.filter((t, i) => openTracks(i)); m.track = opts[Math.floor(r() * opts.length)].id; }
+    if (k.id === "track") { const opts = TRACKS.filter((t, i) => shown(t) && openTracks(i)); m.track = opts[Math.floor(r() * opts.length)].id; }
     list.push(m);
   }
   S.missions = { day: today, list, bonus: false };
