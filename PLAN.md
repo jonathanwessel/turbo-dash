@@ -1040,6 +1040,10 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   review's save), so a child fills bars that do nothing. Older than v1.28.1 (Rank 40 does it too), but a device with no
   3D now reaches it at Rank 35. At the cap show the four gauges full with a ✔, or hide them, and add the cap's screen
   to the sweep (both kinds of device), with a check seen red on today's screen.
+  Stopped at (2026-12-07): `rankGauges` in `src/data.js` gives the screen its gauges (at the cap all four full with a
+  ✔ and no count), the Racer Rank screen draws from it, `scripts/test-no3d.mjs` checks both devices (34 pass; seen red
+  with the old screen and with the cap counting like any rank). Sweep screens `s-rank:no3d` and `s-rank:top` and
+  pictures `s-rank-no3d`, `s-rank-top` fail when a gauge at the cap shows a count. Not swept yet, no helper verdict yet.
 - [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
   every gauge can still be filled.
 

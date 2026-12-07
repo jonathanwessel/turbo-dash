@@ -55,7 +55,9 @@ const EXTRA = {
   // the top (the next picture turns 3D back on)
   "s-tracks-no3d": `(Object.assign(__td.S, __mid(), { rank: 37, world: "earth" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }, __td.no3d(true), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), ![...document.querySelectorAll("#world-bar button")].some(b => b.dataset.world === "toy" || b.dataset.peek !== undefined))`,
   "s-garage-no3d": `(__td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), (() => { const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; })(), ![...document.querySelectorAll(".gg-head")].some(h => /^Toy/.test(h.textContent)))`,
-  "s-rank-no3d": `(__td.S.rank = 35, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden)`,
+  "s-rank-no3d": `(__td.S.rank = 35, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
+  // v1.28.2: Racer Rank 40 at the top with 3D on: every gauge full with a ✔, none counting toward a rank that cannot come
+  "s-rank-top": `(__td.no3d(false), __td.S.rank = 40, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit

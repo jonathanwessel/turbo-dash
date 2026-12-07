@@ -507,6 +507,17 @@ export const FRONTS = [
   { id: "research", icon: "🔬", name: "Research", hint: "Finish research in the Turbo Lab!",
     have: S => Object.values(S.research || {}).reduce((a, b) => a + b, 0) },
 ];
+/* 🏆 v1.28.2 The Racer Rank gauges as the screen shows them. Below the cap each gauge counts toward the next rank. At the
+   cap there is no next rank, so every gauge is full with a ✔ and no count, and none waits to be filled. */
+export const rankGauges = S => {
+  const top = S.rank >= rankCap(), need = top ? null : rankNeeds(S.rank, S);
+  return FRONTS.map(f => {
+    const have = f.have(S);
+    if (top) return { ...f, have, need: 0, full: true, pct: 100, label: "✔" };
+    const n = need[f.id], full = have >= n;
+    return { ...f, have, need: n, full, pct: n ? Math.min(100, Math.round(100 * have / n)) : 100, label: `${full ? "✔ " : ""}${Math.min(have, n)} / ${n}` };
+  });
+};
 
 /* ---------- the old School log (before v1.1 a grown-up logged real-world time); only used to name old rows in Progress ---------- */
 export const ACTIVITIES = [

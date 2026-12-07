@@ -1,4 +1,4 @@
-import { earnLine, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
+import { earnLine, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
@@ -1191,17 +1191,14 @@ $("goals").addEventListener("click", e => {
 const frontsNow = () => { const need = rankNeeds(S.rank, S); return FRONTS.map(f => ({ ...f, have: f.have(S), need: need[f.id] })); };
 const rankReady = () => S.rank < rankCap() && frontsNow().every(f => f.have >= f.need);
 function openRank() {
-  const fr = frontsNow(), ready = rankReady(), maxed = S.rank >= rankCap();
+  const fr = rankGauges(S), ready = rankReady(), maxed = S.rank >= rankCap();
   $("rk-num").textContent = S.rank; $("rk-title").textContent = rankTitle(S.rank);
   const un = rankUnlock(S.rank + 1);
   $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming in new versions.") : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
-  const todo = fr.filter(f => f.need > 0 && f.have < f.need);   // gauges still to fill (a 0 / 0 gauge is already full)
+  const todo = fr.filter(f => !f.full);   // gauges still to fill (a 0 / 0 gauge is already full, and at the cap all are)
   const lowest = todo.length ? todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a)) : null;
-  $("fronts").innerHTML = fr.map(f => {
-    const full = f.have >= f.need, pct = f.need ? Math.min(100, Math.round(100 * f.have / f.need)) : 100;
-    return `<div class="front ${full ? "full" : f === lowest && !maxed ? "behind" : ""}"><div class="fi">${f.icon}</div><b>${f.name}</b>
-      <div class="gauge"><i style="width:${pct}%"></i></div><small>${full ? "✔ " : ""}${Math.min(f.have, f.need)} / ${f.need}</small></div>`;
-  }).join("");
+  $("fronts").innerHTML = fr.map(f => `<div class="front ${f.full ? "full" : f === lowest ? "behind" : ""}"><div class="fi">${f.icon}</div><b>${f.name}</b>
+      <div class="gauge"><i style="width:${f.pct}%"></i></div><small>${f.label}</small></div>`).join("");
   $("rk-up").hidden = !ready;
   const step = lowest?.id === "wins" ? winsStep(lowest.have, lowest.need) : 0;
   $("rk-hint").textContent = ready || maxed || !lowest ? "" : lowest.id === "wins" ? `🏁 Win ${step} more race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`;

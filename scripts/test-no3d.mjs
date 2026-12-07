@@ -8,7 +8,7 @@ const store = new Map();
 globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, hidden: false };
-const { DEVICE, shown, worldShown, rankCap, rankUnlock, RANK_CAP, RANK_UNLOCKS, WORLDS, TRACKS, CARS, CUPS, BOSSES, GOALS, RESEARCH, worldOpen, trackOpen } = await import("../src/data.js");
+const { DEVICE, shown, worldShown, rankCap, rankUnlock, rankGauges, RANK_CAP, RANK_UNLOCKS, WORLDS, TRACKS, CARS, CUPS, BOSSES, GOALS, RESEARCH, worldOpen, trackOpen } = await import("../src/data.js");
 const { S } = await import("../src/save.js");
 const { todaysMissions } = await import("../src/missions.js");
 
@@ -67,6 +67,22 @@ const goal = id => GOALS.find(g => g.id === id);
   check(/rankReady = \(\) => S\.rank < rankCap\(\)/.test(main) && !/RANK_CAP|RANK_UNLOCKS\[/.test(main), "the Racer Rank screen uses the device's cap and unlocks");
   check(/RESEARCH\.filter\(shown\)\.map/.test(lab) && /RESEARCH\.filter\(r => shown\(r\) && r\.tier === tier\)/.test(lab), "the Turbo Lab hides hidden research");
   check(/WORLDS\.filter\(worldShown\)/.test(garage) && /while \(!shown\(CARS\[idx\]\)\)/.test(garage) && /WORLDS\.filter\(w => worldShown\(w\) &&/.test(garage), "the Garage hides hidden worlds' cars and chips");
+  // 🏆 v1.28.2: the Racer Rank screen draws its gauges from rankGauges, so the top rank shows them full
+  const open = main.slice(main.indexOf("function openRank"), main.indexOf("$(\"rk-up\").onclick"));
+  check(/const fr = rankGauges\(S\)/.test(open) && /\$\{f\.label\}/.test(open) && /\$\{f\.pct\}%/.test(open) && !/f\.have \/ f\.need \* 100|Math\.min\(f\.have, f\.need\)/.test(open), "the Racer Rank screen draws each gauge's fill and words from rankGauges");
+}
+{ // 🏆 v1.28.2 the top rank: no gauge counts toward a rank that cannot come, on either kind of device
+  const player = rank => ({ rank, wins: 574, claimed: [], owned: ["zippy"], ups: {}, research: { coinBoost: 2 }, bestD: {}, cups: {}, mastery: {}, bosses: {}, parent: {} });
+  for (const no3d of [false, true]) {
+    DEVICE.no3d = no3d; const cap = rankCap(), kind = no3d ? "no 3D" : "with 3D";
+    const top = rankGauges(player(cap));
+    check(top.length === 4 && top.every(g => g.full && g.pct === 100 && g.label === "✔"), `${kind}: at the top rank (${cap}) every gauge is full with a ✔ and no count (got ${top.map(g => g.label).join(", ")})`);
+    const below = rankGauges(player(cap - 1)), wins = below.find(g => g.id === "wins");
+    check(wins.label === `${Math.min(574, wins.need)} / ${wins.need}` && wins.need > 0 && below.some(g => !g.full), `${kind}: one rank below the top the gauges still count toward the next rank (got ${wins.label})`);
+  }
+  DEVICE.no3d = false;
+  const fresh = rankGauges(player(1)), lab = fresh.find(g => g.id === "research");
+  check(lab.need === 0 && lab.full && lab.label === "✔ 0 / 0" && lab.pct === 100, `Rank 1's Research gauge (0 needed) stays full (got ${lab.label})`);
 }
 console.log(fails ? `\n✖ ${fails} of ${checks} no-3D checks failed` : `✔ ${checks} no-3D checks passed`);
 process.exit(fails ? 1 : 0);

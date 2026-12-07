@@ -252,6 +252,7 @@ window.__sweep = async (only) => {
   // research or Toy goals anywhere, and the Racer Rank screen tops out at Rank 35
   {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research });
+    const topGauges = () => { const g = [...document.querySelectorAll("#fronts .front")]; if (g.length !== 4 || g.some(f => !f.classList.contains("full") || f.querySelector("small").textContent.includes("/"))) throw new Error("a gauge at the top rank still counts: " + g.map(f => f.querySelector("small").textContent).join(", ")); };
     const far = () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.no3d(true); };
     // the full game far in (3D on): all five worlds on the world bar, on Earth, whose cards have the most rows
     await go("s-tracks:allworlds", async () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.goHub(); await wait(60); td.openTracks(); await wait(60); }, "#s-tracks");
@@ -262,8 +263,11 @@ window.__sweep = async (only) => {
     document.getElementById("g-gridbtn").click();
     await go("s-lab:no3d", async () => { await hub("lab")(); await wait(60); if (document.querySelector('#lab-list [data-info="shrinkRay"]')) throw new Error("Toy research in the Lab with no 3D"); }, "#s-lab");
     await go("s-trophies:no3d", async () => { await hub("trophy")(); await wait(60); if (/Toy Track World|Stunt Show/.test(document.getElementById("goals").textContent)) throw new Error("Toy goals with no 3D"); }, "#s-trophies");
-    await go("s-rank:no3d", async () => { td.S.rank = 35; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 35 with no 3D"); }, "#s-rank");
-    td.no3d(false); Object.assign(td.S, JSON.parse(keep)); td.goHub();
+    await go("s-rank:no3d", async () => { td.S.rank = 35; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 35 with no 3D"); topGauges(); }, "#s-rank");
+    td.no3d(false);
+    // 🏆 v1.28.2: the top rank with 3D on (Rank 40): every gauge full with a ✔, none counting toward a rank that cannot come
+    await go("s-rank:top", async () => { td.S.rank = 40; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 40"); topGauges(); }, "#s-rank");
+    Object.assign(td.S, JSON.parse(keep)); td.goHub();
   }
   for (const s of ["s-pvend", "s-name", "s-rankup", "s-cupend", "s-log", "s-grownup", "s-reset", "s-rest", "s-update", "s-pause", "s-leave", "s-boss"]) await go(s, () => td.show(s));
   await go("s-result:pick", async () => { td.showResult({ place: 3, coins: 108, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [2, 1, 0, 3, 4, 5] }); }, "#s-result");
