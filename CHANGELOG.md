@@ -10,7 +10,8 @@
   paints and stickers (it was pale lilac); a price the coins cover stays gold. "Lab" and "Boss" under locked paints are gray-white
   now, not the gold of a price the player can pay.
 - **M3 target met.** `npm run career` now fails when a world past Earth lasts a fully upgraded player under 7 days,
-  and prints each world's days. On this build: Rank 40 on day 522, Moon 81 days, Ocean 88, Glacier 126, Toy 127.
+  and prints each world's days. On the release commit: Rank 40 on day 526, Moon 76 days, Ocean 90, Glacier 124, Toy
+  128 (522 on the first run, the usual drift); with no 3D Rank 35 on day 386; bots 13%, 5%, 1%, 1% apart.
 - **For the grown-ups:** checks in `scripts/test-no3d.mjs` on both kinds of device, sweep screens `s-rank:top` and
   `s-rank:no3d`, and price color checks on `s-garage:paint`, `s-garage:grid` and `s-garage:grid-short`, each seen
   red on the old screen. No save change. Not checked on a real tablet.

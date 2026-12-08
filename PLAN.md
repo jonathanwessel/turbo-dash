@@ -1061,6 +1061,8 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   (no word in place of a price is in that gold), seen red on the old color ("Lab" and "Boss" on all three saves). That
   is a color only, so it was swept again at the three sizes the helper flagged and the smallest (740x360, 360x740,
   1024x600), clean. The helper's other findings are look-only and went to the picture leftovers.
+  Release check on the release commit: Rank 40 on day 526 (Moon 108, Ocean 184, Glacier 274, Toy 398), no 3D Rank 35 on
+  day 386, bots 13%, 5%, 1%, 1%. Released as v1.28.2. Not checked on a real tablet.
 - [x] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
   every gauge can still be filled.
   Notes (2026-12-07). Decision: "a fully upgraded player" is the career bot, which buys every upgrade and research it
@@ -1069,7 +1071,9 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   lasts under 7 days (`WORLD_DAYS` in `scripts/career.mjs`) and prints each world's days on its last line. Seen red
   with the line at 100 days (Moon 78, Ocean 91). "Every gauge can still be filled": the career run reaches Rank 40 with
   no stuck gate, and the no-3D run Rank 35. Measured on this build: Rank 40 on day 522, Moon opens 100 and lasts 81,
-  Ocean 181 and 88, Glacier 269 and 126, Toy 395 and 127 days, far above 7. M3 is done.
+  Ocean 181 and 88, Glacier 269 and 126, Toy 395 and 127 days, far above 7. M3 is done. On the release commit: Moon 76, Ocean 90,
+  Glacier 124, Toy 128 days (Rank 40 on day 526), and with no 3D Moon 77, Ocean 93, Glacier 108 (to Rank 35 on day
+  386). Released as v1.28.2.
 
 ### M4. Cloud Kingdom (v1.18)
 - [ ] **The world.** In the 3D engine: rainbow roads, bouncy clouds, a side wind. 4 tracks, a cup, a boss, two
