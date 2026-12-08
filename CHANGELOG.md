@@ -18,8 +18,8 @@
 - **For the grown-ups:** `npm run frames`, a frame gate for the 3D view (headless Edge at 740x360 with the processor
   slowed 4x, Toy and Cloud on the default and the lowest look), in `npm run check`. `scripts/test-cloud.mjs` checks
   the rainbow, the bounce (with a launch ceiling and a capped flight, the slowest and the fastest car) and the wind, each
-  seen red. One rule (`is3d`) picks the 3D engine for every 3D world. Career: Rank 45 on day 759, Cloud opens on day
-  570 and lasts 189 days. Cloud Kingdom's special car is the next box. No save change. Not checked on a real tablet.
+  seen red. One rule (`is3d`) picks the 3D engine for every 3D world. Career on the release commit: Rank 45 on day 763, Cloud
+  opens on day 576 and lasts 187 days. Cloud Kingdom's special car is the next box. No save change. Not checked on a real tablet.
 
 ## v1.28.2 — Top rank, and Bigger worlds done 🏁
 

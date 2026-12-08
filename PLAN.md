@@ -1192,6 +1192,8 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Swept again at 740x360, 1024x600 and 1280x800. The rest of its findings are older (picture leftovers below).
   Decision: Cloud Kingdom's special car is its own box below (a save counter and a new power, each needing its own
   measuring), and `scripts/test-earn.mjs` skips Cloud with a pointer to it. Not checked on a real tablet.
+  Release check on the release commit (a1d2200): Rank 45 on day 763 (Moon 105, Ocean 182, Glacier 272, Toy 395, Cloud
+  576, Cloud lasts 187 days), no 3D Rank 35 on day 362, bots 13%, 5%, 1%, 1%, frame gate green. Released as v1.29.0.
   Step 4 has to remember: a player already at Rank 40 or more when Cloud Kingdom ships gets its Rank 40 unlock card
   (new choices reach old saves), and the release removes `soon`.
 - [ ] **Cloud Kingdom's special car** (added 2026-12-08, split from "The world"): every world before it has a special
