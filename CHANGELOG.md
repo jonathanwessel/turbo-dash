@@ -13,6 +13,8 @@
 - Polish: **a shadow on the ground.** In the air a car's round shadow now stays on the road below it (it rode up with
   the car, so a car over Toy Box Jump seemed to sit on the box), smaller the higher the car is.
 - Fixed: Major Wind-Up's Gumball paint showed in the Garage on a device with no 3D (a hidden boss's paint is hidden now).
+- When the world bar shows pictures only (a phone or a small tablet), More worlds is a 🔒 picture too: its words kept
+  the bar on three rows and pushed the Earth track cards into each other.
 - **For the grown-ups:** `npm run frames`, a frame gate for the 3D view (headless Edge at 740x360 with the processor
   slowed 4x, Toy and Cloud on the default and the lowest look), in `npm run check`. `scripts/test-cloud.mjs` checks
   the rainbow, the bounce (with a launch ceiling and a capped flight, the slowest and the fastest car) and the wind, each

@@ -8,7 +8,7 @@
 export const NEWS = [
   {
     v: "1.29.0",
-    pics: [["☁️", "New world Cloud Kingdom"], ["🌟", "Stay on the rainbow to zoom"], ["🎈", "Clouds bounce you up"], ["💨", "Wind pushes your car"]],
+    pics: [["☁️", "New world Cloud Kingdom"], ["🌟", "Stay on the rainbow to zoom"], ["🦘", "Clouds bounce you up"], ["💨", "Wind pushes your car"]],
     notes: [
       "A new 3D world, Cloud Kingdom, opens at Rank 40 with the Sky Balloon research. Racer Rank now goes to 45.",
       "Four sky tracks with rainbows that speed the car up, clouds that bounce it and wind to steer against.",

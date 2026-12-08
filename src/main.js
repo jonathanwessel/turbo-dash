@@ -747,7 +747,8 @@ function paintWorlds() {
   // the tabs and the difficulties keep to two rows and the track cards keep their room
   $("world-bar").classList.toggle("many", open.length + (later.length ? 1 : 0) >= 4);
   $("world-bar").innerHTML = open.map(w => `<button data-world="${w.id}" class="${S.world === w.id ? "on" : ""}" aria-label="${w.name}"><span class="wi">${w.icon}</span><span class="wn">${w.name}</span></button>`).join("")
-    + (later.length ? `<button data-peek class="peek">More worlds</button>` : "");
+    // v1.29: a 🔒 picture stands in for the words when the bar shows pictures only (its words kept the bar on three rows)
+    + (later.length ? `<button data-peek class="peek" aria-label="More worlds"><span class="wi">🔒</span><span class="wn">More worlds</span></button>` : "");
 }
 $("world-bar").addEventListener("click", e => {
   if (e.target.closest("[data-peek]")) { sfx("click"); openPreview(lockedWorlds()[0].id); return; }

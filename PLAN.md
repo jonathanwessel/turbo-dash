@@ -25,7 +25,10 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    read wrong, and each was found only in the release's review). That step's `Stopped at:` line quotes the helper's
    verdict on those frames ("helper: ok", or what it found); a step that adds a frame with no verdict is not done
    (v1.28.0, the fourth time: step 3 added six frames and stopped with "the picture helper next", and the release's
-   review found the coin popups reading as stunt points). A box's notes say "Released" only after the push
+   review found the coin popups reading as stunt points). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
+   start a long check in the background on its own line, never at the end of a chain that commits (v1.29.0: a chain
+   ran its commit and a sweep in the background, its log was read half written, and a second sweep was started on the
+   same port). A box's notes say "Released" only after the push
    (v1.27.0's notes said it while the release was still uncommitted).
 2. **Release.** Run the release checklist below.
    - Green: publish, tick the boxes you finished, and add a one-line `Notes:` under each.
@@ -72,6 +75,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   v1.22.0's home line, v1.24.1's What's new card, and now four world buttons pushing the Earth cards into each other at
   740x360). The sweep fills it with every world the game can show (`s-tracks:allworlds`), on Earth, whose cards have
   the most rows, at every size. A new world, tab or chip on the track list is checked there in the release that adds it.
+- **Bots read the shown lists** (v1.29.0). A bot or a check that waits for "every track" (or car, goal, world) reads
+  the things a player can see (`shown`), like the screens do. The career bot waited for a Normal win on every track
+  before racing Hard, the hidden Cloud tracks never got one, and the Toy era ran 30 days slow on every seed.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -1076,7 +1082,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   386). Released as v1.28.2.
 
 ### M4. Cloud Kingdom (v1.18)
-- [ ] **The world.** In the 3D engine: rainbow roads, bouncy clouds, a side wind. 4 tracks, a cup, a boss, two
+- [x] **The world.** In the 3D engine: rainbow roads, bouncy clouds, a side wind. 4 tracks, a cup, a boss, two
   cars, and the rank cap raised by 5. One release (v1.29.0) in four steps, each committed behind its checks with a
   `Stopped at:` line (planned 2026-12-07, after M3's target):
   1. **A frame gate for the 3D view** (a gap: Toy Track World shipped with no case in a frame gate, which the rules for
@@ -1169,8 +1175,23 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   red with the room at 10, and with no cap); Cloud Bounce has no plastic jump (its clouds are its jumps; with one it had
   room for only two clouds). With Cloud on: Rank 45 on day 759, Cloud opens on day 570 and lasts 189 days; bots 13%, 5%,
   1%, 1%; Queen Nimbus every round needs a Boost Buggy; rival, start and Best gates hold.
-  Stopped at: step 3 done. Next is step 4, the screens and the release (Cloud Kingdom's world button and preview, a
-  first-time picture card for its new things, the cup and boss cards, What's new, the full world bar at every size).
+  Notes (2026-12-08), step 4, the screens and the release: `soon` is gone, so the world bar, the More worlds preview,
+  the cup and boss lists, the Lab's tier 8 and Racer Rank show Cloud Kingdom through the same code as every world
+  (`worldShown`, `shown`). The first race with a rainbow, a cloud or wind says what it does at GO, once per device
+  (`turbodash.tips`), like the Moon, Ocean and Glacier track things: "🌟 Stay on the rainbow to zoom!", "🎈 Drive onto a
+  ☁️ to bounce up high!", "💨 Wind pushes your car. Steer back!". Decision: toasts at GO, the pattern each world since
+  the Moon uses, not a new card. A player already past Rank 40 finds the Sky Balloon in the Lab (its tier opens by rank)
+  and Cloud Kingdom under More worlds, and the Racer Rank gauges count toward Rank 41 again (`scripts/test-no3d.mjs`);
+  the Rank 40 unlock card they passed is what the What's new card replaces. Sweep: `s-tracks:allworlds` now fills all
+  six worlds, `s-tracks:moreworlds` holds five and More worlds (it found the words "More worlds" keeping the bar on
+  three rows and the Earth cards running into each other at 740x360 and 1024x600; in the picture-only bar it shows a 🔒
+  now), `s-rank:top` and `s-rank-top` set the new cap 45 (they failed at 40), a race frame of the wind tip at GO, and
+  pictures `s-tracks-sky` and `s-tracks-more`. Full sweep clean at 8 sizes after the fixes. Picture helper on the
+  changed screens: the wind tip "is good"; fixed after it: the white track name on the Cloud card's white lower half (the
+  card's grass is lavender now) and the What's new line "Clouds bounce you up" shown with a balloon (🦘, the game's hop).
+  Swept again at 740x360, 1024x600 and 1280x800. The rest of its findings are older (picture leftovers below).
+  Decision: Cloud Kingdom's special car is its own box below (a save counter and a new power, each needing its own
+  measuring), and `scripts/test-earn.mjs` skips Cloud with a pointer to it. Not checked on a real tablet.
   Step 4 has to remember: a player already at Rank 40 or more when Cloud Kingdom ships gets its Rank 40 unlock card
   (new choices reach old saves), and the release removes `soon`.
 - [ ] **Cloud Kingdom's special car** (added 2026-12-08, split from "The world"): every world before it has a special
@@ -1321,6 +1342,14 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the cars in the Toy frame too); the "?" boxes far ahead are tiny; "BOING!" and other word pop-ups are pale on a pale
   sky and say nothing to a child who cannot read; a pole beside a curve can cross the road ahead in the picture; the
   far castle can sit behind a cloud.
+  From the v1.29.0 release review (older than v1.29.0 unless said): the rival of the week chip in its red frame has no
+  word and the red reads as an error; the coins under Easy, Normal and Hard look like prices; "Win ★ first!" with a star
+  icon (Rainbow Bridge's 🌟, new) can read as "win a star"; on What's new, "Top rank shows full bars" and "Red price means
+  save up" are too abstract, "Tap in the air to flip" has the rocket, and nine lines is a lot; on Racer Rank "Top rank for
+  now! More ranks are coming." talks about the game, the rank number in a red ring looks like a speed sign, the 🧠 count
+  has no word; in the Lab a background sign shows "ZOOM" between the cards, the tier numbers mean nothing to a child and
+  the kangaroo of Bigger Ramps reads as an animal; at GO the big see-through GO! covers the cars and the ghost car reads as
+  a glitch.
   From the v1.28.2 price pictures: a car the player can pay for still wears the same orange padlock as one they
   cannot, so the padlock outweighs the small gold price (a coin mark, or no padlock, on a car the coins cover); prices
   under the cars and swatches are about 11 px; "Boss" under a paint does not say which boss (a face would); on a
@@ -1626,3 +1655,14 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   audit gets a helper that reads a line's text with its pictures. Gap found: the 3D view has no case in a frame gate,
   so it is step 1 of Cloud Kingdom. The Cloud Kingdom box is split into four steps. Two fix releases in a row
   (v1.28.1, v1.28.2), so **the next release must move the game forward: Cloud Kingdom (v1.29.0)**.
+- 2026-12-08 (v1.29.0): **Cloud Kingdom** built in four steps in one run and shipped: a frame gate for the 3D view
+  (`npm run frames`, a gap the rules for every game named), the rules behind `soon` (a world still being built now
+  stops the rank cap at its rank and is hidden like a world with no 3D), the sky look, and the screens. What came back:
+  the picture helper found each new thing's first frame reading wrong, again (sails for flags, skid marks for wind, a
+  car "parked in a cloud"), and the step rule (frames go to the helper in the step that adds them) caught all of it
+  before the release: four passes, each fix seen in the next. New rules: bots read the shown lists (the career's Hard
+  switch waited on hidden tracks and ran the Toy era 30 days slow), and never end a committing `&&` chain with `&`
+  (own slip: it ran a commit and a sweep in the background and a second sweep started on the same port). The Cloud
+  Kingdom box was split once more: its special car is the next box, then the M4 target, which the career run already
+  meets (Rank 45 on day 759) and the frame gate's low cases hold. The release moved the game forward after two fix
+  releases. Also seen: the family's play server on port 5183 was not running during this run (not touched).

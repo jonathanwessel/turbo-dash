@@ -292,7 +292,7 @@ window.__sweep = async (only) => {
     await go("s-rank:no3d", async () => { td.S.rank = 35; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 35 with no 3D"); topGauges(); }, "#s-rank");
     td.no3d(false);
     // 🏆 v1.28.2: the top rank with 3D on (Rank 40): every gauge full with a ✔, none counting toward a rank that cannot come
-    await go("s-rank:top", async () => { td.S.rank = 40; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 40"); topGauges(); }, "#s-rank");
+    await go("s-rank:top", async () => { td.S.rank = 45; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 45"); topGauges(); }, "#s-rank");   // v1.29: the cap is 45
     Object.assign(td.S, JSON.parse(keep)); td.goHub();
   }
   for (const s of ["s-pvend", "s-name", "s-rankup", "s-cupend", "s-log", "s-grownup", "s-reset", "s-rest", "s-update", "s-pause", "s-leave", "s-boss"]) await go(s, () => td.show(s));
