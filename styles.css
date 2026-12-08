@@ -167,7 +167,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .sw.on i { border-color: #ffd400; box-shadow: 0 0 0 3px #ffd400, 0 3px 0 rgba(0,0,0,.35); }
 .sw.locked i { opacity: .55; }
 .sw small { font-size: 12px; font-weight: 900; color: #ffd400; }
-.sw small.poor { color: #b9b0d6; }
+.sw small.poor { color: #ff8a80; }   /* v1.28.2 red when short, like every price */
+.sw.lablock small { color: #c9d1e3; }   /* v1.28.2 "Lab" and "Boss" are not prices, so not the gold of one the player can pay */
 
 .credits { text-align: center; text-shadow: 0 3px 0 rgba(0,0,0,.45); margin-top: -4px; }
 .credits .made { font-size: clamp(22px, 6.5vmin, 42px); font-weight: 900; }
@@ -843,6 +844,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .gc.mine { border-color: #ffd400; }
 .gc.driving { background: rgba(255,212,0,.28); }
 .gc.gold small { color: #ffd400; font-weight: 900; }
+.gc.short small { color: #ff8a80; font-weight: 900; opacity: 1; }   /* v1.28.2 have / need: a price the player cannot pay yet is red */
 #s-garage .garage[hidden] { display: none; }
 
 /* 👀 world preview cards */

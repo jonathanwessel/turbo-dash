@@ -1035,21 +1035,63 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   1%. Release check on the release commit: Rank 40 on day 529 (Moon 108, Ocean 184, Glacier 274, Toy 401), no 3D
   Rank 35 on day 382, bots 13%, 5%, 1%, 1%. Released as v1.28.1. Not checked on a real device: no device without 3D was
   at hand.
-- [ ] **The top rank shows no gauges to fill** (added 2026-12-06 from the v1.28.1 picture review). At Racer Rank's cap
+- [x] **The top rank shows no gauges to fill** (added 2026-12-06 from the v1.28.1 picture review). At Racer Rank's cap
   the screen says "Top rank for now!" above four gauges counting toward a rank that cannot come (574 / 3063 Wins on the
   review's save), so a child fills bars that do nothing. Older than v1.28.1 (Rank 40 does it too), but a device with no
   3D now reaches it at Rank 35. At the cap show the four gauges full with a ✔, or hide them, and add the cap's screen
   to the sweep (both kinds of device), with a check seen red on today's screen.
-  Stopped at (2026-12-07): `rankGauges` in `src/data.js` gives the screen its gauges (at the cap all four full with a
+  Notes (2026-12-07): `rankGauges` in `src/data.js` gives the screen its gauges (at the cap all four full with a
   ✔ and no count), the Racer Rank screen draws from it, `scripts/test-no3d.mjs` checks both devices (34 pass; seen red
   with the old screen and with the cap counting like any rank). Sweep screens `s-rank:no3d` and `s-rank:top` and
-  pictures `s-rank-no3d`, `s-rank-top` fail when a gauge at the cap shows a count. Not swept yet, no helper verdict yet.
-- [ ] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
+  pictures `s-rank-no3d`, `s-rank-top` fail when a gauge at the cap shows a count. With 3D the cap's line reads "Top rank for now! More ranks are coming."
+  (shorter, it wrapped to three lines at 360 px). Sweep clean at 8 sizes. Picture helper (pictures only) on the cap
+  screens at five sizes and the plain rank screen: "the screen does say there is nothing left to fill" (all four bars
+  full with a ✔, no hint), helper: ok. Its other findings: "Win 6 more races!" beside "574 / 640" (older, the v1.11.3
+  step to the next ten wins, on purpose; to the picture leftovers, since a grown-up reading both can take it as a
+  wrong sum), the top rank differs with and without 3D (on purpose, v1.28.1), and look-only notes already listed.
+  Polish in the same release: the oldest have / need leftover, a price the player cannot pay yet was white on the All
+  cars grid and pale lilac under paints and stickers; both are red now (gold when the coins cover it, from one test).
+  Sweep checks on `s-garage:paint`, `s-garage:grid` and a new `s-garage:grid-short` (coins set to 0, every car price
+  red) read each price's drawn color against the player's coins; seen red on the old look (white 1500 and lilac 100
+  with 0 coins on the new and late saves). The first try matched "🪙 1500" as text and found nothing, since the game
+  draws the coin as a picture: a check with nothing to check said so instead of passing. Pictures `s-garage-prices`
+  (2000 coins) and `s-garage-paintprices` (120 coins), swept clean at 8 sizes. Picture helper on them at five sizes:
+  every price's color right against the coins, and one wrong signal this change made sharper: "Lab" and "Boss" under
+  locked paints were in the same gold that now means "you can pay". They are a soft gray-white now, with an audit check
+  (no word in place of a price is in that gold), seen red on the old color ("Lab" and "Boss" on all three saves). That
+  is a color only, so it was swept again at the three sizes the helper flagged and the smallest (740x360, 360x740,
+  1024x600), clean. The helper's other findings are look-only and went to the picture leftovers.
+- [x] **Target:** each of the four worlds takes a fully upgraded player at least 7 days in the career run, and
   every gauge can still be filled.
+  Notes (2026-12-07). Decision: "a fully upgraded player" is the career bot, which buys every upgrade and research it
+  can afford as it goes, so it is the most upgraded player the game paces for, and "takes" is the days from a world's
+  opening to the next world's (the last world, Toy: to the rank cap). The career run now fails when a world past Earth
+  lasts under 7 days (`WORLD_DAYS` in `scripts/career.mjs`) and prints each world's days on its last line. Seen red
+  with the line at 100 days (Moon 78, Ocean 91). "Every gauge can still be filled": the career run reaches Rank 40 with
+  no stuck gate, and the no-3D run Rank 35. Measured on this build: Rank 40 on day 522, Moon opens 100 and lasts 81,
+  Ocean 181 and 88, Glacier 269 and 126, Toy 395 and 127 days, far above 7. M3 is done.
 
 ### M4. Cloud Kingdom (v1.18)
 - [ ] **The world.** In the 3D engine: rainbow roads, bouncy clouds, a side wind. 4 tracks, a cup, a boss, two
-  cars, and the rank cap raised by 5.
+  cars, and the rank cap raised by 5. One release (v1.29.0) in four steps, each committed behind its checks with a
+  `Stopped at:` line (planned 2026-12-07, after M3's target):
+  1. **A frame gate for the 3D view** (a gap: Toy Track World shipped with no case in a frame gate, which the rules for
+     every game ask of each new map). Headless Edge with the processor slowed 4x at 740x360, the 3D view on its low
+     and its default look, one seeded Toy race stepped in game time from a held clock, frame and script time against
+     a written line, run by `npm run check` or the release checklist. Seen red with a heavy scene on purpose. Cloud
+     Kingdom gets its own case in step 3.
+  2. **The rules.** `cloud` in WORLDS (`nextGen`, after Toy, with its Lab kit), four tracks a step above Bedtime Dash
+     (each with its one new thing: rainbow road, bouncy clouds that launch the car, a side wind that pushes it, and a
+     storm or a mix), the wind and the bounce in the pure race code with physics checks (slowest and fastest full car,
+     a ceiling on the launch, the push near the car), a cup, a boss, two cars, goals, research, Racer Rank 41 to 45.
+     Hidden (`soon`) until step 4, so the game a player sees does not change while it is built. `npm run sim` and
+     `npm run career` re-run with the world on: it opens after Toy, every gauge fills to 45, the no-3D run still stops
+     at 35, and each world lasts at least 7 days.
+  3. **The look.** A sky scene in the 3D view: rainbow road pieces, clouds that squash when the car bounces, wind
+     streaks near the car, a frame per track in the sweep, its frame gate case, and the picture helper's verdict on
+     the frames in the step's `Stopped at:` line.
+  4. **The screens and the release.** The world button and preview, a first-time picture card for the wind, cup and
+     boss cards, What's new, the sweep's full world bar (`s-tracks:allworlds`) at every size, then the release.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
 
@@ -1119,7 +1161,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the rival chip and the counter chip both use circles and look alike side by side (new in v1.20.0); on the boss card
   the crowns do not show how many rounds are left. Fixed in v1.20.0: the Garage's sideways scroll at 360 px.
   From the v1.19.0 picture review (older than v1.19.0 unless said): on the All cars grid a price the player can't
-  pay yet is white, not red ("have / need, red when short"); "Deep Blue, Rank 25" under a far world's car reads like
+  pay yet is white, not red ("have / need, red when short") (done in v1.28.2, paint and sticker prices too); "Deep Blue, Rank 25" under a far world's car reads like
   a manual; the ⭕ counter picture is red while the Moon's boost rings are blue (new in v1.19.0); the home and power
   lines under a car's name are about 12 px at 740x360 and 360x740. Decided to leave: the Fast / Grippy / Tough pill
   looks like a button because it is one (it opens the car kinds card), and the world icon after a car's name is the
@@ -1182,6 +1224,14 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   cards lay out their stars and trophy two different ways (older); the 🧠 count shows on Racer Rank with no word (older).
   The other findings were already listed: white prices the player cannot pay yet, and no word on the rival chip, the
   kind badges or the coin prize.
+  From the v1.28.2 picture review (older): on Racer Rank "Win 6 more races!" sits beside "Wins 574 / 640", and a
+  reader who does the sum expects 66 (the hint counts to the next ten wins on purpose, since v1.11.3; a small "next"
+  mark on the gauge at the step, or "6 more wins to 580", would say so); at 740x360 the Research gauge sits half under
+  the screen's bottom edge until the list scrolls; "Racer Rank" is drawn over the scoreboard's dots.
+  From the v1.28.2 price pictures: a car the player can pay for still wears the same orange padlock as one they
+  cannot, so the padlock outweighs the small gold price (a coin mark, or no padlock, on a car the coins cover); prices
+  under the cars and swatches are about 11 px; "Boss" under a paint does not say which boss (a face would); on a
+  360x740 phone only one row of paints shows below the car until the screen scrolls.
 
 
 ## Waiting for the owner (do not act on these)
@@ -1474,3 +1524,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   slip: a source file saved during a sweep reloaded its page, as the checklist warns; the sweep ran again. New fix box
   from the picture review: the top rank's gauges. One fix release after three that moved the game forward. Next is
   **The top rank shows no gauges to fill**, then the M3 target.
+- 2026-12-07 (v1.28.2): **The top rank shows no gauges to fill** and the **M3 target** in one patch release. The run
+  before built the top rank's gauges and stopped before its sweep, with the target's career check started uncommitted;
+  this run swept, took the helper's verdict, saw the target's check red (a 100-day line fails Moon and Ocean), and
+  shipped both. M3 is done. Polish: the oldest have / need leftover (red prices). New lesson, seen once: the game draws
+  emoji as pictures, so a sweep check that matches "🪙 1500" as text finds nothing; the new check failed with "no
+  price to check" instead of passing, which is how it showed. If a check is caught passing on nothing again, the
+  audit gets a helper that reads a line's text with its pictures. Gap found: the 3D view has no case in a frame gate,
+  so it is step 1 of Cloud Kingdom. The Cloud Kingdom box is split into four steps. Two fix releases in a row
+  (v1.28.1, v1.28.2), so **the next release must move the game forward: Cloud Kingdom (v1.29.0)**.

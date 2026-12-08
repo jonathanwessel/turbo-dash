@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.28.2 🏁 Top rank, and M3 done (shipped)
+At the top of Racer Rank the four gauges show full with a ✔ and no count. Prices the player cannot pay yet are red on
+the All cars grid and under paints. The career run now proves each world lasts at least 7 days, which ends M3.
+- Lesson: a check that finds nothing to check must say so. The price check first matched the coin as text, while the
+  game draws it as a picture, and only its "no price to check" line showed it was looking at nothing.
+
 ### v1.28.1 🧸 Hide what cannot run (shipped)
 On a device that cannot show 3D, Toy Track World and all it gives are hidden and Racer Rank stops at 35, proved by a
 career run with no 3D in the release check. On a short screen four worlds or more show as pictures on the world bar.

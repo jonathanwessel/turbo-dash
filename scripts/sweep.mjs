@@ -58,6 +58,10 @@ const EXTRA = {
   "s-rank-no3d": `(__td.S.rank = 35, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
   // v1.28.2: Racer Rank 40 at the top with 3D on: every gauge full with a ✔, none counting toward a rank that cannot come
   "s-rank-top": `(__td.no3d(false), __td.S.rank = 40, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
+  // v1.28.2: have / need, the late save cut back to Zippy alone: the All cars grid with 2000 coins (Blue Bolt gold, the
+  // rest red), then the paints with 120 coins (100 gold, 150 red); the next pictures start from the Rank 16 save again
+  "s-garage-prices": `(__td.no3d(false), Object.assign(__td.S, { coins: 2000, owned: ["zippy"], car: "zippy", paints: ["stock"] }), __td.refreshCoins(), __td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), !!document.querySelector("#g-grid .gc.short") && !!document.querySelector("#g-grid .gc.gold"))`,
+  "s-garage-paintprices": `(__td.S.coins = 120, __td.refreshCoins(), document.getElementById("g-gridbtn").click(), document.querySelector('[data-gtab="paint"]').click(), !!document.querySelector("#s-garage .sw small.poor") && !!document.querySelector("#s-garage .sw small:not(.poor)"))`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit

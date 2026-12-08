@@ -295,6 +295,12 @@ console.log(`Best pick at some point: ${LIVE_CARS.length - never.length} of ${LI
 if (!DEVICE.no3d && endTop * 3 > LIVE_TRACKS.length) place.push(`at the end one car is the best pick on ${endTop} of ${LIVE_TRACKS.length} tracks (a third at most)`);
 const worlds = [...new Set(LIVE_TRACKS.map(t => t.world))].filter(w => w !== "earth");
 const opened = w => Math.min(...gates.filter(g => g.key.startsWith("open:") && TRACKS.find(t => "open:" + t.id === g.key)?.world === w).map(g => g.day));
+// 🏆 v1.28.2 the M3 target: each world past Earth lasts the player at least WORLD_DAYS days, from the day it opens to
+// the day the next one opens (the last world: to the day of the rank cap). The bot buys every upgrade it can afford
+// as it goes, so this is the most upgraded player the game paces for.
+const WORLD_DAYS = 7;
+const lasts = worlds.map((w, i) => [w, (i + 1 < worlds.length ? opened(worlds[i + 1]) : at("cap") ?? Infinity) - opened(w)]);
+for (const [w, d] of lasts) if (!(d >= WORLD_DAYS)) place.push(`${w} lasts ${d} days (at least ${WORLD_DAYS})`);
 // CAREER_JSON=<file> writes the run's numbers for scripts/bots.mjs
 const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), endTop, gates: gates.map(g => [g.key, g.day, g.race]) }) + "\n"); };
 
@@ -308,4 +314,4 @@ if (stuck.length || S.rank < RANK_CAP || place.length) {
   process.exit(1);
 }
 report(true);
-console.log(`\n✔ No stuck gate. Rank ${RANK_CAP} on day ${at("cap")}. Worlds open on day: ` + worlds.map(w => `${w} ${opened(w)}`).join(", "));
+console.log(`\n✔ No stuck gate. Rank ${RANK_CAP} on day ${at("cap")}. Worlds open on day: ` + worlds.map(w => `${w} ${opened(w)}`).join(", ") + ". Each lasts: " + lasts.map(([w, d]) => `${w} ${d}`).join(", ") + ` days (at least ${WORLD_DAYS}).`);

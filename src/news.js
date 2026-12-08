@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.28.2",
+    pics: [["🏁", "Top rank shows full bars"], ["🪙", "Red price means save up"]],
+    notes: [
+      "At the top of Racer Rank the four bars now show full with a check, with no count to a rank that cannot come.",
+      "In the Garage, a price the player cannot pay yet is red on the All cars grid and under paints and stickers.",
+      "The career check now proves each world lasts at least 7 days. That finishes Bigger worlds.",
+      "Not checked on a real tablet yet. Next comes a new world, Cloud Kingdom.",
+    ],
+  },
+  {
     v: "1.28.1",
     pics: [],
     notes: [

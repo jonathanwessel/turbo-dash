@@ -1194,7 +1194,7 @@ function openRank() {
   const fr = rankGauges(S), ready = rankReady(), maxed = S.rank >= rankCap();
   $("rk-num").textContent = S.rank; $("rk-title").textContent = rankTitle(S.rank);
   const un = rankUnlock(S.rank + 1);
-  $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming in new versions.") : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
+  $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming.") : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
   const todo = fr.filter(f => !f.full);   // gauges still to fill (a 0 / 0 gauge is already full, and at the cap all are)
   const lowest = todo.length ? todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a)) : null;
   $("fronts").innerHTML = fr.map(f => `<div class="front ${f.full ? "full" : f === lowest ? "behind" : ""}"><div class="fi">${f.icon}</div><b>${f.name}</b>

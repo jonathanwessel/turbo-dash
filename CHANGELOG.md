@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.28.2 — Top rank, and Bigger worlds done 🏁
+
+- **🏁 The top rank shows no gauges to fill.** At Racer Rank's cap (Rank 40, or 35 on a device with no 3D) the four
+  gauges show full with a ✔ and no count, and no hint, so a child no longer fills bars toward a rank that cannot come.
+  One rule (`rankGauges` in `src/data.js`) gives the screen its gauges. With 3D the line reads "Top rank for now! More
+  ranks are coming." (it wrapped to three lines on a 360 px phone before).
+- Polish: **have / need.** A price the player cannot pay yet is red on the All cars grid (it was white) and under
+  paints and stickers (it was pale lilac); a price the coins cover stays gold. "Lab" and "Boss" under locked paints are gray-white
+  now, not the gold of a price the player can pay.
+- **M3 target met.** `npm run career` now fails when a world past Earth lasts a fully upgraded player under 7 days,
+  and prints each world's days. On this build: Rank 40 on day 522, Moon 81 days, Ocean 88, Glacier 126, Toy 127.
+- **For the grown-ups:** checks in `scripts/test-no3d.mjs` on both kinds of device, sweep screens `s-rank:top` and
+  `s-rank:no3d`, and price color checks on `s-garage:paint`, `s-garage:grid` and `s-garage:grid-short`, each seen
+  red on the old screen. No save change. Not checked on a real tablet.
+
 ## v1.28.1 — Hide what cannot run 🧸
 
 - **🧸 A device that cannot show 3D.** At start the game asks the browser for 3D (WebGL). With none, or when even the

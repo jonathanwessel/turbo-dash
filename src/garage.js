@@ -66,7 +66,8 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
       html.push(`<h3 class="gg-head">${w.name}<small>${list.filter(([c]) => S.owned.includes(c.id)).length} / ${list.length}</small></h3>`);
       for (const [c, i] of list) {
         const owned = S.owned.includes(c.id), buy = !owned && c.price != null && !(c.world && !worldOpen(S, c.world));
-        html.push(`<button class="gc ${owned ? "mine" : ""} ${S.car === c.id ? "driving" : ""} ${buy && S.coins >= c.price ? "gold" : ""}" data-gi="${i}"><canvas width="160" height="95"></canvas><b>${owned || buy ? c.name + (c.ice ? " ❄️" : "") : "???"}</b><small>${howToGet(c, true)}</small></button>`);
+        // 🪙 v1.28.2 have / need: a price the player can pay is gold, one they cannot pay yet is red (one test, two looks)
+        html.push(`<button class="gc ${owned ? "mine" : ""} ${S.car === c.id ? "driving" : ""} ${buy ? (S.coins >= c.price ? "gold" : "short") : ""}" data-gi="${i}"><canvas width="160" height="95"></canvas><b>${owned || buy ? c.name + (c.ice ? " ❄️" : "") : "???"}</b><small>${howToGet(c, true)}</small></button>`);
       }
     }
     $("g-grid").innerHTML = html.join(""); $("g-grid").scrollTop = 0;

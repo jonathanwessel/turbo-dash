@@ -153,7 +153,12 @@ window.__sweep = async (only) => {
   await go("s-garage", hub("garage"));
   await go("s-traits:pill", async () => { document.getElementById("g-trait").click(); }, "#s-traits");
   document.getElementById("tr-ok").click();
-  await go("s-garage:paint", () => document.querySelector('[data-gtab="paint"]').click(), "#s-garage");
+  // 🪙 v1.28.2 have / need, as on the grid below: a paint or sticker price is gold when the coins cover it, red when not
+  // and a word in place of a price ("Lab", "Boss": not for coins) is never in the "you can pay" gold
+  const swatchPrices = () => { for (const s of document.querySelectorAll("#s-garage .sw small")) { const m = /^(?:🪙)?\s*(\d+)$/.exec(s.textContent.trim());
+    if (!m) { if (getComputedStyle(s).color === "rgb(255, 212, 0)") throw new Error(`"${s.textContent.trim()}" under a paint is in the gold of a price the player can pay`); continue; }
+    const c = getComputedStyle(s).color, want = +m[1] <= td.S.coins ? "rgb(255, 212, 0)" : "rgb(255, 138, 128)"; if (c !== want) throw new Error(`paint price ${m[1]} with ${td.S.coins} coins is ${c}, not ${want}`); } };
+  await go("s-garage:paint", () => { document.querySelector('[data-gtab="paint"]').click(); swatchPrices(); }, "#s-garage");
   document.querySelector('[data-gtab="up"]').click();
   for (let k = 0; k < 40; k++) {   // step through every car (stops when it's back at the first one)
     const before = document.getElementById("g-name").textContent;
@@ -162,7 +167,25 @@ window.__sweep = async (only) => {
     if (k > 0 && document.getElementById("g-name").textContent === window.__firstCar) break;
     if (k === 0) window.__firstCar = before;
   }
-  await go("s-garage:grid", () => document.getElementById("g-gridbtn").click(), "#s-garage");
+  // 🪙 v1.28.2 have / need: every car price on the grid is gold when the coins cover it and red when they do not, read
+  // from the drawn color and the player's coins, with the coins set to 0 once so a red price is really drawn
+  const gridPrices = () => {
+    const coins = td.S.coins;
+    const cards = [...document.querySelectorAll("#g-grid .gc")].map(b => [b.querySelector("small"), /^(?:🪙)?\s*(\d+)$/.exec(b.querySelector("small").textContent.trim())]).filter(([, m]) => m);
+    let red = 0;
+    for (const [s, m] of cards) {
+      const c = getComputedStyle(s).color, want = +m[1] <= coins ? "rgb(255, 212, 0)" : "rgb(255, 138, 128)";
+      if (c !== want) throw new Error(`price ${m[1]} with ${coins} coins is ${c}, not ${want}`);
+      if (+m[1] > coins) red++;
+    }
+    return { n: cards.length, red };
+  };
+  await go("s-garage:grid", () => { document.getElementById("g-gridbtn").click(); gridPrices(); }, "#s-garage");
+  await go("s-garage:grid-short", async () => {
+    const was = td.S.coins; td.S.coins = 0; document.getElementById("g-gridbtn").click(); document.getElementById("g-gridbtn").click(); await wait(60);
+    const r = gridPrices(); td.S.coins = was; document.getElementById("g-gridbtn").click(); document.getElementById("g-gridbtn").click(); await wait(60);
+    if (r.red !== r.n) throw new Error(`with 0 coins only ${r.red} of ${r.n} car prices are red`);   // a save with every buyable car owned has none (the middle save)
+  }, "#s-garage");
   await go("s-garage:grid-end", async () => { const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; await wait(100); }, "#s-garage");
   document.getElementById("g-gridbtn").click();
   // 🎯 v1.13: from Rank 3 the first visit of the week to the track list shows the rival of the week's card
