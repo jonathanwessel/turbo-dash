@@ -88,7 +88,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 
 ## Release checklist (every release; stop and fix on any failure)
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
-   (`npm run guard`), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
+   (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
    at the first failure. It takes about 7 minutes. A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
    (`npm run guard -- --accept`, and say so in the changelog) only when the race picture changed on purpose. Re-record the drawing budget (`npm run perf -- --write`) only when the picture gained
@@ -1096,6 +1096,21 @@ Each new track adds one new thing to see. Each release re-checks the career run.
      the frames in the step's `Stopped at:` line.
   4. **The screens and the release.** The world button and preview, a first-time picture card for the wind, cup and
      boss cards, What's new, the sweep's full world bar (`s-tracks:allworlds`) at every size, then the release.
+  Notes (2026-12-08), step 1: `npm run frames` (`scripts/frames.mjs`), a step of `npm run check` after the picture
+  guard. Headless Edge at 740x360 with the processor slowed 4x, the game's own frame loop held, a seeded Toy race on
+  Bedroom Loop with the Toy Racer and the kid bot, stepped 1/60 s of game time per browser frame from a held clock,
+  shaders built while the case loads, 300 measured frames. Two cases: the tablet's default look ("light") and the
+  lowest the game goes ("min" with Simple effects). Each prints where its fight starts (2 s into the race) and fails
+  when the race moved while the case was held (seen red: the race stepped on a timer during the hold, both cases).
+  Lines: frame median 25 ms and 90th percentile 34 ms for both (headless frames come every 18.0 ms here, a frame that
+  misses one is about 36 ms), script 16 ms (default) and 13 ms (low). Readings over 5 runs: frame median 18.0-18.1,
+  90% 18.5-18.6, script 7.1-8.3 (default) and 5.3-6.0 (low); the same cases read 4.0-5.1 and 2.6-3.1 in an earlier
+  session, so the machine's load moves script time by about 2x and the lines sit about twice over the higher reading.
+  Each run prints a "machine" reading (a fixed loop in the same slowed page, 13-25 ms here) to tell a busy machine
+  from a slow game. Seen red with `--heavy` (2000 extra meshes): default 72.5 / 91.0 / 62.3 ms, low 36.4 / 54.5 /
+  32.8 ms, every line crossed. The graphics are the machine's real chip through ANGLE (not SwiftShader), so the GPU's
+  time shows only when it holds up the next frame. Decision: no 1280x800 case yet; the rules ask for phone size.
+  Stopped at: step 1 done (the gate, in `npm run check`, seen red twice). Next is step 2, the rules.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
 

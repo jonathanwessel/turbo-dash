@@ -18,6 +18,7 @@ const STEPS = [
   ["tests", "npm test"],
   ["drawing budget", "node scripts/perf.mjs"],
   ["picture guard", "node scripts/guard.mjs"],      // v1.16.1: one seeded race frame per classic world, compared with scripts/guard/
+  ["3D frame gate", "node scripts/frames.mjs"],      // v1.29: the 3D view at 740x360 with the processor slowed 4x, on its default and its lowest look
   ["read aloud", "node scripts/say-test.mjs"],       // v1.18: a real tap on the speaker starts a local voice, or no speaker shows
   ["hands-off start", "node scripts/sim.mjs start"],
   ["rival of the week", "node scripts/sim.mjs rival"],   // v1.13: the rival at its cap never walls a track off

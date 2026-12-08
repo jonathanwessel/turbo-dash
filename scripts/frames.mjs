@@ -1,0 +1,144 @@
+// ⏱️ The frame gate for the 3D view (v1.29, M4). The rules for every game ask each map for a case in a frame gate
+// measured with the processor slowed 4x at phone size; Toy Track World shipped without one. This is it.
+//   npm run frames              -> every case, fails when a case's frame or script time is over its line
+//   npm run frames -- --heavy   -> the same with a heavy scene added on purpose (2000 extra meshes), to see it red
+//   npm run frames -- --runs 5  -> each case 5 times, to see how much one run differs from the next by luck alone
+// How a case is measured: the dev server on 127.0.0.1:5184 (never the play server on 5183), headless Edge with a
+// throwaway profile (scripts/cdp.mjs), 740x360 (a landscape phone), the processor slowed 4x. The game's own frame
+// loop is held, so only the case draws. In the page, a ToyRace (src/toy/race.js, the same module the game uses) with
+// its own ToyView on canvases that fill the screen, Math.random seeded, the kid bot steering. Its clock is held: each
+// frame steps the race by exactly 1/60 s of game time, never by the wall clock, so a slow frame never skips any of the
+// fight and every run plays the same race. The view is built and drawn while the case loads (shaders compiled then,
+// never in the measured frames), the race is stepped to its start mark, and the case prints where its fight starts
+// and fails when the race moved while it was built. Then FRAMES frames run from the browser's own frame loop:
+// frame = the time from one frame to the next (what the player sees), script = the time the step and the draw take.
+// A case's line is its median frame and its 90th percentile, and its mean script time.
+import { spawn, spawnSync } from "node:child_process";
+import { join, resolve } from "node:path";
+import { chromium } from "./cdp.mjs";
+
+const root = resolve(import.meta.dirname, "..");
+const args = process.argv.slice(2), HEAVY = args.includes("--heavy");
+const RUNS = Number(args[args.indexOf("--runs") + 1]) > 0 && args.includes("--runs") ? Number(args[args.indexOf("--runs") + 1]) : 1;
+const DEV = 5184, URL0 = `http://127.0.0.1:${DEV}/`, W = 740, H = 360, SLOW = 4;
+const WARM = 120, FRAMES = 300;   // game frames before the fight starts, then the measured frames (5 s of race)
+/* The cases: a world's track, the car, the 3D look and Simple effects (the ladder's lowest step). "light" is the
+   look a tablet starts on, "min" with Simple effects is the lowest the game ever goes. Lines in ms, written from
+   runs on this machine with room for its luck (`--runs 5`, the notes in PLAN.md say the numbers). The script time
+   of the same case moved from 4-5 ms to 7-8 ms between two sessions with nothing changed (the machine's load), so
+   its line sits about twice over the higher reading, and each run prints "machine": the time a fixed loop takes in
+   the same slowed page. A red run whose machine reading is far above the usual 13-16 ms is the machine, not the game:
+   run it again when the machine is quiet, never "fix" the game blind. Cloud Kingdom adds its case here in the release
+   that ships it. */
+const CASES = [
+  { name: "toy default (light)", world: "toy", car: "toyRacer", tier: "light", lite: false, line: { median: 25, p90: 34, script: 16 } },
+  { name: "toy low (min, Simple)", world: "toy", car: "toyRacer", tier: "min", lite: true, line: { median: 25, p90: 34, script: 13 } },
+];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* runs in the page: build the case, step it to its start mark, then measure FRAMES frames */
+const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
+  const { ToyRace } = await import("/src/toy/race.js");
+  const { ToyView } = await import("/src/toy/view.js");
+  const { statsFor } = await import("/src/stats.js");
+  const { CARS, TRACKS } = await import("/src/data.js");
+  const real = Math.random; let s = 12345;
+  Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  document.getElementById("gate")?.remove();
+  const box = document.createElement("div"); box.id = "gate";
+  box.style.cssText = `position:fixed;inset:0;z-index:2147483647;background:#000`;
+  const mk = z => { const e = document.createElement("canvas"); e.width = W; e.height = H; e.style.cssText = `position:absolute;inset:0;width:${W}px;height:${H}px;z-index:${z}`; box.appendChild(e); return e; };
+  const gl = mk(1), ov = mk(2); document.body.appendChild(box);
+  const view = new ToyView(gl, ov, { tier: c.tier }); view.setLite(c.lite);
+  const track = TRACKS.find(t => t.world === c.world), car = CARS.find(k => k.id === c.car);
+  const race = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {}, onPower() {} });
+  race.view = view;
+  race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal" });
+  const step = () => { const p = race.player; race.input.left = p.offset > 0.7; race.input.right = p.offset < -0.7; race.update(1 / 60); };
+  while (race.state === "countdown") race.update(1 / 60);
+  view.draw(race);   // builds the track's meshes and compiles every shader while the case loads
+  if (HEAVY) {   // a heavy scene on purpose: 2000 separate meshes near the start (each its own draw call)
+    let src = null; view.scene.traverse(o => { if (!src && o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.count > 50) src = o; });
+    const V3 = view.camera.position.constructor;
+    for (let i = 0; i < 2000; i++) { const b = new src.constructor(src.geometry, src.material); b.position.copy(view.camera.position).add(new V3((i % 40) - 20, (i / 40 | 0) % 10, -((i / 400 | 0) * 4) - 6)); b.castShadow = true; view.scene.add(b); }
+    view.draw(race);
+  }
+  for (let i = 0; i < WARM; i++) step();
+  view.snapCam = true; view.draw(race);
+  // wait a little in real time with the race held: a race whose clock ran on its own would move here
+  const mark = { raceTime: race.raceTime, dist: race.player.dist };
+  await new Promise(r => setTimeout(r, 500));
+  const moved = race.raceTime !== mark.raceTime || race.player.dist !== mark.dist;
+  const start = { track: track.id, raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: +((WARM) / 60).toFixed(3) };
+  const raf = window.__raf;
+  const frames = [], scripts = [];
+  await new Promise(done => {
+    let last = 0, n = 0;
+    const tick = now => {
+      if (last) frames.push(now - last);
+      last = now;
+      if (n++ >= FRAMES || race.state !== "race") { done(); return; }
+      const t0 = performance.now();
+      step(); view.draw(race);
+      scripts.push(performance.now() - t0);
+      raf(tick);
+    };
+    raf(tick);
+  });
+  // the machine's own speed in this slowed page, to tell a busy machine from a slow game
+  const m0 = performance.now(); let x = 0; for (let i = 0; i < 2e6; i++) x += Math.sqrt(i); const machine = performance.now() - m0 + (x < 0 ? 1 : 0);
+  view.dispose(); box.remove();
+  Math.random = real;
+  return { start, moved, frames, scripts, machine, gpu: view.gpu, tier: view.tier, ended: race.state };
+};
+
+const pct = (a, q) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+let vite = null, browser = null;
+function stopVite() { if (vite) { try { process.platform === "win32" ? spawnSync("taskkill", ["/pid", String(vite.pid), "/T", "/F"], { stdio: "ignore" }) : vite.kill("SIGKILL"); } catch {} vite = null; } }
+
+async function main() {
+  try { if ((await fetch(URL0)).ok) throw new Error(`something already serves port ${DEV}: stop it first (npm run dev, a sweep or the guard)`); } catch (e) { if (/already serves/.test(e.message)) throw e; }
+  vite = spawn(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", String(DEV), "--strictPort"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+  let log = ""; vite.stdout.on("data", d => log += d); vite.stderr.on("data", d => log += d);
+  for (let t = Date.now(); ; await wait(250)) {
+    try { if ((await fetch(URL0)).ok) break; } catch {}
+    if (Date.now() - t > 60000) throw new Error("the dev server did not start\n" + log);
+  }
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: W, height: H } });
+  const errors = []; page.on("pageerror", e => errors.push(e.message));
+  // hold the game's own frame loop (only the case draws); the case keeps the real one as __raf
+  await page.addInitScript(`(() => { const raf = window.requestAnimationFrame.bind(window); window.__raf = raf; window.__hold = true;
+    window.requestAnimationFrame = cb => raf(t => window.__hold ? window.requestAnimationFrame(cb) : cb(t)); })()`);
+  await page.goto(URL0);
+  for (let t = Date.now(); !(await page.evaluate("!!(window.__td && document.readyState === 'complete')").catch(() => false)); await wait(250))
+    if (Date.now() - t > 60000) throw new Error("the game did not load");
+  await page.cdp("Emulation.setCPUThrottlingRate", { rate: SLOW });
+  let bad = 0;
+  console.log(`3D frame gate: ${W}x${H}, processor slowed ${SLOW}x, ${FRAMES} frames per case after ${WARM} held start frames${HEAVY ? ", HEAVY scene on purpose" : ""}`);
+  for (const c of CASES) {
+    for (let run = 0; run < RUNS; run++) {
+      const r = await page.evaluate(inPage, { c, W, H, WARM, FRAMES, HEAVY });
+      if (errors.length) throw new Error("the page threw: " + errors[0]);
+      const m = { median: pct(r.frames, 0.5), p90: pct(r.frames, 0.9), script: mean(r.scripts) };
+      const over = Object.keys(c.line).filter(k => !(m[k] <= c.line[k]));
+      const clockBad = r.moved || Math.abs(r.start.raceTime - r.start.expectTime) > 1e-6 || r.frames.length < FRAMES * 0.9;
+      const ok = !over.length && !clockBad;
+      if (!ok) bad++;
+      console.log(`${ok ? "✔" : "✖"} ${c.name}${RUNS > 1 ? ` run ${run + 1}` : ""}: frame median ${m.median.toFixed(1)} ms (line ${c.line.median}), 90% ${m.p90.toFixed(1)} ms (line ${c.line.p90}), script ${m.script.toFixed(1)} ms (line ${c.line.script})`
+        + `  [${r.tier}, ${r.frames.length} frames, starts on ${r.start.track} at ${r.start.raceTime} s, distance ${r.start.dist}, machine ${r.machine.toFixed(1)} ms${r.ended !== "race" ? ", race " + r.ended : ""}]`);
+      if (clockBad) console.log(`   ✖ the race's clock: ${r.moved ? "it moved while the case was held" : r.frames.length < FRAMES * 0.9 ? "the race ended before the frames ran" : `it starts at ${r.start.raceTime} s, not ${r.start.expectTime} s`}`);
+      if (over.length) console.log(`   ✖ over its line: ${over.join(", ")}`);
+    }
+  }
+  console.log(`graphics: ${(await page.evaluate("(() => { try { const g = document.createElement('canvas').getContext('webgl'); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; } catch (e) { return 'none'; } })()"))}`);
+  return bad;
+}
+
+let code = 0;
+try { const bad = await main(); if (bad) { console.error(`✖ ${bad} case run${bad > 1 ? "s" : ""} over the line`); code = 1; } else console.log("✔ the 3D view holds its frame lines"); }
+catch (e) { console.error("✖ frame gate:", e.message); code = 1; }
+finally { try { await browser?.close(); } catch {} stopVite(); }
+process.exit(code);

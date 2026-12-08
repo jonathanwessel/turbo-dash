@@ -20,6 +20,7 @@
     "update-test": "node scripts/update-test.mjs",
     "icons": "node scripts/make-icons.mjs",
     "guard": "node scripts/guard.mjs",
+    "frames": "node scripts/frames.mjs",
     "say-test": "node scripts/say-test.mjs",
     "bots": "node scripts/bots.mjs"
   },
