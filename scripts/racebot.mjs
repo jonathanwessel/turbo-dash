@@ -2,7 +2,7 @@
 import { Race } from "../src/engine.js";
 import { statsFor } from "../src/stats.js";
 import { ToyRace } from "../src/toy/race.js";
-import { PACE } from "../src/data.js";
+import { PACE, is3d } from "../src/data.js";
 
 const canvas = { getContext: () => null, width: 1, height: 1 };
 export const race = new Race(canvas, { sfx() {}, engine() {}, onFinish() {} });
@@ -17,7 +17,7 @@ export const setStep = s => { STEP = s; };
 // week: the rival of the week in this race ({ i, boost } from src/rival-week.js), or null
 export function runRace(track, car, ups, diff = "normal", bot = "kid", lab = {}, autoSteer = 0, boss = null, trial = false, weather = null, week = null) {
   let res = null, boosts = 0;
-  const race = track.world === "toy" ? toyRace : classicRace;
+  const race = is3d(track) ? toyRace : classicRace;
   race.hooks = { sfx(n) { if (n === "boost") boosts++; }, engine() {}, onFinish: r => { res = r; } };
   race.setup(track, "race", car, statsFor(car, ups, lab), { diff, autoSteer, boss, trial, weather, weekRival: week });
   for (let t = 0; !res && t < 400; t += STEP) {

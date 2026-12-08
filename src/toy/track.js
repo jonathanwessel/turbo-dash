@@ -56,6 +56,24 @@ export const BIG = { ramp: 18, gap: 26, land: 18, rampH: 4.2, landH: 1.6, lip: 0
 // RAIL_LEN. It waits at its start until the car is TRAIN_LEAD behind it, then rolls along at TRAIN_PACE of the car's
 // pace, so the car catches it and passes it beside the rail (always near the car, never only far ahead).
 export const RAIL_X = 11, RAIL_LEN = 120, TRAIN_LEAD = 24, TRAIN_PACE = 0.6, TRAIN_CARS = 3, WAGON = 7.4, TRAIN_SCALE = 1.5;   // a wagon's spacing, and the train drawn 1.5x (small, it read as floor toys)
+// ☁️ v1.29 Cloud Kingdom. A rainbow stretch: a band RAINBOW.half wide each way that weaves across the track (amp, one
+// wave every RAINBOW.wave), and a car that stays on it gets RAINBOW.top more top speed and speeds up RAINBOW.acc times
+// faster. A bouncy cloud: CLOUD.len long in one lane (CLOUD.half each way); a car that drives onto it is thrown up at
+// CLOUD.base + CLOUD.kick x its speed, never less than vy[0] or more than vy[1] (a ceiling, so the fastest car does not
+// fly for seconds), and lands with a boost. A wind stretch pushes cars sideways at WIND.push units a second, eased in
+// and out over WIND.ramp; on a track with gusts the push comes and goes along the stretch.
+export const RAINBOW = { half: 1.4, top: 1.08, acc: 1.5, amp: 1.3, wave: 160 };   // amp + half stays clear of the walls, and the weave is slower sideways than the slowest car steers
+export const CLOUD = { len: 4, half: 1.5, kick: 0.22, base: 4, vy: [9, 13], clear: 40 };
+export const WIND = { push: 1.5, ramp: 8, gust: 30 };
+export const rainbowX = (rb, s) => rb.amp * Math.sin(2 * Math.PI * (s - rb.s0) / rb.wave);
+/* the wind's push here (units a second, + toward the right), for a car at race distance dist */
+export function windAt(T, dist) {
+  if (!T.winds?.length) return 0;
+  const s = ((dist % T.L) + T.L) % T.L, w = T.winds.find(w => s >= w.s0 && s <= w.s1);
+  if (!w) return 0;
+  const ease = Math.min(1, (s - w.s0) / WIND.ramp, (w.s1 - s) / WIND.ramp);
+  return w.dir * WIND.push * ease * (T.track.gusts ? 0.55 + 0.45 * Math.sin(2 * Math.PI * (s - w.s0) / WIND.gust) : 1);
+}
 const cache = new Map();
 export function buildToyTrack(track) {
   if (cache.has(track.id)) return cache.get(track.id);
@@ -92,14 +110,32 @@ export function buildToyTrack(track) {
     return -1;
   };
   const R = 7, loops = [], jumps = [], hills = [], boosts = [];
-  const nLoops = d >= 12.6 ? 2 : 1, nC = track.double ? 2 : 1;   // 🎢 v1.27: on Double Loop every loop is two in a row
+  // ☁️ a Cloud Kingdom track keeps one loop and one jump, so its own new thing has room
+  const sky = track.world === "cloud", nLoops = sky ? 1 : d >= 12.6 ? 2 : 1, nC = track.double ? 2 : 1;   // 🎢 v1.27: on Double Loop every loop is two in a row
   for (let k = 0; k < nLoops; k++) { const c = nC > 1 ? find(55, 40) : find(45, 30); if (c >= 0) loops.push(c); }
   // 📦 v1.27: on Toy Box Jump the first jump is a big one, over an open toy box, with a booster before its ramp
   let big = -1;
-  for (let k = 0; k < 2; k++) { const wide = track.bigJump && k === 0, c = wide ? find(46, 80) : find(20, 40); if (c >= 0) { jumps.push(c); if (wide) big = c; } }
+  for (let k = 0; k < (sky ? 1 : 2); k++) { const wide = track.bigJump && k === 0, c = wide ? find(46, 80) : find(20, 40); if (c >= 0) { jumps.push(c); if (wide) big = c; } }
   if (big >= 0) boosts.push(big - Math.round(BIG.ramp / step) - Math.round(14 / step));
   for (const c of loops) boosts.push(c - Math.round(32 / step));               // a booster right before every loop
   for (let k = 0; k < 2; k++) { const c = find(6, 10, 300); if (c >= 0) boosts.push(c); }
+  // ☁️ v1.29: rainbow stretches and wind stretches (on curves too), and bouncy clouds on straights with room to land
+  const rainbows = [], clouds = [], winds = [];
+  // they may sit closer to each other (12 units) than the loops and jumps do (30)
+  const near = (a, b) => a > 40 / step && b < NP - 40 / step && used.every(([u, v]) => b < u - 12 / step || a > v + 12 / step);
+  const findAny = (half, tries = 300) => {
+    for (let t = 0; t < tries; t++) { const c = Math.floor(r() * NP), a = c - Math.ceil(half / step), b = c + Math.ceil(half / step); if (near(a, b)) { used.push([a, b]); return c; } }
+    return -1;
+  };
+  if (track.rainbow) for (let k = 0; k < (track.gusts ? 1 : 3); k++) { const half = 30 + r() * 15, c = findAny(half); if (c >= 0) rainbows.push({ c, half: half / step }); }
+  // a cloud needs gentle curves only (straights are few once the loops and jumps have theirs) and room to land
+  const gentle = (a, b) => { for (let i = a; i <= b; i++) if (Math.abs(KS[(i + NP) % NP]) > 0.02) return false; return true; };
+  const findCloud = (tries = 400) => {
+    for (let t = 0; t < tries; t++) { const c = Math.floor(r() * NP), a = c - Math.ceil(4 / step), b = c + Math.ceil(CLOUD.clear / step); if (near(a, b) && gentle(a, b)) { used.push([a, b]); return c; } }
+    return -1;
+  };
+  if (track.clouds) for (let k = 0; k < (track.gusts ? 3 : 5); k++) { const c = findCloud(); if (c >= 0) clouds.push({ c, x: [-2.2, 0, 2.2][Math.floor(r() * 3)] }); }
+  if (track.wind) for (let k = 0; k < (track.gusts ? 2 : 3); k++) { const half = 25 + r() * 15, c = findAny(half); if (c >= 0) winds.push({ c, half: half / step, dir: r() < 0.5 ? -1 : 1 }); }
   for (let k = 0; k < 4; k++) {
     const len = 50 + Math.floor(r() * 30), c = find(len / 2, len / 2, 200);
     if (c >= 0) hills.push({ c, half: len / 2 / step, h: 4 + r() * 5 });
@@ -181,6 +217,14 @@ export function buildToyTrack(track) {
   T.loops = loopsOut; T.gaps = gapsOut;
   // booster stations: 6 units long, the whole width of the track
   T.boosts = boosts.map((c, id) => { const a = fi(c); for (let j = 0; j < Math.round(6 / DS); j++) T.flag[(a + j) % N] |= 4; return { s0: a * DS, s1: (a + Math.round(6 / DS)) * DS, id }; });
+  // ☁️ v1.29: flag bits 8 rainbow, 16 cloud, 32 wind (what the race checks under each car)
+  const mark = (s0, s1, bit) => { for (let i = Math.floor(s0 / DS); i <= Math.floor(s1 / DS); i++) T.flag[i % N] |= bit; };
+  T.rainbows = rainbows.map(({ c, half }) => ({ s0: fi(c - Math.round(half)) * DS, s1: fi(c + Math.round(half)) * DS, amp: RAINBOW.amp, wave: RAINBOW.wave }));
+  T.clouds = clouds.sort((a, b) => a.c - b.c).map(({ c, x }, id) => ({ s0: fi(c) * DS, s1: fi(c) * DS + CLOUD.len, x, id }));
+  T.winds = winds.map(({ c, half, dir }) => ({ s0: fi(c - Math.round(half)) * DS, s1: fi(c + Math.round(half)) * DS, dir }));
+  for (const rb of T.rainbows) mark(rb.s0, rb.s1, 8);
+  for (const cl of T.clouds) mark(cl.s0, cl.s1, 16);
+  for (const w of T.winds) mark(w.s0, w.s1, 32);
   // 🚆 the toy train's rail: the first stretch of RAIL_LEN with no loop or gap on it and only gentle curves, on the
   // inside of those curves, well clear of the start line. v1.27: the inside is where the chase camera looks as the
   // track turns (on the outside the train hid behind the track's edge), and the outside came within 3.4 of another
@@ -206,6 +250,9 @@ export function buildToyTrack(track) {
   for (const lp of loopsOut) for (let j = 1; j < 8; j++) coins.push({ s: lp.s0 + (lp.s1 - lp.s0) * j / 8, x: 0, h: 0, loop: true });
   // over the big gap the coins climb in a line, the way a car flies over it (it lands lower than it takes off)
   for (const g of gapsOut) { const n = g.big ? 11 : 7; for (let j = 0; j < n; j++) { const u = (j + 0.5) / n; coins.push({ s: g.s0 + (g.s1 - g.s0) * u, x: 0, h: g.big ? 1.8 + BIG_ARC * u : 2.2 + 5 * Math.sin(Math.PI * u), air: true }); } }
+  // ☁️ coins down the middle of each rainbow, and an arc of coins over each cloud where a bounced car flies
+  for (const rb of T.rainbows) for (let s = rb.s0 + 4; s < rb.s1 - 4; s += 6) coins.push({ s, x: rainbowX(rb, s), h: 0 });
+  for (const cl of T.clouds) for (let j = 0; j < 5; j++) { const u = (j + 0.5) / 5; coins.push({ s: cl.s1 + 26 * u, x: cl.x, h: 8.8 * u * (1 - u), air: true }); }
   T.coins = coins.sort((a, b) => a.s - b.s).map(c => ({ ...c, i: Math.floor(c.s / DS) % N, taken: false }));
   // power-up boxes: three across the track, a few times a lap
   const boxes = [];

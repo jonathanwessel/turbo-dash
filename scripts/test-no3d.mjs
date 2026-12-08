@@ -20,13 +20,16 @@ const deep = { rank: 40, research: { shrinkRay: 1 }, opened: Object.fromEntries(
 const TOY_CARS = ["toyRacer", "loopLegend", "windup", "buggy"], TOY_GOALS = ["toy1", "loops25", "stunt1", "stuntGold4"];
 const TOY_LAB = ["shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp"];
 const goal = id => GOALS.find(g => g.id === id);
+// ☁️ v1.29: Cloud Kingdom (a 3D world) is built behind `soon` until its release, so it is hidden on every device
+const cloudThing = x => x.world === "cloud" || x.cup === "cloud", cloudW = WORLDS.find(w => w.id === "cloud");
+const CLOUD_CARS = CARS.filter(cloudThing);
 
 { // a device that shows 3D: nothing changes
   DEVICE.no3d = false;
   check(worldOpen(deep, "toy") && toyTracks.every(t => trackOpen(deep, t)), "with 3D, Toy Track World opens as before");
-  check(rankCap() === RANK_CAP, `with 3D, the cap is ${RANK_CAP} (got ${rankCap()})`);
-  check([...TRACKS, ...CARS, ...CUPS, ...BOSSES, ...GOALS, ...RESEARCH].every(shown), "with 3D, everything is shown");
-  check(goal("carall").goal === CARS.length, `with 3D, Own every car counts ${CARS.length} cars (got ${goal("carall").goal})`);
+  check(cloudW.soon && rankCap() === 40, `with 3D and Cloud Kingdom coming soon, the cap is 40 (got ${rankCap()})`);
+  check([...TRACKS, ...CARS, ...CUPS, ...BOSSES, ...GOALS, ...RESEARCH].every(x => shown(x) === !cloudThing(x)), "with 3D, everything but Cloud Kingdom (coming soon) is shown");
+  check(goal("carall").goal === CARS.length - CLOUD_CARS.length, `with 3D, Own every car counts ${CARS.length - CLOUD_CARS.length} cars (got ${goal("carall").goal})`);
   check(rankUnlock(35) === RANK_UNLOCKS[35], "with 3D, Rank 35 still opens Toy Track World");
 }
 { // a device with no 3D
@@ -34,14 +37,14 @@ const goal = id => GOALS.find(g => g.id === id);
   check(!worldOpen(deep, "toy") && !worldShown(WORLDS.find(w => w.id === "toy")), "no 3D: Toy Track World never opens or shows");
   check(["earth", "moon", "ocean", "glacier"].every(id => worldShown(WORLDS.find(w => w.id === id))), "no 3D: the other worlds still show");
   check(toyTracks.length === 8 && toyTracks.every(t => !trackOpen(deep, t) && !shown(t)), "no 3D: no Toy track opens or shows, even ones opened before");
-  check(TRACKS.filter(t => t.world !== "toy").every(shown), "no 3D: every other track shows");
+  check(TRACKS.filter(t => t.world !== "toy" && !cloudThing(t)).every(shown), "no 3D: every other track shows");
   check(TOY_CARS.every(id => !shown(CARS.find(c => c.id === id))), "no 3D: the Toy cars are hidden (the Toy Cup's car by the cup's world)");
-  check(CARS.filter(c => !TOY_CARS.includes(c.id)).every(shown), "no 3D: every other car shows");
+  check(CARS.filter(c => !TOY_CARS.includes(c.id) && !cloudThing(c)).every(shown), "no 3D: every other car shows");
   check(!shown(CUPS.find(c => c.id === "toy")) && !shown(BOSSES.find(b => b.id === "windup")), "no 3D: the Toy Cup and Major Wind-Up are hidden");
-  check(TOY_GOALS.every(id => !shown(goal(id))) && GOALS.filter(g => !TOY_GOALS.includes(g.id)).every(shown), "no 3D: exactly the Toy goals are hidden");
-  check(TOY_LAB.every(id => !shown(RESEARCH.find(r => r.id === id))) && RESEARCH.filter(r => !TOY_LAB.includes(r.id)).every(shown), "no 3D: exactly the Toy research is hidden");
-  check(goal("carall").goal === CARS.length - TOY_CARS.length, `no 3D: Own every car counts the cars it can show (got ${goal("carall").goal})`);
-  check(goal("tracks").goal === goal("golds").goal && goal("tracks").goal === TRACKS.filter(t => !t.season && t.world !== "toy").length, "no 3D: Open every track and Win on every track count the tracks it can show");
+  check(TOY_GOALS.every(id => !shown(goal(id))) && GOALS.filter(g => !TOY_GOALS.includes(g.id) && !cloudThing(g)).every(shown), "no 3D: exactly the Toy goals are hidden");
+  check(TOY_LAB.every(id => !shown(RESEARCH.find(r => r.id === id))) && RESEARCH.filter(r => !TOY_LAB.includes(r.id) && !cloudThing(r)).every(shown), "no 3D: exactly the Toy research is hidden");
+  check(goal("carall").goal === CARS.length - TOY_CARS.length - CLOUD_CARS.length, `no 3D: Own every car counts the cars it can show (got ${goal("carall").goal})`);
+  check(goal("tracks").goal === goal("golds").goal && goal("tracks").goal === TRACKS.filter(t => !t.season && t.world !== "toy" && !cloudThing(t)).length, "no 3D: Open every track and Win on every track count the tracks it can show");
   const owner = { owned: CARS.map(c => c.id) };
   check(goal("carall").have(owner) === goal("carall").goal, "no 3D: owning every car it can show fills Own every car");
   check(rankCap() === 35, `no 3D: the cap is the first 3D world's rank, 35 (got ${rankCap()})`);
@@ -56,6 +59,20 @@ const goal = id => GOALS.find(g => g.id === id);
   const moved = todaysMissions("2027-02-01", open).list[0].track;
   check(shown(TRACKS.find(t => t.id === moved)), `no 3D: a Toy track mission picked before moves to a track it can show (got ${moved})`);
   DEVICE.no3d = false;
+}
+{ // ☁️ v1.29 Cloud Kingdom turned on (its release clears `soon`): with 3D it shows and the cap is 45; with no 3D it
+  // stays hidden and the cap stays 35
+  cloudW.soon = false;
+  DEVICE.no3d = false;
+  const sky = { rank: 45, research: { shrinkRay: 1, skyBalloon: 1 }, opened: {}, best: {}, bestD: {}, parent: {} };
+  check(rankCap() === RANK_CAP && RANK_CAP === 45, `Cloud Kingdom on, with 3D: the cap is 45 (got ${rankCap()})`);
+  check([...TRACKS, ...CARS, ...CUPS, ...BOSSES, ...GOALS, ...RESEARCH].every(shown), "Cloud Kingdom on, with 3D: everything is shown");
+  check(worldOpen(sky, "cloud") && !worldOpen({ ...sky, research: { shrinkRay: 1 } }, "cloud") && !worldOpen({ ...sky, rank: 39 }, "cloud"), "Cloud Kingdom opens at Rank 40 with the Sky Balloon done");
+  check([40, 41, 43].every(r => rankUnlock(r) === RANK_UNLOCKS[r]), "Cloud Kingdom on, with 3D: Ranks 40, 41 and 43 promise its world, cup and boss");
+  DEVICE.no3d = true;
+  check(rankCap() === 35 && !worldOpen(sky, "cloud") && TRACKS.filter(cloudThing).every(t => !shown(t)) && CLOUD_CARS.every(c => !shown(c)), `Cloud Kingdom on, no 3D: it stays hidden and the cap stays 35 (got ${rankCap()})`);
+  DEVICE.no3d = false; cloudW.soon = true;
+  check(rankCap() === 40 && [40, 41, 43].every(r => rankUnlock(r) === null), "Cloud Kingdom coming soon: Ranks 40 to 43 promise nothing of it");
 }
 { // the screens use it (a quiet filter that is never connected would pass every check above)
   const src = p => readFileSync(new URL("../src/" + p, import.meta.url), "utf8");

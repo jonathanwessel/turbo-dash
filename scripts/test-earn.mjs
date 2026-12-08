@@ -7,7 +7,7 @@ globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), 
 globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, hidden: false };
 
-const { CARS, PERKS, EARN_ICON, earnHave, GOALS } = await import("../src/data.js");
+const { CARS, PERKS, EARN_ICON, earnHave, GOALS, shown } = await import("../src/data.js");
 const { earnCars, raceReward } = await import("../src/rules.js");
 const saveMod = await import("../src/save.js");
 
@@ -71,7 +71,7 @@ for (const c of specials) {
 // words: one short line each, no colon or semicolon, no number
 for (const p of Object.values(PERKS)) check(!/[:;]|\d/.test(p.line) && p.line.split(" ").length <= 6, `power line "${p.line}"`);
 // "Own every car" counts the new cars too
-check(GOALS.find(g => g.id === "carall").goal === CARS.length, "Own every car does not count every car");
+check(GOALS.find(g => g.id === "carall").goal === CARS.filter(shown).length, "Own every car does not count every car it can show");
 
 console.log(fails ? `\n${fails} of ${checks} special car checks FAILED` : `All ${checks} special car checks passed`);
 process.exit(fails ? 1 : 0);

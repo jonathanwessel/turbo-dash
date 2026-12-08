@@ -40,6 +40,11 @@ export const CARS = [
   { id: "diver", name: "Deep Diver", price: null, world: "ocean", perk: "steady", earn: { stat: "pearls", goal: 900 }, tier: 15, body: "#ff8a00", accent: "#ffffff", type: "sub", speed: 0.62, accel: 0.52, grip: 0.52 },
   { id: "snowcat", name: "Snow Cat", price: null, world: "glacier", ice: true, perk: "studs", earn: { stat: "drifts", goal: 100 }, tier: 18, body: "#ff3d3d", accent: "#ffffff", type: "monster", speed: 0.8, accel: 0.68, grip: 0.66 },
   { id: "buggy", name: "Boost Buggy", price: null, world: "toy", toy: true, perk: "boost", earn: { stat: "loops", goal: 80 }, tier: 20, body: "#2fbf3a", accent: "#ff2bd6", type: "sport", speed: 0.98, accel: 0.84, grip: 0.7 },
+  // ☁️ Cloud Kingdom cars (v1.29, at the end so every older car keeps its upgrade prices): the shop car, the Cloud Cup's
+  // prize and Queen Nimbus's car, each a step above the Toy cars, like every world before
+  { id: "glider", name: "Sky Glider", price: 700000, world: "cloud", toy: true, body: "#ffffff", accent: "#ff7ac8", type: "racer", speed: 1.06, accel: 0.94, grip: 0.74 },
+  { id: "skyStreak", name: "Sky Streak", price: null, cup: "cloud", toy: true, body: "#8fd8ff", accent: "#ffd400", type: "galaxy", speed: 1.1, accel: 0.98, grip: 0.76 },
+  { id: "stormCrown", name: "Storm Crown", price: null, boss: "nimbus", world: "cloud", toy: true, body: "#5a4a9a", accent: "#ffd400", type: "rocket", speed: 1.14, accel: 1.02, grip: 0.78 },
 ];
 
 /* 🌟 Special cars' powers (v1.19). The rules are in statsFor (src/stats.js), so the game, the sim and the career run
@@ -94,6 +99,7 @@ const TRAIT_OF = {
   frost: "grippy", polar: "grippy", blizzard: "fast",
   toyRacer: "fast", loopLegend: "grippy", windup: "fast",
   hopper: "fast", diver: "grippy", snowcat: "tough", buggy: "tough",
+  glider: "grippy", skyStreak: "fast", stormCrown: "tough",
 };
 for (const c of CARS) c.trait = TRAIT_OF[c.id];
 export const traitOf = car => TRAITS[car?.trait] || null;
@@ -122,6 +128,7 @@ export const CUPS = [
   { id: "moon", name: "Moon Cup", color: "#9fe8ff", tracks: ["crater", "moonbase", "asteroid"], car: "comet", bonus: 6000, rank: 21, world: "moon" },
   { id: "ocean", name: "Ocean Cup", color: "#14c8c8", tracks: ["kelp", "reef", "wreck"], car: "manta", bonus: 10000, rank: 26, world: "ocean" },
   { id: "toy", name: "Toy Cup", color: "#ff8a00", tracks: ["bedroom", "blocks", "kitchen"], car: "loopLegend", bonus: 25000, rank: 36, world: "toy" },
+  { id: "cloud", name: "Cloud Cup", color: "#b8a6ff", tracks: ["rainbow", "bounce", "windy"], car: "skyStreak", bonus: 40000, rank: 41, world: "cloud" },
   { id: "country", name: "Country Cup", color: "#8fd35f", tracks: ["farm", "pirate", "river"], car: "barnstormer", bonus: 1000 },
   { id: "glacier", name: "Glacier Cup", color: "#bfefff", tracks: ["icecave", "frozenlake", "aurora"], car: "polar", bonus: 16000, rank: 31, world: "glacier" },
 ];
@@ -144,6 +151,7 @@ export const BOSSES = [
   { id: "bruno", world: "earth", name: "Big Bruno", icon: "🦏", track: "space", rank: 9, car: "thunder", speed: 1.8, says: "Nobody beats Big Bruno on Space Road!", again: "I got faster. Bet you can't do it again!" },
   { id: "kraken", world: "ocean", name: "Captain Kraken", icon: "🐙", track: "trench", rank: 28, car: "kraken", speed: 2.4, says: "Eight arms on the wheel. You can't win!", again: "I'm back with a bigger engine. Blub blub!" },
   { id: "windup", world: "toy", name: "Major Wind-Up", icon: "🤖", track: "grandprix", rank: 38, car: "windup", speed: 3.55, says: "Tick-tock! I'm wound up and ready to WIN!", again: "I wound my key extra tight this time!" },
+  { id: "nimbus", world: "cloud", name: "Queen Nimbus", icon: "🌧️", track: "storm", rank: 43, car: "stormCrown", speed: 3.85, says: "My sky, my rules! Hold on to your wheels!", again: "I told the wind to blow harder. Race me again!" },
   { id: "fang", world: "glacier", name: "Fang the Ice Wolf", icon: "🐺", track: "summit", rank: 33, car: "blizzard", speed: 2.9, says: "Ice is slippery... for YOU! Awooo!", again: "I sharpened my skis. Race me again!" },
   { id: "luna", world: "moon", name: "Captain Luna", icon: "👩‍🚀", track: "earthrise", rank: 23, car: "starfire", speed: 2.22, says: "The Moon is MY racetrack, kid!", again: "New rockets! Catch me if you can!" },
 ];
@@ -240,6 +248,13 @@ export const TRACKS = [
   { id: "choochoo",  name: "Choo-Choo Chase",     icon: "🚆", diff: 12.95, laps: 2, seed: 311, theme: "toy", world: "toy", after: "kitchen", pal: ["#e8262b", "#ff5a5e"], train: true },
   { id: "grandprix", name: "Playroom Grand Prix", icon: "🏁", diff: 13.1, laps: 2, seed: 229, theme: "toy", world: "toy", after: "kitchen", pal: ["#a63cff", "#c070ff"] },
   { id: "bedtime",   name: "Bedtime Dash",        icon: "💤", diff: 13.25, laps: 2, seed: 317, theme: "toy", world: "toy", after: "grandprix", pal: ["#12c9b8", "#4fe3d4"], night: true },
+  // ☁️ v1.29 Cloud Kingdom (3D, src/toy): a step above Bedtime Dash, each track with its one new thing. Rainbow Bridge's
+  // rainbow stretches speed up a car that stays on the rainbow, Cloud Bounce's clouds throw the car up, Windy Heights'
+  // wind pushes it sideways, and Whirlwind Way has all three with gusts.
+  { id: "rainbow",   name: "Rainbow Bridge",      icon: "🌟", diff: 13.4, laps: 2, seed: 331, theme: "cloud", world: "cloud", pal: ["#ff5fa8", "#ff8cc4"], rainbow: true },
+  { id: "bounce",    name: "Cloud Bounce",        icon: "🎈", diff: 13.55, laps: 2, seed: 337, theme: "cloud", world: "cloud", after: "rainbow", pal: ["#3fa9ff", "#74c2ff"], clouds: true },
+  { id: "windy",     name: "Windy Heights",       icon: "💨", diff: 13.7, laps: 2, seed: 347, theme: "cloud", world: "cloud", after: "bounce", pal: ["#2fbf8a", "#5bd8a8"], wind: true },
+  { id: "storm",     name: "Whirlwind Way",       icon: "🌀", diff: 13.85, laps: 2, seed: 353, theme: "cloud", world: "cloud", after: "windy", pal: ["#7a5cff", "#9d86ff"], rainbow: true, clouds: true, wind: true, gusts: true },
   { id: "summit",     name: "Glacier Summit", icon: "🏔️", diff: 11.8, laps: 2, seed: 197, theme: "glacier", world: "glacier", after: "aurora" },
   { id: "snowstorm",  name: "Snowstorm Run",  icon: "🌨️", diff: 11.95, laps: 2, seed: 269, theme: "glacierstorm", world: "glacier", after: "summit" },
 ];
@@ -259,6 +274,7 @@ const KIND_OF = {
   icebridge: "grippy", snowball: "tough", penguins: "fast", snowstorm: "grippy",
   grandprix: "fast", bedroom: "grippy", blocks: "tough", kitchen: "tough",
   double: "fast", toybox: "fast", choochoo: "fast", bedtime: "grippy",
+  rainbow: "fast", bounce: "tough", windy: "grippy", storm: "tough",
 };
 for (const t of TRACKS) t.kind = KIND_OF[t.id];
 // A track opens when the one before it is WON (1st place) on Normal or Hard. Easy is for practice and coins,
@@ -287,10 +303,14 @@ export const worldOpen = (S, id) => { const w = WORLDS.find(x => x.id === id); r
    are hidden, and the rank cap stops at the first 3D world's rank, so no gauge ever waits on a world the device cannot
    show. Set by main.js when it finds out (and by the career run's CAREER_NO3D=1), never by a race. */
 export const DEVICE = { no3d: false };
+/* a 3D world's track (Toy Track World, Cloud Kingdom) races on the 3D engine (src/toy) */
+export const is3d = t => !!t && !!WORLDS.find(w => w.id === t.world)?.nextGen;
 export const worldShown = w => !!w && !w.soon && !(DEVICE.no3d && w.nextGen);
 // a track, car, cup, boss, goal, research or rank unlock: shown unless its world is hidden (a cup's car by the cup's world)
 export const shown = x => worldShown(WORLDS.find(w => w.id === (x.world || (x.cup && CUPS.find(c => c.id === x.cup)?.world) || "earth")));
-export const rankCap = () => DEVICE.no3d ? Math.min(RANK_CAP, ...WORLDS.filter(w => w.nextGen).map(w => w.rank)) : RANK_CAP;
+// v1.29: the cap stops at the rank of the first world this device does not show (a 3D world with no 3D, or one still
+// coming soon), so no gauge waits on a hidden world
+export const rankCap = () => Math.min(RANK_CAP, ...WORLDS.filter(w => w.rank && !worldShown(w)).map(w => w.rank));
 export const rankUnlock = r => { const u = RANK_UNLOCKS[r]; return u && shown(u) ? u : null; };
 
 /* Worlds and their physics. Earth is today's game; other worlds change how cars move. */
@@ -300,7 +320,8 @@ export const WORLDS = [
   { id: "ocean", name: "Deep Blue", icon: "🌊", rank: 25, kit: "snorkel" },
   { id: "glacier", name: "Glacier Rink", icon: "🧊", rank: 30, kit: "iceStuds" },
   { id: "toy", name: "Toy Track World", icon: "🧸", rank: 35, kit: "shrinkRay", nextGen: true },
-  { id: "cloud", name: "Cloud Kingdom", icon: "☁️", soon: true },
+  // ☁️ v1.29: hidden (soon) until its screens and its look are built; the career run turns it on with CAREER_CLOUD=1
+  { id: "cloud", name: "Cloud Kingdom", icon: "☁️", rank: 40, kit: "skyBalloon", nextGen: true, soon: true },
 ];
 // gravity: jump arc, top/accel: speed through the medium, grip: how well cars hold curves, air: steering in the air
 export const PHYSICS = {
@@ -312,6 +333,10 @@ export const PHYSICS = {
   // drift into a curve for a DRIFT BOOST, and soft snowbanks sit in one lane
   // 🧸 Next Gen: a real 3D engine (src/toy). rival scales the rivals' speed on plastic track.
   toy: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.0 },   // rival 1.04 -> 1.0 in v1.11: the Toy Racer is no longer required on Normal
+  // ☁️ v1.29 Cloud Kingdom: the same 3D engine, with rainbows, bouncy clouds and wind (RAINBOW, CLOUD and WIND in src/toy/track.js)
+  // rival 1.1 (v1.29): a Cloud track has one loop and one jump (rivals never slow in loops, the player does), so at 1.0
+  // hands-off driving placed 3rd and 4th on Cloud Bounce and Windy Heights; at 1.1 it is last on all four
+  cloud: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.1, sky: true },
   glacier: { gravity: 0.9, top: 1, accel: 0.8, grip: 0.7, air: 0.7, ice: true, drift: true, snowbanks: true },
 };
 // Difficulty: Carter picks per race. Harder pays more and earns more trophy points.
@@ -350,6 +375,7 @@ export const THEMES = {
   // 🌨️ v1.26: Snowstorm Run. A gray sky with no sun and no northern lights, thick snow blowing sideways and a white
   // haze, so the headlights and the lamps come on
   glacierstorm: { sky: ["#5d6a7e", "#c3ccd8"], hills: ["#e6edf4", "#b9c6d4"], grass: ["#eef3f8", "#e4ebf2"], rumble: ["#2fa8ff", "#ffffff"], road: ["#9cc2da", "#97bcd4"], lane: "#3b7fc4", sun: "#e8fbff", noSun: true, haze: "#e9eef4", sprites: ["icepine", "snowfort", "icepine", "igloo", "icepine", "icecrystal"], clouds: false, ice: true, snow: true, storm: true, lights: true, detail: 4 },
+  cloud:  { sky: ["#8fd0ff", "#fdf0ff"], hills: ["#ffffff", "#f3f0ff"], grass: ["#ffffff", "#f4f1ff"], rumble: ["#ff5fa8", "#ffffff"], road: ["#b8a6ff", "#b8a6ff"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: true },
   toy:    { sky: ["#bfe4ff", "#e8f6ff"], hills: ["#ffffff", "#ffffff"], grass: ["#d9a066", "#cf9459"], rumble: ["#ff7a1a", "#ffffff"], road: ["#ff7a1a", "#ff7a1a"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: false },
   farm:   { sky: ["#5ec2ff", "#d6f0ff"], hills: ["#7bc95a", "#5aa846"], grass: ["#8fd35f", "#80c552"], rumble: ["#ffffff", "#c0392b"], road: ["#727680", "#6b6f78"], lane: "#ffffff", sun: "#fff59a", sprites: ["barn", "hay", "cow", "windmill", "corn", "corn", "cow", "tree"], clouds: true },
   pirate: { sky: ["#ff9a5a", "#ffe0a8"], hills: ["#2f9fd8", "#1f7fb8"], grass: ["#f2d98a", "#e8cd7a"], rumble: ["#ffffff", "#2b2b33"], road: ["#9c7a55", "#92704b"], lane: "#fff4d6", sun: "#fff1b0", sprites: ["palm", "pirateship", "barrel", "parrot", "cannon", "treasure", "palm", "barrel"], clouds: true },
@@ -389,6 +415,7 @@ export const PAINTS = [
   { id: "seaglass", name: "Sea Glass", color: "#2fe0c0", price: null, shiny: true, boss: "kraken" },
   { id: "icewolf", name: "Ice Wolf", color: "#a6ecff", price: null, shiny: true, boss: "fang" },
   { id: "gumball", name: "Gumball", color: "#ff4f7b", price: null, shiny: true, boss: "windup" },
+  { id: "thundercloud", name: "Thundercloud", color: "#7d6bd6", price: null, shiny: true, boss: "nimbus" },
 ];
 export const STICKERS = [
   { id: "none", name: "None", icon: "✖", price: 0 },
@@ -436,6 +463,8 @@ export const GOALS = [
   { id: "drift50", icon: "❄️", name: "Do 50 drift boosts", goal: 50, reward: 6000, have: S => S.stats.drifts || 0 },
   { id: "toy1", world: "toy", icon: "🧸", name: "Win a race in Toy Track World", goal: 1, reward: 25000, have: S => TRACKS.filter(t => t.world === "toy" && S.best[t.id] === 1).length },
   { id: "loops25", world: "toy", icon: "🎢", name: "Drive through 25 loop-the-loops", goal: 25, reward: 10000, have: S => S.stats.loops || 0 },
+  { id: "cloud1", world: "cloud", icon: "☁️", name: "Win a race in Cloud Kingdom", goal: 1, reward: 40000, have: S => TRACKS.filter(t => t.world === "cloud" && S.best[t.id] === 1).length },
+  { id: "cloudAll", world: "cloud", icon: "🌟", name: "Win on every Cloud Kingdom track", goal: 4, reward: 30000, have: S => TRACKS.filter(t => t.world === "cloud" && S.best[t.id] === 1).length },
   { id: "pearls50", icon: "🦪", name: "Collect 50 pearls", goal: 50, reward: 5000, have: S => S.stats.pearls || 0 },
   { id: "trial1", icon: "⏱️", name: "Earn a Time Trial medal", goal: 1, reward: 300, have: S => Object.values(S.trialMedals || {}).filter(m => m > 0).length },
   { id: "trialGold5", icon: "⏱️", name: "Gold Time Trial medal on 5 tracks", goal: 5, reward: 2500, have: S => Object.values(S.trialMedals || {}).filter(m => m >= 3).length },
@@ -451,7 +480,7 @@ export const GOALS = [
 ];
 
 /* ---------- Racer Rank: four fronts that must all be full to rank up ---------- */
-export const RANK_CAP = 40;   // raised by later releases (each new world adds 5)
+export const RANK_CAP = 45;   // raised by later releases (each new world adds 5); rankCap() is the device's cap
 /* (v1.8: the License gauge is gone; the School now gives a short Good Student coin bonus instead) */
 export const rankNeeds = (r, S) => ({
   wins: Math.round(Math.min(2.5 * r * r, 12 * Math.pow(r, 1.6))),   // gentle early ranks (Rank 3 at 10 wins), the same long climb later
@@ -484,6 +513,9 @@ export const RANK_UNLOCKS = {
   35: { world: "toy", icon: "🧸", text: "TOY TRACK WORLD (research the Shrink Ray)" },
   36: { world: "toy", icon: "🏆", text: "Toy Cup" },
   38: { world: "toy", icon: "🤖", text: "Boss: Major Wind-Up" },
+  40: { world: "cloud", icon: "☁️", text: "CLOUD KINGDOM (research the Sky Balloon)" },
+  41: { world: "cloud", icon: "🏆", text: "Cloud Cup" },
+  43: { world: "cloud", icon: "🌧️", text: "Boss: Queen Nimbus" },
 };
 const MEDAL_PTS = [0, 3, 2, 1], CUP_PTS = [0, 8, 5, 3];
 /* Track Mastery: keep winning a track on a difficulty to earn up to 5 stars (each one is a trophy point). */
@@ -690,6 +722,12 @@ export const RESEARCH = [
   { id: "boosterTune", world: "toy", tier: 7, rank: 36, max: 5, icon: "⚡", name: "Booster Tune", desc: "Boosters fling you farther", tag: "Bigger boosts", c0: 125000, t0: 18000, needs: ["shrinkRay"] },
   { id: "wallBumpers", world: "toy", tier: 7, rank: 37, max: 5, icon: "🧽", name: "Wall Bumpers", desc: "Walls slow you less", tag: "Soft walls", c0: 130000, t0: 18000, needs: ["shrinkRay"] },
   { id: "windUp", world: "toy", tier: 7, rank: 38, max: 5, icon: "🔑", name: "Wind-Up Motor", desc: "Speed up faster on toy tracks", tag: "Toy speed", c0: 135000, t0: 18000, needs: ["shrinkRay"] },
+  // tier 8: the Sky Balloon opens Cloud Kingdom (Rank 40), then sky tech
+  { id: "skyBalloon", world: "cloud", tier: 8, rank: 40, max: 1, icon: "🎈", name: "Sky Balloon", desc: "Float up to the clouds!", tag: "Sky ride", c0: 400000, t0: 50400 },
+  { id: "windShield", world: "cloud", tier: 8, rank: 40, max: 5, icon: "💨", name: "Wind Shield", desc: "Wind pushes you less", tag: "Beat wind", c0: 200000, t0: 21600, needs: ["skyBalloon"] },
+  { id: "rainbowShine", world: "cloud", tier: 8, rank: 41, max: 5, icon: "🌟", name: "Rainbow Shine", desc: "Rainbows make you faster", tag: "Rainbow speed", c0: 205000, t0: 21600, needs: ["skyBalloon"] },
+  { id: "cloudSprings", world: "cloud", tier: 8, rank: 42, max: 5, icon: "☁️", name: "Cloud Springs", desc: "Longer boosts after a bounce", tag: "Cloud boost", c0: 210000, t0: 21600, needs: ["skyBalloon"] },
+  { id: "skyEngine", world: "cloud", tier: 8, rank: 43, max: 5, icon: "✈️", name: "Sky Engine", desc: "Speed up faster in the sky", tag: "Sky speed", c0: 215000, t0: 21600, needs: ["skyBalloon"] },
   { id: "warmEngine", tier: 6, rank: 33, max: 5, icon: "♨️", name: "Warm Engine", desc: "Speed up faster on ice", tag: "Ice speed", c0: 92000, t0: 14400, needs: ["iceStuds"] },
 ];
 export const researchCost = (r, lvl) => r.cost ? r.cost(lvl) : Math.round(r.c0 * Math.pow(1.45, lvl) / 10) * 10;   // lvl = current level (0-based next)

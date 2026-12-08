@@ -1,5 +1,5 @@
 // Pseudo-3D racing engine: a looping road of short segments (with curves and hills) projected onto the screen.
-import { THEMES, RIVALS, PHYSICS, diffOf, MPH } from "./data.js";
+import { THEMES, RIVALS, PHYSICS, diffOf, MPH, is3d } from "./data.js";
 import { drawEmojiText } from "./emoji.js";
 import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
@@ -273,7 +273,7 @@ export function buildTrack(track) {
 }
 
 /* a lap's length in its own engine's units (Time Trial medal times use it) */
-export const trackLen = t => t.world === "toy" ? buildToyTrack(t).L : buildTrack(t).length;
+export const trackLen = t => is3d(t) ? buildToyTrack(t).L : buildTrack(t).length;
 
 function project(pt, camX, camY, camZ, W, H, F, depth = CAM_DEPTH) {
   pt.camera.x = -camX; pt.camera.y = pt.world.y - camY; pt.camera.z = pt.world.z - camZ;

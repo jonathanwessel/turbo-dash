@@ -1,6 +1,6 @@
 // Reward rules (src/rules.js): fixed inputs, fixed answers. The game and the career simulator both use these.
 //   node scripts/test-rules.mjs   (part of npm test)
-import { TRACKS, CUPS, BOSSES, BOSS_ROUNDS, PAINTS, REWARDS, GOALS, prizeFor, diffOf, trialTimes, trackOpen, inSeason } from "../src/data.js";
+import { TRACKS, CUPS, BOSSES, BOSS_ROUNDS, PAINTS, REWARDS, GOALS, prizeFor, diffOf, trialTimes, trackOpen, inSeason, shown } from "../src/data.js";
 import { raceReward, chestValues, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, bossPaint, bossPaintNext, trialReward, cupOrder, cupEndReward, rankUp, claimGift, giftInfo, treat, claimMission, missionsBonus, lapBonus, bonusLeft, goodStudentPct, activeBoosts, grantCar, chip, keepOpens, seasonUnlock } from "../src/rules.js";
 
 let fails = 0, checks = 0;
@@ -63,7 +63,7 @@ const sunny = TRACKS[0], race = (place, extra = {}) => ({ place, coins: 12, time
   check(!trackOpen(S, haunted) && seasonUnlock(S, d(3, 1)).length === 0 && !trackOpen(S, haunted), "Haunted Hill opened in March");
   check(seasonUnlock(S, d(10, 20)).map(t => t.id).join() === "haunted" && trackOpen(S, haunted) && seasonUnlock(S, d(10, 21)).length === 0, "Haunted Hill should open once in October");
   check(trackOpen(S, haunted), "Haunted Hill closed after its season");
-  const goal = GOALS.find(g => g.id === "tracks"); check(goal.goal === TRACKS.filter(t => !t.season).length, "a seasonal track counts toward Open every track");
+  const goal = GOALS.find(g => g.id === "tracks"); check(goal.goal === TRACKS.filter(t => !t.season && shown(t)).length, "a seasonal track counts toward Open every track");
   check(!TRACKS.some(t => t.after === "haunted") && !CUPS.some(c => c.tracks.includes("haunted")), "something depends on a seasonal track");
   const K = fresh({ bestD: { "sunny:normal": 1 } }); check(keepOpens(K).map(t => t.id).join() === "sunny,beach" && K.opened.beach === 1 && keepOpens(K).length === 0, "keepOpens should record a newly open track once");
 }

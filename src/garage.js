@@ -153,7 +153,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     $("g-paint").innerHTML = (owned ? "" : `<div class="g-note">${carKnown(car) ? "Buy " + car.name + " first to paint it!" : "This car is still a mystery!"}</div>`) +
       `<div class="sw-title">🎨 Paint</div><div class="swatches">` +
       // 👑 a boss paint (v1.15) is never sold: it shows a crown until it is won in Round 2 against that boss
-      PAINTS.map(p => { const has = S.paints.includes(p.id), lab = p.lab && !S.research[p.lab], boss = p.boss && !has; return `<button class="sw ${cur === p.id ? "on" : ""} ${has ? "" : "locked"} ${lab || boss ? "lablock" : ""}" data-paint="${p.id}" title="${p.name}"><i style="background:${swatch(p)}">${lab ? "🔬" : boss ? "👑" : ""}</i>${lab ? "<small>Lab</small>" : boss ? "<small>Boss</small>" : label(has, p.price)}</button>`; }).join("") +
+      PAINTS.filter(p => !p.boss || shown(BOSSES.find(b => b.id === p.boss))).map(p => { const has = S.paints.includes(p.id), lab = p.lab && !S.research[p.lab], boss = p.boss && !has; return `<button class="sw ${cur === p.id ? "on" : ""} ${has ? "" : "locked"} ${lab || boss ? "lablock" : ""}" data-paint="${p.id}" title="${p.name}"><i style="background:${swatch(p)}">${lab ? "🔬" : boss ? "👑" : ""}</i>${lab ? "<small>Lab</small>" : boss ? "<small>Boss</small>" : label(has, p.price)}</button>`; }).join("") +
       `</div><div class="sw-title">✨ Stickers</div><div class="swatches">` +
       STICKERS.map(k => { const has = S.stickers.includes(k.id); return `<button class="sw st ${curS === k.id ? "on" : ""} ${has ? "" : "locked"}" data-sticker="${k.id}" title="${k.name}"><i>${k.icon}</i>${label(has, k.price)}</button>`; }).join("") +
       `</div>`;

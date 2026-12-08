@@ -18,7 +18,7 @@ const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 noba
 // "noseason" never: npm run career -- 12 1000 2 bank season
 const SEASON = process.argv[6] || "calendar";
 import {
-  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, shown, rankCap,
+  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, WORLDS, shown, rankCap,
   upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle,
 } from "../src/data.js";
 
@@ -27,6 +27,8 @@ const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 
 // hidden (DEVICE in src/data.js) and the cap is the first 3D world's rank. `npm run check` runs it too, so a gauge
 // that waits on a hidden world fails the check.
 if (process.env.CAREER_NO3D === "1") DEVICE.no3d = true;
+// ☁️ v1.29 CAREER_CLOUD=1 plays with Cloud Kingdom turned on while it is still built behind `soon` (its release clears it)
+if (process.env.CAREER_CLOUD === "1") WORLDS.find(w => w.id === "cloud").soon = false;
 const RANK_CAP = rankCap(), LIVE_CARS = CARS.filter(shown), LIVE_TRACKS = TRACKS.filter(shown);
 const SNAP = process.env.CAREER_SNAP ? { rank: +process.env.CAREER_SNAP.split(":")[0], file: process.env.CAREER_SNAP.split(":").slice(1).join(":") } : null;
 const NO_UPS = () => ({ engine: 0, turbo: 0, tires: 0, magnet: 0 });
@@ -146,7 +148,8 @@ function playCup(cup, diff) {
 /* What a kid would race next: the hardest open track without a win yet; after 3 losses in a row there, farm the best-paying win. */
 let fails = {};
 function pickRace() {
-  const main = S.rank >= 3 && TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t))) ? "hard" : "normal";
+  // v1.29: only the tracks the player can see (a world still coming soon has tracks no one can win yet)
+  const main = S.rank >= 3 && LIVE_TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t))) ? "hard" : "normal";
   const diffs = ["easy", "normal"].concat(S.rank >= 3 ? ["hard"] : []);
   const diff = Math.random() < 0.6 ? main : diffs[Math.floor(Math.random() * diffs.length)];
   const cup = S.rank >= 5 && CUPS.find(c => S.rank >= (c.rank || 5) && c.tracks.every(id => trackOpen(S, TRACKS.find(t => t.id === id))) && S.cups[c.id + ":" + diff] !== 1 && (fails["cup:" + c.id] || 0) < 2);
@@ -169,9 +172,9 @@ function collectLab() {
     b.p = null;
   }
 }
-const LAB_ORDER = ["shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp", "iceStuds", "snowChains", "driftMaster", "snowplow", "warmEngine", "snorkel", "propellers", "fins", "pearlDiver", "moonTires", "thrusters", "ringMagnet", "autoSteer", "rbSocket", "rbReflex", "rbMap", "rbEars", "rbEyes", "coinBoost", "headStart", "turboTanks", "pitCrew", "luckyChests", "magnetField", "bumper", "bigRamps", "superPaint"];
+const LAB_ORDER = ["skyBalloon", "windShield", "rainbowShine", "cloudSprings", "skyEngine", "shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp", "iceStuds", "snowChains", "driftMaster", "snowplow", "warmEngine", "snorkel", "propellers", "fins", "pearlDiver", "moonTires", "thrusters", "ringMagnet", "autoSteer", "rbSocket", "rbReflex", "rbMap", "rbEars", "rbEyes", "coinBoost", "headStart", "turboTanks", "pitCrew", "luckyChests", "magnetField", "bumper", "bigRamps", "superPaint"];
 // a strategy's own projects come first; world kits stay at the front so no strategy walls a world off
-const KITS = ["shrinkRay", "iceStuds", "snorkel", "moonTires"];
+const KITS = ["skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moonTires"];
 const labOrder = [...LAB_ORDER.filter(id => KITS.includes(id)), ...STRAT.lab, ...LAB_ORDER.filter(id => !KITS.includes(id) && !STRAT.lab.includes(id))];
 function spend() {
   // lab first when it's cheap compared with savings, then the next car, then the cheapest upgrade

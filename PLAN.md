@@ -1110,7 +1110,43 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   from a slow game. Seen red with `--heavy` (2000 extra meshes): default 72.5 / 91.0 / 62.3 ms, low 36.4 / 54.5 /
   32.8 ms, every line crossed. The graphics are the machine's real chip through ANGLE (not SwiftShader), so the GPU's
   time shows only when it holds up the next frame. Decision: no 1280x800 case yet; the rules ask for phone size.
-  Stopped at: step 1 done (the gate, in `npm run check`, seen red twice). Next is step 2, the rules.
+  Notes (2026-12-08), step 2, the rules (all hidden behind `soon`, so the game a player sees does not change):
+  `cloud` in WORLDS (Rank 40, kit Sky Balloon, nextGen), PHYSICS.cloud on the 3D engine, `is3d(track)` in
+  `src/data.js` picks the engine everywhere (engine.js, main.js, the race bot). Four tracks a step above Bedtime Dash:
+  Rainbow Bridge 🌟 (13.4, rainbow stretches), Cloud Bounce 🎈 (13.55, bouncy clouds), Windy Heights 💨 (13.7, side
+  wind), Whirlwind Way 🌀 (13.85, all three, wind in gusts). The mechanics are pure (RAINBOW, CLOUD, WIND, `rainbowX`,
+  `windAt` in `src/toy/track.js`, used by `src/toy/race.js`): a car on the rainbow band gets 8% more top speed and
+  a quicker pick-up, a cloud in one lane throws the car up at 4 + 0.22 x speed, held between 9 and 13 (a ceiling), and
+  it lands with a boost; the wind pushes 1.5 units a second, less in the air. Cloud Cup (Rank 41, prize Sky Streak),
+  Queen Nimbus 🌧️ (Rank 43, Whirlwind Way, prize Storm Crown, paint Thundercloud), shop car Sky Glider (700,000),
+  goals Win a race in Cloud Kingdom (40,000) and Win on every Cloud Kingdom track (30,000), research tier 8 (Sky
+  Balloon, Wind Shield, Rainbow Shine, Cloud Springs, Sky Engine), rank unlocks 40, 41, 43, RANK_CAP 45, and
+  `rankCap()` stops at the first world a device does not show (40 while Cloud is coming soon, 35 with no 3D).
+  Decisions: three cars, not two (every world before has a shop car, a cup car and a boss car); only emoji the game
+  already has pictures for (no downloads in an unattended run), so no 🌈; the second goal counts tracks won, not
+  bounces, so the save's shape does not change; a Cloud track has one loop and one jump, so its new thing has room
+  (with two of each, two of the four tracks got no clouds or wind at all); the rainbow weaves slowly (one wave every
+  160, 1.3 each way), since at one wave every 44 it moved sideways faster than a car can steer; the Cloud rivals are
+  10% faster than the Toy ones (at the Toy speed hands-off driving placed 3rd and 4th on Cloud Bounce and Windy
+  Heights, since rivals never slow in loops and the player does). A boss's paint is hidden while its boss is hidden
+  (`src/garage.js`), which also fixes an older leak: Major Wind-Up's Gumball paint showed on a device with no 3D.
+  Checks: `scripts/test-cloud.mjs` (39, in `npm test`): each track has its thing and no Toy track has any, the launch
+  ceiling with a stock Zippy and a full Storm Crown (seen red with no ceiling: 1.92 s and 15 high), the rainbow against
+  the same path with no rainbow (seen red with no bonus), the wind's push and Wind Shield (seen red with each removed),
+  steering beats the wind, hands-off Sky Glider last on every Cloud track (seen red at the Toy rival speed). Toy geometry
+  checks run on Cloud tracks too, and `scripts/test-no3d.mjs` checks Cloud hidden while coming soon and, turned on, cap
+  45 with 3D and 35 without. Toy races are unchanged: the same seeded races give the same times on v1.28.2 and now.
+  Found on the way: the career bot moved to Hard only once every track in the list had a Normal win, and the hidden
+  Cloud tracks never get one, so its Toy era ran 30 days slower (Rank 40 on day 553-559 against 523-529 on 4 seeds);
+  it counts the tracks a player can see now, and seeds 1 and 2 give the same days as v1.28.2 (526, 523).
+  Numbers with Cloud on (`CAREER_CLOUD=1 npm run career`): Rank 45 on day 761, Cloud opens on day 575 and lasts 186
+  days (Moon 76, Ocean 89, Glacier 123, Toy 181), every car the best pick at some point; with no 3D Rank 35 on day 362;
+  strategy bots within 13% at Rank 10 and 1% at Rank 40; boss gate: Queen Nimbus Round 1 needs a Wind-Up Rocket, Rounds
+  2 to 4 a Boost Buggy; the rival and Best gates hold (Best on 52 tracks, 3 seeds). With Cloud hidden the game's numbers
+  are v1.28.2's.
+  Stopped at: step 2 done. Next is step 3, the look (a sky scene in `src/toy/view.js`, the frames, the frame gate case).
+  Step 4 has to remember: a player already at Rank 40 or more when Cloud Kingdom ships gets its Rank 40 unlock card
+  (new choices reach old saves), and the release removes `soon`.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
 

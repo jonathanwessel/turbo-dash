@@ -3,14 +3,14 @@
 // 2. the start line lies on the road surface across its whole width, banked or not
 // 3. the start arch stands on the road's two edges with level tops, and its banner spans the poles
 //   node scripts/test-toy.mjs
-import { TRACKS } from "../src/data.js";
+import { TRACKS, is3d } from "../src/data.js";
 import { buildToyTrack, toyPoint, startArch, startLine, HW, DS, FLOOR_GAP } from "../src/toy/track.js";
 import fs from "node:fs";
 
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-for (const t of TRACKS.filter(t => t.world === "toy")) {
+for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
   const T = buildToyTrack(t);
   let low = Infinity; for (let i = 0; i < T.N; i++) for (const x of [-(HW + 0.35), HW + 0.35]) low = Math.min(low, toyPoint(T, i * DS, x, -0.35)[1]);
   check(low >= FLOOR_GAP - 1e-4, `${t.id}: the track's underside reaches ${low.toFixed(2)}, below the floor gap ${FLOOR_GAP}`);
