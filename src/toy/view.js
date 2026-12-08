@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { toyPoint, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE } from "./track.js";
+import { toyPoint, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE, RAINBOW, WIND, rainbowX } from "./track.js";
 import { drawEmojiText } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
@@ -232,6 +232,95 @@ export function playroom(scene, T) {
   return room;
 }
 
+/* ---------- ☁️ v1.29 Cloud Kingdom: the sky around the track. Puffs of cloud under the track (where the playroom has
+   stilts), clumps of cloud floating around and below it, and a castle on a big cloud far off. No floor: a flat sea of
+   clouds below read as a white slope beside the track whenever the camera leaned on a banked curve ---------- */
+const SKY_BG = "#9ed6ff";
+export function skyland(scene, T) {
+  const sky = new THREE.Group(), r = rng(T.track.seed * 31);
+  const puffs = [];   // [x, y, z, size]
+  const clump = (x, y, z, size, n = 5) => { for (let k = 0; k < n; k++) puffs.push([x + (r() - 0.5) * size * 1.6, y + (r() - 0.3) * size * 0.4, z + (r() - 0.5) * size * 1.6, size * (0.55 + r() * 0.45)]); };
+  // under the track: a puff every 26 units (not under loops or gaps), a little below the road
+  for (let i = 0; i < T.N; i += Math.round(26 / DS)) { if (T.flag[i] & 3) continue; const p = toyPoint(T, i * DS, 0, -2.2); clump(p[0], p[1] - 1.2, p[2], 3.4, 4); }
+  const near = (x, z, pad) => { for (let i = 0; i < T.N; i += 20) if (Math.hypot(T.px[i] - x, T.pz[i] - z) < pad) return true; return false; };
+  for (let k = 0, tries = 0; k < 70 && tries < 600; tries++) {   // floating clumps clear of the track, most of them below it
+    const x = (r() - 0.5) * 1400, z = (r() - 0.5) * 1200, size = 9 + r() * 16, y = r() < 0.65 ? -90 + r() * 60 : -20 + r() * 110;
+    if (near(x, z, size * 2 + 16) && y > -40) continue;
+    clump(x, y, z, size, 6); k++;
+  }
+  const geo = new THREE.SphereGeometry(1, 16, 12), mat = std("#ffffff", { roughness: 0.95, emissive: "#cfdcff", emissiveIntensity: 0.3 });
+  const im = new THREE.InstancedMesh(geo, mat, puffs.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  puffs.forEach(([x, y, z, sz], k) => { m4.compose(V(x, y, z), q, V(sz, sz * 0.62, sz)); im.setMatrixAt(k, m4); });
+  im.castShadow = false; im.receiveShadow = false; sky.add(im);
+  { // a castle on a big cloud far off: pink towers with pointed roofs
+    let spot = null; for (let k = 0; k < 80 && !spot; k++) { const a = r() * Math.PI * 2, d = 420 + r() * 160, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!near(x, z, 160)) spot = [x, z]; }
+    if (spot) {
+      const castle = new THREE.Group(), wall = std("#ffd6ec", { roughness: 0.7 }), roof = std("#9a6bff", { roughness: 0.5 }), flagM = new THREE.MeshBasicMaterial({ color: "#ffd400", side: THREE.DoubleSide });
+      for (const [x, z, h, rad] of [[0, 0, 70, 12], [-34, 10, 46, 8], [34, 10, 46, 8], [-20, -26, 38, 7], [22, -24, 40, 7]]) {
+        const tw = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.08, h, 20), wall); tw.position.set(x, h / 2, z); castle.add(tw);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(rad * 1.3, rad * 2.2, 20), roof); cone.position.set(x, h + rad * 1.1, z); castle.add(cone);
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(6, 3.5), flagM); fl.position.set(x + 3, h + rad * 2.2 + 1.5, z); castle.add(fl);
+      }
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(60, 26, 30), wall); keep.position.set(0, 13, 0); castle.add(keep);
+      castle.position.set(spot[0], 10, spot[1]); castle.lookAt(0, 10, 0); sky.add(castle);
+      const base = []; for (let k = 0; k < 9; k++) base.push([spot[0] + (r() - 0.5) * 110, 4 + r() * 6, spot[1] + (r() - 0.5) * 110, 26 + r() * 14]);
+      const bm = new THREE.InstancedMesh(geo, mat, base.length); base.forEach(([x, y, z, sz], k) => { m4.compose(V(x, y, z), q, V(sz, sz * 0.5, sz)); bm.setMatrixAt(k, m4); }); sky.add(bm);
+    }
+  }
+  scene.add(sky);
+  return sky;
+}
+/* ☁️ the rainbow bands: six stripes painted on the road along each rainbow stretch, weaving where the race's band is */
+export function rainbowBands(T) {
+  if (!T.rainbows?.length) return null;
+  const cols = ["#ff3b3b", "#ff9a1f", "#ffe11f", "#3fd65a", "#2f8fff", "#9a4dff"].map(c => new THREE.Color(c)), n = cols.length, w = 2 * RAINBOW.half / n;
+  const pos = [], col = [];
+  for (const rb of T.rainbows) for (let a = rb.s0; a < rb.s1; a += DS) {
+    const b = Math.min(rb.s1, a + DS), xa = rainbowX(rb, a), xb = rainbowX(rb, b);
+    for (let k = 0; k < n; k++) {
+      const l = -RAINBOW.half + k * w, h = 0.06;
+      pos.push(...toyPoint(T, a, xa + l, h), ...toyPoint(T, a, xa + l + w, h), ...toyPoint(T, b, xb + l, h), ...toyPoint(T, a, xa + l + w, h), ...toyPoint(T, b, xb + l + w, h), ...toyPoint(T, b, xb + l, h));
+      for (let j = 0; j < 6; j++) col.push(cols[k].r, cols[k].g, cols[k].b);
+    }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.receiveShadow = false; m.castShadow = false;
+  return m;
+}
+/* ☁️ the bouncy clouds: a puffy white cloud in its lane on the road, which squashes when the car bounces off it */
+export function cloudPads(T) {
+  if (!T.clouds?.length) return null;
+  const grp = new THREE.Group(), puff = new THREE.SphereGeometry(1, 16, 12), mat = std("#ffffff", { roughness: 0.9, emissive: "#ffffff", emissiveIntensity: 0.18 });
+  const pads = T.clouds.map(cl => {
+    const s = (cl.s0 + cl.s1) / 2, i = Math.floor(s / DS) % T.N, f = V(T.fx[i], T.fy[i], T.fz[i]), u = V(T.ux[i], T.uy[i], T.uz[i]), rt = V(T.rx[i], T.ry[i], T.rz[i]);
+    const g = new THREE.Group(); g.position.set(...toyPoint(T, s, cl.x, 0)); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rt, u, f.clone().negate()));
+    const inner = new THREE.Group(); g.add(inner);
+    for (const [x, y, z, rad] of [[0, 0.35, 0, 1.45], [-1.05, 0.25, 0.7, 1.0], [1.05, 0.25, -0.7, 1.0], [0.7, 0.3, 1.35, 0.95], [-0.75, 0.3, -1.35, 0.95]]) {
+      const m = new THREE.Mesh(puff, mat); m.position.set(x, y, z); m.scale.set(rad, rad * 0.6, rad); m.castShadow = true; inner.add(m);
+    }
+    grp.add(g); return { g: inner, id: cl.id };
+  });
+  return { grp, pads };
+}
+/* 💨 wind flags: a pole on each side of the track every 14 units along a wind stretch, its flag pointing the way the wind
+   blows, so the player sees the wind coming before the car feels it. Small, red and yellow, and high on its pole: big
+   white flags read as sails, and the one pointing in over the road crossed it */
+export function windFlags(T) {
+  if (!T.winds?.length) return null;
+  const grp = new THREE.Group(), pole = new THREE.CylinderGeometry(0.1, 0.1, 4.6, 8), poleM = std("#ffffff"), flags = [];
+  const shape = new THREE.BufferGeometry(); shape.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, -0.7, 0, 1.5, -0.35, 0], 3)); shape.computeVertexNormals();
+  for (const w of T.winds) for (let s = w.s0 + 4; s < w.s1 - 2; s += 14) for (const side of [-1, 1]) {
+    const i = Math.floor(s / DS) % T.N, rt = V(T.rx[i], T.ry[i], T.rz[i]), u = V(T.ux[i], T.uy[i], T.uz[i]), f = V(T.fx[i], T.fy[i], T.fz[i]);
+    const g = new THREE.Group(); g.position.set(...toyPoint(T, s, side * (HW + 1.3), 0)); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rt, u, f.clone().negate()));
+    const p = new THREE.Mesh(pole, poleM); p.position.y = 2.3; g.add(p);
+    const fl = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ color: (s / 14 | 0) % 2 ? "#ff3b3b" : "#ffd400", side: THREE.DoubleSide }));
+    fl.position.set(0, 4.55, 0); fl.scale.x = w.dir; g.add(fl); flags.push(fl);
+    grp.add(g);
+  }
+  return { grp, flags };
+}
+
 /* ---------- 📦 v1.27: an open toy box on the floor under Toy Box Jump's big gap ---------- */
 export function toyBox(T) {
   const g = T.gaps.find(q => q.big); if (!g) return null;
@@ -335,7 +424,7 @@ export function headlights() {
 }
 
 /* ---------- the track: plastic pieces with walls, stilts, a start arch, booster stations ---------- */
-function trackMeshes(T, pal) {
+function trackMeshes(T, pal, sky = false) {
   const grp = new THREE.Group(), N = T.N;
   // cross-section (right, up) of a track piece, going around: outer wall, inner wall, road, inner wall, outer wall, bottom
   const O = HW + 0.35;
@@ -365,7 +454,7 @@ function trackMeshes(T, pal) {
   road.castShadow = false; road.receiveShadow = true; grp.add(road);
   // stilts down to the floor (not under loops or gaps)
   const stilt = new THREE.CylinderGeometry(0.45, 0.6, 1, 10), stMat = plastic(pal[1]), list = [];
-  for (let i = 0; i < N; i += Math.round(10 / DS)) {
+  for (let i = 0; i < N && !sky; i += Math.round(10 / DS)) {
     if (T.flag[i] & 3) continue;
     for (const x of [-HW + 0.6, HW - 0.6]) { const p = P(i, x, -0.35); if (p[1] > 0.2) list.push(p); }
   }
@@ -373,7 +462,7 @@ function trackMeshes(T, pal) {
   list.forEach((p, k) => { m4.compose(V(p[0], p[1] / 2, p[2]), new THREE.Quaternion(), V(1, p[1], 1)); st.setMatrixAt(k, m4); });
   st.castShadow = false; grp.add(st);
   // loop stands: two posts beside each loop, up to its middle (a double loop has one at each end, outside both circles)
-  for (const lp of T.loops) {
+  for (const lp of sky ? [] : T.loops) {
     const mid = (lp.s0 + lp.s1) / 2, c = toyPoint(T, lp.s0, 0, 0), top = toyPoint(T, mid, 0, 0);
     for (const s of [lp.first !== false && lp.s0 + 2, lp.last !== false && lp.s1 - 2].filter(Boolean)) {
       const b = toyPoint(T, s, s < mid ? -HW - 1.4 : HW + 1.4, 0), post = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, top[1] - 3, 10), stMat);
@@ -470,8 +559,12 @@ export class ToyView {
       if (this.world) { this.scene.remove(this.world); this.world.traverse(m => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x?.map?.dispose(); x?.dispose?.(); }); }); }
       this.world = new THREE.Group(); this.scene.add(this.world);
       const pal = T.track.pal || ["#ff7a1a", "#ff9b45"];
-      this.room = playroom(this.world, T);
-      this.tm = trackMeshes(T, pal); this.world.add(this.tm.grp);
+      const sky = T.track.world === "cloud";   // ☁️ v1.29: Cloud Kingdom races in the sky, not in the playroom
+      this.room = sky ? skyland(this.world, T) : playroom(this.world, T);
+      this.tm = trackMeshes(T, pal, sky); this.world.add(this.tm.grp);
+      this.rainbow = rainbowBands(T); if (this.rainbow) this.world.add(this.rainbow);
+      this.pads = cloudPads(T); if (this.pads) this.world.add(this.pads.grp);
+      this.flags = windFlags(T); if (this.flags) this.world.add(this.flags.grp);
       this.coins = new THREE.InstancedMesh(this.coinGeo, this.coinMat, T.coins.length); this.coins.castShadow = true; this.world.add(this.coins);
       const nb = T.boxes.length * 3;
       this.boxes = new THREE.InstancedMesh(new RoundedBoxGeometry(1.6, 1.6, 1.6, 2, 0.25), plastic("#ffffff", { map: this.boxTex, transparent: true, opacity: 0.95 }), Math.max(1, nb));
@@ -479,7 +572,7 @@ export class ToyView {
       // v1.27: the new Toy tracks' things (each null on a track without it), and the room's lights for this track
       this.box = toyBox(T); if (this.box) this.world.add(this.box);
       this.train = trainMeshes(T); if (this.train) this.world.add(this.train.grp);
-      this.mood(!!T.track.night);
+      this.mood(!!T.track.night, sky);
       this.trackId = T.track.id;
     }
     // free the old cars (and the old shield) so GPU memory doesn't grow race after race
@@ -498,10 +591,10 @@ export class ToyView {
 
   /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
      every material keeps the shader it was built with) */
-  mood(night) {
-    const bg = night ? "#1b2352" : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
-    this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 50 : 260; this.scene.fog.far = night ? 330 : 900;   // at night the far floor sinks into the dark
-    this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
+  mood(night, sky = false) {
+    const bg = night ? "#1b2352" : sky ? SKY_BG : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
+    this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 50 : 260; this.scene.fog.far = night ? 330 : sky ? 1100 : 900;   // at night the far floor sinks into the dark
+    this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : sky ? "#e4dcff" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
     this.sun.color.set(night ? "#9fb4ff" : "#fff1d0"); this.sun.intensity = night ? 0.35 : 2.4;
     this.rim.intensity = night ? 0.35 : 0.9; this.scene.environmentIntensity = night ? 0.09 : 0.8;   // the room reflection lights the floor most: at 0.35 the night floor looked like day
     this.night = night;
@@ -636,7 +729,11 @@ export class ToyView {
     // 🎢 a Stunt Show flip (src/stunt.js): the whole toy turns nose first over its side axis, around its middle
     const flip = (p.flipA || 0) % 1, pPos = pg.position.clone();   // the camera follows the car's place, not its flip
     if (flip) { pg.translateY(FLIP_MID); pg.rotateX(-flip * Math.PI * 2); pg.translateY(-FLIP_MID); }
-    pg.userData.blob.visible = !flip;
+    // ☁️ v1.29 the round shadow stays down on the road while the car is in the air (it rode up with the car, so a car in
+    // the air looked like it sat on whatever was under it), smaller and fainter the higher the car is; none over a gap
+    const blob = pg.userData.blob, inAir = p.air > 0.2 && p.fallT <= 0, overGap = T.flag[Math.floor((((p.dist % T.L) + T.L) % T.L) / DS) % T.N] & 2;
+    const bk = inAir ? Math.max(0.4, 1 - p.air * 0.1) : 1;
+    blob.visible = !flip && !(inAir && overGap); blob.position.y = inAir ? 0.03 - p.air : 0.03; blob.scale.set(bk, 1.6 * bk, 1); blob.material.opacity = 0.55 * bk;
     this.spinCar(pg, p.speed, dt, fast, t);
     const kick = (p.landN || 0) !== this.landSeen ? p.landV : 0; this.landSeen = p.landN || 0;
     this.bounce(pg, dt, kick, p.speed, race.steerVis || 0);
@@ -681,6 +778,13 @@ export class ToyView {
     this.boxes.instanceMatrix.needsUpdate = true; if (this.boxes.instanceColor) this.boxes.instanceColor.needsUpdate = true;
     for (const w of this.tm.wheels) w.rotation.y += dt * 14;
     if (this.train) placeTrain(this.train, T, trainAt(T, p.dist), dt, trainRolling(T, p.dist));
+    // ☁️ a cloud squashes flat and springs back when the player bounces off it, and breathes a little otherwise
+    if (this.pads) for (const pd of this.pads.pads) {
+      const b = race.bounceAt, k = b && b.id === pd.id ? (t - b.t) / 0.45 : 9;
+      const sq = k >= 0 && k < 1 ? Math.sin(Math.PI * k) * (1 - k * 0.4) : 0, idle = 0.04 * Math.sin(t * 3 + pd.id);
+      pd.g.scale.set(1 + 0.25 * sq, 1 - 0.55 * sq + idle, 1 + 0.25 * sq);
+    }
+    if (this.flags) this.flags.flags.forEach((fl, k) => { fl.rotation.y = 0.25 * Math.sin(t * 9 + k); });
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });
     // sun follows the player so the shadows are crisp nearby
     this.sun.position.copy(pPos).add(V(-60, 120, -90)); this.sun.target.position.copy(pPos);
@@ -690,7 +794,7 @@ export class ToyView {
       // the camera rides the track itself a few steps behind the car, so it stays on the inside of loops and curves
       // (v1.13: closer and a little lower than before, so the player's car is big and low in the picture)
       const back = this.place(this.camProbe ||= new THREE.Object3D(), T, p.dist - CAM_BACK, p.x * 0.6, 0);
-      const want = this.camProbe.position.clone().addScaledVector(back.up, 3.0 + Math.max(0, p.air) * 0.6);
+      const want = this.camProbe.position.clone().addScaledVector(back.up, 3.0 + Math.max(0, p.air) * (p.cloud ? 0.2 : 0.6));   // ☁️ a cloud bounce: the car climbs in the picture
       const k = this.snapCam ? 1 : 1 - Math.exp(-dt * 7);
       // smooth the camera's offset from the car, not its place in the room: smoothing the place made it trail
       // further behind the faster the car went (v1.13), so the car looked small at race speed
@@ -712,12 +816,24 @@ export class ToyView {
   /* 2D things on top: speed lines, the toy hand, Auto Steer robot, popups */
   overlay(race, W, H, t, fast, falling) {
     const honking = race.rivals.some(c => c.honkT > 0), you = faceShow(race), faces = you > 0 && race.rivals.some(c => c.mood);
-    const ctx = this.ctx, need = fast || falling || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0;
+    const ctx = this.ctx, windy = !!race.wind && !falling, need = fast || falling || windy || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0;
     if (!need && !this.ovHad) return;   // nothing on it now or last frame: leave the clear canvas alone (v1.10)
     this.ovHad = need; ctx.clearRect(0, 0, W, H);
     if (fast) {
       ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = Math.max(1, H * 0.004); ctx.beginPath();
       for (let k = 0; k < 20; k++) { const a = Math.random() * Math.PI * 2, r0 = H * (0.38 + Math.random() * 0.2), r1 = r0 + H * (0.15 + Math.random() * 0.2); ctx.moveTo(W / 2 + Math.cos(a) * r0 * 1.6, H * 0.5 + Math.sin(a) * r0); ctx.lineTo(W / 2 + Math.cos(a) * r1 * 1.6, H * 0.5 + Math.sin(a) * r1); }
+      ctx.stroke();
+    }
+    if (windy) {   // 💨 gusts blow across the picture around and above the car, the way the wind pushes it: each a line that
+      // ends in a curl (straight lines low on the screen read as skid marks on the road)
+      const dir = Math.sign(race.wind), a = Math.min(1, Math.abs(race.wind) / WIND.push);
+      ctx.strokeStyle = `rgba(255,255,255,${(0.85 * a).toFixed(2)})`; ctx.lineWidth = Math.max(2.5, H * 0.009); ctx.lineCap = "round"; ctx.beginPath();
+      for (let k = 0; k < 9; k++) {
+        const ph = (t * 1.1 + k * 0.381) % 1, y = H * (0.22 + 0.4 * ((k * 0.618) % 1)) + Math.sin(t * 3 + k) * H * 0.012, len = W * (0.09 + 0.05 * ((k * 0.37) % 1)), rr = H * 0.028;
+        const x = dir > 0 ? W * (-0.15 + ph * 1.3) : W * (1.15 - ph * 1.3), ex = x + dir * len;
+        ctx.moveTo(x, y); ctx.quadraticCurveTo(x + dir * len * 0.5, y - H * 0.015, ex, y);
+        ctx.arc(ex, y - rr, rr, Math.PI / 2, dir > 0 ? -Math.PI / 2 - 1.2 : Math.PI * 1.5 + 1.2, dir < 0);   // the curl at its end
+      }
       ctx.stroke();
     }
     if (falling) {

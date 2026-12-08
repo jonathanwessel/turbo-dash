@@ -252,7 +252,7 @@ export const TRACKS = [
   // rainbow stretches speed up a car that stays on the rainbow, Cloud Bounce's clouds throw the car up, Windy Heights'
   // wind pushes it sideways, and Whirlwind Way has all three with gusts.
   { id: "rainbow",   name: "Rainbow Bridge",      icon: "🌟", diff: 13.4, laps: 2, seed: 331, theme: "cloud", world: "cloud", pal: ["#ff5fa8", "#ff8cc4"], rainbow: true },
-  { id: "bounce",    name: "Cloud Bounce",        icon: "🎈", diff: 13.55, laps: 2, seed: 337, theme: "cloud", world: "cloud", after: "rainbow", pal: ["#3fa9ff", "#74c2ff"], clouds: true },
+  { id: "bounce",    name: "Cloud Bounce",        icon: "🎈", diff: 13.55, laps: 2, seed: 337, theme: "cloud", world: "cloud", after: "rainbow", pal: ["#ff7a59", "#ff9b80"], clouds: true },   // coral: a blue road read as the sky around it
   { id: "windy",     name: "Windy Heights",       icon: "💨", diff: 13.7, laps: 2, seed: 347, theme: "cloud", world: "cloud", after: "bounce", pal: ["#2fbf8a", "#5bd8a8"], wind: true },
   { id: "storm",     name: "Whirlwind Way",       icon: "🌀", diff: 13.85, laps: 2, seed: 353, theme: "cloud", world: "cloud", after: "windy", pal: ["#7a5cff", "#9d86ff"], rainbow: true, clouds: true, wind: true, gusts: true },
   { id: "summit",     name: "Glacier Summit", icon: "🏔️", diff: 11.8, laps: 2, seed: 197, theme: "glacier", world: "glacier", after: "aurora" },

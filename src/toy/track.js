@@ -63,7 +63,10 @@ export const RAIL_X = 11, RAIL_LEN = 120, TRAIN_LEAD = 24, TRAIN_PACE = 0.6, TRA
 // fly for seconds), and lands with a boost. A wind stretch pushes cars sideways at WIND.push units a second, eased in
 // and out over WIND.ramp; on a track with gusts the push comes and goes along the stretch.
 export const RAINBOW = { half: 1.4, top: 1.08, acc: 1.5, amp: 1.3, wave: 160 };   // amp + half stays clear of the walls, and the weave is slower sideways than the slowest car steers
-export const CLOUD = { len: 4, half: 1.5, kick: 0.22, base: 4, vy: [9, 13], clear: 40 };
+// vy was [9, 13]: the hop read as no hop from the chase camera. reach caps how far a flight goes (a faster car hops a
+// little lower): a full Storm Crown with a boost flew about 90 on the ceiling alone, past the next loop. A cloud keeps
+// clear + 12 (the gap kept to the next thing) free after it, more than reach.
+export const CLOUD = { len: 4, half: 1.5, kick: 0.22, base: 6, vy: [11, 15], reach: 56, clear: 46 };
 export const WIND = { push: 1.5, ramp: 8, gust: 30 };
 export const rainbowX = (rb, s) => rb.amp * Math.sin(2 * Math.PI * (s - rb.s0) / rb.wave);
 /* the wind's push here (units a second, + toward the right), for a car at race distance dist */
@@ -115,7 +118,9 @@ export function buildToyTrack(track) {
   for (let k = 0; k < nLoops; k++) { const c = nC > 1 ? find(55, 40) : find(45, 30); if (c >= 0) loops.push(c); }
   // 📦 v1.27: on Toy Box Jump the first jump is a big one, over an open toy box, with a booster before its ramp
   let big = -1;
-  for (let k = 0; k < (sky ? 1 : 2); k++) { const wide = track.bigJump && k === 0, c = wide ? find(46, 80) : find(20, 40); if (c >= 0) { jumps.push(c); if (wide) big = c; } }
+  // on Cloud Bounce the clouds are the jumps (with a plastic jump too, it had room for only two clouds)
+  const nJumps = sky ? (track.clouds && !track.gusts ? 0 : 1) : 2;
+  for (let k = 0; k < nJumps; k++) { const wide = track.bigJump && k === 0, c = wide ? find(46, 80) : find(20, 40); if (c >= 0) { jumps.push(c); if (wide) big = c; } }
   if (big >= 0) boosts.push(big - Math.round(BIG.ramp / step) - Math.round(14 / step));
   for (const c of loops) boosts.push(c - Math.round(32 / step));               // a booster right before every loop
   for (let k = 0; k < 2; k++) { const c = find(6, 10, 300); if (c >= 0) boosts.push(c); }
@@ -252,7 +257,7 @@ export function buildToyTrack(track) {
   for (const g of gapsOut) { const n = g.big ? 11 : 7; for (let j = 0; j < n; j++) { const u = (j + 0.5) / n; coins.push({ s: g.s0 + (g.s1 - g.s0) * u, x: 0, h: g.big ? 1.8 + BIG_ARC * u : 2.2 + 5 * Math.sin(Math.PI * u), air: true }); } }
   // ☁️ coins down the middle of each rainbow, and an arc of coins over each cloud where a bounced car flies
   for (const rb of T.rainbows) for (let s = rb.s0 + 4; s < rb.s1 - 4; s += 6) coins.push({ s, x: rainbowX(rb, s), h: 0 });
-  for (const cl of T.clouds) for (let j = 0; j < 5; j++) { const u = (j + 0.5) / 5; coins.push({ s: cl.s1 + 26 * u, x: cl.x, h: 8.8 * u * (1 - u), air: true }); }
+  for (const cl of T.clouds) for (let j = 0; j < 5; j++) { const u = (j + 0.5) / 5; coins.push({ s: cl.s1 + 32 * u, x: cl.x, h: 12 * u * (1 - u), air: true }); }
   T.coins = coins.sort((a, b) => a.s - b.s).map(c => ({ ...c, i: Math.floor(c.s / DS) % N, taken: false }));
   // power-up boxes: three across the track, a few times a lap
   const boxes = [];

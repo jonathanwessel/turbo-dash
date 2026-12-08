@@ -28,11 +28,13 @@ const WARM = 120, FRAMES = 300;   // game frames before the fight starts, then t
    of the same case moved from 4-5 ms to 7-8 ms between two sessions with nothing changed (the machine's load), so
    its line sits about twice over the higher reading, and each run prints "machine": the time a fixed loop takes in
    the same slowed page. A red run whose machine reading is far above the usual 13-16 ms is the machine, not the game:
-   run it again when the machine is quiet, never "fix" the game blind. Cloud Kingdom adds its case here in the release
-   that ships it. */
+   run it again when the machine is quiet, never "fix" the game blind. v1.29: Cloud Kingdom's cases race Whirlwind Way,
+   which has all three of its new things (rainbow, bouncy clouds, wind). */
 const CASES = [
   { name: "toy default (light)", world: "toy", car: "toyRacer", tier: "light", lite: false, line: { median: 25, p90: 34, script: 16 } },
   { name: "toy low (min, Simple)", world: "toy", car: "toyRacer", tier: "min", lite: true, line: { median: 25, p90: 34, script: 13 } },
+  { name: "cloud default (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, sky: true, line: { median: 25, p90: 34, script: 16 } },
+  { name: "cloud low (min, Simple)", world: "cloud", track: "storm", car: "glider", tier: "min", lite: true, sky: true, line: { median: 25, p90: 34, script: 13 } },
 ];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -50,7 +52,7 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
   const mk = z => { const e = document.createElement("canvas"); e.width = W; e.height = H; e.style.cssText = `position:absolute;inset:0;width:${W}px;height:${H}px;z-index:${z}`; box.appendChild(e); return e; };
   const gl = mk(1), ov = mk(2); document.body.appendChild(box);
   const view = new ToyView(gl, ov, { tier: c.tier }); view.setLite(c.lite);
-  const track = TRACKS.find(t => t.world === c.world), car = CARS.find(k => k.id === c.car);
+  const track = TRACKS.find(t => c.track ? t.id === c.track : t.world === c.world), car = CARS.find(k => k.id === c.car);
   const race = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {}, onPower() {} });
   race.view = view;
   race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal" });
@@ -64,12 +66,16 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
     view.draw(race);
   }
   for (let i = 0; i < WARM; i++) step();
+  // a Cloud case's fight starts 30 before the track's first new thing (after the held start frames), so its frames
+  // drive through the sky's new things
+  if (c.sky) { const T = race.T, first = Math.min(...[T.rainbows[0], T.clouds[0], T.winds[0]].filter(Boolean).map(x => x.s0)); race.player.dist = first - 30; race.prevIdx = Math.floor(race.player.dist / 0.5) % T.N; }
   view.snapCam = true; view.draw(race);
   // wait a little in real time with the race held: a race whose clock ran on its own would move here
   const mark = { raceTime: race.raceTime, dist: race.player.dist };
   await new Promise(r => setTimeout(r, 500));
   const moved = race.raceTime !== mark.raceTime || race.player.dist !== mark.dist;
-  const start = { track: track.id, raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: +((WARM) / 60).toFixed(3) };
+  const TT = race.T, at0 = race.player.dist % TT.L, seen = { rainbow: TT.rainbows.some(r => r.s1 > at0 && r.s0 < at0 + 160), clouds: TT.clouds.filter(q => q.s0 >= at0 && q.s0 < at0 + 160).length, wind: TT.winds.some(w => w.s0 < at0 + 160 && w.s1 > at0) };
+  const start = { track: track.id, ahead: c.sky ? `ahead: ${seen.rainbow ? "rainbow, " : ""}${seen.clouds} clouds${seen.wind ? ", wind" : ""}, ` : "", raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: +((WARM) / 60).toFixed(3) };
   const raf = window.__raf;
   const frames = [], scripts = [];
   await new Promise(done => {
@@ -128,7 +134,7 @@ async function main() {
       const ok = !over.length && !clockBad;
       if (!ok) bad++;
       console.log(`${ok ? "✔" : "✖"} ${c.name}${RUNS > 1 ? ` run ${run + 1}` : ""}: frame median ${m.median.toFixed(1)} ms (line ${c.line.median}), 90% ${m.p90.toFixed(1)} ms (line ${c.line.p90}), script ${m.script.toFixed(1)} ms (line ${c.line.script})`
-        + `  [${r.tier}, ${r.frames.length} frames, starts on ${r.start.track} at ${r.start.raceTime} s, distance ${r.start.dist}, machine ${r.machine.toFixed(1)} ms${r.ended !== "race" ? ", race " + r.ended : ""}]`);
+        + `  [${r.tier}, ${r.frames.length} frames, starts on ${r.start.track} at ${r.start.raceTime} s, ${r.start.ahead} distance ${r.start.dist}, machine ${r.machine.toFixed(1)} ms${r.ended !== "race" ? ", race " + r.ended : ""}]`);
       if (clockBad) console.log(`   ✖ the race's clock: ${r.moved ? "it moved while the case was held" : r.frames.length < FRAMES * 0.9 ? "the race ended before the frames ran" : `it starts at ${r.start.raceTime} s, not ${r.start.expectTime} s`}`);
       if (over.length) console.log(`   ✖ over its line: ${over.join(", ")}`);
     }

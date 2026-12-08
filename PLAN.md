@@ -1144,7 +1144,33 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   strategy bots within 13% at Rank 10 and 1% at Rank 40; boss gate: Queen Nimbus Round 1 needs a Wind-Up Rocket, Rounds
   2 to 4 a Boost Buggy; the rival and Best gates hold (Best on 52 tracks, 3 seeds). With Cloud hidden the game's numbers
   are v1.28.2's.
-  Stopped at: step 2 done. Next is step 3, the look (a sky scene in `src/toy/view.js`, the frames, the frame gate case).
+  Notes (2026-12-08), step 3, the look (`src/toy/view.js`): Cloud tracks race in the sky, not the playroom
+  (`skyland`): clumps of cloud under the track where the playroom has stilts (no stilts or loop posts), clumps floating
+  around and below, a pink castle on a cloud far off, a sky-blue background and fog. `rainbowBands` paints six stripes on
+  the road where the race's band weaves, `cloudPads` puts a puffy cloud in its lane that squashes when the player
+  bounces (`race.bounceAt`), `windFlags` stands small red and yellow pennants on poles along each wind stretch,
+  pointing the way the wind blows, and the overlay blows curling gusts across the picture while the wind pushes the car.
+  In the air the car's round shadow now stays on the road below it (none over a gap), and on a cloud bounce the camera
+  rises less, so the car climbs in the picture. Sweep frames `cloud-rainbow`, `cloud-bounce`, `cloud-wind`,
+  `cloud-storm` (started by their track while the world is hidden). Frame gate: two Cloud cases on Whirlwind Way,
+  starting 30 before its first new thing (they drive through the wind and a cloud bounce): frame 18.0 / 18.5 ms, script
+  2.5 ms (default) and 1.9 ms (low), the same as Toy. Picture guard unchanged (all frames 0.00%).
+  Picture helper (pictures only), four passes. First: bright and friendly, but Cloud Bounce's blue road was nearly the
+  sky's blue, and the white flags "look like sails or tents", one "cuts across the road ahead" (fixed: a coral road,
+  small red and yellow pennants high on their poles, farther out). Second: road and sky apart, flags read as flags, but
+  the car "does not look like it bounced" and the straight wind lines read as "speed or skid lines on the road" (fixed:
+  the launch is 11 to 15, capped by a flight of at most 56 so a fast car hops lower, the shadow stays on the road, and
+  the gusts end in curls higher up). Third: the wind "looks like wind swirls", the flags like pennants, the bounce still
+  read as "parked in a cloud" (fixed with the shadow and camera). Fourth, on the bounce frame: "The car is in the air
+  ... The car's dark shadow sits on the road well below it", helper: ok. Its other findings are older and go to the
+  picture leftovers (the coins, every pass).
+  Physics changed on the way (re-measured): a full Storm Crown with a boost flew about 90 off a cloud on the old
+  ceiling alone, past the next loop, so a flight is capped at 56 and a cloud keeps 46 + 12 free after it (a check seen
+  red with the room at 10, and with no cap); Cloud Bounce has no plastic jump (its clouds are its jumps; with one it had
+  room for only two clouds). With Cloud on: Rank 45 on day 759, Cloud opens on day 570 and lasts 189 days; bots 13%, 5%,
+  1%, 1%; Queen Nimbus every round needs a Boost Buggy; rival, start and Best gates hold.
+  Stopped at: step 3 done. Next is step 4, the screens and the release (Cloud Kingdom's world button and preview, a
+  first-time picture card for its new things, the cup and boss cards, What's new, the full world bar at every size).
   Step 4 has to remember: a player already at Rank 40 or more when Cloud Kingdom ships gets its Rank 40 unlock card
   (new choices reach old saves), and the release removes `soon`.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
@@ -1283,6 +1309,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   reader who does the sum expects 66 (the hint counts to the next ten wins on purpose, since v1.11.3; a small "next"
   mark on the gauge at the step, or "6 more wins to 580", would say so); at 740x360 the Research gauge sits half under
   the screen's bottom edge until the list scrolls; "Racer Rank" is drawn over the scoreboard's dots.
+  From the v1.29.0 step 3 picture reviews (older, Toy Track World too): the coins on a 3D track are a dull
+  mustard-brown, "like mud splats" (every pass; the counter's coin is shiny gold), likely the metal coin with no
+  reflection map on the tablet look; a faint lighter rectangle on the road ahead reads as a glass wall (it shows beside
+  the cars in the Toy frame too); the "?" boxes far ahead are tiny; "BOING!" and other word pop-ups are pale on a pale
+  sky and say nothing to a child who cannot read; a pole beside a curve can cross the road ahead in the picture; the
+  far castle can sit behind a cloud.
   From the v1.28.2 price pictures: a car the player can pay for still wears the same orange padlock as one they
   cannot, so the padlock outweighs the small gold price (a coin mark, or no padlock, on a car the coins cover); prices
   under the cars and swatches are about 11 px; "Boss" under a paint does not say which boss (a face would); on a

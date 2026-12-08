@@ -43,7 +43,7 @@ export class ToyRace {
     this.coins = 0; this.popups = []; this.fx = []; this.order = []; this.honks = []; this.hornAt = undefined;
     this.steerIn = 0; this.drafting = false; this.draftShown = false;
     this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, rainbows: 0 };
-    this.lastRainbow = null; this.onRainbow = false;
+    this.lastRainbow = null; this.onRainbow = false; this.wind = 0; this.bounceAt = null;
     const slot = k => ({ dist: -(Math.floor(k / 2) + 1) * 5, x: k % 2 ? 1.7 : -1.7 });
     this.player = { isPlayer: true, def: car, speed: mode === "demo" ? V0 * 1.2 : 0, finished: false, air: 0, vy: 0, airT: 0, fly: false, fallT: 0, landV: 0, landN: 0, flipA: 0, flipTo: 0, ...slot(5),
       get offset() { return this.x / LIMIT; } };   // the classic engine's -1..1 across the road, for the race bot
@@ -271,10 +271,10 @@ export class ToyRace {
     p.bigJump = false; p.cloud = false;
   }
   /* ☁️ v1.29 a bouncy cloud throws the car up (a ceiling on the launch: never above CLOUD.vy[1]) */
-  bounce() {
-    const p = this.player;
+  bounce(cl) {
+    const p = this.player; this.bounceAt = { id: cl.id, t: this.t };   // which cloud, and when (the picture squashes it)
     p.fly = true; p.air = 0.01; p.airT = 0; p.cloud = true; p.bigJump = false;
-    p.vy = clamp(CLOUD.base + p.speed * CLOUD.kick, CLOUD.vy[0], CLOUD.vy[1]);
+    p.vy = Math.min(clamp(CLOUD.base + p.speed * CLOUD.kick, CLOUD.vy[0], CLOUD.vy[1]), CLOUD.reach * G / (2 * Math.max(1, p.speed)));
     this.runStats.bounces++; this.hooks.sfx("jump"); this.popup("BOING!", "#ffffff");
   }
 
@@ -290,7 +290,7 @@ export class ToyRace {
     // ☁️ a bouncy cloud under the car (in its lane, on the ground)
     if ((T.flag[k] & 16) && !p.fly && p.air <= 0 && p.fallT <= 0) {
       const cl = T.clouds.find(c => k * DS >= c.s0 - 0.5 && k * DS <= c.s1 + 0.5);
-      if (cl && Math.abs(p.x - cl.x) < CLOUD.half) this.bounce();
+      if (cl && Math.abs(p.x - cl.x) < CLOUD.half) this.bounce(cl);
     }
     const lp = T.loopEnd.get(k);
     if (lp) { this.runStats.loops++; this.coins += 3; if (this.stunt) this.points += STUNT.loop; this.popup(lp.n ? "DOUBLE LOOP!" : "LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }

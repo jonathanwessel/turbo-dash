@@ -228,6 +228,9 @@ async function main() {
     // v1.27: a Toy track frame puts the car at a place along the plastic track (an expression of the toy track T)
     const toyNear = expr => `(() => { const r = __td.race, T = r.T, s = (${expr}); if (!(s > 0)) return false; r.player.dist = s; r.player.x = 0; r.prevIdx = Math.floor(s / 0.5) % T.N; if (__td.toyView) __td.toyView.snapCam = true; return true; })()`;
     // v1.28: places the car before the big jump and taps 🚀 as soon as it flies, so the frame shows it turning over
+    // v1.29: a played save at Rank 45 with the Sky Balloon done, and the car placed in the lane of the first cloud just before it
+    const sky = played + " __td.S.rank = 45; __td.S.research.skyBalloon = 1;";
+    const cloudBounce = `(() => { const ok = ${toyNear("T.clouds[0].s0 - 9")}; const r = __td.race; if (ok) r.player.x = r.T.clouds[0].x; return ok; })()`;
     const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
@@ -243,7 +246,11 @@ async function main() {
       ["toy-train", "toy", played, "choochoo", toyNear("T.train && T.train.s0 + 30")], ["toy-night", "toy", played, "bedtime"],
       // v1.28: a Stunt Show run on Toy Box Jump: the first run's hand at 🚀 while the car flies, and a flip in the air
       ["toy-stunt-tip", "toy", played + " __td.stunt = true;", "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 600],
-      ["toy-stunt-flip", "toy", played + " __td.stunt = true; localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, flip: 1 }));", "toybox", stuntFlip, 700]];
+      ["toy-stunt-flip", "toy", played + " __td.stunt = true; localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, flip: 1 }));", "toybox", stuntFlip, 700],
+      // v1.29: Cloud Kingdom (still hidden from players, started here by its track): the rainbow just ahead, the car
+      // bouncing off a cloud in its lane, the car in a side wind, and Whirlwind Way with all three
+      ["cloud-rainbow", "cloud", sky, "rainbow", toyNear("T.rainbows[0].s0 - 7")], ["cloud-bounce", "cloud", sky, "bounce", cloudBounce, 560],
+      ["cloud-wind", "cloud", sky, "windy", toyNear("T.winds[0].s0 + 10"), 700], ["cloud-storm", "cloud", sky, "storm", toyNear("T.clouds[0].s0 - 18")]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {
@@ -252,7 +259,7 @@ async function main() {
       else {
         const find = trackId ? `x.id === ${JSON.stringify(trackId)}` : `x.world === ${JSON.stringify(world)}`;
         await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; __td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else __td.startRace(t); return true; })()`);
-        await wait(world === "toy" ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World
+        await wait(world === "toy" || world === "cloud" ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World (and Cloud Kingdom)
         if (post && !(await js(post))) { console.log(`race ${name.padEnd(10)} ✖ its new thing is not on the track`); report["race " + name] = { start: ["its new thing is not on the track"] }; continue; }
         if (post) await wait(after);
       }

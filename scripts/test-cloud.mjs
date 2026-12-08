@@ -52,9 +52,15 @@ for (const who of [SLOW, FAST]) {
     if (p.fallT > 0) fell = true;
     if (flew && !p.fly) { landed = true; boost = r.boostT; }
   }
-  check(flew && vy >= CLOUD.vy[0] && vy <= CLOUD.vy[1], `${who.name}: a cloud throws it up at ${vy.toFixed(1)} (between ${CLOUD.vy[0]} and ${CLOUD.vy[1]})`);
-  check(landed && !fell && p.airT < 1 && top < 3.2, `${who.name}: flies ${p.airT.toFixed(2)} s, ${top.toFixed(1)} high, and lands on the track (fell: ${fell})`);
+  check(flew && vy <= CLOUD.vy[1] && (vy >= CLOUD.vy[0] || vy >= CLOUD.reach * 30 / (2 * p.speed) - 0.01), `${who.name}: a cloud throws it up at ${vy.toFixed(1)} (between ${CLOUD.vy[0]} and ${CLOUD.vy[1]})`);
+  check(landed && !fell && p.airT < 1.05 && top < 4 && p.dist - (cl.s0 - 0.5) < CLOUD.reach + CLOUD.len + 2, `${who.name}: flies ${p.airT.toFixed(2)} s, ${top.toFixed(1)} high, and lands on the track (fell: ${fell})`);
   check(boost > 0.5 && r.runStats.bounces === 1, `${who.name}: lands with a boost (${boost.toFixed(2)} s) and counts one bounce`);
+}
+{ // every cloud has room for the longest flight (the launch ceiling at the fastest full car's speed) before any loop or gap
+  const far = CLOUD.reach + 2;   // the flight's cap (checked below with real flights)
+  for (const id of ["bounce", "storm"]) { const T = buildToyTrack(tr(id));
+    const bad = T.clouds.filter(c => { for (let s = c.s0; s < c.s0 + far; s += DS) if (T.flag[Math.floor(s / DS) % T.N] & 3) return true; return false; });
+    check(!bad.length, `${id}: ${bad.length} of ${T.clouds.length} clouds have a loop or a gap within the longest flight (${far.toFixed(0)})`); }
 }
 { // Cloud Springs makes the landing boost longer; a car beside the cloud does not bounce
   const T = buildToyTrack(tr("bounce")), cl = T.clouds[0];
