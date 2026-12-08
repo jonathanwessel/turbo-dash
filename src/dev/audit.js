@@ -277,8 +277,11 @@ window.__sweep = async (only) => {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research });
     const topGauges = () => { const g = [...document.querySelectorAll("#fronts .front")]; if (g.length !== 4 || g.some(f => !f.classList.contains("full") || f.querySelector("small").textContent.includes("/"))) throw new Error("a gauge at the top rank still counts: " + g.map(f => f.querySelector("small").textContent).join(", ")); };
     const far = () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.no3d(true); };
-    // the full game far in (3D on): all five worlds on the world bar, on Earth, whose cards have the most rows
-    await go("s-tracks:allworlds", async () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.goHub(); await wait(60); td.openTracks(); await wait(60); }, "#s-tracks");
+    // the full game far in (3D on): all six worlds on the world bar (v1.29: Cloud Kingdom too), on Earth, whose cards have the most rows
+    await go("s-tracks:allworlds", async () => { Object.assign(td.S, { rank: 45, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1 }; td.goHub(); await wait(60); td.openTracks(); await wait(60); }, "#s-tracks");
+    // v1.29: five worlds open and the More worlds button (Cloud Kingdom at Rank 40 before its Sky Balloon), the other full bar
+    await go("s-tracks:moreworlds", async () => { Object.assign(td.S, { rank: 40, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 0 }; td.goHub(); await wait(60); td.openTracks(); await wait(60);
+      const bar = [...document.querySelectorAll("#world-bar button")]; if (bar.length !== 6 || bar.at(-1).dataset.peek === undefined) throw new Error("the world bar should hold five worlds and More worlds, got " + bar.length); }, "#s-tracks");
     await go("s-tracks:no3d", async () => { far(); td.goHub(); await wait(60); td.openTracks(); await wait(60);
       if ([...document.querySelectorAll("#world-bar button")].some(b => b.dataset.world === "toy" || b.dataset.peek !== undefined)) throw new Error("Toy Track World on the world bar with no 3D"); }, "#s-tracks");
     await go("s-garage:no3d", async () => { await hub("garage")(); await wait(60); document.getElementById("g-gridbtn").click(); await wait(60); const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; await wait(100);

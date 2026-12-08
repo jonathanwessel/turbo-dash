@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.29.0",
+    pics: [["☁️", "New world Cloud Kingdom"], ["🌟", "Stay on the rainbow to zoom"], ["🎈", "Clouds bounce you up"], ["💨", "Wind pushes your car"]],
+    notes: [
+      "A new 3D world, Cloud Kingdom, opens at Rank 40 with the Sky Balloon research. Racer Rank now goes to 45.",
+      "Four sky tracks with rainbows that speed the car up, clouds that bounce it and wind to steer against.",
+      "It has a cup, a boss called Queen Nimbus and three new cars. Past Rank 40, the Sky Balloon is in the Lab.",
+      "Not checked on a real tablet yet. Please try Windy Heights and see if steering against the wind feels fair.",
+    ],
+  },
+  {
     v: "1.28.2",
     pics: [["🏁", "Top rank shows full bars"], ["🪙", "Red price means save up"]],
     notes: [

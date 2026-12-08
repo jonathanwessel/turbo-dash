@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.29.0 — Cloud Kingdom ☁️
+
+- **☁️ A new world in the sky.** Cloud Kingdom opens at Racer Rank 40 with the Sky Balloon research (tier 8 of the
+  Turbo Lab), on the same 3D engine as Toy Track World, and Racer Rank goes up to 45. Four tracks a step above Bedtime
+  Dash, each with its new thing: **Rainbow Bridge** 🌟 (a rainbow on the road: a car that stays on it goes faster),
+  **Cloud Bounce** 🎈 (puffy clouds in one lane throw the car into the air, and it lands with a boost), **Windy
+  Heights** 💨 (side wind pushes the car, pennants show which way) and **Whirlwind Way** 🌀 (all three, the wind in
+  gusts). The Cloud Cup (Rank 41, prize Sky Streak), Queen Nimbus 🌧️ (Rank 43, prize Storm Crown and the Thundercloud
+  paint), the Sky Glider in the shop, two goals and four sky research (Wind Shield, Rainbow Shine, Cloud Springs, Sky
+  Engine). The first race with each new thing says what it does at GO. The track floats on clouds, with a castle far off.
+- Polish: **a shadow on the ground.** In the air a car's round shadow now stays on the road below it (it rode up with
+  the car, so a car over Toy Box Jump seemed to sit on the box), smaller the higher the car is.
+- Fixed: Major Wind-Up's Gumball paint showed in the Garage on a device with no 3D (a hidden boss's paint is hidden now).
+- **For the grown-ups:** `npm run frames`, a frame gate for the 3D view (headless Edge at 740x360 with the processor
+  slowed 4x, Toy and Cloud on the default and the lowest look), in `npm run check`. `scripts/test-cloud.mjs` checks
+  the rainbow, the bounce (with a launch ceiling and a capped flight, the slowest and the fastest car) and the wind, each
+  seen red. One rule (`is3d`) picks the 3D engine for every 3D world. Career: Rank 45 on day 759, Cloud opens on day
+  570 and lasts 189 days. Cloud Kingdom's special car is the next box. No save change. Not checked on a real tablet.
+
 ## v1.28.2 — Top rank, and Bigger worlds done 🏁
 
 - **🏁 The top rank shows no gauges to fill.** At Racer Rank's cap (Rank 40, or 35 on a device with no 3D) the four

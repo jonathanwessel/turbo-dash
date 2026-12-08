@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.29.0 ☁️ Cloud Kingdom (shipped)
+A second 3D world in the sky: four tracks with rainbows, bouncy clouds and wind, a cup, Queen Nimbus, three cars and
+Racer Rank up to 45. A frame gate now measures the 3D view on a slowed processor.
+- Lesson: a bot that waits for every track in the list (here, to move up to Hard) stalls on a world nobody can see
+  yet, so the career's Toy era ran 30 days slow until it counted only the tracks a player can see. Lists the bots read
+  come from the shown things, like the screens.
+
 ### v1.28.2 🏁 Top rank, and M3 done (shipped)
 At the top of Racer Rank the four gauges show full with a ✔ and no count. Prices the player cannot pay yet are red on
 the All cars grid and under paints. The career run now proves each world lasts at least 7 days, which ends M3.

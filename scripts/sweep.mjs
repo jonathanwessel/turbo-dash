@@ -231,6 +231,8 @@ async function main() {
     // v1.29: a played save at Rank 45 with the Sky Balloon done, and the car placed in the lane of the first cloud just before it
     const sky = played + " __td.S.rank = 45; __td.S.research.skyBalloon = 1;";
     const cloudBounce = `(() => { const ok = ${toyNear("T.clouds[0].s0 - 9")}; const r = __td.race; if (ok) r.player.x = r.T.clouds[0].x; return ok; })()`;
+    const skyTipShot = id => `(() => { localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, rainbow: 1, clouds: 1 })); __td.startRace(__td.TRACKS.find(t => t.id === ${JSON.stringify(id)}));
+      return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /Wind/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
     const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
@@ -250,7 +252,10 @@ async function main() {
       // v1.29: Cloud Kingdom (still hidden from players, started here by its track): the rainbow just ahead, the car
       // bouncing off a cloud in its lane, the car in a side wind, and Whirlwind Way with all three
       ["cloud-rainbow", "cloud", sky, "rainbow", toyNear("T.rainbows[0].s0 - 7")], ["cloud-bounce", "cloud", sky, "bounce", cloudBounce, 560],
-      ["cloud-wind", "cloud", sky, "windy", toyNear("T.winds[0].s0 + 10"), 700], ["cloud-storm", "cloud", sky, "storm", toyNear("T.clouds[0].s0 - 18")]];
+      ["cloud-wind", "cloud", sky, "windy", toyNear("T.winds[0].s0 + 10"), 700], ["cloud-storm", "cloud", sky, "storm", toyNear("T.clouds[0].s0 - 18")],
+      // v1.29: the first race with wind says what it does at GO (a toast). The 3D engine is loaded by then, so the race
+      // starts again with the tip not yet seen, and the frame waits for the toast
+      ["cloud-tip", "cloud", sky, "windy", skyTipShot("windy"), 150]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {

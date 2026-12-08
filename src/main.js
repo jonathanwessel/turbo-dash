@@ -440,6 +440,8 @@ function startRace(track) {
   starTip = !!track.stars && !tipSeen("stars");   // 🌠 v1.24: the first Meteor Shower race says what a star does, at GO
   whirlTip = !!track.whirls && !tipSeen("whirl");   // 🌀 v1.25: the first Whirlpool Way race says to steer away, at GO
   ballTip = !!track.snowballs && !tipSeen("balls");   // ⛄ v1.26: the first Snowball Roll race says to steer around the snowballs, at GO
+  // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
+  skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind" : null;
   show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt);
   if (trial || stunt || boss || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1); lastCount = null; hudCache = {};
@@ -509,13 +511,15 @@ function tickCoach(dt, h) {
   if (coach.stage === "flip" && !h.fly) { coach.jumps++; coach.stage = h.flips || coach.jumps >= 4 ? "done" : "fwait"; if (coach.stage === "done") markTip("flip"); paintCoach(); }
   if (h.state === "done") { coach.stage = "done"; paintCoach(); }
 }
-let starTip = false, whirlTip = false, ballTip = false;
+let starTip = false, whirlTip = false, ballTip = false, skyTip = null;
+const SKY_TIPS = { rainbow: "🌟 Stay on the rainbow to zoom!", clouds: "🎈 Drive onto a ☁️ to bounce up high!", wind: "💨 Wind pushes your car. Steer back!" };
 function updateHud(dt) {
   const h = race.hud();
   tickCoach(dt, h);
   if (starTip && h.state === "race") { starTip = false; markTip("stars"); toast("🌠 Drive through a ⭐ to zoom!"); }
   if (whirlTip && h.state === "race") { whirlTip = false; markTip("whirl"); toast("🌀 Steer away from whirlpools!"); }
   if (ballTip && h.state === "race") { ballTip = false; markTip("balls"); toast("⛄ Steer around the snowballs!"); }
+  if (skyTip && h.state === "race") { markTip(skyTip); toast(SKY_TIPS[skyTip]); skyTip = null; }
   if (h.stunt) { setText("h-pos", String(h.points)); setText("h-suffix", "🎢"); }
   else if (h.trial) { setText("h-pos", h.time.toFixed(1)); setText("h-suffix", "s"); } else { setText("h-pos", h.pos); setText("h-suffix", suffix(h.pos)); } setText("h-lap", h.lap); setText("h-laps", h.laps); setText("h-coins", h.coins);
   // progress dots move with transform (no page layout every frame), and only when they moved a whole pixel

@@ -320,8 +320,9 @@ export const WORLDS = [
   { id: "ocean", name: "Deep Blue", icon: "🌊", rank: 25, kit: "snorkel" },
   { id: "glacier", name: "Glacier Rink", icon: "🧊", rank: 30, kit: "iceStuds" },
   { id: "toy", name: "Toy Track World", icon: "🧸", rank: 35, kit: "shrinkRay", nextGen: true },
-  // ☁️ v1.29: hidden (soon) until its screens and its look are built; the career run turns it on with CAREER_CLOUD=1
-  { id: "cloud", name: "Cloud Kingdom", icon: "☁️", rank: 40, kit: "skyBalloon", nextGen: true, soon: true },
+  // ☁️ v1.29: Cloud Kingdom, the second 3D world (a world still being built carries soon: true, which hides it and stops
+  // the rank cap at its rank)
+  { id: "cloud", name: "Cloud Kingdom", icon: "☁️", rank: 40, kit: "skyBalloon", nextGen: true },
 ];
 // gravity: jump arc, top/accel: speed through the medium, grip: how well cars hold curves, air: steering in the air
 export const PHYSICS = {

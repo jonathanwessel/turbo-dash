@@ -1173,6 +1173,12 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   first-time picture card for its new things, the cup and boss cards, What's new, the full world bar at every size).
   Step 4 has to remember: a player already at Rank 40 or more when Cloud Kingdom ships gets its Rank 40 unlock card
   (new choices reach old saves), and the release removes `soon`.
+- [ ] **Cloud Kingdom's special car** (added 2026-12-08, split from "The world"): every world before it has a special
+  car earned by doing that world's own thing (rings, pearls, drifts, loops), with a power and a chip on the track list.
+  Cloud Kingdom's is earned with cloud bounces: a `bounces` counter in the save (a port and a fixture in
+  `scripts/test-saves.mjs`), `addRaceStats` counts it, a power measured with the same seeded races with and without
+  it (an early and a full garage), its chip, and `scripts/test-earn.mjs` stops skipping Cloud Kingdom. Moved out of
+  v1.29.0 because the save change and the new power each need their own measuring, and the world was ready without it.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
 

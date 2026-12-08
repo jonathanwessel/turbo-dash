@@ -57,7 +57,8 @@ for (const c of specials) {
   const { earnLine, earnCarIn, WORLDS } = await import("../src/data.js");
   const S = fresh({ rings: 137, pearls: 0 });
   check(!earnCarIn(S, "earth"), "Earth has a special car chip");
-  for (const w of WORLDS.filter(x => x.id !== "earth" && !x.soon)) {
+  // v1.29: Cloud Kingdom's special car is its own box in PLAN.md (M4, after "The world"), so it has no chip yet
+  for (const w of WORLDS.filter(x => x.id !== "earth" && !x.soon && x.id !== "cloud")) {
     const c = earnCarIn(S, w.id);
     check(c && c.world === w.id && c.earn, `${w.id}: no chip for its special car`);
   }

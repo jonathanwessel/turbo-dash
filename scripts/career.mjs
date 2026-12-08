@@ -18,7 +18,7 @@ const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 noba
 // "noseason" never: npm run career -- 12 1000 2 bank season
 const SEASON = process.argv[6] || "calendar";
 import {
-  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, WORLDS, shown, rankCap,
+  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, shown, rankCap,
   upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle,
 } from "../src/data.js";
 
@@ -27,8 +27,6 @@ const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 
 // hidden (DEVICE in src/data.js) and the cap is the first 3D world's rank. `npm run check` runs it too, so a gauge
 // that waits on a hidden world fails the check.
 if (process.env.CAREER_NO3D === "1") DEVICE.no3d = true;
-// ☁️ v1.29 CAREER_CLOUD=1 plays with Cloud Kingdom turned on while it is still built behind `soon` (its release clears it)
-if (process.env.CAREER_CLOUD === "1") WORLDS.find(w => w.id === "cloud").soon = false;
 const RANK_CAP = rankCap(), LIVE_CARS = CARS.filter(shown), LIVE_TRACKS = TRACKS.filter(shown);
 const SNAP = process.env.CAREER_SNAP ? { rank: +process.env.CAREER_SNAP.split(":")[0], file: process.env.CAREER_SNAP.split(":").slice(1).join(":") } : null;
 const NO_UPS = () => ({ engine: 0, turbo: 0, tires: 0, magnet: 0 });
