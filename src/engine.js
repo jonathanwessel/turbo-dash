@@ -8,7 +8,7 @@ import { buildToyTrack } from "./toy/track.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
-import { BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep } from "./physics-common.js";
+import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep } from "./physics-common.js";
 export { BASE_MAX };   // starter car top speed (world units / s)
 const RUMBLE = 3, ROAD_W = 2000, CAM_H = 1000, LANES = 3;   // the draw distance is per quality level (past 60% of it: no lane dashes)
 /* picture quality (v1.10, set by the game from how fast this device draws; Settings > Effects can pin it):
@@ -29,7 +29,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const HILL = BASE_MAX * 0.12;                                       // how much hills speed you up / slow you down
 const slopeOf = s => (s.p2.world.y - s.p1.world.y) / SEG;            // rise per distance along the road
 const jumpFor = speed => 0.8 + 0.2 * Math.min(1.5, speed / BASE_MAX);   // jump strength: 1.0 at a starter's top speed
-export const KICK = 0.15;   // 🌟 a special car's kick (v1.23): this much more top speed for a moment, on top of any boost
+export { KICK };   // 🌟 a special car's kick (v1.23), in physics-common.js since the Toy engine has one too (v1.30)
 export const BIG_JUMP = 1.25;   // 🕳️ Big Crater Jump (v1.24): its ramps throw a car this much faster upward (about 1.6x as high)
 export const STAR_BOOST = 1.2;  // 🌠 Meteor Shower (v1.24): seconds of boost from driving through a fallen star, like a pad
 const ROCKET_AT = 1.75;         // 🚀 how far beside the road a launch pad stands (road half-widths): right by the road

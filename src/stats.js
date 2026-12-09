@@ -36,6 +36,7 @@ export function statsFor(car, u, lab = {}) {
     windShield: 0.12 * L("windShield"),    // sky (v1.29): wind pushes less
     rainbowShine: 0.02 * L("rainbowShine"), // sky: more top speed on a rainbow
     cloudBoost: 1 + 0.15 * L("cloudSprings"), // sky: a longer boost after a cloud bounce
+    zoom: P.zoom || 0,                     // 🎈 zoom (v1.30): a Cloud Kingdom landing flings it like a booster (boost seconds)
     skyEngine: 1 + 0.08 * L("skyEngine"),  // sky: speed up faster
     windUp: 1 + 0.08 * L("windUp"),        // toy: speed up faster   // underwater: grab pearls from farther away               // underwater: currents push less
   };

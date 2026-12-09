@@ -44,6 +44,7 @@ const FIXTURES = {
   "v1.15 (boss rounds, a broken count)": { v: 24, coins: 9000, owned: ["zippy", "thunder"], car: "thunder", rank: 12, paints: ["stock", "bronze"], bosses: { bruno: 3, luna: "2", fang: -4, kraken: 0, windup: 2.6 } },
   "v1.9.1 (tracks stay open, seasonal Haunted Hill, bank server time)": { v: 22, name: "Carter", coins: 1500, owned: ["zippy", "bolt"], rank: 7, best: { fair: 1 }, bestD: { "fair:normal": 1 }, opened: { beach: 1, haunted: 1, nope: 1 }, bank: { bal: 500, low: 500, t: 1794100000000, paid: 0, news: 0, srv: 1794150000000 }, history: [{ d: "2026-11-09", t: "fair", df: "normal", p: 1, c: 400 }, { d: "<b>x</b>", t: "sunny", df: "normal", p: 1, c: 5 }, { d: "2026-11-09", t: "sunny", df: "normal", p: "1", c: 5 }] },
   "v1.28 (stunt show, a broken score)": { v: 25, coins: 420000, owned: ["zippy", "toyRacer"], car: "toyRacer", rank: 37, world: "toy", research: { shrinkRay: 1 }, best: { bedroom: 1 }, bestD: { "bedroom:normal": 1 }, stunts: { bedroom: 1240, double: 860, sunny: 500, blocks: "lots" }, stuntMedals: { bedroom: 3, double: 2, sunny: 1, blocks: 7 } },
+  "v1.30 (cloud bounces)": { v: 25, coins: 760000, owned: ["zippy", "glider"], car: "glider", rank: 41, world: "cloud", stats: { roadCoins: 9000, stunts: 400, turbos: 500, bams: 20, powers: 90, rings: 600, pearls: 950, drifts: 120, loops: 90, bounces: 37, playMs: 9000000, coinsEarned: 4000000 } },
   "damaged save (wrong types, unknown ids)": { coins: "1500", owned: "zippy", car: "flyingCar", ups: { zippy: { engine: 99, turbo: -3, tires: "x" } }, best: { sunny: 0, desert: 7, snow: 2 }, rank: -2, diff: "insane", research: { coinBoost: 3.7, nope: 5 }, lab: { benches: [{ p: "gone", end: "soon" }, null] }, parent: null, missions: { day: 5 }, history: "lots", look: { zippy: { paint: "unpaid", sticker: null } } },
 };
 
@@ -106,6 +107,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (raw.parent?.weather === false) check(name, S.parent.weather === false, "weather setting lost");
   if (name.startsWith("v0.22")) check(name, S.museum.some(e => /Sunny Hills/.test(e.text)) && S.museum.some(e => /Green Cup/.test(e.text)) && !S.museum.some(e => /Beach/.test(e.text)), "older save didn't seed the Museum from its wins");
   if (raw.stats?.loops) check(name, S.stats.loops === raw.stats.loops, "loop count lost");
+  // v1.30: the cloud bounce count (the Cloud Puff's counter) is kept, and a save from before it starts at 0
+  check(name, S.stats.bounces === (raw.stats?.bounces || 0), `bounce count ${S.stats.bounces} vs ${raw.stats?.bounces}`);
   if (raw.seen) check(name, Object.keys(raw.seen).every(k => S.seen[k] === true), "seen moments lost");
   if (raw.stats?.drifts) check(name, S.stats.drifts === raw.stats.drifts, "drift count lost");
   if (raw.stats?.rings) check(name, S.stats.rings === raw.stats.rings, "ring count lost");

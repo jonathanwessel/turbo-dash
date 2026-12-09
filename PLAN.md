@@ -1196,12 +1196,84 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   576, Cloud lasts 187 days), no 3D Rank 35 on day 362, bots 13%, 5%, 1%, 1%, frame gate green. Released as v1.29.0.
   Step 4 has to remember: a player already at Rank 40 or more when Cloud Kingdom ships gets its Rank 40 unlock card
   (new choices reach old saves), and the release removes `soon`.
+- [x] **The Best gate reads lucky garages** (added 2026-12-08, a fix box found by v1.30.0's check; do it first, then
+  release v1.30.0 from the box below). `npm run sim -- best` judges "the pick is the fastest car in at least 93 of
+  100" on 25 random garages from each of seeds 1, 2 and 3. The garages were drawn from one random stream in car-list
+  order, so the Cloud Puff, a new car at the end of the list, redrew every garage: the gate went red on seeds 1 and 2
+  (92.0% and a 2.0% swap call, neither about the Puff). v1.29.0's exact garages with the Puff added read the same as
+  without it (95.2, 94.2, 94.8, 94.8% on seeds 1, 2, 4, 6 against 96.0, 94.4, 94.0, 95.8%). The draw is now pinned per
+  car and garage (uncommitted step in `scripts/sim.mjs`, kept in the v1.30.0 commit), and on those stable garages
+  **v1.29.0's own code fails 3 of 6 seeds** (95.3, 90.3, 95.6, 92.6, 89.9, 93.5%, and a 5.1% call on Asteroid Alley
+  for the Kraken Cruiser), while v1.30.0 reads 95.4, 92.6, 93.8, 91.9, 91.8, 93.1% (mean 93.1 against 93.2). So the
+  rule's accuracy sits at about 93% with garage luck of about 3 points either way, and the old line passed on lucky
+  garages. Do: (1) measure the garage luck (12 seeds, same code), (2) find what the misses are (`bestmiss` style tally:
+  on one seed Wind-Up Rocket picked over Sky Streak 22 times, Glider over Storm Crown 10, i.e. 3D-world cars racing
+  classic tracks), and improve the rule there (`src/best.js`, measured, not guessed), (3) set the line so its luck is
+  well under it, in the open, or race more garages, and see the gate red on the bug it guards (a rule with no kind
+  bonus). Do not lower the 93% to make v1.30.0 green.
+  Notes (2026-12-09): **found first: the 3D races' luck was never pinned.** The race bot keeps one engine per kind
+  (`race`, classic, and `toyRace`, 3D), and every Best script pinned only `race.raceSeq`, so a pinned Toy or Cloud race
+  gave another time after other 3D races (12 of 12 3D tracks, `scripts/probes/race-order.mjs`). `pinRaces(k)` in
+  `scripts/racebot.mjs` pins both; the gate, `best-fit`, `best-table` and `perk` use it, and `scripts/test-pace.mjs`
+  checks a pinned race reads the same alone and after other races (seen red with `PIN_CLASSIC_ONLY=1`). The Best table
+  measured again with it: no number moved more than 0.010 (the Boost Buggy's early Grand Prix 0.999 to 1.009), the
+  Cloud Puff's power reads 2.7% full and 3.4% early (the changelog said 2.8%).
+  (1) Garage luck, 12 seeds of the same code (stable garages from `scripts/best-garages.mjs`, now shared by the gate and
+  `scripts/probes/best-fit.mjs`): "fastest outright" 89.5 to 98.2% (mean 93.1%), so the old line passed on lucky
+  garages and failed on others with nothing changed. (2) The misses: 1,075 on 12 seeds, 416 under 0.25% slower, 678
+  under 0.5%, 905 under 1%, the most common the Toy Racer against the Wind-Up Rocket (both Fast, a near tie in every
+  world). Two 12-race means of the same car land a median 0.29% apart (90% within 0.77%, `scripts/probes/race-luck.mjs`,
+  400 cars), so most misses are ties the races cannot call. The rule itself: its error per car is 1.15% (about three
+  races' own luck), and fitting what it leaves out (tire and Turbo levels, grip, kind, 3D or not,
+  `scripts/probes/best-resid.mjs`) only takes that to 1.07%. Decision: no rule change, since a fit that small would be
+  tuning to race luck; the biggest per-car leftovers on 3D tracks follow the pace ladder (slow cars slower, fast cars
+  faster than the rule says), which changes no pick on one track. (3) The line, changed in the open: a pick within
+  0.5% (`TIE`) of the fastest is a tie, and the share is judged on the three seeds together (3,900 picks): **96 in 100
+  fastest or a tie**. On 12 seeds: 96.2 to 99.2% a seed and 97.5 to 97.6% for each group of three, so the luck between
+  groups (0.1) is 15 times under the 1.5-point margin. The gate on the release code: 97.7% (94.0% outright), 4% and
+  swap lines green. Seen red on the bugs it guards (`BEST_RULE=<module>` races another rule): no Turbo term: red, on the
+  swap line on seed 3, and on the share line alone on seeds 1 and 2 (95.2%, every pick within 4%; the old metric read
+  it 89.7%), no Turbo and no quick-start term
+  91.2% and picks 5.9% slower, no kind bonus 69.0%, no special-car powers fails the 4% line (5.2%). Why this is not
+  a lower bar: the old line could not tell a good rule from a bad one on one set of garages (the good rule read 89.5%
+  on seed 7, under the no-Turbo rule's 89.7% on seeds 1 and 2 by only 0.2), and the new one separates them by 2 points with 0.1 of
+  luck.
 - [ ] **Cloud Kingdom's special car** (added 2026-12-08, split from "The world"): every world before it has a special
   car earned by doing that world's own thing (rings, pearls, drifts, loops), with a power and a chip on the track list.
   Cloud Kingdom's is earned with cloud bounces: a `bounces` counter in the save (a port and a fixture in
   `scripts/test-saves.mjs`), `addRaceStats` counts it, a power measured with the same seeded races with and without
   it (an early and a full garage), its chip, and `scripts/test-earn.mjs` stops skipping Cloud Kingdom. Moved out of
   v1.29.0 because the save change and the new power each need their own measuring, and the world was ready without it.
+  Notes (2026-12-08): **the Cloud Puff** 🎈 (`puff`, a pink Tough sport car, speed 1.12 between the Sky Streak and the
+  Storm Crown like the Boost Buggy, the Sky Glider's upgrade prices), earned with 35 cloud bounces (`stats.bounces`,
+  counted by `addRaceStats` from the race's `runStats.bounces`; every older save loads with 0 through the stats port,
+  fixture "v1.30 (cloud bounces)"). Its chip on the Cloud track list and its Garage counter are the shared `earnLine`
+  (☁️), and `scripts/test-earn.mjs` no longer skips Cloud Kingdom. Power `zoom` ("Every landing zooms it ahead!"):
+  a landing in Cloud Kingdom (a jump or a cloud, air time over 0.35 s, no wobble) flings it like a booster and kicks it
+  past a boosted car's top speed for 1 s. Measured with `scripts/probes/perk.mjs` (8 pinned races a track, the same
+  car twice 0.0%): a landing that only added boost time was worth 0.2% full (a full car is boosted most of a race), so
+  the Toy engine got the classic engine's kick (`KICK` moved to `src/physics-common.js`); 2 s of kick 4.0% full and
+  5.0% early, 1.5 s 3.6% and 4.3%, 1 s 3.0% and 3.5% (2.8% and 3.4% as Tough), the middle of the other four (2.4% to
+  3.4% full). `src/best-table.js` rewritten by its probe (one old Toy number moved 0.001; 36 seeded Toy and Cloud
+  races of other cars give the same times before and after, so it is an older drift). Checks: one special car per world
+  (five), the power is `zoom` (test-physics: a Cloud landing kicks the Puff and a plain one does not, seen red with
+  the kick removed; not in Toy Track World, seen red with the world test removed), a race's bounces earn it (seen red
+  with `bounces` left out of `addRaceStats`), the save keeps the count (seen red with no default).
+  Decisions: Tough, not Fast. As Fast the career found the Sky Streak never the best pick (the Puff, earned first and a
+  step faster, took all of its tracks); as Tough every car is the best at some point (33 of 33) and the Puff ends best
+  on 2 tracks, like the Boost Buggy. Goal 35, not 60: at 60 the career earned it 14 days into Cloud Kingdom, at 35 on
+  day 582, 7 days after Cloud Bounce opens (the other four come 2 to 9 days in). A save from before v1.30 starts its
+  bounces at 0 (the game never kept them), so a player already in Cloud Kingdom bounces 35 more. Its "🎈 ZOOM!" takes
+  the jump's own popup's place, so two words do not stack. Polish: 3D coins are a bright gold (metalness 0.85 with no
+  reflection read as brown in every picture review), the oldest leftover seen on every pass.
+  Stopped at (2026-12-08): built and committed locally as v1.30.0, **not released**. `npm run check` passes tests,
+  drawing budget, the picture guard (the Toy frame accepted for the coins, only the coins changed) and the 3D frame
+  gate (Toy and Cloud, both looks, green), then stops at the Best gate (the box above). Career with the Puff (run
+  alone, not on the commit): Rank 45 on day 765, Cloud opens on day 575 and lasts 190 days, the Puff on day 582, 33 of
+  33 cars the best pick at some point. Not yet run on the commit: the sims after Best, the bots, install and update
+  tests. Next run: the box above, then `npm run check` on a new commit and the release checklist from step 1.
+  Found 2026-12-09: the line above said "committed locally", but the run had left all of v1.30.0 uncommitted in the
+  working tree (main was level with origin). The next run carried it on, since it fits this box.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
 
@@ -1668,3 +1740,17 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   Kingdom box was split once more: its special car is the next box, then the M4 target, which the career run already
   meets (Rank 45 on day 759) and the frame gate's low cases hold. The release moved the game forward after two fix
   releases. Also seen: the family's play server on port 5183 was not running during this run (not touched).
+- 2026-12-08 (v1.30.0, not released): **Cloud Kingdom's special car** (the Cloud Puff) built and measured, with the
+  oldest repeated picture finding (brown 3D coins) as polish, and held back: the Best gate went red. Side by side on six
+  seeds it showed the gate, not the Puff: one random stream drew every garage, so a new car redrew them all, and on
+  pinned garages v1.29.0 itself fails half the seeds. New fix box **The Best gate reads lucky garages** ahead of the
+  release, with the rule from games/CLAUDE.md it breaks (a check's luck stays smaller than its line). Lesson, seen
+  once: a seeded sample drawn in list order changes completely when the list grows; draw each item from its own seed. What came back: a power that only adds boost time is
+  worth almost nothing on a full garage, the same finding as v1.23 on the classic engine, so the Toy engine now has the
+  same kick (one `KICK`). New this run, seen once: a new car of the same kind as its neighbor, a step faster and earned
+  sooner, took all of the Sky Streak's wins (`npm run bots` would have failed; one career run showed it first). The
+  ROADMAP lesson says to pick a new car's kind against the cars next to it. Own slip: a throwaway git worktree with a
+  junction to `node_modules`, removed with `--force`, emptied the real `node_modules` (restored with `npm ci` from the
+  lockfile). Never link `node_modules` into a worktree; copy what a probe needs, or run it from the checkout at a
+  commit. Next is the Best gate box, then the v1.30.0 release, then the **M4 target** (its two checks are steps of
+  `npm run check` already), then M5.

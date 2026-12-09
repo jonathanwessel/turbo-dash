@@ -40,6 +40,8 @@ const EXTRA = {
   // v1.19: the "New car!" card of a special car, the Garage on that car (its power line), and the All cars grid with
   // the Moon open and a ring counter part way (a copy of the Rank 16 save, put back after)
   "s-newcar": `(__td.goHub(), __td.newCar("hopper"), true)`,
+  // v1.30: Cloud Kingdom's special car, the Cloud Puff, on its "New car!" card
+  "s-newcar-puff": `(__td.goHub(), __td.newCar("puff"), true)`,
   "s-garage-perk": `(document.getElementById("nc-drive").click(), __td.goHub(), ${tap("garage")}, true)`,
   "s-garage-earn": `(Object.assign(__td.S, { rank: 21, car: __mid().car, owned: __mid().owned, research: { ...__mid().research, moonTires: 1 }, stats: { ...__mid().stats, rings: 137 } }), __td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), [...document.querySelectorAll(".gg-head")].find(h => h.textContent.startsWith("Moon"))?.scrollIntoView(), true)`,
   // v1.20: the Moon's track list with the Moon Hopper's counter chip (same save as above), and its tap into the Garage
@@ -236,6 +238,10 @@ async function main() {
     const cloudBounce = `(() => { const ok = ${toyNear("T.clouds[0].s0 - 9")}; const r = __td.race; if (ok) r.player.x = r.T.clouds[0].x; return ok; })()`;
     const skyTipShot = id => `(() => { localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, rainbow: 1, clouds: 1 })); __td.startRace(__td.TRACKS.find(t => t.id === ${JSON.stringify(id)}));
       return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /Wind/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
+    // v1.30: the Cloud Puff in the lane of the first cloud, shot when its landing says ZOOM (it flings ahead)
+    const puffZoom = `(() => { const ok = ${cloudBounce}; const r = __td.race, has = () => r.popups.some(q => q.text === "🎈 ZOOM!"); if (!ok) return false;
+      return new Promise(done => { const t0 = Date.now(), iv = setInterval(() => { if (has() || Date.now() - t0 > 6000) { clearInterval(iv); done(has()); } }, 20); }); })()`;
+    const puff = sky + " if (!__td.S.owned.includes('puff')) __td.S.owned.push('puff'); __td.S.ups.puff = { engine: 2, turbo: 2, tires: 2, magnet: 0 }; __td.S.car = 'puff';";
     const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
@@ -258,7 +264,9 @@ async function main() {
       ["cloud-wind", "cloud", sky, "windy", toyNear("T.winds[0].s0 + 10"), 700], ["cloud-storm", "cloud", sky, "storm", toyNear("T.clouds[0].s0 - 18")],
       // v1.29: the first race with wind says what it does at GO (a toast). The 3D engine is loaded by then, so the race
       // starts again with the tip not yet seen, and the frame waits for the toast
-      ["cloud-tip", "cloud", sky, "windy", skyTipShot("windy"), 150]];
+      ["cloud-tip", "cloud", sky, "windy", skyTipShot("windy"), 150],
+      // v1.30: the Cloud Puff lands off a cloud and zooms ahead (its power)
+      ["cloud-zoom", "cloud", puff, "bounce", puffZoom, 120]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {

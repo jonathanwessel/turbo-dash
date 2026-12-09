@@ -453,10 +453,10 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
   const { ToyRace } = await import("../src/toy/race.js");
   const car = id => CARS.find(c => c.id === id), plainOf = c => ({ ...c, perk: undefined });
   const specials = CARS.filter(c => c.perk);
-  check("one special car per world", ["moon", "ocean", "glacier", "toy"].every(w => specials.filter(c => c.world === w).length === 1) && specials.length === 4, specials.map(c => c.id).join(" "));
+  check("one special car per world", ["moon", "ocean", "glacier", "toy", "cloud"].every(w => specials.filter(c => c.world === w).length === 1) && specials.length === 5, specials.map(c => c.id).join(" "));
   check("every special car has a power and an earn goal", specials.every(c => PERKS[c.perk] && c.earn?.goal > 0 && c.price == null), specials.map(c => c.id + ":" + c.perk).join(" "));
   const withPerk = (id, field) => [statsFor(car(id), UPS, {})[field], statsFor(plainOf(car(id)), UPS, {})[field]];
-  for (const [id, f] of [["hopper", "jump"], ["diver", "fins"], ["snowcat", "studs"], ["buggy", "boosterTune"]]) {
+  for (const [id, f] of [["hopper", "jump"], ["diver", "fins"], ["snowcat", "studs"], ["buggy", "boosterTune"], ["puff", "zoom"]]) {
     const [a, b] = withPerk(id, f); check(`${id}: ${f} is its power`, a > b, `${a} vs ${b} without the power`);
   }
   // the other stats are the same with or without the power
@@ -529,6 +529,24 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
       `keeps ${cat.keep.toFixed(2)} vs ${other.keep.toFixed(2)} of its speed, kick ${cat.kick} vs ${other.kick}, ${Math.round(cat.d)} vs ${Math.round(other.d)} in 1 s`);
   }
   check("the kick is a real push", KICK > 0.05 && KICK < 0.3, `KICK ${KICK}`);
+  // 🎈 Cloud Puff (v1.30): a Cloud Kingdom landing flings it like a booster and kicks it past a boosted car's top
+  // speed for PERKS.zoom.zoom seconds; the same car without the power gets only the landing's own boost. Not in
+  // Toy Track World. The landing is a real jump (air time over 0.35 s), and a wobble gets nothing.
+  {
+    const toyCap = r => r.topSpeed() * 1.25;   // the top speed with a boost on (no rainbow, no draft)
+    const landing = (trackId, S, c = car("puff")) => {
+      const r = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} });
+      r.setup(track(trackId), "race", c, S, { diff: "normal" }); r.state = "race"; r.count = 0;
+      const p = r.player; p.dist = 40; p.speed = r.topSpeed() * 0.8; p.fly = true; p.air = 0.5; p.vy = -10; p.airT = 1; r.land();
+      const kick = r.kickT, after = p.speed / r.topSpeed(); let fastest = 0, d0 = p.dist;
+      for (let k = 0; k < 48; k++) { r.update(1 / 60); fastest = Math.max(fastest, p.speed / toyCap(r)); }
+      return { kick, after, fastest, d: p.dist - d0, zoom: r.popups.some(q => q.text === "🎈 ZOOM!") };
+    };
+    const S = statsFor(car("puff"), UPS, {}), on = landing("rainbow", S), off = landing("rainbow", statsFor(plainOf(car("puff")), UPS, {}), plainOf(car("puff"))), toy = landing("bedroom", S);
+    check("a Cloud landing zooms the Cloud Puff ahead", on.kick === PERKS.zoom.zoom && on.after >= 1.29 && on.fastest > off.fastest + 0.08 && on.zoom && off.kick <= 0 && !off.zoom && on.d > off.d * 1.03,
+      `kick ${on.kick} vs ${off.kick}, speed after ${on.after.toFixed(2)} vs ${off.after.toFixed(2)} of top, fastest ${on.fastest.toFixed(3)} vs ${off.fastest.toFixed(3)} of the boosted top, ${Math.round(on.d)} vs ${Math.round(off.d)} in 0.8 s`);
+    check("the Puff's zoom is a Cloud Kingdom power only", toy.kick <= 0 && !toy.zoom, `kick in Toy Track World ${toy.kick}`);
+  }
 }
 
 /* ---------- 🌙 four more Moon tracks, one new thing each (v1.24) ---------- */

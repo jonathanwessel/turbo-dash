@@ -6,7 +6,8 @@
 import { advance, newClock, resetClock, stepCounter, STEP, MAX_STEP } from "../src/pace.js";
 import { PACE, TRACKS, CARS } from "../src/data.js";
 import { qualityLadder } from "../src/quality.js";
-import { runRace, setStep } from "./racebot.mjs";
+import { runRace, setStep, pinRaces, race as classicRace } from "./racebot.mjs";
+import { rng } from "../src/physics-common.js";
 
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
@@ -151,6 +152,18 @@ for (const hz of [40, 90, 144]) for (const k of ["classic", "toy"]) {
   }
   check(Math.abs(peaks[30] / peaks[144] - 1) < 0.02 && Math.abs(peaks[60] / peaks[144] - 1) < 0.02, `jump peaks differ by step size: ${Object.entries(peaks).map(([h, v]) => h + " Hz " + v.toFixed(0)).join(", ")}`);
 }
+// 3. a pinned race reads the same alone and after other races (2026-12-09): pinRaces pins the race counter on both
+//    engines. The Best gate and its probes pinned only the classic one, and every 3D race's luck hung on the 3D races
+//    before it (seen red with PIN_CLASSIC_ONLY=1, `classicRace.raceSeq = k` alone: 12 of 12 3D tracks moved).
+{ const PIN = process.env.PIN_CLASSIC_ONLY ? k => { classicRace.raceSeq = k; } : pinRaces;
+  const U = { engine: 3, turbo: 2, tires: 4, magnet: 0 }, car = CARS.find(c => c.id === "windup"), others = CARS.filter(c => ["toyRacer", "zippy", "stormCrown"].includes(c.id));
+  const one = (t, c) => { PIN(0); Math.random = rng(1000); return runRace(t, c, U, "normal", "kid", {}, 0, null, true).time; };
+  const moved = [];
+  for (const t of TRACKS.filter(x => x.world === "toy" || x.world === "cloud" || x.id === "sunny")) {
+    const a = one(t, car); for (const o of others) one(TRACKS[(TRACKS.indexOf(t) + 3) % TRACKS.length], o); const b = one(t, car);
+    if (a !== b) moved.push(`${t.name} ${a.toFixed(2)} then ${b.toFixed(2)}`);
+  }
+  check(!moved.length, `a pinned race gave another time after other races: ${moved.join(", ")}`); Math.random = real; }
 console.log("  (race seconds by step rate: " + [40, 60, 90, 144].map(hz => `${hz} Hz classic ${mean(byHz[hz].classic).toFixed(1)} toy ${mean(byHz[hz].toy).toFixed(1)}`).join(", ") + ")");
 console.log(`  (places ${mean(avg.full).toFixed(2)} → ${mean(avg.calm).toFixed(2)}, race seconds ${mean(times.full).toFixed(1)} → ${mean(times.calm).toFixed(1)}, real seconds ≈ ${(mean(times.calm) / PACE).toFixed(1)})`);
 console.log(fails ? `\n✖ ${fails} of ${checks} pace checks failed` : `All ${checks} pace checks passed`);

@@ -148,6 +148,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .g-perk { color: #9fe8ff; }   /* 🌟 a special car's power (v1.19), beside the home line so it costs no row on a short screen */
 .g-notes { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; }
 .g-worlds.many button span { font-size: 1.1em; }   /* more than three worlds: each chip shows its world's picture */
+/* v1.30: a car from each of six worlds made six picture chips 5 px wider than the screen at 740x360 */
+.g-worlds.many { gap: 5px; }
+.g-worlds.many button { padding: 3px 7px; }
 .g-stats { width: min(100%, 340px); display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: center; font-weight: 700; font-size: 15px; }
 .bar { height: 13px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5be36a, #ffd400); transition: width .3s; }

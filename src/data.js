@@ -45,6 +45,9 @@ export const CARS = [
   { id: "glider", name: "Sky Glider", price: 700000, world: "cloud", toy: true, body: "#ffffff", accent: "#ff7ac8", type: "racer", speed: 1.06, accel: 0.94, grip: 0.74 },
   { id: "skyStreak", name: "Sky Streak", price: null, cup: "cloud", toy: true, body: "#8fd8ff", accent: "#ffd400", type: "galaxy", speed: 1.1, accel: 0.98, grip: 0.76 },
   { id: "stormCrown", name: "Storm Crown", price: null, boss: "nimbus", world: "cloud", toy: true, body: "#5a4a9a", accent: "#ffd400", type: "rocket", speed: 1.14, accel: 1.02, grip: 0.78 },
+  // 🌟 Cloud Kingdom's special car (v1.30), earned with cloud bounces; between the Cup car and the boss car like the
+  // Boost Buggy, with the Sky Glider's upgrade prices (tier 29)
+  { id: "puff", name: "Cloud Puff", price: null, world: "cloud", toy: true, perk: "zoom", earn: { stat: "bounces", goal: 35 }, tier: 29, body: "#ff9ad5", accent: "#ffffff", type: "sport", speed: 1.12, accel: 0.98, grip: 0.76 },
 ];
 
 /* 🌟 Special cars' powers (v1.19). The rules are in statsFor (src/stats.js), so the game, the sim and the career run
@@ -53,6 +56,7 @@ export const CARS = [
    - steady: water currents don't push it sideways, they carry it forward (ride: share of top speed, Deep Blue)
    - studs: it does not slide on ice, and a snowbank it smashes kicks it ahead (smash: seconds of KICK, Glacier Rink)
    - boost: boosters fling it 5% farther (Toy Track World)
+   - zoom (v1.30): a landing from a jump or a cloud flings it like a booster (zoom: seconds of boost, Cloud Kingdom)
    KICK (src/engine.js) is 15% more top speed for a moment, on top of any boost: Turbo and boosts already run most of
    a fully upgraded race, so in v1.21 the first three powers were worth about 0% and the high jump -1.1%.
    pace: how much faster the power makes a whole race at home, measured with scripts/probes/perk.mjs (8 seeded kid
@@ -60,16 +64,20 @@ export const CARS = [
    Best rule (src/best.js) counts it, so a Best pill stays honest.
    early: the same probe on an early garage (+3, no Lab: `node scripts/probes/perk.mjs <car> early`). A power is worth
    another amount there (2026-11-26, eight Moon tracks: Moon Hopper 4.4%, Deep Diver 3.0%, Snow Cat 3.9%, Boost Buggy
-   0.9%, against 2.4%, 2.9%, 3.0% and 3.4% full), so the Best rule moves from `early` to `pace` as the Lab fills. */
+   0.9%, against 2.4%, 2.9%, 3.0% and 3.4% full), so the Best rule moves from `early` to `pace` as the Lab fills.
+   v1.30 Cloud Puff: a landing that only added boost time was worth 0.2% full (a full car is boosted most of a race),
+   so it kicks (KICK, like the Moon Hopper's spring) for `zoom` seconds: 2 s was worth 4.0% full and 5.0% early, 1.5 s
+   3.6% and 4.3%, 1 s 3.0% and 3.5%, the middle of the other four (2.8% and 3.4% once it was made Tough). */
 export const PERKS = {
   hop:    { id: "hop",    icon: "🦘", line: "Jumps high and springs ahead!", jump: 1.35, spring: 1, pace: 1.024, early: 1.044 },
   steady: { id: "steady", icon: "⚓", line: "The water pushes it faster!", ride: 0.13, pace: 1.029, early: 1.03 },
   studs:  { id: "studs",  icon: "🧊", line: "Smashes snow and zooms!", smash: 0.45, pace: 1.03, early: 1.039 },
   boost:  { id: "boost",  icon: "🚀", line: "Boosters fling it extra far!", booster: 1.05, pace: 1.034, early: 1.009 },
+  zoom:   { id: "zoom",   icon: "🎈", line: "Every landing zooms it ahead!", zoom: 1, pace: 1.028, early: 1.034 },
 };
 export const perkOf = car => PERKS[car?.perk] || null;
 /* what a special car's earn counter shows: the picture of the thing to collect */
-export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops: "🎢" };
+export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops: "🎢", bounces: "☁️" };
 export const earnHave = (S, car) => Math.min(car.earn.goal, S.stats?.[car.earn.stat] || 0);
 /* the counter's words, one source for the Garage and the track list's chip (v1.20): "⭕ 137 / 500" */
 export const earnLine = (S, car) => `${EARN_ICON[car.earn.stat]} ${earnHave(S, car)} / ${car.earn.goal}`;
@@ -99,7 +107,7 @@ const TRAIT_OF = {
   frost: "grippy", polar: "grippy", blizzard: "fast",
   toyRacer: "fast", loopLegend: "grippy", windup: "fast",
   hopper: "fast", diver: "grippy", snowcat: "tough", buggy: "tough",
-  glider: "grippy", skyStreak: "fast", stormCrown: "tough",
+  glider: "grippy", skyStreak: "fast", stormCrown: "tough", puff: "tough",
 };
 for (const c of CARS) c.trait = TRAIT_OF[c.id];
 export const traitOf = car => TRAITS[car?.trait] || null;

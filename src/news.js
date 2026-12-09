@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.30.0",
+    pics: [["🎈", "New car Cloud Puff"], ["☁️", "Bounce on clouds to win it"], ["🪙", "Brighter coins"]],
+    notes: [
+      "Cloud Kingdom now has its own special car, the Cloud Puff. Bouncing on 35 clouds earns it.",
+      "Its power is a zoom after every landing in Cloud Kingdom, about as strong as the other special cars' powers.",
+      "Coins in Toy Track World and Cloud Kingdom are a brighter gold. They looked brown before.",
+      "Not checked on a real tablet yet. Please look at the coins and at a landing with the Cloud Puff.",
+    ],
+  },
+  {
     v: "1.29.0",
     pics: [["☁️", "New world Cloud Kingdom"], ["🌟", "Stay on the rainbow to zoom"], ["🦘", "Clouds bounce you up"], ["💨", "Wind pushes your car"]],
     notes: [

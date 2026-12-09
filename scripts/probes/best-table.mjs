@@ -21,9 +21,9 @@ const child = (args, env = {}) => new Promise((done, fail) => {
 if (process.argv[2] === "ice") {
   // one Glacier track: each ice car as Tough and as Grippy, time x base pace (the rule without TOUGH_ICE). The ratio
   // of the two is what being Tough is worth there beyond the rule.
-  const { rng } = await import("../../src/physics-common.js"), { race, runRace } = await import("../racebot.mjs"), { basePace } = await import("../../src/best.js");
+  const { rng } = await import("../../src/physics-common.js"), { pinRaces, runRace } = await import("../racebot.mjs"), { basePace } = await import("../../src/best.js");
   const t = TRACKS.find(x => x.id === process.argv[3]), u = { engine: 3, turbo: 3, tires: 3, magnet: 0 };
-  const px = c => { let s = 0; for (let k = 0; k < 16; k++) { race.raceSeq = k; Math.random = rng(1000 + k); s += runRace(t, c, u, "normal", "kid", {}, 0, null, true).time; } return s / 16 * basePace(c, u, t); };
+  const px = c => { let s = 0; for (let k = 0; k < 16; k++) { pinRaces(k); Math.random = rng(1000 + k); s += runRace(t, c, u, "normal", "kid", {}, 0, null, true).time; } return s / 16 * basePace(c, u, t); };
   const gains = ["snowcat", "frost"].map(id => { const c = CARS.find(x => x.id === id); return px({ ...c, trait: "grippy" }) / px({ ...c, trait: "tough" }); });
   console.log("json " + JSON.stringify({ track: t.id, gain: +(gains.reduce((a, b) => a + b) / gains.length).toFixed(3) }));
   process.exit(0);

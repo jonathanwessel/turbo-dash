@@ -16,7 +16,7 @@ const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " 
 const specials = CARS.filter(c => c.earn);
 const fresh = stats => ({ owned: ["zippy"], car: "zippy", ups: { zippy: { engine: 0, turbo: 0, tires: 0, magnet: 0 } }, stats, museum: [] });
 
-check(specials.length === 4, `four special cars, found ${specials.length}`);
+check(specials.length === 5, `five special cars, found ${specials.length}`);
 for (const c of specials) {
   check(EARN_ICON[c.earn.stat], `${c.id}: no picture for ${c.earn.stat}`);
   check(c.price == null && !c.cup && !c.boss, `${c.id}: a special car is never bought or won another way`);
@@ -33,20 +33,27 @@ for (const c of specials) {
   check(!earnCars(S, "2027-01-01").length && S.owned.filter(id => id === c.id).length === 1, `${c.id}: earned twice`);
   S.stats[c.earn.stat] += 5000; check(earnHave(S, c) === c.earn.goal, `${c.id}: the counter goes past the goal`);
 }
+// ☁️ v1.30: a race's cloud bounces count toward the Cloud Puff, like the pearls below
+{
+  const puff = CARS.find(c => c.id === "puff"), S = { ...fresh({ bounces: puff.earn.goal - 2 }), coins: 0, best: {}, bestD: {}, mastery: {}, research: {}, races: 0, wins: 0, history: [], dirt: {}, sparkle: "", school: { boosts: [] } };
+  raceReward(S, { id: "bounce", diff: 13.55, name: "Cloud Bounce", icon: "🎈", world: "cloud" }, { place: 3, coins: 10, stats: { bounces: 3, loops: 2 } }, { diff: "normal", day: "2027-01-02" });
+  check(S.stats.bounces === puff.earn.goal + 1, `a race's bounces were not counted (${S.stats.bounces})`);
+  check(earnCars(S, "2027-01-02").map(c => c.id).join() === "puff", "a race's bounces did not earn the Cloud Puff");
+}
 // the counter grows from races: a race's pearls count toward the Deep Diver
 {
   const diver = CARS.find(c => c.id === "diver"), S = { ...fresh({ pearls: diver.earn.goal - 3 }), coins: 0, best: {}, bestD: {}, mastery: {}, research: {}, races: 0, wins: 0, history: [], dirt: {}, sparkle: "", school: { boosts: [] } };
   raceReward(S, { id: "kelp", diff: 8.6, name: "Kelp Forest", icon: "🌿" }, { place: 2, coins: 10, stats: { pearls: 4 } }, { diff: "normal", day: "2027-01-02" });
   check(earnCars(S, "2027-01-02").map(c => c.id).join() === "diver", "a race's pearls did not earn the Deep Diver");
 }
-// an old save (shaped like v1.15, before special cars) that already has enough of everything gets all four on load
+// an old save (shaped like v1.15, before special cars) that already has enough of everything gets all five on load
 {
   store.clear();
   store.set("turbodash.save", JSON.stringify({ v: 24, coins: 500000, owned: ["zippy", "rover", "sub", "frost", "toyRacer"], car: "toyRacer", rank: 38,
-    stats: { roadCoins: 90000, stunts: 900, turbos: 900, bams: 90, powers: 300, rings: 6000, pearls: 9000, drifts: 230, loops: 500 }, research: { moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 } }));
+    stats: { roadCoins: 90000, stunts: 900, turbos: 900, bams: 90, powers: 300, rings: 6000, pearls: 9000, drifts: 230, loops: 500, bounces: 400 }, research: { moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 } }));
   saveMod.load(); const S = saveMod.S;
   const got = earnCars(S, "");
-  check(got.length === 4 && specials.every(c => S.owned.includes(c.id)), `an old save got ${got.map(c => c.id).join()} on load`);
+  check(got.length === 5 && specials.every(c => S.owned.includes(c.id)), `an old save got ${got.map(c => c.id).join()} on load`);
   check(S.car === "toyRacer" && S.coins === 500000, "loading changed the car or the coins");
   // and a v0.18 save, below the goals, gets nothing yet
   store.set("turbodash.save", JSON.stringify({ v: 14, coins: 240000, owned: ["zippy", "sub", "frost"], car: "frost", rank: 31, stats: { rings: 30, pearls: 55, drifts: 12 } }));
@@ -57,8 +64,7 @@ for (const c of specials) {
   const { earnLine, earnCarIn, WORLDS } = await import("../src/data.js");
   const S = fresh({ rings: 137, pearls: 0 });
   check(!earnCarIn(S, "earth"), "Earth has a special car chip");
-  // v1.29: Cloud Kingdom's special car is its own box in PLAN.md (M4, after "The world"), so it has no chip yet
-  for (const w of WORLDS.filter(x => x.id !== "earth" && !x.soon && x.id !== "cloud")) {
+  for (const w of WORLDS.filter(x => x.id !== "earth" && !x.soon)) {
     const c = earnCarIn(S, w.id);
     check(c && c.world === w.id && c.earn, `${w.id}: no chip for its special car`);
   }

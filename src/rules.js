@@ -17,7 +17,7 @@ export function grantCar(S, id) {
   S.owned.push(id); S.ups[id] ||= Object.fromEntries(UPGRADES.map(u => [u.id, 0])); return true;
 }
 /* 🌟 special cars (v1.19): a car with `earn` joins the garage once its world's counter (rings, pearls, drifts,
-   loops) reaches the goal. Called after every race and when a save loads, so an old save that already collected
+   loops, cloud bounces) reaches the goal. Called after every race and when a save loads, so an old save that already collected
    enough gets the car too. Returns the cars newly earned. */
 export function earnCars(S, day) {
   const got = [];
@@ -26,7 +26,7 @@ export function earnCars(S, day) {
 }
 export function addRaceStats(S, r) {
   const st = S.stats, rs = r.stats || {};
-  for (const k of ["stunts", "turbos", "bams", "powers", "rings", "pearls", "drifts", "loops"]) st[k] = (st[k] || 0) + (rs[k] || 0);
+  for (const k of ["stunts", "turbos", "bams", "powers", "rings", "pearls", "drifts", "loops", "bounces"]) st[k] = (st[k] || 0) + (rs[k] || 0);
   st.roadCoins = (st.roadCoins || 0) + (r.coins || 0);
 }
 

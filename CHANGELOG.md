@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.30.0 — The Cloud Puff 🎈
+
+- **🎈 Cloud Kingdom's special car.** Like the Moon Hopper, Deep Diver, Snow Cat and Boost Buggy, Cloud Kingdom now has
+  a car that is earned by doing the world's own thing: **the Cloud Puff**, a pink Tough car, joins the garage after 35
+  bounces on clouds (on Cloud Bounce and Whirlwind Way). The Cloud track list shows its ☁️ counter, and a tap opens the
+  Garage on it. Its power: **every landing in Cloud Kingdom zooms it ahead** (a jump or a cloud flings it like a
+  booster and gives it a short kick past a boosted car's top speed, "🎈 ZOOM!"). Measured with the same seeded races
+  with and without it: worth 2.7% of a race on a full garage and 3.4% on an early one, in line with the other four.
+  Bounces count from this version on (the game never kept them before).
+- Polish: **gold coins.** Coins in Toy Track World and Cloud Kingdom are a bright gold that glows a little. They were
+  metal with nothing to reflect, so every picture review read them as brown "mud splats". The picture guard's Toy
+  frame was accepted for it (only the coins changed).
+- **For the grown-ups:** a `bounces` counter in the save (every older save loads with 0, a fixture in
+  `scripts/test-saves.mjs`). The Toy engine has the classic engine's kick now (`KICK` moved to
+  `src/physics-common.js`). The Best table has the Cloud Puff's power per track. The sweep shoots the Cloud Puff's New
+  car card and a race frame of its zoom landing, and the audit opens the New car card of every car with `earn`.
+  Other cars' Toy and Cloud races are unchanged (the same seeded races give the same times). Career: see PLAN.md.
+  Not checked on a real tablet.
+- **The Best gate counts ties** (`npm run sim -- best`). Its line, "93 picks in 100 are the fastest car", read 89.5%
+  to 98.2% on 12 sets of garages with the same code, so it passed or failed on which garages it drew. Most of its
+  misses were ties: two 12-race means of the same car land a median 0.29% apart, and 63% of the misses were under
+  0.5%. A pick within 0.5% of the fastest car now counts as a tie, and the share is judged on all three sets together:
+  96 in 100 needed, the rule reads 97.7% (97.5% to 97.6% on every group of three sets), and a rule with no Turbo term
+  reads 95.7% and fails. The 4% and swap lines did not change. Each garage is drawn car by car from its own seed now
+  (`scripts/best-garages.mjs`), so a new car joins some garages and changes no other.
+- Fixed in the test tools: the race bot pinned the luck of classic races only. The 3D engine kept its own race counter,
+  so a pinned Toy or Cloud race gave another time after other 3D races (12 of 12 3D tracks). `pinRaces` pins both,
+  `scripts/test-pace.mjs` checks it (seen red), and the Best table was measured again with it (no number moved more
+  than 0.010).
+
 ## v1.29.0 — Cloud Kingdom ☁️
 
 - **☁️ A new world in the sky.** Cloud Kingdom opens at Racer Rank 40 with the Sky Balloon research (tier 8 of the

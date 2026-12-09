@@ -2,6 +2,8 @@
 // so a change to how rivals drive happens in one place. Plain math: the race simulators use it too.
 import { PACE, CUPS, WORLDS, TRAITS, TRACKS } from "./data.js";
 
+// 🌟 a special car's kick (v1.23): this much more top speed for a moment, on top of any boost (both engines, v1.30)
+export const KICK = 0.15;
 export const BASE_MAX = 10000;   // the classic engine's speed unit: a starter car's top speed (world units / s)
 
 /* how fast rival i (0 = fastest) drives on a track of difficulty d, in units of a starter car's top speed */

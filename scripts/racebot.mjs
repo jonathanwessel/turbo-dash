@@ -8,6 +8,10 @@ const canvas = { getContext: () => null, width: 1, height: 1 };
 export const race = new Race(canvas, { sfx() {}, engine() {}, onFinish() {} });
 const classicRace = race;
 export const toyRace = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} });
+/* pin the race counter (it seeds each race's luck) on both engines. 2026-12-09: the Best gate and its probes pinned
+   only `race.raceSeq`, the classic engine's, so a Toy or Cloud race's luck hung on every 3D race before it (12 of 12 3D
+   tracks gave another time after four other races; scripts/test-pace.mjs checks this now). */
+export function pinRaces(k) { classicRace.raceSeq = k; toyRace.raceSeq = k; }
 
 /* One race. bot: "kid" steers late and fires Turbo whenever; "good" holds the middle and saves nothing; "none"
    never steers but presses Turbo and power-ups at random; "hands" touches nothing at all. */

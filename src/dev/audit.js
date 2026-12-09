@@ -2,7 +2,7 @@
 // their boxes or fall off the screen. In the dev server console: await __sweep() checks every screen at the current
 // window size; await __sweepAll() also tries a brand-new, a mid-game and the current save (and every garage car).
 // __audit("#s-result") checks one. Besides layout it flags broken words (null, undefined, NaN) anywhere on screen. Run it at a few sizes (e.g. 1000x448, 1024x600, 1280x800) before a release.
-import { RESEARCH } from "../data.js";
+import { RESEARCH, CARS } from "../data.js";
 import { port } from "../save.js";
 // a save the career bot really reached (Rank 16, day 62: npm run career with CAREER_SNAP=16:src/dev/mid-save.json),
 // so the sweep's pictures show numbers a real player could have, not a made-up rank with 0 wins
@@ -206,10 +206,11 @@ window.__sweep = async (only) => {
     await go("s-garage:best", async () => { td.S.car = was; await hub("garage")(); }, "#s-garage");
     td.S.car = was;
   }
-  // 🌟 v1.19: the "New car!" card of every special car, filled in, and the Garage on one (its power line)
+  // 🌟 v1.19: the "New car!" card of every special car, filled in, and the Garage on one (its power line). v1.30:
+  // every car with `earn`, read from the list, so a new world's special car is never left out
   {
     const was = { car: td.S.car, owned: [...td.S.owned] };
-    for (const id of ["hopper", "diver", "snowcat", "buggy"]) await go("s-newcar:" + id, async () => { td.newCar(id); }, "#s-newcar");
+    for (const id of CARS.filter(c => c.earn).map(c => c.id)) await go("s-newcar:" + id, async () => { td.newCar(id); }, "#s-newcar");
     await go("s-garage:perk", async () => { td.S.car = "snowcat"; await hub("garage")(); }, "#s-garage");
     td.S.car = was.car; td.S.owned = was.owned;
   }

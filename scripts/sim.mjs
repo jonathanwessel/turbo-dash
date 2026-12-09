@@ -8,7 +8,7 @@ import { CARS, TRACKS, DIFFS, UPGRADES, UPGRADE_MAX, RIVALS, BOSSES, BOSS_ROUNDS
 import { bossSpeed } from "../src/rules.js";
 import { rivalBoost, WEEK_RIVAL } from "../src/rival-week.js";
 import { rng, trackBonus } from "../src/physics-common.js";
-import { race, runRace } from "./racebot.mjs";
+import { pinRaces, runRace } from "./racebot.mjs";
 import { statsFor } from "../src/stats.js";
 
 // a car's real top speed on a track, fully upgraded: its speed with its trait (v1.16 ⚡ Fast cars are a little faster
@@ -151,28 +151,44 @@ else if (mode === "best") {
   // (cars, upgrade levels and the car being driven, seeded) plus the career bot's Rank 16 save, on every track, each
   // car racing alone with the kid driver (3 seeded races). Exits 1 when a pick is more than 4% slower than the
   // fastest car there, when a badge would ask for a swap to a car that is not faster than the one being driven, or
-  // when fewer than 93 picks in 100 are the fastest car. BEST_SEED=n tries other garages.
+  // when fewer than 96 picks in 100 are the fastest car or tie it (v1.30; it was 93 in 100 the fastest outright,
+  // see below). BEST_SEED=n tries other garages.
   // 2026-11-26: the gate passed on its one seed and failed on others, so it races three sets of garages (BEST_SEED
   // 1, 2 and 3, one child process each, at the same time). BEST_SEED=n runs one set.
+  // 2026-12-09 (the box "The Best gate reads lucky garages"): "93 in 100 picks are the fastest car" read 89.5% to 98.2%
+  // on 12 seeds of the same code, a spread three times the margin. Most misses were ties: 63% were under 0.5% slower,
+  // and two 12-race means of the same car land a median 0.29% apart (90% within 0.77%, scripts/probes/race-luck.mjs).
+  // So a pick within TIE of the fastest is a tie, not a miss, and the share is judged on the three seeds together
+  // (3,900 picks). Measured on 12 seeds (scripts/probes/best-fit.mjs): 96.2% to 99.2% a seed, and 97.5% to 97.6% for
+  // each group of three; a rule with no Turbo term reads 91.2% on seeds 1 to 3, one with no kind bonus 69.0%, and one
+  // with no special-car powers fails the 4% line (5.2% slower). The line sits 1.5 points under the real rule, 15 times
+  // the spread between groups. BEST_RULE=<module> races another rule (for seeing the gate red).
+  const TIE = 0.005, RIGHT = 0.96;
   if (!process.env.BEST_SEED) {
     const { spawn } = await import("node:child_process"), seeds = (process.env.BEST_SEEDS || "1,2,3").split(",");
     const runs = await Promise.all(seeds.map(s => new Promise(done => {
       const p = spawn(process.execPath, [process.argv[1], "best"], { env: { ...process.env, BEST_SEED: s } });
       let out = ""; p.stdout.on("data", d => out += d); p.stderr.on("data", d => out += d); p.on("close", code => done({ s, code, out }));
     })));
-    for (const r of runs) console.log(`garages from seed ${r.s}:\n${r.out.trimEnd()}\n`);
+    for (const r of runs) console.log(`garages from seed ${r.s}:\n${r.out.replace(/^json .*$/m, "").trimEnd()}\n`);
     const bad = runs.filter(r => r.code !== 0).map(r => r.s);
-    if (bad.length) { console.log(`✖ The Best badges fail on the garages from seed ${bad.join(" and ")}`); process.exit(1); }
+    // the share of right picks is judged on all seeds together (see TIE below): one seed's garages are too few
+    const counts = runs.map(r => r.out.match(/^json (.*)$/m)).filter(Boolean).map(m => JSON.parse(m[1]));
+    const sum = counts.reduce((a, b) => ({ n: a.n + b.n, tie: a.tie + b.tie, exact: a.exact + b.exact }), { n: 0, tie: 0, exact: 0 });
+    const share = sum.n ? sum.tie / sum.n : 0;
+    console.log(`All ${seeds.length} seeds: the pick is the fastest car or ties it (within ${100 * TIE}%) ${sum.tie} of ${sum.n} times (${(100 * share).toFixed(1)}%, ${100 * RIGHT}% needed), the fastest outright ${(100 * sum.exact / (sum.n || 1)).toFixed(1)}%`);
+    if (bad.length) console.log(`✖ The Best badges fail on the garages from seed ${bad.join(" and ")}`);
+    if (share < RIGHT || counts.length < runs.length) console.log(`✖ The Best badges name the fastest car or a tie only ${(100 * share).toFixed(1)}% of the time (${100 * RIGHT}% needed)`);
+    if (bad.length || share < RIGHT || counts.length < runs.length) process.exit(1);
     console.log(`✔ The Best badges hold on the garages from all ${seeds.length} seeds`);
     process.exit(0);
   }
-  const { bestCar } = await import("../src/best.js");
-  const mid = JSON.parse((await import("node:fs")).readFileSync(new URL("../src/dev/mid-save.json", import.meta.url), "utf8"));
-  const R = rng(+(process.env.BEST_SEED || 1)), seed = s => rng(s);
+  const { bestCar } = await import(process.env.BEST_RULE ? (await import("node:url")).pathToFileURL((await import("node:path")).resolve(process.env.BEST_RULE)).href : "../src/best.js");
+  const seed = s => rng(s);
   // v1.24: the race counter is pinned too (it seeds power-up luck), so a car's three races get the same luck whatever
   // ran before. Unpinned, four new Moon tracks shifted the luck of every later race and flipped a 0.1% call on
   // Moonbase Loop, a track nothing had changed (the v1.23 rule in PLAN.md: pin every random source).
-  const timeOf = (t, c, u, lab, n = 3) => { let sum = 0; for (let k = 0; k < n; k++) { race.raceSeq = k; Math.random = seed(1000 + k); sum += runRace(t, c, u, "normal", "kid", lab, 0, null, true).time; } return sum / n; };
+  const timeOf = (t, c, u, lab, n = 3) => { let sum = 0; for (let k = 0; k < n; k++) { pinRaces(k); Math.random = seed(1000 + k); sum += runRace(t, c, u, "normal", "kid", lab, 0, null, true).time; } return sum / n; };
   // 2026-11-26: three races differ by about 1.5% from luck alone (a 15-race check of the failing calls: five of eight
   // flipped, the badge's car was faster). So cars within 2% of the fastest after three races, plus the pick and the car
   // being driven, race 12 times before a call is made. The 93% and 4% lines did not change. The swap line did, in the
@@ -180,28 +196,26 @@ else if (mode === "best") {
   // being driven (it was "not faster" over three races, which could not see 1% through the luck). Over six seeds the
   // rule's misses were 0.26%, 0.32% and 0.80% slower (ties within a 12-race mean's luck, about 0.6%) and one of 1.5%.
   const CLOSE = 0.02, MORE = 12, SWAP = 0.01;
-  const garages = [{ name: "Rank 16 save", owned: CARS.filter(c => mid.owned.includes(c.id)), ups: mid.ups, lab: mid.research, car: mid.car }];
-  for (let g = 0; g < 24; g++) {
-    const owned = CARS.filter(() => R() < 0.4); if (owned.length < 2) continue;
-    const ups = Object.fromEntries(owned.map(c => [c.id, { engine: Math.floor(R() * 6), turbo: Math.floor(R() * 6), tires: Math.floor(R() * 6), magnet: 0 }]));
-    garages.push({ name: "garage " + (g + 1), owned, ups, lab: {}, car: owned[Math.floor(R() * owned.length)].id });
-  }
-  let n = 0, exact = 0, swaps = 0, worst = 0, worstSwap = -1; const bad = [];
+  // v1.30: the garages come from scripts/best-garages.mjs, each car drawn from its own seed (a new car changes no
+  // other garage), and the probe that scores a rule offline (scripts/probes/best-fit.mjs) uses the same function.
+  const garages = (await import("./best-garages.mjs")).bestGarages(+(process.env.BEST_SEED || 1));
+  let n = 0, exact = 0, tie = 0, swaps = 0, worst = 0, worstSwap = -1; const bad = [];
   for (const G of garages) for (const t of TRACKS) {
     const upsOf = id => G.ups[id], pick = bestCar(t, G.owned, upsOf, G.lab, G.car);
     const times = new Map(G.owned.map(c => [c.id, timeOf(t, c, upsOf(c.id), G.lab)]));
     const first = Math.min(...times.values()), close = G.owned.filter(c => c === pick || c.id === G.car || times.get(c.id) <= first * (1 + CLOSE));
     if (close.length > 1) for (const c of close) times.set(c.id, timeOf(t, c, upsOf(c.id), G.lab, MORE));
     const fastest = Math.min(...times.values()), mine = times.get(pick.id), loss = mine / fastest - 1;
-    n++; if (mine === fastest) exact++; worst = Math.max(worst, loss);
+    n++; if (mine === fastest) exact++; if (loss <= TIE) tie++; worst = Math.max(worst, loss);
+    if (process.env.BEST_MISSES && mine !== fastest) { const f = [...times].find(([, v]) => v === fastest)[0]; console.log("MISS " + JSON.stringify({ g: G.name, t: t.id, w: t.world, pick: pick.id, fast: f, drive: G.car, loss: +(loss * 100).toFixed(2), lab: G.name === "Rank 16 save" })); }
     if (loss > 0.04) bad.push(`${G.name}, ${t.name}: ${pick.name} is ${(loss * 100).toFixed(1)}% slower than the fastest car`);
     if (pick.id !== G.car) {
       swaps++; const slower = mine / times.get(G.car) - 1; worstSwap = Math.max(worstSwap, slower);
       if (slower > SWAP) bad.push(`${G.name}, ${t.name}: the badge names ${pick.name}, which is ${(slower * 100).toFixed(1)}% slower than ${CARS.find(c => c.id === G.car).name}`);
     }
   }
-  console.log(`  ${garages.length} garages x ${TRACKS.length} tracks: the pick is the fastest car ${exact} of ${n} times (${(100 * exact / n).toFixed(1)}%), at worst ${(worst * 100).toFixed(1)}% slower. ${swaps} badges name another car than the one being driven, the worst of them ${worstSwap > 0 ? (worstSwap * 100).toFixed(1) + "% slower" : "still faster"} than it.`);
-  if (exact / n < 0.93) bad.push(`the pick is the fastest car only ${(100 * exact / n).toFixed(1)}% of the time (93% needed)`);
+  console.log(`  ${garages.length} garages x ${TRACKS.length} tracks: the pick is the fastest car or ties it ${tie} of ${n} times (${(100 * tie / n).toFixed(1)}%, the fastest outright ${(100 * exact / n).toFixed(1)}%), at worst ${(worst * 100).toFixed(1)}% slower. ${swaps} badges name another car than the one being driven, the worst of them ${worstSwap > 0 ? (worstSwap * 100).toFixed(1) + "% slower" : "still faster"} than it.`);
+  console.log("json " + JSON.stringify({ n, tie, exact }));   // the parent judges the share on every seed together
   if (bad.length) { console.log("\n✖ " + bad.slice(0, 12).join("\n✖ ")); process.exit(1); }
   console.log("\n✔ Every Best badge names a car within 4% of the fastest, and never asks for a swap to a car more than 1% slower");
 }

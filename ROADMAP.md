@@ -383,6 +383,19 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.30.0 🎈 The Cloud Puff (shipped)
+Cloud Kingdom's special car, earned with 35 cloud bounces, zooms ahead after every Cloud landing. Coins in the 3D
+worlds are a bright gold.
+- Lesson: a new car can take every win of an older car of the same kind. The Cloud Puff was first made Fast, a step
+  above the Sky Streak, and the career found the Sky Streak never the best pick. Pick a new car's kind against the cars
+  next to it on the ladder. `npm run bots` fails on it (every car the best pick at some point), and one career run
+  shows it in minutes, before the full check.
+- Lesson: a gate that counts "the pick is the fastest" counts coin flips between cars that tie. The Best gate read
+  89.5% to 98.2% on 12 sets of garages of the same code, and 63% of its misses were under 0.5%, inside two 12-race
+  means' own luck. Count a tie as a tie (within the measured luck) and judge the sets together.
+- Lesson: pin every engine. The race bot has a classic and a 3D engine, each with its own race counter, and every probe
+  pinned only the classic one from Toy Track World on. A pinned race is checked to read the same after other races.
+
 ### v1.29.0 ☁️ Cloud Kingdom (shipped)
 A second 3D world in the sky: four tracks with rainbows, bouncy clouds and wind, a cup, Queen Nimbus, three cars and
 Racer Rank up to 45. A frame gate now measures the 3D view on a slowed processor.

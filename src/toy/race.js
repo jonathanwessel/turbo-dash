@@ -8,7 +8,7 @@
 // going down and slow you going up. A loop needs speed: too slow at the top and you fall off, and a friendly toy
 // hand puts you back. Jumps fly over gaps; too slow and you drop in (the hand again). Booster stations fling you.
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
-import { BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
+import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
 import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, rainbowX, windAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { weekBase } from "../rival-week.js";
@@ -39,7 +39,7 @@ export class ToyRace {
     this.power = null; this.shieldT = 0; this.magnetT = 0; this.hooks.onPower?.(null);
     this.state = mode === "demo" ? "demo" : "countdown"; this.count = 3.6; this.raceTime = 0;
     this.finishDist = track.laps * T.L;
-    this.nitro = Math.min(1, 0.35 + (stats.startNitro || 0)); this.nitroT = 0; this.boostT = 0; this.wallCD = 0; this.bumpCD = 0;
+    this.nitro = Math.min(1, 0.35 + (stats.startNitro || 0)); this.nitroT = 0; this.boostT = 0; this.kickT = 0; this.wallCD = 0; this.bumpCD = 0;
     this.coins = 0; this.popups = []; this.fx = []; this.order = []; this.honks = []; this.hornAt = undefined;
     this.steerIn = 0; this.drafting = false; this.draftShown = false;
     this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, rainbows: 0 };
@@ -161,10 +161,12 @@ export class ToyRace {
     }
     this.onRainbow = onRb;
     // speed: engine up to top speed, gravity along the track (downhill and loop-down speed you up)
-    const top = auto ? V0 * (p.finished ? 0.8 : 1.2) : this.topSpeed() * (fast ? 1.25 : 1) * (this.drafting ? 1.06 : 1) * (onRb ? RAINBOW.top + (S.rainbowShine || 0) : 1);
+    // 🎈 a special car's kick (v1.30, the Cloud Puff): more top speed on top of any boost, like the classic engine's
+    const kick = !auto && this.kickT > 0;
+    const top = auto ? V0 * (p.finished ? 0.8 : 1.2) : this.topSpeed() * (fast ? 1.25 : 1) * (kick ? 1 + KICK : 1) * (this.drafting ? 1.06 : 1) * (onRb ? RAINBOW.top + (S.rainbowShine || 0) : 1);
     // the Wind-Up Motor speeds up a car on Toy tracks, the Sky Engine in Cloud Kingdom
     const acc = S.accel / BASE_MAX * V0 * (this.phys.sky ? S.skyEngine || 1 : S.windUp || 1) * (this.home || 1) * (this.drafting ? 1.3 : 1) * (onRb ? RAINBOW.acc : 1);
-    if (p.speed < top) p.speed = Math.min(top, p.speed + acc * (fast ? 3 : 1) * dt);
+    if (p.speed < top) p.speed = Math.min(top, p.speed + acc * (fast || kick ? 3 : 1) * dt);
     else p.speed = Math.max(top, p.speed - V0 * 0.5 * dt);
     if (!p.fly) p.speed = Math.max(V0 * 0.15, p.speed - G * T.fy[i] * dt);
 
@@ -243,7 +245,7 @@ export class ToyRace {
     }
     if (this.fx.length > 30) this.fx.splice(0, this.fx.length - 30);
     if (racing && !p.finished) this.nitro = Math.min(1, this.nitro + this.stats.nitroFill * dt);
-    this.nitroT -= dt; this.boostT -= dt; this.wallCD -= dt; this.bumpCD -= dt; this.shieldT -= dt; this.magnetT -= dt;
+    this.nitroT -= dt; this.boostT -= dt; this.kickT -= dt; this.wallCD -= dt; this.bumpCD -= dt; this.shieldT -= dt; this.magnetT -= dt;
   }
 
   fall(backTo, text) {
@@ -266,7 +268,14 @@ export class ToyRace {
     if (p.airT > 0.35) {
       this.coins += 3; this.runStats.stunts++;
       if (!wobble) { this.boostT = Math.max(this.boostT, 0.9 * (p.cloud ? this.stats.cloudBoost || 1 : 1)); this.nitro = Math.min(1, this.nitro + 0.1); }
-      if (!this.stunt) this.popup(p.bigJump ? "📦 MEGA JUMP!" : ["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
+      // 🎈 the Cloud Puff's power (v1.30): a Cloud Kingdom landing flings it like a booster (its popup in place of
+      // the jump's, so two words never stack)
+      const zoom = !wobble && this.stats.zoom && this.phys.sky;
+      if (zoom) {
+        p.speed = Math.max(p.speed, this.topSpeed() * 1.3); this.boostT = Math.max(this.boostT, 1.4); this.kickT = Math.max(this.kickT, this.stats.zoom);
+        this.fx.push({ type: "boost", t: this.t }); if (!this.stunt) this.popup("🎈 ZOOM!", "#ff9ad5");
+      }
+      else if (!this.stunt) this.popup(p.bigJump ? "📦 MEGA JUMP!" : ["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
     }
     p.bigJump = false; p.cloud = false;
   }
