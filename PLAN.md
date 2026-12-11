@@ -80,6 +80,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **Bots read the shown lists** (v1.29.0). A bot or a check that waits for "every track" (or car, goal, world) reads
   the things a player can see (`shown`), like the screens do. The career bot waited for a Normal win on every track
   before racing Hard, the hidden Cloud tracks never got one, and the Toy era ran 30 days slow on every seed.
+- **The track list's tab row is full** (v1.31.0, seen twice: v1.28.0's Stunts and v1.31.0's Build each pushed the
+  tabs past a 360 px phone, and each time the words shrank to fit). A new mode for one world opens from an existing tab
+  or from inside its own screen, never as a seventh tab, and a tab the sweep finds too wide is not fixed by shrinking
+  the words again.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -1367,9 +1371,17 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   leftovers list: ramps on the board are small on a 360 px phone, the result card has no 🔊 (it is a result, not an
   explainer, like the preview's end card), and a gray bar shows through the panel on a 360 px phone (the menu race's car
   behind it). Six tabs did not fit 360 px (384 in 360): a smaller tab size when Build shows.
-  Stopped at: steps 1 and 2 done; swept at 360x740, 740x360 and 1024x600 (clean). Step 3, the v1.31.0 release, is next.
-- [ ] **The builder.** All pieces, undo, save up to 10 tracks. It refuses a track that cannot be finished and
-  shows which piece to change.
+  Step 3 (release): `npm run check` on the release commit 9613a4f passed: Rank 45 on day 772 (moon 105, ocean 183,
+  glacier 275, toy 400, cloud 582; the default career is unseeded, v1.30.0 read 760 to 763), no 3D Rank 35 on day 360,
+  strategy bots within 13%, 5%, 1%, 1%, frame gate medians 18.0 ms against 25, picture guard unchanged (0.00% on every
+  frame: no game track changed). The full sweep at 8 sizes found the red dot (added after the three-size sweep for the helper's last finding) spilling every fresh tab; it is painted inside the tab now, swept clean at 8 sizes with the race frames (43 minutes), and the check passed again on 19f116d: Rank 45 on day 762 (moon 107, ocean 184, glacier 274, toy 396, cloud 574), no 3D Rank 35 on day 364. Released as v1.31.0 (Pages live, install test ok on the live site, GitHub release made from the tag).
+- [ ] **The builder.** Save up to 10 built tracks (a save change: a port and a fixture in `scripts/test-saves.mjs`),
+  each kept as its pieces and shown as a small picture of its board (`drawBoard` with `crop`); pick one to race or to
+  change. More pieces: a hill, and once Cloud Kingdom is open a bouncy cloud and a rainbow (each one measured with the
+  slowest and the fastest full car, the launch rule). Undo and the refusal that names a piece exist since v1.31.0; a
+  saved track is checked with `checkTrack` when it loads, and a refused one opens in the builder on the piece it names.
+  Rewritten 2026-12-11 from "All pieces, undo, save up to 10 tracks": undo, the six pieces and the refusal shipped in
+  the prototype.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
@@ -1856,3 +1868,15 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   its release around 20 runs out of time. The M4 target is met and ticked; M5 (Make your own) is next, starting with
   the track builder prototype. Seen once: the sweep's race frames timed out loading the game while a career run
   shared the machine, and passed alone (run the career before or after a sweep, never beside it).
+- 2026-12-11 (v1.31.0): M5 began. The track builder prototype shipped in one run: the rules (step 1, behind
+  `npm test`), the screen (step 2), and the release. The step rule for the picture helper worked as meant: its first
+  read of the new screen found seven things (a faint glowing square, a ramp and booster that did not read, a loop
+  sharing the booster's mark, "Make a loop" against the loop piece, unclear undo and start-over pictures, the tab shot
+  under the Rival card), all fixed and read fixed before the release. Seen once, written in the ROADMAP lessons: a tray
+  that only refuses what breaks a rule at once still trapped 74 in 100 random builds, and a canvas arc flag drew every
+  left turn the long way while every node test was green (now a shape check). Seen twice, a new rule: the track list's
+  tab row is full. The next box (The builder) was rewritten: undo, the six pieces and the refusal shipped already, so it
+  is saving tracks, more pieces, and checking a saved track on load. Three releases in a row (v1.29 to v1.31) moved the
+  game forward. The sweep took 40 minutes at 8 sizes again, as the checklist says. Own slip: the red dot for the helper's last finding went
+  into the release commit unswept (checklist step 3 says to sweep a fix made after the sweep) and failed every size at the
+  full sweep; fixed and swept again before the push, which cost a second 40-minute sweep.

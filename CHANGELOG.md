@@ -25,7 +25,7 @@
   piece to change, the kid race bot finishing hand-made tracks, the tray never stuck, the glowing square on the right
   square, and each turn drawn as a quarter circle. No save change. The sweep shoots the tab, the first card, the
   builder half built, closed and with every piece, the result card, and two race frames on a built track.
-  Not checked on a real tablet.
+  Career on the release commit: Rank 45 on day 762, Cloud Kingdom opens on day 574. Not checked on a real tablet.
 
 ## v1.30.0 — The Cloud Puff 🎈
 
