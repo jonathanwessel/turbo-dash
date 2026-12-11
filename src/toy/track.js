@@ -77,10 +77,85 @@ export function windAt(T, dist) {
   const ease = Math.min(1, (s - w.s0) / WIND.ramp, (w.s1 - s) / WIND.ramp);
   return w.dir * WIND.push * ease * (T.track.gusts ? 0.55 + 0.45 * Math.sin(2 * Math.PI * (s - w.s0) / WIND.gust) : 1);
 }
-const cache = new Map();
+/* curvature of a plan (smoothed so banking doesn't jitter): positive = turning right */
+function curvature(P) {
+  const NP = P.N, step = P.step, K = new Float64Array(NP);
+  for (let i = 0; i < NP; i++) { let dh = P.H[(i + 1) % NP] - P.H[(i - 1 + NP) % NP]; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); K[i] = dh / (2 * step); }
+  const KS = new Float64Array(NP), W = 14;
+  for (let i = 0; i < NP; i++) { let a = 0; for (let k = -W; k <= W; k++) a += K[(i + k + NP) % NP]; KS[i] = a / (2 * W + 1); }
+  return { K, KS };
+}
+/* the most curve a plan may have (the track can't bend tighter) */
+export const MAX_BEND = 0.055;
+
+// 🔧 v1.31 a built track (src/toy/build.js) is cached by its pieces, a game's track by its id. Only the last few
+// built tracks are kept, so building many in one sitting does not fill the memory.
+const cache = new Map(), BUILT_KEEP = 8;
+const cacheKey = track => track.pieces ? "built:" + track.pieces : track.id;
 export function buildToyTrack(track) {
-  if (cache.has(track.id)) return cache.get(track.id);
-  const r = rng(track.seed * 7919), d = track.diff || 12;
+  const key = cacheKey(track);
+  if (cache.has(key)) return cache.get(key);
+  const r = rng(track.seed * 7919);
+  // 1) and 2): the plan seen from above and the features on it (a built track's come from its pieces)
+  const { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC } = track.pieces ? pieceLayout(track) : randomLayout(track, r);
+  const T = finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC });
+  if (track.pieces) { const built = [...cache.keys()].filter(k => k.startsWith("built:")); if (built.length >= BUILT_KEEP) cache.delete(built[0]); }
+  cache.set(key, T);
+  return T;
+}
+
+/* 🔧 v1.31 the plan and features of a built track: each piece lands in its own square of the floor (src/toy/build.js) */
+function pieceLayout(track) {
+  const P = piecePlan(track.pieces, track.start), NP = P.N, step = P.step, { KS } = curvature(P);
+  const loops = [], jumps = [], boosts = [], used = [];
+  const at = (i, u) => P.index(i, u);   // the plan index u units into piece i
+  // the stretch from u0 to u1 units into piece i, kept clear of coin rows and boxes (its end may pass NP, never wraps)
+  const keep = (i, u0, u1) => used.push([at(i, u0), at(i, u0) + Math.round((u1 - u0) / step)]);
+  for (let i = 0; i < track.pieces.length; i++) {
+    const p = track.pieces[i];
+    // a ramp: the ramp from +4, the gap from +16 (its plan spot), the landing to +46, all inside its square
+    if (p === "J") { jumps.push(at(i, 4 + RAMP)); keep(i, 0, CELL); }
+    // a loop: the circle at the middle, its sideways drift in its own square, and a booster at its start for speed
+    if (p === "O") { loops.push(at(i, CELL / 2)); boosts.push(at(i, 3)); keep(i, 0, CELL); }
+    // a booster: 6 long, in the middle of its square
+    if (p === "B") { boosts.push(at(i, CELL / 2 - 3)); keep(i, CELL / 2 - 10, CELL / 2 + 10); }
+  }
+  return { P, NP, step, KS, loops, jumps, big: -1, boosts, hills: [], rainbows: [], clouds: [], winds: [], used, nC: 1 };
+}
+
+/* The plan of a built track: straights and quarter turns through the middle of each square, sampled every DS (a
+   little more or less, so the samples close the loop), starting at the middle of the first piece (the start line).
+   index(i, u): the plan sample u units into piece i. */
+export const CELL = 50;   // a square of the floor: a quarter turn through it bends 1/25, under MAX_BEND
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // east, south, west, north (a right turn is the next one)
+export const turnOf = p => p === "L" ? -1 : p === "R" ? 1 : 0;
+export const pieceLen = p => turnOf(p) ? Math.PI * CELL / 4 : CELL;
+export function piecePlan(pieces, start = { x: 0, y: 0, dir: 0 }) {
+  const segs = []; let x = start.x * CELL, z = start.y * CELL, dir = start.dir, len = 0;
+  for (const p of pieces) {
+    const t = turnOf(p), h0 = dir * Math.PI / 2, [dx, dz] = DIRS[dir];
+    const ex = x - dx * CELL / 2, ez = z - dz * CELL / 2;   // where the piece starts: the middle of the square's edge
+    segs.push({ p, t, h0, ex, ez, s0: len, len: pieceLen(p), cx: ex + t * (CELL / 2) * -Math.sin(h0), cz: ez + t * (CELL / 2) * Math.cos(h0) });
+    len += pieceLen(p);
+    dir = (dir + t + 4) % 4; x += DIRS[dir][0] * CELL; z += DIRS[dir][1] * CELL;
+  }
+  const s0 = CELL / 2, N = Math.floor(len / DS), step = len / N, X = new Float64Array(N), Z = new Float64Array(N), H = new Float64Array(N);
+  let k = 0;
+  for (let i = 0; i < N; i++) {
+    const s = (s0 + i * step) % len;
+    while (k < segs.length - 1 && segs[k + 1].s0 <= s) k++;
+    while (k > 0 && segs[k].s0 > s) k--;
+    const g = segs[k], u = s - g.s0, r = CELL / 2;
+    if (!g.t) { X[i] = g.ex + Math.cos(g.h0) * u; Z[i] = g.ez + Math.sin(g.h0) * u; H[i] = g.h0; }
+    else { const h = g.h0 + g.t * u / r; X[i] = g.cx + g.t * r * Math.sin(h); Z[i] = g.cz - g.t * r * Math.cos(h); H[i] = h; }
+  }
+  const index = (i, u) => Math.round(((((segs[i].s0 + u - s0) % len) + len) % len) / step) % N;
+  return { X, Z, H, N, step, L: len, index };
+}
+
+/* a game's track: a wobbly loop with its features placed at random (seeded), the way every track before v1.31 is made */
+function randomLayout(track, r) {
+  const d = track.diff || 12;
 
   // 1) the plan seen from above: a wobbly closed loop around the playroom floor
   // (try a few layouts and keep the first one with no curve tighter than the track can bend around)
@@ -93,12 +168,8 @@ export function buildToyTrack(track) {
       pts.push([Math.cos(a) * RX * rad, Math.sin(a) * RZ * rad]);
     }
     P = planCurve(pts); NP = P.N; step = P.step;
-    // curvature (smoothed so banking doesn't jitter): positive = turning right
-    K = new Float64Array(NP);
-    for (let i = 0; i < NP; i++) { let dh = P.H[(i + 1) % NP] - P.H[(i - 1 + NP) % NP]; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); K[i] = dh / (2 * step); }
-    KS = new Float64Array(NP); const W = 14;
-    for (let i = 0; i < NP; i++) { let a = 0; for (let k = -W; k <= W; k++) a += K[(i + k + NP) % NP]; KS[i] = a / (2 * W + 1); }
-    if (Math.max(...K.map(Math.abs)) < 0.055) break;
+    ({ K, KS } = curvature(P));
+    if (Math.max(...K.map(Math.abs)) < MAX_BEND) break;
   }
 
   // 2) features, placed on straight-ish stretches of the plan, never too close to each other or to the start line
@@ -112,7 +183,7 @@ export function buildToyTrack(track) {
     }
     return -1;
   };
-  const R = 7, loops = [], jumps = [], hills = [], boosts = [];
+  const loops = [], jumps = [], hills = [], boosts = [];
   // ☁️ a Cloud Kingdom track keeps one loop and one jump, so its own new thing has room
   const sky = track.world === "cloud", nLoops = sky ? 1 : d >= 12.6 ? 2 : 1, nC = track.double ? 2 : 1;   // 🎢 v1.27: on Double Loop every loop is two in a row
   for (let k = 0; k < nLoops; k++) { const c = nC > 1 ? find(55, 40) : find(45, 30); if (c >= 0) loops.push(c); }
@@ -145,7 +216,13 @@ export function buildToyTrack(track) {
     const len = 50 + Math.floor(r() * 30), c = find(len / 2, len / 2, 200);
     if (c >= 0) hills.push({ c, half: len / 2 / step, h: 4 + r() * 5 });
   }
+  return { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC };
+}
 
+/* 3) and on: everything after the plan and its features, the same for every track (the path with its loops, the
+   heights, coins, power-up boxes and the lookups the race uses). r is the track's random numbers, after its layout. */
+function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC }) {
+  const R = 7;   // a loop's radius
   // elevation of the plan (above BASE_Y), and the jump gaps
   const E = new Float64Array(NP), GAP = new Uint8Array(NP);
   for (const hl of hills) for (let i = -Math.ceil(hl.half); i <= hl.half; i++) { const u = (i + hl.half) / (2 * hl.half); E[(hl.c + i + NP) % NP] += hl.h * (1 - Math.cos(2 * Math.PI * u)) / 2; }
@@ -272,7 +349,6 @@ export function buildToyTrack(track) {
   T.coinsAt = new Map(); for (const c of T.coins) { if (!T.coinsAt.has(c.i)) T.coinsAt.set(c.i, []); T.coinsAt.get(c.i).push(c); }
   T.boxAt = new Map(boxes.map(b => [b.i, b]));
   T.loopEnd = new Map(loopsOut.map(lp => [Math.round(lp.s1 / DS) % N, lp]));
-  cache.set(track.id, T);
   return T;
 }
 

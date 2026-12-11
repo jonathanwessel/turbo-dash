@@ -1324,6 +1324,29 @@ Each new track adds one new thing to see. Each release re-checks the career run.
      prize to measure. Sweep frames of the builder (empty, half built, closed) at every size, and the helper's verdict.
   3. **Release v1.31.0** with the checklist. The builder box after it adds saving up to 10 tracks and undo for any
      piece (the save change and its port go there, not here).
+  Step 1 notes (2026-12-11): `src/toy/build.js` holds the rules: pieces are letters (S straight, L, R quarter turns, J
+  ramp, O loop, B booster), laid on an 8 x 6 grid of 50-unit squares (`CELL` in track.js; a quarter turn bends 1/25,
+  under `MAX_BEND` 0.055; 8 x 6 x 50 fits inside the 300-radius rug), from START (square 2, 5 on the near row, heading
+  east). The first piece is always the start straight, the start line in its middle, so the grid slots behind the line
+  sit on it. `checkTrack` refuses start / piece / edge / cross / open / short (fewer than 8) and names the piece to
+  change (`at`). `builtTrack` makes a Toy track as easy as Bedroom Loop (diff 12.2), three laps under 600 units of plan,
+  two above. `buildToyTrack` is split in three: `randomLayout` (the old steps 1 and 2, moved whole), `pieceLayout`
+  (exact straights and quarter arcs from `piecePlan`, sampled so the end meets the start) and `finishTrack` (the old
+  step 3 on, unchanged); the cache key is the pieces for a built track and keeps the last 8 built ones. All 12 game
+  tracks hash the same before and after the split (every array and list of the built track, a scratch probe).
+  Decision: no "room" refusal between pieces. Each piece holds its whole feature in its own square (ramp +4 to +16, gap
+  to +32, landing to +46; a loop's circle in the middle with its sideways drift and its own booster at +3; a booster in
+  the middle), and a probe found no speed from 20 to 140 that drops a full Toy Racer into a gap on ramp then ramp, ramp
+  then straight then ramp, or ramp then loop. A full car flying from a ramp lands on the next loop's climb, the same as on
+  the game's own Bedtime Dash (a full car flies 100 to 160 units off a plain ramp).
+  `scripts/test-build.mjs` (in `npm test`, 40 checks): a rectangle closes and builds smooth (largest step 0.5, bend under
+  the limit, the start line in the start square's middle), each ramp, loop and booster lies in its own square, nine
+  refusals name the right piece, 3000 random rows never accept a square used twice or off the floor, and the kid race
+  bot finishes four hand-made tracks in Zippy with nothing (64 s on the 3-lap rectangle) and a full Toy Racer (18 s).
+  Each seen red: the crossing rule off, the edge rule off, a ramp and a booster moved out of their squares, a plan
+  that does not meet its start (step 2.58), and 60 laps (the bot never finishes).
+  Stopped at: step 1 done and committed behind `npm test` (green). No screen yet, so nothing to sweep. Step 2 (the
+  builder screen) is next.
 - [ ] **The builder.** All pieces, undo, save up to 10 tracks. It refuses a track that cannot be finished and
   shows which piece to change.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
