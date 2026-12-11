@@ -1306,6 +1306,24 @@ Each new track adds one new thing to see. Each release re-checks the career run.
 ### M5. Make your own (v2.0)
 - [ ] **Track builder prototype.** Five piece types (straight, curve, ramp, loop, booster) snapped together on
   the playroom floor. Race it right away.
+  Plan (2026-12-11, read from `src/toy/track.js`): a Toy track is a closed plan curve through control points
+  (`planCurve`), then loops, jumps and boosters placed at plan indices, then one path every Toy system reads (physics,
+  coins, the view, the race bot). So a built track replaces only steps 1 and 2 of `buildToyTrack`, and everything after
+  them stays the same code. Steps, each committed behind its checks with a `Stopped at:` line:
+  1. **The rules** (pure, no screen). A built track is a list of pieces on a square grid (straight, left, right, ramp,
+     loop, booster; a curve is a quarter turn, the cell big enough that its bend stays under the plan's 0.055 limit).
+     `pieces -> plan points and feature indices`, fed to the same `buildToyTrack` (a `track.pieces` field, cached by
+     its pieces, not only by `id`). A pure check says whether the pieces close into a loop, never cross, are long
+     enough, and leave the room a loop or a jump needs, and names the first piece that breaks it. Tests: a square of
+     pieces builds and closes, each piece type lands where it was put, a crossing and an open end are refused with
+     the piece named (each seen red), and the kid race bot finishes a few hand-made tracks. Hidden (no screen yet).
+  2. **The screen.** The playroom floor from above as a grid, a tray of piece pictures (one tap puts the piece on the
+     open end, a turn piece shows its arrow), a 🔙 that takes the last piece away, and a big 🏁 that shows only when
+     the loop closes and starts a race on it at once. A picture explainer the first time. Entry: a 🔧 tab on Toy Track
+     World's track list once Toy World is open. No coins or rank from a built track (it is for play), so no price or
+     prize to measure. Sweep frames of the builder (empty, half built, closed) at every size, and the helper's verdict.
+  3. **Release v1.31.0** with the checklist. The builder box after it adds saving up to 10 tracks and undo for any
+     piece (the save change and its port go there, not here).
 - [ ] **The builder.** All pieces, undo, save up to 10 tracks. It refuses a track that cannot be finished and
   shows which piece to change.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
