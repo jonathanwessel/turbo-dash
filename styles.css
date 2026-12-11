@@ -1439,7 +1439,7 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 /* v1.31: Toy Track World has six tabs (🔧 Build is the sixth): on an upright phone they are a little smaller to fit
    360 px (384 px before) */
 @media (orientation: portrait) and (max-width: 440px) { .race-tabs:has(> [data-rtab="build"]:not([hidden])) { gap: 3px; } .race-tabs:has(> [data-rtab="build"]:not([hidden])) button { padding: 5px 5px; font-size: clamp(12px, 3.4vw, 18px); } }
-/* v1.31: a tab that is new until its first tap (🎢 Stunts, 🔧 Build) wears a red "!" dot too, like Main Street's
-   badges: the glowing outline alone read as an ordinary tab in the picture review */
-.race-tabs button.fresh { position: relative; }
-.race-tabs button.fresh::after { content: "!"; position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: #ff3b3b; color: #fff; font: 900 14px/20px var(--race, sans-serif); text-align: center; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+/* v1.31: a tab that is new until its first tap (🎢 Stunts, 🔧 Build) wears a red dot in its corner too, like Main
+   Street's badges: the glowing outline alone read as an ordinary tab in the picture review. The dot is painted inside
+   the button (a dot hung outside it counted as spilled text at every size) */
+.race-tabs button.fresh { background-image: radial-gradient(circle at calc(100% - 7px) 7px, #ff3b3b 4.5px, #fff 5px, #fff 6.5px, transparent 7px); }
