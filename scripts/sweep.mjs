@@ -52,6 +52,14 @@ const EXTRA = {
   "s-tracks-stunttab": `(Object.assign(__td.S, __mid(), { rank: 37, world: "toy" }), __td.S.research = { ...__td.S.research, shrinkRay: 1 }, __td.S.opened = { ...__td.S.opened, bedroom: 1, double: 1, blocks: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.stunts; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.querySelector('[data-rtab="stunt"]').hidden)`,
   "s-tracks-stunt": `(__td.S.stunts = { bedroom: 1240, double: 860 }, __td.S.stuntMedals = { bedroom: 3, double: 2 }, document.querySelector('[data-rtab="stunt"]').click(), !document.getElementById("stunt-list").hidden)`,
   "s-result-stunt": `(__td.S.stunts = {}, __td.S.stuntMedals = {}, __td.stuntResult("bedroom", 870), !document.getElementById("s-result").hidden)`,
+  // v1.31: the track builder: its tab glowing on Toy Track World's track list, its first card, the board half built
+  // (the glowing square and the tray), closed (Race!), a big track with every piece, and a built race's result card
+  "s-tracks-buildtab": `(Object.assign(__td.S, __mid(), { rank: 37, world: "toy" }), __td.S.research = { ...__td.S.research, shrinkRay: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.build; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("rw-ok") && !document.getElementById("s-rival").hidden && document.getElementById("rw-ok").click(), !document.querySelector('[data-rtab="build"]').hidden && !document.getElementById("s-tracks").hidden)`,
+  "s-buildtip": `(document.querySelector('[data-rtab="build"]').click(), !document.getElementById("s-buildtip").hidden)`,
+  "s-build-half": `(document.getElementById("bt-ok").click(), __td.build("SSSLSLS"), !document.getElementById("s-build").hidden)`,
+  "s-build-closed": `(__td.build("SSSLSLSSSLSL"), !document.getElementById("bd-go").hidden)`,
+  "s-build-big": `(__td.build("SSJSBLSOSSLSSJSLRLSOSL"), !document.getElementById("bd-go").hidden)`,
+  "s-bdend": `(__td.builtResult(1), !document.getElementById("s-bdend").hidden)`,
   // v1.28.1: a device that cannot show 3D, far into the game (a copy of the Rank 16 save at Rank 37 with every world
   // kit): the world bar with no Toy Track World, the Garage's car list ending at the Glacier cars, and Racer Rank 35 at
   // the top (the next picture turns 3D back on)
@@ -266,7 +274,9 @@ async function main() {
       // starts again with the tip not yet seen, and the frame waits for the toast
       ["cloud-tip", "cloud", sky, "windy", skyTipShot("windy"), 150],
       // v1.30: the Cloud Puff lands off a cloud and zooms ahead (its power)
-      ["cloud-zoom", "cloud", puff, "bounce", puffZoom, 120]];
+      ["cloud-zoom", "cloud", puff, "bounce", puffZoom, 120],
+      // v1.31: a race on a built track (every piece), the car on the start straight, then with a loop just ahead
+      ["toy-built", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL"], ["toy-built-loop", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL", toyNear("T.loops[0].s0 - 40")]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {
@@ -274,7 +284,9 @@ async function main() {
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }
       else {
         const find = trackId ? `x.id === ${JSON.stringify(trackId)}` : `x.world === ${JSON.stringify(world)}`;
-        await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; __td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else __td.startRace(t); return true; })()`);
+        // v1.31: "built:<pieces>" races a track made in the builder
+        const start = trackId?.startsWith("built:") ? `__td.show("s-build"); __td.startBuilt(${JSON.stringify(trackId.slice(6))});` : `__td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else __td.startRace(t);`;
+        await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; ${start} return true; })()`);
         await wait(world === "toy" || world === "cloud" ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World (and Cloud Kingdom)
         if (post && !(await js(post))) { console.log(`race ${name.padEnd(10)} ✖ its new thing is not on the track`); report["race " + name] = { start: ["its new thing is not on the track"] }; continue; }
         if (post) await wait(after);

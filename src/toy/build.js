@@ -59,6 +59,40 @@ export function checkTrack(pieces) {
   return { ok: true };
 }
 
+/* Can this row of pieces still become a track? True when it is closed with MIN_PIECES pieces or more, or when a path of
+   free squares leads from its open end to the square before the start, long enough for MIN_PIECES. The builder's tray
+   only offers pieces that keep this true, so a child who taps only the pieces on offer can never get stuck. A path
+   never needs a U-turn (it would land on the square it came from), so any path of free squares can be laid with
+   straights and quarter turns. First a search for the shortest way (exact), and only when that is too short a search
+   for a longer one, which stops after `budget` steps and then says yes. */
+export function closable(pieces, budget = 20000) {
+  const w = walkPieces(pieces);
+  if (w.stop) return false;
+  if (w.closed) return pieces.length >= MIN_PIECES;
+  const hx = START.x - DIRS[START.dir][0], hy = START.y - DIRS[START.dir][1], need = MIN_PIECES - pieces.length;   // the square before the start
+  const { x, y } = w.end, used = new Set(w.seen), key = (a, b) => a + "," + b;
+  const free = (a, b) => inGrid(a, b) && !used.has(key(a, b));
+  if (!free(x, y)) return false;
+  // the shortest way, counted in squares (this one too)
+  const dist = new Map([[key(x, y), 1]]), queue = [[x, y]];
+  while (queue.length && !dist.has(key(hx, hy))) {
+    const [a, b] = queue.shift();
+    for (const [dx, dy] of DIRS) { const c = a + dx, d = b + dy; if (free(c, d) && !dist.has(key(c, d))) { dist.set(key(c, d), dist.get(key(a, b)) + 1); queue.push([c, d]); } }
+  }
+  if (!dist.has(key(hx, hy))) return false;
+  if (dist.get(key(hx, hy)) >= need) return true;
+  // too short: look for a longer way around (need is at most MIN_PIECES - 1 squares, so this ends fast)
+  const walk = (a, b, n) => {
+    if (--budget < 0) return true;
+    if (a === hx && b === hy) return n >= need;
+    used.add(key(a, b));
+    const ok = DIRS.some(([dx, dy]) => free(a + dx, b + dy) && walk(a + dx, b + dy, n + 1));
+    used.delete(key(a, b));
+    return ok;
+  };
+  return walk(x, y, 1);
+}
+
 /* the length of the plan (a loop's circle comes on top), and laps: three on a short track, two on a long one */
 export const planLength = pieces => [...pieces].reduce((a, p) => a + pieceLen(p), 0);
 export const lapsFor = pieces => planLength(pieces) < 600 ? 3 : 2;

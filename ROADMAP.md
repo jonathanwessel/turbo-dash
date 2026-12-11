@@ -383,6 +383,15 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.31.0 🔧 Build your own track (shipped)
+Toy Track World has a builder: six pieces on a grid of the playroom floor, a glowing square for the next piece, and a
+race on the track the moment it comes back to the start. First step of Make your own (M5).
+- Lesson: a tray that only refuses moves that break a rule at once still traps a child. Tapping only allowed pieces,
+  74 in 100 random builds ended with every piece grayed out. A builder for a young child offers only moves that can
+  still be finished (a path search), and a bot proves no build gets stuck.
+- Lesson: a picture drawn by code needs its own check of its shape. A canvas arc flag drew every left turn as three
+  quarters of a circle; the node tests of the rules were all green, and only the first sweep picture showed it.
+
 ### v1.30.0 🎈 The Cloud Puff (shipped)
 Cloud Kingdom's special car, earned with 35 cloud bounces, zooms ahead after every Cloud landing. Coins in the 3D
 worlds are a bright gold.

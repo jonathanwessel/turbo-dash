@@ -1406,3 +1406,40 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 /* v1.28: on a locked Trials or Stunts card (fewer rows than a race card, so its picture sits lower) the lock is smaller
    and lower, clear of the picture */
 .track-card.trial-card .tc-lock { font-size: clamp(30px, 8vmin, 50px); padding-bottom: 6%; }
+
+/* 🔧 v1.31 the track builder: the floor from above on the left (on top in portrait), the tray of pieces beside it.
+   The board's canvas is sized by a ResizeObserver; the glowing square for the next piece pulses (opacity only). */
+.bd-body { flex: 1; min-height: 0; width: 100%; display: flex; gap: 12px; padding: 0 12px max(10px, env(safe-area-inset-bottom)); }
+.bd-board { flex: 1; min-width: 0; min-height: 0; position: relative; }
+.bd-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bd-next { position: absolute; border: 4px solid #fff; border-radius: 12px; background: rgba(255,212,0,.7); box-shadow: 0 0 0 3px #ffd400, 0 0 22px 8px rgba(255,212,0,.9); pointer-events: none; animation: bd-pulse .7s ease-in-out infinite alternate; will-change: opacity; }
+.bd-next i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -16px 0 0 -14px; border: 16px solid transparent; border-left: 28px solid #fff; border-right: 0; filter: drop-shadow(0 0 2px #7a5200) drop-shadow(0 2px 2px rgba(0,0,0,.5)); transform: rotate(var(--bd-dir, 0deg)); }
+@keyframes bd-pulse { from { opacity: 1; } to { opacity: .6; } }
+.bd-side { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 10px; width: clamp(210px, 32vw, 360px); min-height: 0; }
+.bd-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bd-tray[hidden] { display: none; }
+.bd-tray button { aspect-ratio: 1; min-width: 0; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); }
+.bd-tray button canvas { display: block; width: 100%; height: 100%; }
+.bd-tray button:disabled { opacity: .28; filter: grayscale(.8); }
+.bd-tray button:not(:disabled):active { transform: scale(.94); }
+.bd-acts { display: flex; gap: 12px; justify-content: center; }
+.bd-act { width: clamp(52px, 11vmin, 76px); height: clamp(52px, 11vmin, 76px); padding: 6px; border-radius: 16px; font-size: clamp(28px, 6vmin, 40px); background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); display: grid; place-items: center; }
+.bd-act canvas { width: 100%; height: 100%; }
+.bd-act:disabled { opacity: .3; }
+#bd-go { font-size: clamp(26px, 6.5vmin, 44px); padding: 10px 18px; animation: bd-go 1s ease-in-out infinite alternate; will-change: transform; }
+#bd-go[hidden] { display: none; }
+@keyframes bd-go { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (orientation: portrait) {
+  .bd-body { flex-direction: column; }
+  .bd-side { width: 100%; flex: none; }
+  .bd-tray { grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
+}
+@media (orientation: landscape) and (max-height: 430px) { .bd-side { gap: 6px; } .bd-tray { gap: 6px; } .bd-tray button { padding: 2px; border-radius: 12px; } }
+.build-tip .tr-row canvas { aspect-ratio: 160 / 110; }
+/* v1.31: Toy Track World has six tabs (🔧 Build is the sixth): on an upright phone they are a little smaller to fit
+   360 px (384 px before) */
+@media (orientation: portrait) and (max-width: 440px) { .race-tabs:has(> [data-rtab="build"]:not([hidden])) { gap: 3px; } .race-tabs:has(> [data-rtab="build"]:not([hidden])) button { padding: 5px 5px; font-size: clamp(12px, 3.4vw, 18px); } }
+/* v1.31: a tab that is new until its first tap (🎢 Stunts, 🔧 Build) wears a red "!" dot too, like Main Street's
+   badges: the glowing outline alone read as an ordinary tab in the picture review */
+.race-tabs button.fresh { position: relative; }
+.race-tabs button.fresh::after { content: "!"; position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: #ff3b3b; color: #fff; font: 900 14px/20px var(--race, sans-serif); text-align: center; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0,0,0,.35); }

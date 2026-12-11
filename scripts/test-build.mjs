@@ -3,12 +3,15 @@
 // 2. every piece lands in the square it was put on (each ramp's gap, loop and booster inside its own square)
 // 3. a crossing, an open end, a run off the floor, a wrong start and a short track are refused, naming the piece
 // 4. the "kid" race bot finishes hand-made tracks with every piece, in the starter car and in a full one
+// 6. the tray offers only pieces after which the track can still close (600 random builds never get stuck), and the
+//    glowing square lies on the next square
 // 5. a built track is cached by its pieces (two tracks with other pieces are two tracks), and the game's own tracks
 //    never come from pieces
 //   node scripts/test-build.mjs
 import { TRACKS, CARS } from "../src/data.js";
 import { buildToyTrack, toyPoint, MAX_BEND, CELL, DS } from "../src/toy/track.js";
-import { checkTrack, walkPieces, builtTrack, GRID, START, MIN_PIECES, PIECES } from "../src/toy/build.js";
+import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, PIECES } from "../src/toy/build.js";
+import { openEnd, drawBoard, drawPiece } from "../src/build-draw.js";
 import { runRace, pinRaces } from "./racebot.mjs";
 
 let fails = 0, checks = 0;
@@ -112,6 +115,37 @@ const RECT = "SSSLSLSSSLSL";
   const a = buildToyTrack(builtTrack(RECT)), b = buildToyTrack(builtTrack("SJBLSLSOSLSL"));
   check(a !== b && a === buildToyTrack(builtTrack(RECT)), "two built tracks with other pieces are two tracks, the same pieces the same track");
   check(TRACKS.every(t => !t.pieces), "no game track has pieces");
+}
+// 6. the tray: it offers only pieces after which the track can still close, so tapping what is on offer never gets stuck,
+//    and every track it closes is one the rules accept. The glowing square sits on the square the next piece goes on.
+{
+  let closed = 0, stuck = 0, refused = 0, steps = 0, longest = 0;
+  for (let seed = 1; seed <= 600; seed++) {
+    let a = seed; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+    let code = "S";
+    for (let k = 0; k < GRID.w * GRID.h; k++) {
+      const e = openEnd(code); if (e.closed) break;
+      const offer = PIECES.filter(p => e.can[p]); if (!offer.length) break;
+      code += offer[Math.floor(rnd() * offer.length)]; steps++;
+    }
+    const t0 = Date.now(), e = openEnd(code); longest = Math.max(longest, Date.now() - t0);
+    if (e.closed) { closed++; if (!checkTrack(code).ok) refused++; } else stuck++;
+  }
+  check(stuck === 0 && closed === 600 && refused === 0, `600 random builds that tap only what the tray offers: all close and all are accepted (${closed} closed, ${stuck} stuck, ${refused} refused)`);
+  check(closable("S") && !closable("SLLSL") && closable("SSSLSLSSSLSL") && !closable("SLLSLL"), "a lone start can close, a track boxed in by the start cannot, a closed track of 12 can, one of 6 cannot");
+  const e = openEnd("SSSLSL");
+  check(e.next && e.next.x === 4 && e.next.y === 3 && e.next.dir === 2, `the next square after SSSLSL is the one west of the turn, heading west (${JSON.stringify(e.next)})`);
+  const calls = [], cx = new Proxy({}, { get: (t, k) => k in t ? t[k] : (...a) => calls.push(k), set: (t, k, v) => (t[k] = v, true) });
+  const b = drawBoard(cx, 800, 600, "SSSLSL").box;
+  check(b && b.x === 400 && b.y === 300 && b.q === 100, `on an 800 x 600 board the glowing square is drawn on square 4, 3 (${JSON.stringify(b)})`);
+  check(!drawBoard(cx, 800, 600, "SSSLSLSSSLSL").box, "a closed track has no glowing square");
+  // a turn's road is a quarter of a circle drawn the short way (v1.31's first picture drew three quarters of one)
+  for (const p of ["L", "R"]) {
+    const arcs = [], mock = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...v) => { if (k === "arc") arcs.push(v); }, set: (o, k, v) => (o[k] = v, true) });
+    drawPiece(mock, p, 0, 0, 100, 0);
+    const road = arcs.filter(v => v[2] === 0.5 && Math.abs(v[0]) === 0.5), span = v => { let d = v[4] - v[3]; if (v[5]) d = -d; return ((d % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); };
+    check(road.length >= 3 && road.slice(0, 3).every(v => Math.abs(span(v) - Math.PI / 2) < 1e-9), `the ${p} turn's road spans a quarter circle (${road.slice(0, 3).map(v => (span(v) / Math.PI).toFixed(2) + "π").join(", ")})`);
+  }
 }
 console.log(fails ? `test-build: ${fails} of ${checks} checks FAILED` : `test-build: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);

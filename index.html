@@ -161,7 +161,7 @@
     <div class="screen-head"><button class="back" data-back>◀</button><h2>Pick a track</h2></div>
     <div class="track-top">
       <div class="world-bar" id="world-bar"></div>
-      <div class="race-tabs"><button data-rtab="races" class="on">🏁 Races</button><button data-rtab="cups">🏆 Cups</button><button data-rtab="boss">👑 Boss</button><button data-rtab="trial">⏱️ Trials</button><button data-rtab="stunt">🎢 Stunts</button></div>
+      <div class="race-tabs"><button data-rtab="races" class="on">🏁 Races</button><button data-rtab="cups">🏆 Cups</button><button data-rtab="boss">👑 Boss</button><button data-rtab="trial">⏱️ Trials</button><button data-rtab="stunt">🎢 Stunts</button><button data-rtab="build">🔧 Build</button></div>
       <div class="diff-bar" id="diff-bar"></div>
       <button id="rw-chip" class="rw-chip" aria-label="Rival of the week" hidden><span class="rw-t">🎯</span><canvas id="rw-chip-car" width="96" height="54"></canvas><span class="rw-pips" id="rw-chip-pips"></span></button>
       <button id="ec-chip" class="rw-chip ec-chip" aria-label="Car to win" hidden><canvas id="ec-chip-car" width="96" height="54"></canvas><b id="ec-chip-n"></b></button>
@@ -171,6 +171,19 @@
     <div class="track-list cup-list" id="boss-list" hidden></div>
     <div class="track-list" id="trial-list" hidden></div>
     <div class="track-list" id="stunt-list" hidden></div>
+  </section>
+
+  <!-- 🔧 v1.31 the track builder: the playroom floor from above, a tray of pieces, and a race on the closed track -->
+  <section id="s-build" class="screen panel" hidden>
+    <div class="screen-head"><button class="back" data-back>◀</button><h2>Build a track</h2></div>
+    <div class="bd-body">
+      <div class="bd-board" id="bd-board"><canvas id="bd-canvas"></canvas><div class="bd-next" id="bd-next" hidden><i></i></div></div>
+      <div class="bd-side">
+        <div class="bd-tray" id="bd-tray"><button data-piece="S" aria-label="Straight"><canvas width="120" height="120"></canvas></button><button data-piece="L" aria-label="Turn left"><canvas width="120" height="120"></canvas></button><button data-piece="R" aria-label="Turn right"><canvas width="120" height="120"></canvas></button><button data-piece="J" aria-label="Ramp"><canvas width="120" height="120"></canvas></button><button data-piece="O" aria-label="Loop"><canvas width="120" height="120"></canvas></button><button data-piece="B" aria-label="Booster"><canvas width="120" height="120"></canvas></button></div>
+        <div class="bd-acts"><button id="bd-undo" class="bd-act" aria-label="Take the last piece away"><canvas width="96" height="96"></canvas></button><button id="bd-clear" class="bd-act" aria-label="Start again">🧹</button></div>
+        <button id="bd-go" class="big-btn go" hidden>🏁 Race!</button>
+      </div>
+    </div>
   </section>
 
   <section id="s-garage" class="screen panel" data-room="garage" hidden>
@@ -336,6 +349,22 @@
       <div class="boss-says" id="pe-place"></div>
       <div class="gift-day" id="pe-info"></div>
       <div class="row"><button id="pe-again" class="big-btn go">🔁 Again</button><button id="pe-back" class="big-btn small">🏁 Races</button></div>
+    </div>
+  </section>
+
+  <section id="s-buildtip" class="screen dim" hidden>
+    <div class="card boss-card traits-card build-tip">
+      <h1 data-say>Build a track!</h1>
+      <div class="tr-rows" id="bt-rows"></div>
+      <div class="row"><button id="bt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
+  <section id="s-bdend" class="screen dim" hidden>
+    <div class="card boss-card preview-card">
+      <div class="boss-face" id="be-medal">🏁</div>
+      <h1 id="be-title">Race done!</h1>
+      <div class="row"><button id="be-again" class="big-btn go">🔁 Again</button><button id="be-build" class="big-btn gold">🔧 Build</button></div>
     </div>
   </section>
 
@@ -528,7 +557,7 @@
   <section id="s-guide" class="screen dim" hidden>
     <div class="card parent guide" id="guide-body">
       <h1>📖 How Turbo Dash works</h1>
-      <div class="g-sec"><h3>🏁 Racing</h3><p>Steer with the ◀ ▶ buttons (or tilt the tablet, in Settings). 🚀 fires Turbo when it's full; ❓ boxes give a power-up for the round button on the left: 🛡️ a shield, 💰 8 coins, 🧲 a magnet or ⚡ a Super Turbo (a free boost that doesn't use the Turbo tank). Driving right behind another car gives a little extra speed (💨 drafting). 🏙️ Downtown is an extra, tricky course that's always open. The Preview worlds button lets him try a lap of a world that isn't open yet (no prizes). A world's own cars (the shop, cup and boss cars of 🌙 Moon Base, 🌊 Deep Blue, 🧊 Glacier Rink and 🧸 Toy Track World) are 5% faster in their own world; the Garage shows it under the car's name. If the game feels slow on an older tablet, set ✨ Effects to Simple in Settings. Every race pays coins, plus a treasure chest. A new track opens when the one before it is <b>won</b> on Normal or Hard (or on Easy, if Easy is the only difficulty you allow).</p></div>
+      <div class="g-sec"><h3>🏁 Racing</h3><p>Steer with the ◀ ▶ buttons (or tilt the tablet, in Settings). 🚀 fires Turbo when it's full; ❓ boxes give a power-up for the round button on the left: 🛡️ a shield, 💰 8 coins, 🧲 a magnet or ⚡ a Super Turbo (a free boost that doesn't use the Turbo tank). Driving right behind another car gives a little extra speed (💨 drafting). 🏙️ Downtown is an extra, tricky course that's always open. The Preview worlds button lets him try a lap of a world that isn't open yet (no prizes). A world's own cars (the shop, cup and boss cars of 🌙 Moon Base, 🌊 Deep Blue, 🧊 Glacier Rink and 🧸 Toy Track World) are 5% faster in their own world; the Garage shows it under the car's name. If the game feels slow on an older tablet, set ✨ Effects to Simple in Settings. Every race pays coins, plus a treasure chest. In 🧸 Toy Track World, 🔧 Build lets him lay his own track piece by piece and race it right away (no coins or prizes, and the track is not kept after the game closes). A new track opens when the one before it is <b>won</b> on Normal or Hard (or on Easy, if Easy is the only difficulty you allow).</p></div>
       <div class="g-sec"><h3>🏙️ Main Street</h3><p>The yellow <b>Next</b> sign under the rank always shows one thing to do next (the next track to win, or the rank gauge that needs the most help); tap it to go there. Red "!" badges show only the two most useful things at a time: coins waiting to be collected first, then prizes to claim, then a rank-up, then something to buy or learn. The back button ◀ is at the top-left on every screen and goes back to where he came from.</p></div>
       <div class="g-sec"><h3>🛣️ Bumps and curves</h3><p>Yellow arrow signs warn of sharp curves. Bumping into something at the roadside while steering back to the road only slows the car a little; bumping while nobody is steering (or bumping again right away) is a big slowdown, so a car left alone still finishes last.</p></div>
       <div class="g-sec"><h3>⭐ Racer Rank</h3><p>Ranking up needs every gauge full: 🏁 wins, 🏆 trophies (medals, cups, goals, and ⭐ mastery stars: each track gives a star at 3, 10, 25, 50 and 100 wins on a difficulty; the little bar under the stars on a track card shows how close the next one is), 🔧 garage (cars and upgrades) and 🔬 research. New ranks open buildings, cups, bosses and new worlds.</p></div>

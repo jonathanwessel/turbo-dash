@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.31.0",
+    pics: [["🔧", "Build your own track"], ["🏁", "Then race on it"]],
+    notes: [
+      "Toy Track World has a new Build tab. Tap pieces onto the floor to lay a track, then race on it right away.",
+      "Six pieces from straight to loop. The tray only offers pieces that can still close the track.",
+      "A built track pays no coins and is not kept after the game closes yet. Saving tracks comes next.",
+      "Not checked on a real tablet yet. Please try building a track and racing on it.",
+    ],
+  },
+  {
     v: "1.30.0",
     pics: [["🎈", "New car Cloud Puff"], ["☁️", "Bounce on clouds to win it"], ["🪙", "Brighter coins"]],
     notes: [

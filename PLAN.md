@@ -1304,7 +1304,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   90th percentile, Cloud 18.0 and 18.5 ms, against lines of 25 and 34 ms (script 2.3 and 1.9 ms against 13). M4 done.
 
 ### M5. Make your own (v2.0)
-- [ ] **Track builder prototype.** Five piece types (straight, curve, ramp, loop, booster) snapped together on
+- [x] **Track builder prototype.** Five piece types (straight, curve, ramp, loop, booster) snapped together on
   the playroom floor. Race it right away.
   Plan (2026-12-11, read from `src/toy/track.js`): a Toy track is a closed plan curve through control points
   (`planCurve`), then loops, jumps and boosters placed at plan indices, then one path every Toy system reads (physics,
@@ -1345,8 +1345,29 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   bot finishes four hand-made tracks in Zippy with nothing (64 s on the 3-lap rectangle) and a full Toy Racer (18 s).
   Each seen red: the crossing rule off, the edge rule off, a ramp and a booster moved out of their squares, a plan
   that does not meet its start (step 2.58), and 60 laps (the bot never finishes).
-  Stopped at: step 1 done and committed behind `npm test` (green). No screen yet, so nothing to sweep. Step 2 (the
-  builder screen) is next.
+  Step 2 notes (2026-12-11): the screen `s-build` (board canvas sized by a ResizeObserver, drawn only on a change, in
+  `src/build-draw.js`), a tray of six piece pictures, an undo button (a piece with an arrow pulling it away) and a broom
+  (start again), a glowing square on the next square (pulses in opacity only), and 🏁 Race! once the track closes, which
+  starts a race at once (`run.kind` "built": rivals as on Bedroom Loop, no coins, no rank, no last-track, no Good
+  Student line; its own result card `s-bdend` with Again and Build). Entry: a 🔧 Build tab on Toy Track World's track
+  list, glowing with a red "!" until the first visit, then the picture card `s-buildtip` (Tap a piece, Back to the
+  start, Race it!, with 🔊). Back key: OK on the card, Build on the result. The track lives in memory until the game
+  closes (saving is the next box). Decision: the tray offers only pieces after which the track can still close
+  (`closable` in build.js: the shortest path of free squares back to the square before the start, and a longer one when
+  that is under 8 pieces). Measured first: tapping only pieces that fit, 74 in 100 random builds ended with every piece
+  grayed out. Now 600 of 600 random tray builds close and are accepted (a check, seen red on the old rule). Each turn's
+  road is checked to be a quarter circle (the first picture drew every left turn as three quarters, seen red).
+  Sweep frames: the tab, the card, the board empty, half built, closed, with every piece, the result card (won and 4th),
+  and race frames on a built track (start, and a loop ahead). The audit proves the tab, OK, the tray and Race! are on
+  screen and on top before it taps, and that the glowing square lies on the next square. Picture helper, two passes: the
+  first found a faint glowing square, a ramp and booster that did not read, the loop sharing the booster's mark,
+  "Make a loop" clashing with the loop piece, unclear undo and start-over icons, a gray Build button, and the tab shot
+  hidden by the Rival card; all fixed, and the second pass read them fixed ("ok" on the card, half built and closed).
+  Its last finding (the new tab did not read as new) got a red "!" dot on every fresh tab (Stunts too). Left for the
+  leftovers list: ramps on the board are small on a 360 px phone, the result card has no 🔊 (it is a result, not an
+  explainer, like the preview's end card), and a gray bar shows through the panel on a 360 px phone (the menu race's car
+  behind it). Six tabs did not fit 360 px (384 in 360): a smaller tab size when Build shows.
+  Stopped at: steps 1 and 2 done; swept at 360x740, 740x360 and 1024x600 (clean). Step 3, the v1.31.0 release, is next.
 - [ ] **The builder.** All pieces, undo, save up to 10 tracks. It refuses a track that cannot be finished and
   shows which piece to change.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
@@ -1462,7 +1483,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   with a white outline, faint on the tan ground and the sky at 360 px (older, from Time Trials); the Boost Buggy's
   "🎢 0 / 80" chip has no word and sits off center when the difficulty row is hidden (older); in portrait the hidden
   difficulty row leaves an empty gap above the cards, so a 360x740 phone shows one and a half cards (older, Trials too);
-  a locked Stunts or Trials card says "Open this track first" where a race card shows "Win 🧱 first!" (older); at
+  a locked Stunts or Trials card says "Open this track first" where a race card shows "Win 🧱 first!" (older; done in v1.31.0, one `lockLine` for all three lists); at
   360x740 the result card's "Stunt Show — 🛏️ Bedroom Loop" leaves "Loop" alone on a line, and at 740x360 the result
   card scrolls (Again and 🏠 stay in view). Fixed in v1.28.0 after the review: the coin count popups ("+15") read as
   stunt points beside a counter at 0, so a stunt run has none.
@@ -1495,6 +1516,10 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   cannot, so the padlock outweighs the small gold price (a coin mark, or no padlock, on a car the coins cover); prices
   under the cars and swatches are about 11 px; "Boss" under a paint does not say which boss (a face would); on a
   360x740 phone only one row of paints shows below the car until the screen scrolls.
+  From the v1.31.0 picture review (new in v1.31.0 unless said): on a 360 px phone the ramps on the builder's board are
+  small (a dark bar with stripes, the flight arc hard to see); the built race's result card has no 🔊; a gray bar shows
+  through the panel above the builder's undo and broom on a 360 px phone (the menu race's car behind the panel, older);
+  in a built race's first frame the see-through ghost car covers the left steer button (older, the same GO finding).
 
 
 ## Waiting for the owner (do not act on these)

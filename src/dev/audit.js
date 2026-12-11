@@ -237,6 +237,22 @@ window.__sweep = async (only) => {
     await go("s-tracks:stunt", async () => { td.S.stunts = { bedroom: 1240, double: 860 }; td.S.stuntMedals = { bedroom: 3, double: 2 }; document.querySelector('[data-rtab="stunt"]').click(); await wait(60); }, "#s-tracks");
     await go("s-result:stunt", async () => { td.S.stunts = {}; td.S.stuntMedals = {}; td.stuntResult("bedroom", 870); await wait(900); }, "#s-result");
     await go("s-result:stunt-again", async () => { td.stuntResult("bedroom", 640); await wait(900); }, "#s-result");
+    // 🔧 v1.31 the track builder: its tab (glowing before the first visit), its first card, the board empty, half built,
+    // closed, and a big track with every piece, and the result card of a race on it. The tab is tapped only once it is
+    // on screen and on top where a finger lands; the glowing square must lie on the square the next piece goes on.
+    const onTop = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return !el.hidden && r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); };
+    const marker = () => { const m = document.getElementById("bd-next"), e = td.buildEnd; if (!e?.box) { if (!m.hidden) throw new Error("a glowing square with no next square"); return; }
+      const cv = document.getElementById("bd-canvas").getBoundingClientRect(), k = cv.width / document.getElementById("bd-canvas").width, r = m.getBoundingClientRect(), b = e.box;
+      const want = { left: cv.left + b.x * k, top: cv.top + b.y * k, size: b.q * k };
+      if (m.hidden || Math.abs(r.left - want.left) > 2 || Math.abs(r.top - want.top) > 2 || Math.abs(r.width - want.size) > 2) throw new Error(`the glowing square is not on the next square (at ${Math.round(r.left)},${Math.round(r.top)} size ${Math.round(r.width)}, want ${Math.round(want.left)},${Math.round(want.top)} size ${Math.round(want.size)})`); };
+    await go("s-tracks:build-tab", async () => { forgetTip("build"); toy(); td.openTracks(); await wait(60); const b = document.querySelector('[data-rtab="build"]'); if (!onTop(b)) throw new Error("the Build tab is not on screen and on top in Toy Track World"); }, "#s-tracks");
+    await go("s-buildtip", async () => { document.querySelector('[data-rtab="build"]').click(); await wait(300); }, "#s-buildtip");
+    await go("s-build:empty", async () => { const ok = document.getElementById("bt-ok"); if (!onTop(ok)) throw new Error("OK is not on screen"); ok.click(); await wait(300); marker(); }, "#s-build");
+    await go("s-build:half", async () => { td.build("SSSLSLS"); await wait(200); marker(); const t = [...document.querySelectorAll("#bd-tray button")]; if (!t.every(onTop)) throw new Error("a tray piece is off screen or covered"); }, "#s-build");
+    await go("s-build:closed", async () => { td.build("SSSLSLSSSLSL"); await wait(200); marker(); if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen when the track is closed"); }, "#s-build");
+    await go("s-build:big", async () => { td.build("SSJSBLSOSSLSSJSLRLSOSL"); await wait(200); marker(); }, "#s-build");
+    await go("s-bdend:win", async () => { td.builtResult(1); await wait(300); }, "#s-bdend");
+    await go("s-bdend:fourth", async () => { td.builtResult(4); await wait(300); }, "#s-bdend");
     Object.assign(td.S, JSON.parse(keep)); td.openTracks(); await wait(60); document.querySelector('[data-rtab="races"]').click();
   }
   await go("s-trophies", hub("trophy"));

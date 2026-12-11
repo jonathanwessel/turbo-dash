@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.31.0 — Build your own track 🔧
+
+- **🔧 Build a track.** Toy Track World's track list has a new **🔧 Build** tab (it glows until its first visit). It
+  opens the playroom floor from above as a grid of squares and a tray of six pieces: straight, turn left, turn right,
+  ramp, loop and booster. One tap puts a piece on the glowing square at the open end. The arrow piece takes the last
+  piece away and the broom starts again. When the track comes back to the start, a big **🏁 Race!** races it at once,
+  against the usual rivals at Bedroom Loop's pace. A race on a built track pays no coins and counts for nothing (it is
+  for play), and the track is not kept after the game closes yet (saving up to 10 tracks is the builder's next step).
+  The first visit shows a picture card: Tap a piece, Back to the start, Race it!
+- **The tray never lets the player get stuck.** It only offers a piece after which the track can still come back to
+  the start (a path search over the free squares), so a child who taps only what is on offer always finishes a
+  track. Measured: 600 random builds that tap only offered pieces all close and are all accepted by the rules; with
+  every piece on offer, 74 in 100 random builds got stuck.
+- Polish: a locked track on the **Trials and Stunts** lists says **"Win 🧱 first!"** with the track to win on its
+  badge, like a race card (it said "Open this track first").
+- **For the grown-ups:** the rules live in `src/toy/build.js` (no screen code) and the pictures in
+  `src/build-draw.js`. A built track is built on the same path as the game's own Toy tracks: `buildToyTrack` is split
+  into a layout step (random for the game's tracks, from the pieces for a built one) and everything after it, unchanged.
+  All 12 game tracks build exactly as before (every array hashed before and after). Each piece holds its whole ramp,
+  gap and landing, or loop with its own booster, inside its own square, so no piece needs room from its neighbors
+  (measured: no speed from 20 to 140 drops a car into a gap on ramp after ramp or ramp before loop).
+  `scripts/test-build.mjs` (49 checks, each seen red): closing, pieces in their squares, nine refusals that name the
+  piece to change, the kid race bot finishing hand-made tracks, the tray never stuck, the glowing square on the right
+  square, and each turn drawn as a quarter circle. No save change. The sweep shoots the tab, the first card, the
+  builder half built, closed and with every piece, the result card, and two race frames on a built track.
+  Not checked on a real tablet.
+
 ## v1.30.0 — The Cloud Puff 🎈
 
 - **🎈 Cloud Kingdom's special car.** Like the Moon Hopper, Deep Diver, Snow Cat and Boost Buggy, Cloud Kingdom now has

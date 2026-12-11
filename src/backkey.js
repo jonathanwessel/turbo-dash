@@ -10,6 +10,7 @@ export const BACK_BUTTON = {
   "s-cupend": "ce-ok", "s-pvend": "pe-back", "s-boss": "bi-back", "s-gift": "gift-take", "s-pause": "btn-resume",
   "s-grownup": "gu-cancel", "s-preview": "pv-back", "s-math": "math-back", "s-word": "word-back", "s-log": "log-back",
   "s-result": "btn-home", "s-parent": "p-close", "s-name": "name-back", "s-reset": ["rs-no", "rs-no2"], "s-leave": "lv-stay",
+  "s-buildtip": "bt-ok", "s-bdend": "be-build",
 };
 /* pop-ups that sit on top of a screen: the first one open is closed first */
 export const BACK_OVERLAYS = [["lab-sheet", "ls-close"], ["levelup", "lu-go"]];
