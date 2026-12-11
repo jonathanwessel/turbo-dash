@@ -73,7 +73,7 @@ export const PERKS = {
   steady: { id: "steady", icon: "⚓", line: "The water pushes it faster!", ride: 0.13, pace: 1.029, early: 1.03 },
   studs:  { id: "studs",  icon: "🧊", line: "Smashes snow and zooms!", smash: 0.45, pace: 1.03, early: 1.039 },
   boost:  { id: "boost",  icon: "🚀", line: "Boosters fling it extra far!", booster: 1.05, pace: 1.034, early: 1.009 },
-  zoom:   { id: "zoom",   icon: "🎈", line: "Every landing zooms it ahead!", zoom: 1, pace: 1.028, early: 1.034 },
+  zoom:   { id: "zoom",   icon: "🎈", line: "Jumps and bounces make it zoom!", zoom: 1, pace: 1.028, early: 1.034 },
 };
 export const perkOf = car => PERKS[car?.perk] || null;
 /* what a special car's earn counter shows: the picture of the thing to collect */

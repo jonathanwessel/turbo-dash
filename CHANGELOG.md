@@ -9,9 +9,12 @@
   booster and gives it a short kick past a boosted car's top speed, "🎈 ZOOM!"). Measured with the same seeded races
   with and without it: worth 2.7% of a race on a full garage and 3.4% on an early one, in line with the other four.
   Bounces count from this version on (the game never kept them before).
-- Polish: **gold coins.** Coins in Toy Track World and Cloud Kingdom are a bright gold that glows a little. They were
-  metal with nothing to reflect, so every picture review read them as brown "mud splats". The picture guard's Toy
-  frame was accepted for it (only the coins changed).
+- Polish: **gold coins.** Coins in Toy Track World and Cloud Kingdom look like the coin on the counter now: a dark gold
+  rim, a bright gold middle with a ring, and a shine, and they twinkle. They were metal with nothing to reflect, so
+  every picture review read them as brown "mud splats", and a first bright yellow try still read as flat orange discs
+  (the faces are painted and not lit now, so no light turns them orange). The picture guard's Toy frame was accepted
+  for it (only the coins changed). The Cloud Puff's card says "Jumps and bounces make it zoom!" (the review could not
+  tell what "every landing" landed from).
 - **For the grown-ups:** a `bounces` counter in the save (every older save loads with 0, a fixture in
   `scripts/test-saves.mjs`). The Toy engine has the classic engine's kick now (`KICK` moved to
   `src/physics-common.js`). The Best table has the Cloud Puff's power per track. The sweep shoots the Cloud Puff's New

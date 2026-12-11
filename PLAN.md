@@ -1274,6 +1274,19 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   tests. Next run: the box above, then `npm run check` on a new commit and the release checklist from step 1.
   Found 2026-12-09: the line above said "committed locally", but the run had left all of v1.30.0 uncommitted in the
   working tree (main was level with origin). The next run carried it on, since it fits this box.
+  Release review (2026-12-11): the Dec 9 run committed v1.30.0 and passed `npm run check` on it, then stopped before
+  the sweep, the picture helper and the release (its lock was left behind). This run swept it at 8 sizes (every
+  screen fits; the race frames timed out once loading the game while a career run shared the machine, and passed
+  when run again alone) and gave the new frames to the picture helper: "not ok". (1) The 3D coins still read as flat
+  orange or peach discs, not gold coins (the release's own polish, so fixed here): their faces are now a painted coin
+  like the counter's (dark gold rim, bright middle, ring, shine) on an unlit material, so no light or tone mapping
+  turns them orange, the edge a lit darker gold, the twinkle in the face's color; the picture guard's Toy frame
+  accepted (only the coins changed). (2) "Every landing zooms it ahead!" did not say landing from what: now "Jumps and
+  bounces make it zoom!" (three of the four Cloud tracks have a jump, two have clouds). Left as leftovers: the earn
+  chip's dim car silhouette is the locked look of every world's chip since v1.20; the "?!" in the zoom frame is the
+  mystery box's popup; older What's new lines. Career on 7e45bc9 (no rule changed since): Rank 45 on day 762, worlds
+  open moon 105, ocean 179, glacier 271, toy 395, cloud 573 (Cloud lasts 189 days), the Puff on day 579, 33 of 33 cars
+  the best pick at some point; no 3D: Rank 35 on day 362.
 - [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
 

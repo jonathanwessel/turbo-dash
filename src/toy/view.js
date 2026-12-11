@@ -20,6 +20,18 @@ function canvasTex(w, h, paint, repeat) {
   return t;
 }
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, ...o });
+/* 🪙 a coin's face (v1.30), drawn like the counter's coin: a dark gold rim, a bright gold middle with a ring, a shine */
+function coinFace(c, w) {
+  const r = w / 2, disc = (rr, fill) => { c.beginPath(); c.arc(r, r, rr, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); };
+  c.fillStyle = "#c98600"; c.fillRect(0, 0, w, w);   // the cap's corners fall outside the disc, so the edge color
+  disc(r, "#c98600");
+  const g = c.createRadialGradient(r * 0.7, r * 0.6, r * 0.05, r, r, r * 0.88);
+  g.addColorStop(0, "#fff6b0"); g.addColorStop(0.45, "#ffd21a"); g.addColorStop(1, "#f2a900");
+  disc(r * 0.86, g);
+  c.beginPath(); c.arc(r, r, r * 0.6, 0, Math.PI * 2); c.lineWidth = w * 0.06; c.strokeStyle = "#e39b00"; c.stroke();
+  c.save(); c.translate(r * 0.66, r * 0.58); c.rotate(-0.6); c.beginPath(); c.ellipse(0, 0, r * 0.26, r * 0.12, 0, 0, Math.PI * 2);
+  c.fillStyle = "rgba(255,255,255,.85)"; c.fill(); c.restore();
+}
 const plastic = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08, ...o });
 
 /* fewer draw calls (v1.10): parts that never move on their own are merged into one mesh per material (and per
@@ -547,9 +559,12 @@ export class ToyView {
     sun.castShadow = !this.min; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 400 }); sun.shadow.bias = -0.0005;
     this.scene.add(sun, sun.target);
     const rim = this.rim = new THREE.DirectionalLight("#d6ecff", 0.9); rim.position.set(80, 60, 140); this.scene.add(rim);   // a cool rim light from behind
-    this.coinGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.18, 20); // v1.30: a bright gold that glows a little, not metal: with nothing around to reflect, a metal coin read as a
-    // mustard-brown "mud splat" in every picture review (the counter's coin is shiny gold)
-    this.coinMat = std("#ffc81f", { metalness: 0.2, roughness: 0.3, emissive: "#ffa800", emissiveIntensity: 0.45 });
+    this.coinGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.18, 20);
+    // v1.30: a coin's faces are painted like the coin on the counter (a dark gold rim, a bright middle, a shine) and
+    // not lit, so no light or tone mapping turns them brown or peach. A lit metal coin read as a "mud splat", and a lit
+    // bright yellow one as a flat orange disc, in two picture reviews. The edge stays lit, a darker gold.
+    this.coinFace = new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, coinFace), toneMapped: false });
+    this.coinMat = [std("#e0a000", { roughness: 0.35, emissive: "#a86a00", emissiveIntensity: 0.4 }), this.coinFace, this.coinFace];   // side, top, bottom
     this.boxTex = canvasTex(128, 128, (c, w) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, w); c.fillStyle = "#222"; c.font = "900 96px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", w / 2, w / 2 + 8); });
     this.trackId = null; this.cars = new Map(); this.camPos = V(); this.camUp = V(0, 1, 0); this.lastT = 0; this.sparks = [];
   }
@@ -638,7 +653,7 @@ export class ToyView {
     // the things that animate a material keep pointing at the one now in use (v1.11: rainbow paint and the coin
     // twinkle used to stop after the swap)
     for (const g of this.cars.values()) { const d = g.userData; if (made.has(d.paint)) d.paint = made.get(d.paint); }
-    if (made.has(this.coinMat)) this.coinMat = made.get(this.coinMat);
+    this.coinMat = this.coinMat.map(m => made.get(m) || m);   // the coin faces are unlit and stay, so their twinkle keeps going
     this.safeMats = true; this.safeMsg = !this.quietSafe;
     console.warn("Turbo Dash: Toy Track World switched to the safe 3D look (" + this.diag.why + ")");
   }
@@ -747,7 +762,7 @@ export class ToyView {
       const up = g.userData.wasAir > 0.3 && !(c.air > 0.3); g.userData.wasAir = c.air || 0;
       this.bounce(g, dt, up ? 8 : 0, c.speed, 0);
     });
-    this.coinMat.emissiveIntensity = 0.45 + 0.3 * Math.max(0, Math.sin(t * 6));   // coins twinkle
+    this.coinFace.color.setScalar(0.86 + 0.14 * Math.max(0, Math.sin(t * 6)));   // coins twinkle (the face is unlit, so its color is the twinkle)
     const gg = this.cars.get("g");
     if (gg) { const gp = race.state !== "countdown" && race.ghostAt(race.raceTime); gg.visible = !!gp; if (gp) this.place(gg, T, gp.dist, gp.x, gp.air); }
     this.shield.visible = race.shieldT > 0 && (race.shieldT > 1.5 || Math.sin(t * 30) > 0);
