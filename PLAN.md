@@ -25,7 +25,9 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    read wrong, and each was found only in the release's review). That step's `Stopped at:` line quotes the helper's
    verdict on those frames ("helper: ok", or what it found); a step that adds a frame with no verdict is not done
    (v1.28.0, the fourth time: step 3 added six frames and stopped with "the picture helper next", and the release's
-   review found the coin popups reading as stunt points). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
+   review found the coin popups reading as stunt points). A fix of something a picture review flagged is done only when
+   the helper reads its new frame as fixed (v1.30.0, the fifth time: the brown 3D coins made bright yellow went into
+   the release with no verdict and read as flat orange discs). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
    start a long check in the background on its own line, never at the end of a chain that commits (v1.29.0: a chain
    ran its commit and a sweep in the background, its log was read half written, and a second sweep was started on the
    same port). A box's notes say "Released" only after the push
@@ -101,7 +103,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 7 sizes in headless Edge with a throwaway save, about 20 minutes (run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save, about 40 minutes (v1.30.0: 8 sizes at 260 s and the race frames; run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`.
 3. Look at the sweep's pictures of every screen you changed, plus its race frame per world. Then a helper that sees
@@ -1238,7 +1240,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   a lower bar: the old line could not tell a good rule from a bad one on one set of garages (the good rule read 89.5%
   on seed 7, under the no-Turbo rule's 89.7% on seeds 1 and 2 by only 0.2), and the new one separates them by 2 points with 0.1 of
   luck.
-- [ ] **Cloud Kingdom's special car** (added 2026-12-08, split from "The world"): every world before it has a special
+- [x] **Cloud Kingdom's special car** (added 2026-12-08, split from "The world"): every world before it has a special
   car earned by doing that world's own thing (rings, pearls, drifts, loops), with a power and a chip on the track list.
   Cloud Kingdom's is earned with cloud bounces: a `bounces` counter in the save (a port and a fixture in
   `scripts/test-saves.mjs`), `addRaceStats` counts it, a power measured with the same seeded races with and without
@@ -1287,8 +1289,19 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   mystery box's popup; older What's new lines. Career on 7e45bc9 (no rule changed since): Rank 45 on day 762, worlds
   open moon 105, ocean 179, glacier 271, toy 395, cloud 573 (Cloud lasts 189 days), the Puff on day 579, 33 of 33 cars
   the best pick at some point; no 3D: Rank 35 on day 362.
-- [ ] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
+  The fixes swept again at 8 sizes (clean) and read by the same helper: "ok" on both (the coins read as shiny gold
+  and match the counter's coin, at night too; the power line reads on the first try, nothing cut off). Release check
+  on the release commit (54e36c7): Rank 45 on day 763 (moon 103, ocean 182, glacier 272, toy 393, Cloud 575, Cloud
+  lasts 188 days), no 3D Rank 35 on day 360, bots within 13%, 5%, 1%, 1%, 33 of 33 cars the best pick on every kid
+  seed, frame gate green (Toy and Cloud, both looks, medians 18.0 ms against 25). The default career is unseeded, so
+  one more run of the same commit read Rank 45 on day 760: a few days between runs is its own luck. Released as
+  v1.30.0 (Pages live, install test ok on the live site, GitHub release made from the tag).
+- [x] **Target:** the career run opens Cloud Kingdom after Toy World and fills every gauge to the new cap. The
   frame budget for the 3D view holds on the low tier.
+  Notes (2026-12-11): met on v1.30.0's release check. `npm run career`: Cloud opens on day 575, after Toy (day 393),
+  Rank 45 (the new cap) on day 763 with every front for the next rank filled (wins, trophies, garage, research), no
+  stuck gate, each world at least 7 days. `npm run frames` low (min, Simple) cases: Toy 18.0 ms median and 18.1 ms
+  90th percentile, Cloud 18.0 and 18.5 ms, against lines of 25 and 34 ms (script 2.3 and 1.9 ms against 13). M4 done.
 
 ### M5. Make your own (v2.0)
 - [ ] **Track builder prototype.** Five piece types (straight, curve, ramp, loop, booster) snapped together on
@@ -1767,3 +1780,13 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   lockfile). Never link `node_modules` into a worktree; copy what a probe needs, or run it from the checkout at a
   commit. Next is the Best gate box, then the v1.30.0 release, then the **M4 target** (its two checks are steps of
   `npm run check` already), then M5.
+- 2026-12-11 (v1.30.0 released): the Dec 9 run committed v1.30.0 and passed `npm run check` on it, then stopped
+  with the sweep, the picture helper and the release not done and its lock left (the fifth run to stop between a
+  built release and its push: v1.18.0, v1.22.0, v1.23.0, v1.30.0 twice). This run swept it, and the helper found the
+  release's own polish (gold 3D coins) still reading as flat orange discs: the coin change went into the release with
+  no helper verdict, the step rule's fifth miss. Fixed (painted, unlit coin faces) and read "ok" before the push. New
+  rule in step 1: a polish fix of something a review flagged is done only when the helper reads it as fixed. Also
+  fixed in the open: the checklist said the sweep takes 20 minutes at 7 sizes, it takes 40 at 8, so a run that plans
+  its release around 20 runs out of time. The M4 target is met and ticked; M5 (Make your own) is next, starting with
+  the track builder prototype. Seen once: the sweep's race frames timed out loading the game while a career run
+  shared the machine, and passed alone (run the career before or after a sweep, never beside it).

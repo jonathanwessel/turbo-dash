@@ -395,6 +395,9 @@ worlds are a bright gold.
   means' own luck. Count a tie as a tie (within the measured luck) and judge the sets together.
 - Lesson: pin every engine. The race bot has a classic and a 3D engine, each with its own race counter, and every probe
   pinned only the classic one from Toy Track World on. A pinned race is checked to read the same after other races.
+- Lesson: a color the light can change is not the color the player sees. Bright yellow coins came out flat orange
+  under the 3D lights and tone mapping. A thing that must look exactly like its picture on the HUD gets a painted face
+  on an unlit material, and the helper reads it before it ships.
 
 ### v1.29.0 ☁️ Cloud Kingdom (shipped)
 A second 3D world in the sky: four tracks with rainbows, bouncy clouds and wind, a cup, Queen Nimbus, three cars and

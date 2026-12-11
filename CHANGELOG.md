@@ -19,7 +19,9 @@
   `scripts/test-saves.mjs`). The Toy engine has the classic engine's kick now (`KICK` moved to
   `src/physics-common.js`). The Best table has the Cloud Puff's power per track. The sweep shoots the Cloud Puff's New
   car card and a race frame of its zoom landing, and the audit opens the New car card of every car with `earn`.
-  Other cars' Toy and Cloud races are unchanged (the same seeded races give the same times). Career: see PLAN.md.
+  Other cars' Toy and Cloud races are unchanged (the same seeded races give the same times). Career on the release
+  commit: Rank 45 on day 763, Cloud Kingdom opens on day 575, the Cloud Puff on day 580 (5 to 7 days into Cloud
+  Kingdom over three runs), 33 of 33 cars the best pick at some point. With this release Cloud Kingdom (M4) is done.
   Not checked on a real tablet.
 - **The Best gate counts ties** (`npm run sim -- best`). Its line, "93 picks in 100 are the fastest car", read 89.5%
   to 98.2% on 12 sets of garages with the same code, so it passed or failed on which garages it drew. Most of its
