@@ -13,8 +13,8 @@ import { townSVG, SITE_PIPS } from "./town.js";
 import { holidayOn } from "./holiday.js";
 import { createLab } from "./lab.js";
 import { drawCar } from "./draw.js";
-import { checkTrack, builtTrack } from "./toy/build.js";
-import { drawBoard, drawTrayPiece, drawPiece } from "./build-draw.js";
+import { checkTrack, builtTrack, keepTrack, openPieces } from "./toy/build.js";
+import { drawBoard, drawTrayPiece, drawPiece, openEnd } from "./build-draw.js";
 import { MISSIONS_RANK, todaysMissions, missionText, countRace, missionsReady } from "./missions.js";
 import { unseen, fullest } from "./news.js";
 import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
@@ -243,7 +243,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-buildtip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-buildtip", "s-mytip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
 let nav = [], navBack = false;
 function show(id) {
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
@@ -251,7 +251,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip"].includes(id);
+  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -287,6 +287,7 @@ const REOPEN = {
   "s-tracks": () => openTracks(), "s-school": () => { paintSchool(); show("s-school"); }, "s-garage": () => openGarage(),
   "s-settings": () => { paintToggles(); show("s-settings"); }, "s-parent": () => { paintParent(); show("s-parent"); }, "s-rank": () => openRank(),
   "s-lab": () => openLab(), "s-trophies": () => openTrophies(), "s-bank": () => openBank(),
+  "s-mytracks": () => openMyTracks(),
 };
 function back() {
   let id; do id = nav.pop(); while (id && (id === screen || NO_RETURN.has(id)));
@@ -652,13 +653,58 @@ function showTrialResult(r) {
 }
 
 /* ---------- 🔧 v1.31 the track builder. The rules are in src/toy/build.js, the pictures in src/build-draw.js. The
-   track being built lives here until the game closes (saving tracks is the builder's next box). A race on it pays no
-   coins and counts for nothing: it is for play. ---------- */
+   track being built lives here; a track raced is kept in the save (💾 v1.32 My tracks, S.myTracks). A race on it pays
+   no coins and counts for nothing: it is for play. ---------- */
 let buildPieces = "S", buildEnd = null, boardPx = { w: 0, h: 0 };
+/* the Build tab: the first card the first time, the track being built when there is one not kept yet, else My tracks */
 function openBuild() {
   if (!tipSeen("build")) { openBuildTip(); return; }
+  if (S.myTracks.length && (buildPieces.length <= 1 || S.myTracks.includes(buildPieces))) { openMyTracks(); return; }
   show("s-build"); paintBuild();
 }
+/* 💾 v1.32 My tracks: a + card for a new track, then each kept track as a small picture of its board, raced last first.
+   A tap opens it in the builder: a good one closed (Race! at once, or undo to change it), a refused one cut back to the
+   piece the rules name (openPieces). Pictures are drawn once when the screen opens. */
+function openMyTracks() {
+  if (!tipSeen("mytracks")) { openMyTip(); return; }
+  showMyTracks();
+}
+/* a hidden list keeps its old scroll (setting it while hidden does nothing), so the top is set once it shows */
+function showMyTracks() { paintMyTracks(); show("s-mytracks"); $("mt-list").scrollTop = 0; }
+/* the + card: the empty floor with its start piece, and a big green + */
+function drawNewCard(cx, W, H) {
+  drawBoard(cx, W, H, "S");
+  const r = Math.min(W, H) * 0.26;
+  cx.fillStyle = "#22b14c"; cx.strokeStyle = "#fff"; cx.lineWidth = r * 0.14; cx.beginPath(); cx.arc(W / 2, H * 0.42, r, 0, Math.PI * 2); cx.fill(); cx.stroke();
+  cx.fillStyle = "#fff"; const a = r * 0.62, b = r * 0.18; cx.fillRect(W / 2 - a, H * 0.42 - b, a * 2, b * 2); cx.fillRect(W / 2 - b, H * 0.42 - a, b * 2, a * 2);
+}
+function paintMyTracks() {
+  const list = $("mt-list");
+  list.innerHTML = `<button class="mt-card mt-new" data-mt="new" aria-label="New track"><canvas width="320" height="240"></canvas></button>`
+    + S.myTracks.map((p, i) => `<button class="mt-card" data-mt="${i}" aria-label="Track ${i + 1}"><canvas width="320" height="240"></canvas></button>`).join("");
+  for (const b of list.children) { const cv = b.querySelector("canvas"), cx = cv.getContext("2d"); if (b.dataset.mt === "new") drawNewCard(cx, cv.width, cv.height); else drawBoard(cx, cv.width, cv.height, S.myTracks[+b.dataset.mt], { crop: true }); }
+}
+$("mt-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-mt]"); if (!b) return;
+  sfx("click"); buildPieces = b.dataset.mt === "new" ? "S" : openPieces(S.myTracks[+b.dataset.mt] || "S").pieces;
+  if (nav.at(-1) === "s-build") nav.pop();   // ◀ from the builder comes back here, not to the builder before
+  show("s-build"); paintBuild();
+});
+/* the first time My tracks opens: three pictures (a shelf of tracks, a finger on one, the + card) */
+function openMyTip() {
+  const rows = [["Tracks you race stay here", "shelf"], ["Tap one to race it", "tap"], ["Tap + for a new one", "new"]];
+  $("mt-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => {
+    const cv = $("mt-rows").children[i].querySelector("canvas"), cx = cv.getContext("2d");
+    if (kind === "shelf") ["SSSLSLSSSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL"].forEach((p, k) => {
+      const x = 2 + k * 53, y = 26 + (k % 2) * 10; cx.fillStyle = "rgba(255,255,255,.25)"; cx.fillRect(x, y, 50, 40);
+      cx.save(); cx.translate(x + 2, y + 2); drawBoard(cx, 46, 36, p, { crop: true }); cx.restore(); });
+    if (kind === "tap") { cx.save(); cx.translate(10, 4); drawBoard(cx, 120, 90, S.myTracks[0] || "SSSLSLSSSLSL", { crop: true }); cx.restore(); cx.font = "44px sans-serif"; cx.textAlign = "center"; cx.textBaseline = "alphabetic"; drawEmojiText(cx, "👆", 122, 108); }
+    if (kind === "new") { cx.save(); cx.translate(20, 5); drawNewCard(cx, 120, 100); cx.restore(); }
+  });
+  markTip("mytracks"); sfx("chest"); show("s-mytip");
+}
+$("mt-ok").onclick = () => { sfx("click"); showMyTracks(); };
 /* the first visit: three pictures (a piece to tap, a closed loop of track, a car at the start line) */
 function openBuildTip() {
   const rows = [["Tap a piece", "tap"], ["Back to the start", "loop"], ["Race it!", "race"]];
@@ -674,13 +720,16 @@ function openBuildTip() {
 $("bt-ok").onclick = () => { sfx("click"); show("s-build"); paintBuild(); };
 /* the board (sized by its box, never read in a frame), the glowing square for the next piece, and the tray */
 function paintBuild() {
-  const cv = $("bd-canvas"); if (!cv.width || !boardPx.w) return;
-  const end = buildEnd = drawBoard(cv.getContext("2d"), cv.width, cv.height, buildPieces), k = boardPx.w / cv.width, m = $("bd-next");
+  // the buttons follow the pieces at once; the board waits for its size (a screen that was hidden has none until the
+  // resize observer measures it, and paints again then)
+  const cv = $("bd-canvas"), sized = cv.width > 1 && boardPx.w > 0;
+  const end = buildEnd = sized ? drawBoard(cv.getContext("2d"), cv.width, cv.height, buildPieces) : openEnd(buildPieces), k = boardPx.w / cv.width, m = $("bd-next");
   m.hidden = !end.box;
   if (end.box) { const b = end.box; Object.assign(m.style, { left: b.x * k + "px", top: b.y * k + "px", width: b.q * k + "px", height: b.q * k + "px" }); m.style.setProperty("--bd-dir", end.box.dir * 90 + "deg"); }
   $("bd-tray").hidden = end.closed; $("bd-go").hidden = !end.closed;
   for (const b of $("bd-tray").children) b.disabled = !end.can[b.dataset.piece];
   $("bd-undo").disabled = $("bd-clear").disabled = buildPieces.length <= 1;
+  $("bd-shelf").hidden = !S.myTracks.length;
 }
 new ResizeObserver(([e]) => {
   const cv = $("bd-canvas"), r = e.contentRect, dpr = Math.min(2, devicePixelRatio || 1);
@@ -699,16 +748,22 @@ $("bd-tray").addEventListener("click", e => {
   buildPieces += b.dataset.piece; paintBuild();
   if (buildEnd.closed) { sfx("win"); confetti(60); } else sfx("click");
 });
+{ // 💾 the My tracks button: a small closed track
+  const cv = $("bd-shelf").querySelector("canvas"); drawBoard(cv.getContext("2d"), cv.width, cv.height, "SSSLSLSSSLSL", { crop: true });
+}
+$("bd-shelf").onclick = () => { sfx("click"); if (nav.at(-1) === "s-mytracks") back(); else openMyTracks(); };
 $("bd-undo").onclick = () => { if (buildPieces.length <= 1) return; sfx("click"); buildPieces = buildPieces.slice(0, -1); paintBuild(); };
 $("bd-clear").onclick = () => { if (buildPieces.length <= 1) return; sfx("click"); buildPieces = "S"; paintBuild(); };
 $("bd-go").onclick = () => {
   if (!checkTrack(buildPieces).ok) { sfx("nope"); return; }
+  S.myTracks = keepTrack(S.myTracks, buildPieces); save();   // 💾 a raced track is kept (My tracks)
   sfx("click"); run = { kind: "built" }; startRace(builtTrack(buildPieces));
 };
 function showBuiltResult(r) {
   mode = "menu"; setRaceUi(false); engineOff(); setRain(false);
   $("be-medal").textContent = ["🥇", "🥈", "🥉"][r.place - 1] || "🏁";
   $("be-title").textContent = r.place === 1 ? "You won!" : `You came ${r.place}${suffix(r.place)}!`;
+  const cv = $("be-board"); if (currentTrack?.pieces) drawBoard(cv.getContext("2d"), cv.width, cv.height, currentTrack.pieces, { crop: true });   // the track raced
   lastRun = { kind: "built" };
   show("s-bdend"); sfx(r.place <= 3 ? "win" : "lose"); if (r.place === 1) confetti(80);
 }
@@ -1911,7 +1966,8 @@ if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
   no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place
-  build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; },
+  build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; }, get buildPieces() { return buildPieces; },
+  myTracks: () => openMyTracks(),
   startBuilt: pieces => { buildPieces = pieces; run = { kind: "built" }; startRace(builtTrack(pieces)); },
   builtResult: place => { run = { kind: "built" }; currentTrack = builtTrack("SSSLSLSSSLSL"); showBuiltResult({ place, coins: 0, time: 40 }); },
   // 👑 v1.15 sweep: a boss's intro after `wins` wins, and a boss race's result card (the sweep and probes only)

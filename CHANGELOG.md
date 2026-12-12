@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.32.0 — My tracks 💾
+
+- **💾 Tracks are kept.** Every track raced in the builder goes on a new **My tracks** shelf, up to 10, the one raced
+  last first. The Build tab opens the shelf once a track is kept (or the track being built, when one is not raced yet),
+  and a small track button beside undo and the broom opens it from the builder. A tap on a track opens it in the
+  builder, closed and ready: 🏁 Race! at once, or undo to change it. The green **+** card starts a new track. A track
+  raced again moves to the front, and an eleventh pushes off the one raced longest ago, so there is no delete button
+  to tap by mistake. The first visit shows a picture card: Tracks you race stay here, Tap one to race it, Tap + for a
+  new one.
+- A kept track the rules refuse (from a damaged save) opens cut back to the piece the rules name, and further back
+  while the tray could not finish it, so the child is never left with every piece grayed out.
+- Polish: the result card of a built race shows a **picture of the track** raced, and has a 🔊.
+- Fixed: the builder's buttons (Race!, the tray) waited for the board to be measured, so opening the builder from
+  another screen could show the old buttons for a frame.
+- **For the grown-ups:** the save is version 26 (`myTracks`, a list of piece rows). The port keeps rows of known
+  pieces that fit the floor, each once, at most 10, and a fixture in `scripts/test-saves.mjs` proves it.
+  `scripts/test-build.mjs` checks the shelf order and where a refused track opens (2000 random rows).
+
 ## v1.31.0 — Build your own track 🔧
 
 - **🔧 Build a track.** Toy Track World's track list has a new **🔧 Build** tab (it glows until its first visit). It

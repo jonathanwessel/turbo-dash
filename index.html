@@ -180,10 +180,16 @@
       <div class="bd-board" id="bd-board"><canvas id="bd-canvas"></canvas><div class="bd-next" id="bd-next" hidden><i></i></div></div>
       <div class="bd-side">
         <div class="bd-tray" id="bd-tray"><button data-piece="S" aria-label="Straight"><canvas width="120" height="120"></canvas></button><button data-piece="L" aria-label="Turn left"><canvas width="120" height="120"></canvas></button><button data-piece="R" aria-label="Turn right"><canvas width="120" height="120"></canvas></button><button data-piece="J" aria-label="Ramp"><canvas width="120" height="120"></canvas></button><button data-piece="O" aria-label="Loop"><canvas width="120" height="120"></canvas></button><button data-piece="B" aria-label="Booster"><canvas width="120" height="120"></canvas></button></div>
-        <div class="bd-acts"><button id="bd-undo" class="bd-act" aria-label="Take the last piece away"><canvas width="96" height="96"></canvas></button><button id="bd-clear" class="bd-act" aria-label="Start again">🧹</button></div>
+        <div class="bd-acts"><button id="bd-undo" class="bd-act" aria-label="Take the last piece away"><canvas width="96" height="96"></canvas></button><button id="bd-clear" class="bd-act" aria-label="Start again">🧹</button><button id="bd-shelf" class="bd-act" aria-label="My tracks" hidden><canvas width="96" height="96"></canvas></button></div>
         <button id="bd-go" class="big-btn go" hidden>🏁 Race!</button>
       </div>
     </div>
+  </section>
+
+  <!-- 💾 v1.32 My tracks: the tracks raced in the builder as small pictures of their boards, and a + for a new one -->
+  <section id="s-mytracks" class="screen panel" hidden>
+    <div class="screen-head"><button class="back" data-back>◀</button><h2>My tracks</h2></div>
+    <div class="mt-list" id="mt-list"></div>
   </section>
 
   <section id="s-garage" class="screen panel" data-room="garage" hidden>
@@ -360,11 +366,20 @@
     </div>
   </section>
 
+  <section id="s-mytip" class="screen dim" hidden>
+    <div class="card boss-card traits-card build-tip">
+      <h1 data-say>My tracks!</h1>
+      <div class="tr-rows" id="mt-rows"></div>
+      <div class="row"><button id="mt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
   <section id="s-bdend" class="screen dim" hidden>
     <div class="card boss-card preview-card">
       <div class="boss-face" id="be-medal">🏁</div>
-      <h1 id="be-title">Race done!</h1>
-      <div class="row"><button id="be-again" class="big-btn go">🔁 Again</button><button id="be-build" class="big-btn gold">🔧 Build</button></div>
+      <h1 id="be-title" data-say>Race done!</h1>
+      <canvas id="be-board" class="be-board" width="320" height="240"></canvas>
+      <div class="row"><button id="be-again" class="big-btn go">🔁 Again</button><button id="be-build" class="big-btn gold">🔧 Build</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
     </div>
   </section>
 

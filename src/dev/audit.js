@@ -253,6 +253,29 @@ window.__sweep = async (only) => {
     await go("s-build:big", async () => { td.build("SSJSBLSOSSLSSJSLRLSOSL"); await wait(200); marker(); }, "#s-build");
     await go("s-bdend:win", async () => { td.builtResult(1); await wait(300); }, "#s-bdend");
     await go("s-bdend:fourth", async () => { td.builtResult(4); await wait(300); }, "#s-bdend");
+    // 💾 v1.32 My tracks: its first card (opened from the builder's My tracks button), the shelf full with a refused row
+    // among the ten, a kept track opened in the builder (closed, Race! on screen), and the refused one opened cut back to
+    // the piece the rules name. Every button is tapped only once it is on screen and on top.
+    const MINE = ["SSOSLSLSJBSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSLSLSSSLSLS", "SSSLSSLSSSLSSL", "SSSSSLSLSSSSSLSL", "SSSSSLSSSSLSSSSSLSSSSL", "SSSL"];
+    const tapOn = (el, what) => { if (!el || !onTop(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
+    await go("s-mytip", async () => { forgetTip("mytracks"); td.S.myTracks = [...MINE]; td.build("SSSLSLSSSLSL"); await wait(150); tapOn(document.getElementById("bd-shelf"), "the My tracks button"); await wait(300); }, "#s-mytip");
+    await go("s-mytracks:full", async () => { tapOn(document.getElementById("mt-ok"), "OK"); await wait(300);
+      const c = document.querySelectorAll("#mt-list [data-mt]"); if (c.length !== 11) throw new Error(`${c.length} cards, want the + card and 10 tracks`);
+      if (document.getElementById("mt-list").scrollTop > 0) throw new Error("the list opened scrolled down");
+      if (!onTop(c[0]) || !onTop(c[1])) throw new Error("the + card or the newest track is not on screen and on top"); }, "#s-mytracks");
+    await go("s-build:kept", async () => { tapOn(document.querySelector('#mt-list [data-mt="1"]'), "a kept track"); await wait(300);
+      if (td.buildPieces !== MINE[1]) throw new Error(`the builder opened ${td.buildPieces}, want ${MINE[1]}`); marker(); if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen on a kept track"); }, "#s-build");
+    // Race! keeps the track: a race starts (the HUD shows), ends on the built race's card, and 🔧 Build and the My tracks
+    // button lead back to the shelf with that track first
+    await go("s-mytracks:raced", async () => { tapOn(document.getElementById("bd-go"), "Race!");
+      for (let t = 0; t < 100 && document.getElementById("hud").hidden; t++) await wait(100);
+      if (document.getElementById("hud").hidden) throw new Error("Race! started no race");
+      td.builtResult(1); await wait(300); tapOn(document.getElementById("be-build"), "Build on the result card"); await wait(300);
+      tapOn(document.getElementById("bd-shelf"), "the My tracks button"); await wait(300);
+      if (td.S.myTracks[0] !== MINE[1] || td.S.myTracks.length !== 10) throw new Error("the raced track did not move to the front"); }, "#s-mytracks");
+    await go("s-build:cut", async () => { const card = document.querySelector(`#mt-list [data-mt="${td.S.myTracks.indexOf("SSSL")}"]`); card.scrollIntoView({ block: "center" }); await wait(150);
+      tapOn(card, "the refused track's card"); await wait(300); if (td.buildPieces !== "SSS") throw new Error(`the refused SSSL opened as ${td.buildPieces}, want SSS`); marker(); }, "#s-build");
+    td.S.myTracks = [];
     Object.assign(td.S, JSON.parse(keep)); td.openTracks(); await wait(60); document.querySelector('[data-rtab="races"]').click();
   }
   await go("s-trophies", hub("trophy"));

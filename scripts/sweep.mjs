@@ -60,6 +60,11 @@ const EXTRA = {
   "s-build-closed": `(__td.build("SSSLSLSSSLSL"), !document.getElementById("bd-go").hidden)`,
   "s-build-big": `(__td.build("SSJSBLSOSSLSSJSLRLSOSL"), !document.getElementById("bd-go").hidden)`,
   "s-bdend": `(__td.builtResult(1), !document.getElementById("s-bdend").hidden)`,
+  // v1.32: My tracks: its first card, the shelf with ten kept tracks (a refused row among them), and a kept track opened
+  // in the builder, with the My tracks button beside undo and the broom
+  "s-mytip": `(__td.S.myTracks = ["SSOSLSLSJBSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSLSLSSSLSLS", "SSSLSSLSSSLSSL", "SSSSSLSLSSSSSLSL", "SSSSSLSSSSLSSSSSLSSSSL", "SSSL"], (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.mytracks; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.build("SSSLSLSSSLSL"), document.getElementById("bd-shelf").click(), !document.getElementById("s-mytip").hidden)`,
+  "s-mytracks": `(document.getElementById("mt-ok").click(), document.querySelectorAll("#mt-list [data-mt]").length === 11)`,
+  "s-build-kept": `(document.querySelector('#mt-list [data-mt="1"]').click(), !document.getElementById("s-build").hidden && !document.getElementById("bd-shelf").hidden && !document.getElementById("bd-go").hidden)`,
   // v1.28.1: a device that cannot show 3D, far into the game (a copy of the Rank 16 save at Rank 37 with every world
   // kit): the world bar with no Toy Track World, the Garage's car list ending at the Glacier cars, and Racer Rank 35 at
   // the top (the next picture turns 3D back on)

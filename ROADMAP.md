@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.32.0 💾 My tracks (shipped)
+Tracks raced in the builder are kept, up to 10, on a My tracks shelf of small board pictures; a tap races one again
+or changes it. The built race's result card shows the track. Second step of Make your own (M5).
+- Lesson: a list painted while its screen is hidden keeps its old scroll (setting scrollTop on a hidden element does
+  nothing), so it is set after the screen shows, and the sweep checks the list opens at its top.
+
 ### v1.31.0 🔧 Build your own track (shipped)
 Toy Track World has a builder: six pieces on a grid of the playroom floor, a glowing square for the next piece, and a
 race on the track the moment it comes back to the start. First step of Make your own (M5).

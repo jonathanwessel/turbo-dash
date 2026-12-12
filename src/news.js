@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.32.0",
+    pics: [["💾", "Your tracks are kept"], ["👆", "Tap one to race it again"]],
+    notes: [
+      "Tracks built in Toy Track World are kept now. Every track raced goes on a My tracks shelf, up to 10.",
+      "Tap a track on the shelf to race it again or change it. The newest is first, and the oldest makes room.",
+      "The result card of a built race shows a picture of the track.",
+      "Not checked on a real tablet yet. Please build two tracks, close the game, and see that both are still there.",
+    ],
+  },
+  {
     v: "1.31.0",
     pics: [["🔧", "Build your own track"], ["🏁", "Then race on it"]],
     notes: [

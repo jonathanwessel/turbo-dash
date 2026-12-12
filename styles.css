@@ -1426,6 +1426,15 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 .bd-act { width: clamp(52px, 11vmin, 76px); height: clamp(52px, 11vmin, 76px); padding: 6px; border-radius: 16px; font-size: clamp(28px, 6vmin, 40px); background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); display: grid; place-items: center; }
 .bd-act canvas { width: 100%; height: 100%; }
 .bd-act:disabled { opacity: .3; }
+.bd-act[hidden] { display: none; }
+/* 💾 v1.32 My tracks: a grid of board pictures that scrolls down, the + card first */
+.mt-list { flex: 1; width: 100%; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 26vmin, 220px), 1fr)); gap: 12px; align-content: start; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; padding: 6px 14px max(14px, env(safe-area-inset-bottom)); scrollbar-width: thin; scrollbar-color: rgba(255,212,0,.7) rgba(0,0,0,.25); }
+.mt-card { aspect-ratio: 4 / 3; min-width: 0; padding: 6px; border-radius: 16px; background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); }
+.mt-card canvas { display: block; width: 100%; height: 100%; }
+.mt-card:active { transform: scale(.95); }
+.mt-new { border-color: #7dff9b; background: rgba(46,204,96,.3); }
+/* v1.32 polish: a built race's result card shows the track raced */
+.be-board { display: block; width: clamp(120px, 34vmin, 240px); aspect-ratio: 4 / 3; height: auto; margin: 4px auto 10px; }
 #bd-go { font-size: clamp(26px, 6.5vmin, 44px); padding: 10px 18px; animation: bd-go 1s ease-in-out infinite alternate; will-change: transform; }
 #bd-go[hidden] { display: none; }
 @keyframes bd-go { from { transform: scale(1); } to { transform: scale(1.06); } }
