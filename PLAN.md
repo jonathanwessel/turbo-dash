@@ -1568,6 +1568,26 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   that the 2D and 3D drawings and the test read), and a port that drops the stickers.
   Stopped at: step 1 done (npm test green, not swept: no screen changed but the paint tab's sticker taps); next the
   painter screen (step 2).
+  Step 2 notes (2026-12-12): `src/painter.js` is the screen `s-paint`: the car big and still on a canvas sized by a
+  ResizeObserver and drawn only on a change, three part buttons (the car in gray with the part lit in cyan; the wheels'
+  picture also rings each wheel, since a rim is small from behind), the paints for the part picked (bought with a tap
+  as before; the Original swatch shows that part's own color), and the stickers beside the car in two columns (a row
+  under it in portrait), with a 🧹 that takes them all off. A finger on a sticker drags it (a dashed box shows where
+  stickers stay on, and a sticker dragged out of it is drawn faded and comes off when let go). The Garage's 🎨 Paint
+  opens the painter on a car the player owns, and shows the locked paints on one not owned yet, as before; ◀ comes
+  back to the Garage on the painted car (`garage.carId()`). The first time, the picture card `s-painttip` (Pick a
+  part, Pick a color, Drag a sticker, 🔊), its OK on the back key. Decision: its own screen, not the Garage's tab,
+  because on the Garage's small car a sticker was about 14 px across on a phone, too small for a finger to drag; and
+  the stickers moved beside the car after the first look, where a long list of paints had pushed them below the fold.
+  Audit: the first card from the real Paint button, every part and sticker button on screen and on top, the paint
+  prices have / need, two parts painted and six stickers put on by taps, each sticker found by `elementFromPoint` on
+  the canvas where it is drawn (seen red with the canvas not taking a finger), ◀ back to the Garage on the painted car
+  (seen red with ◀ opening the driven car; the first try painted the driven car, so it could not be red, and now paints
+  Blue Bolt), and a car not owned still showing its locked paints. Sweep pictures: the card, the painter, a monster
+  truck painted in three parts with six stickers, and two race frames (`earth-painted`, `toy-painted`). A probe,
+  `scripts/probes/painter.mjs`, drags a sticker with real mouse events and drags it off the car. Swept clean at
+  740x360 and 360x740.
+  Stopped at: step 2 built and swept at two sizes; the picture helper's read is next, then the release (step 3).
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.

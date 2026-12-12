@@ -223,6 +223,26 @@
     </div>
   </section>
 
+  <!-- 🎨 v1.35 the car painter: the car big and still, a part to paint, its paints, and stickers dragged onto its back -->
+  <section id="s-paint" class="screen panel" hidden>
+    <div class="screen-head"><button class="back" data-back>◀</button><h2>Paint</h2></div>
+    <div class="pt-body">
+      <div class="pt-stage"><div class="pt-stickers" id="pt-stickers"></div><div class="pt-car" id="pt-car"><canvas id="pt-canvas"></canvas></div></div>
+      <div class="pt-side">
+        <div class="pt-parts" id="pt-parts"><button data-part="paint" aria-label="Body"><canvas width="132" height="92"></canvas></button><button data-part="roof" aria-label="Roof"><canvas width="132" height="92"></canvas></button><button data-part="wheels" aria-label="Wheels"><canvas width="132" height="92"></canvas></button></div>
+        <div class="pt-scroll"><div class="swatches" id="pt-paints"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-painttip" class="screen dim" hidden>
+    <div class="card boss-card traits-card build-tip">
+      <h1 data-say>Paint your car!</h1>
+      <div class="tr-rows" id="ptt-rows"></div>
+      <div class="row"><button id="ptt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
   <section id="s-trophies" class="screen panel" data-room="trophy" hidden>
     <div class="screen-head"><button class="back" data-back>◀</button><h2>Trophy Room</h2></div>
     <div class="trophies">

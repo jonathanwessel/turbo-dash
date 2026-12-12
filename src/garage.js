@@ -45,7 +45,7 @@ export function howToGet(car, grid = false) {
 /* 🌟 a special car's counter (v1.19): the picture of what to collect, and have / need ("⭕ 34 / 120") */
 export const earnText = car => earnLine(S, car);
 
-export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTrait }) {
+export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTrait, onPaint }) {
   const cvs = $("g-car"), ctx = cvs.getContext("2d");
   let idx = 0, t = 0, zoom = 0, tab = "up";
 
@@ -99,6 +99,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
 
   function render() {
     const car = CARS[idx], owned = S.owned.includes(car.id), driving = S.car === car.id;
+    if (tab === "paint" && owned && onPaint) tab = "up";   // 🎨 an owned car is painted in the painter, not here
     $("g-name").textContent = carName(car); $("g-name").classList.toggle("long", carName(car).length > 14);   // a long name and the trait pill share one line $("g-name").title = carKnown(car) && homeNote(car) ? homeNote(car).text : "";
     $("g-home").hidden = !carKnown(car) || !homeNote(car); $("g-home").textContent = homeNote(car)?.text || "";
     const pk = perkOf(car); $("g-perk").hidden = !carKnown(car) || !pk; $("g-perk").textContent = pk ? `${pk.icon} ${pk.line}` : "";   // 🌟 v1.19
@@ -172,7 +173,12 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   const step = d => { do idx = (idx + d + CARS.length) % CARS.length; while (!shown(CARS[idx])); };
   $("g-prev").onclick = () => { sfx("click"); step(-1); zoom = 1; render(); };
   $("g-next").onclick = () => { sfx("click"); step(1); zoom = 1; render(); };
-  document.querySelectorAll("[data-gtab]").forEach(b => b.onclick = () => { sfx("click"); tab = b.dataset.gtab; render(); });
+  // 🎨 v1.35: Paint on a car the player owns opens the car painter; on one not owned yet it shows the paints, locked
+  document.querySelectorAll("[data-gtab]").forEach(b => b.onclick = () => {
+    sfx("click");
+    if (b.dataset.gtab === "paint" && onPaint && S.owned.includes(CARS[idx].id)) { tab = "up"; render(); onPaint(CARS[idx]); return; }
+    tab = b.dataset.gtab; render();
+  });
   $("g-action").onclick = () => {
     const car = CARS[idx];
     if (S.car === car.id) { sfx("click"); return; }
@@ -228,5 +234,5 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   const affordable = () => CARS.some(c => shown(c) && c.price != null && !S.owned.includes(c.id) && S.coins >= c.price) || S.owned.some(id => UPGRADES.some(u => upsOf(id)[u.id] < UPGRADE_MAX && S.coins >= upgradeCost(id, upsOf(id)[u.id], S.research.pitCrew || 0)));
   // the picture guard (scripts/guard.mjs) holds the car still: one fixed pose, no bounce left over from the clock
   const pose = at => { t = at; zoom = 0; draw(0); };
-  return { open, render, draw, affordable, pose };
+  return { open, render, draw, affordable, pose, carId: () => CARS[idx].id };
 }

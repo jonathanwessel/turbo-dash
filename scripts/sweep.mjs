@@ -93,7 +93,13 @@ const EXTRA = {
   // v1.28.2: have / need, the late save cut back to Zippy alone: the All cars grid with 2000 coins (Blue Bolt gold, the
   // rest red), then the paints with 120 coins (100 gold, 150 red); the next pictures start from the Rank 16 save again
   "s-garage-prices": `(__td.no3d(false), Object.assign(__td.S, { coins: 2000, owned: ["zippy"], car: "zippy", paints: ["stock"] }), __td.refreshCoins(), __td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), !!document.querySelector("#g-grid .gc.short") && !!document.querySelector("#g-grid .gc.gold"))`,
-  "s-garage-paintprices": `(__td.S.coins = 120, __td.refreshCoins(), document.getElementById("g-gridbtn").click(), document.querySelector('[data-gtab="paint"]').click(), !!document.querySelector("#s-garage .sw small.poor") && !!document.querySelector("#s-garage .sw small:not(.poor)"))`,
+  // v1.35: those prices are in the car painter now (Paint on an owned car opens it)
+  "s-garage-paintprices": `(__td.S.coins = 120, __td.refreshCoins(), document.getElementById("g-gridbtn").click(), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.paint = 1; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), document.querySelector('[data-gtab="paint"]').click(), !document.getElementById("s-paint").hidden && !!document.querySelector("#s-paint .sw small.poor") && !!document.querySelector("#s-paint .sw small:not(.poor)"))`,
+  // 🎨 v1.35 the car painter: its first card from the Garage's Paint, the painter on the Rank 16 save's car, and a
+  // monster truck painted in three parts with six stickers (the stickers placed by the taps, two dragged by hand)
+  "s-painttip": `(document.getElementById("pt-canvas") && (__td.no3d(false), Object.assign(__td.S, __mid()), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.paint; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("garage")}, document.getElementById("s-traits").hidden || document.getElementById("tr-ok").click(), document.querySelector('[data-gtab="paint"]').click(), !document.getElementById("s-painttip").hidden))`,
+  "s-paint": `(document.getElementById("ptt-ok").click(), !document.getElementById("s-paint").hidden)`,
+  "s-paint-full": `(__td.S.owned.includes("monster") || __td.S.owned.push("monster"), __td.S.paints = [...new Set([...__td.S.paints, "purple", "gold", "neonGreen"])], __td.S.stickers = ["none", "flames", "stars", "bolt", "checker", "one"], __td.S.look.monster = { paint: "purple", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: -0.2, y: 0.32 }, { k: "stars", x: 0.2, y: 0.32 }, { k: "one", x: 0, y: 0.45 }, { k: "checker", x: 0.12, y: 0.72 }] }, __td.goHub(), __td.openPainter("monster"), document.querySelector('[data-part="wheels"]').click(), !document.getElementById("s-paint").hidden)`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit
@@ -270,6 +276,7 @@ async function main() {
       return new Promise(done => { const t0 = Date.now(), iv = setInterval(() => { if (has() || Date.now() - t0 > 6000) { clearInterval(iv); done(has()); } }, 20); }); })()`;
     const puff = sky + " if (!__td.S.owned.includes('puff')) __td.S.owned.push('puff'); __td.S.ups.puff = { engine: 2, turbo: 2, tires: 2, magnet: 0 }; __td.S.car = 'puff';";
     const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
+    const painted = id => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.paints = [...new Set([...__td.S.paints, "blue", "gold", "neonGreen"])]; __td.S.stickers = ["none", "flames", "stars", "one"]; __td.S.look["${id}"] = { paint: "blue", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: 0, y: 0.32 }, { k: "one", x: 0, y: 0.72 }] };`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
@@ -298,7 +305,9 @@ async function main() {
       ["toy-built", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL"], ["toy-built-loop", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL", toyNear("T.loops[0].s0 - 40")],
       // v1.33: a built track with every new piece: the hill just ahead at the start, the car bouncing off a cloud, and a rainbow ahead
       ["toy-built-hill", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL"], ["toy-built-cloud", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.clouds[1].s0 - 9"), 450],
-      ["toy-built-rainbow", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.rainbows[0].s0 - 7")]];
+      ["toy-built-rainbow", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.rainbows[0].s0 - 7")],
+      // 🎨 v1.35 a painted car (a roof, wheels and stickers) as the race shows it, in 2D and in 3D
+      ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {

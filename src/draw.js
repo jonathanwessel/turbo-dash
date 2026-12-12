@@ -29,6 +29,14 @@ function rr(ctx, x, y, w, h, r) {
 function ell(ctx, x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2); ctx.fill(); }
 function poly(ctx, pts) { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
 
+/* 🎨 the back panel of a car drawn w wide (the stickers' place): its top above the ground and its height, as drawCar
+   lays it out (the painter finds a finger on it with this) */
+export function backPanel(w, def) {
+  const monster = def.type === "monster" || def.type === "rover", wh = monster ? w * 0.42 : w * 0.21;
+  const by = monster ? -wh * 0.72 : -wh * 0.42, bh = w * 0.3;
+  return { top: by - bh, bh };
+}
+
 /* A car seen from behind. (x, yb) = middle of the ground under it, w = width in pixels. */
 export function drawCar(ctx, x, yb, w, def, o = {}) {
   if (w < 4) { ctx.fillStyle = def.body; ctx.fillRect(x - w / 2, yb - w * 0.5, w, w * 0.5); return; }
@@ -70,8 +78,7 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     }
   }
 
-  const by = monster ? -wh * 0.72 : -wh * 0.42;
-  const bh = w * 0.3, top = by - bh, cx = steer * w * 0.035;
+  const { top, bh } = backPanel(w, def), by = top + bh, cx = steer * w * 0.035;
 
   if (type === "rocket") {
     for (const s of [-1, 1]) {

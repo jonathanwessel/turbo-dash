@@ -28,6 +28,7 @@ import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whe
 import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, cloudSaved, cloudWake, onCloudStatus, cloudStatus } from "./cloud.js";
 import { confetti, coinBurst } from "./fx.js";
 import { carKnown, drawCarOrMystery, createGarage, lookOf, worldOf } from "./garage.js";
+import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
 import { backAction, BACK_FREE } from "./backkey.js";
 
 const VERSION = import.meta.env.DEV ? "dev" : __APP_VERSION__;
@@ -245,7 +246,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-painttip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
 let nav = [], navBack = false;
 function show(id) {
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
@@ -253,7 +254,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share"].includes(id);
+  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share", "s-painttip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -286,7 +287,7 @@ $("lv-stay").onclick = () => { sfx("click"); goHub(); };
 // 👋 Stop: an installed game closes; a browser tab that can't close goes to the title screen, where back leaves
 $("lv-go").onclick = () => { sfx("click"); try { window.close(); } catch (e) { /* not allowed */ } setTimeout(() => show("s-title"), 150); };
 const REOPEN = {
-  "s-tracks": () => openTracks(), "s-school": () => { paintSchool(); show("s-school"); }, "s-garage": () => openGarage(),
+  "s-tracks": () => openTracks(), "s-school": () => { paintSchool(); show("s-school"); }, "s-garage": () => openGarage(garage.carId()),   // 🎨 back from the painter keeps the car painted
   "s-settings": () => { paintToggles(); show("s-settings"); }, "s-parent": () => { paintParent(); show("s-parent"); }, "s-rank": () => openRank(),
   "s-lab": () => openLab(), "s-trophies": () => openTrophies(), "s-bank": () => openBank(),
   "s-mytracks": () => openMyTracks(),
@@ -1644,7 +1645,23 @@ $("mis-list").addEventListener("click", e => {
 });
 
 /* ---------- hub, garage, settings ---------- */
-const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car) });
+const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car) });
+/* 🎨 v1.35 the car painter (src/painter.js), from the Garage's Paint on a car the player owns. The first time, a picture
+   card first: a part to pick, a color to tap, a sticker dragged onto the car. */
+const painter = createPainter({ $, sfx, spend, celebrate: () => confetti(100) });
+function openPainter(car) {
+  for (const b of $("pt-parts").children) { const cv = b.querySelector("canvas"); drawPartPic(cv.getContext("2d"), cv.width, cv.height, car, b.dataset.part); }
+  painter.open(car);
+  if (!tipSeen("paint")) { openPaintTip(car); return; }
+  show("s-paint"); painter.paint();
+}
+function openPaintTip(car) {
+  const rows = [["Pick a part", "part"], ["Pick a color", "color"], ["Drag a sticker", "drag"]];
+  $("ptt-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => { const cv = $("ptt-rows").children[i].querySelector("canvas"); drawPaintTip(cv.getContext("2d"), cv.width, cv.height, kind, car); });
+  markTip("paint"); sfx("chest"); show("s-painttip");
+}
+$("ptt-ok").onclick = () => { sfx("click"); show("s-paint"); painter.paint(); };
 /* ⚡🛞💪 car traits (v1.16, rules in statsFor): a picture card of the three kinds of car. It shows once, the first
    time the Garage opens (remembered in turbodash.tips, not the save), and again from the trait pill beside a car's
    name. Each row draws a car of that kind: the car on show when it is that kind, else a starter car of it. After
@@ -1652,7 +1669,7 @@ const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onC
 const TRAIT_CARS = { fast: "zippy", grippy: "bolt", tough: "monster" };
 /* ⚡🛞💪 v1.21: the round track sign as it looks on a track card, for the lines that name it */
 const kindDot = kind => TRAITS[kind] ? `<i class="kind-dot" data-kind="${kind}">${TRAITS[kind].icon}</i>` : "";
-function openGarage() { garage.open(); show("s-garage"); if (!tipSeen("traits")) openTraits(CARS.find(c => c.id === S.car), $("g-trait")); }
+function openGarage(id) { garage.open(id); show("s-garage"); if (!tipSeen("traits")) openTraits(CARS.find(c => c.id === S.car), $("g-trait")); }
 /* spot: the thing that glows after OK (the Garage's trait pill, or a track card's kind badge, v1.21), back: the
    screen OK goes back to */
 let traitSpot = null, traitBack = "s-garage";
@@ -2067,6 +2084,8 @@ if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place
   build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; }, get buildPieces() { return buildPieces; },
   myTracks: () => openMyTracks(), openBuild: () => openBuild(),
+  // 🎨 v1.35 sweep: the painter on a car (the first card if not seen yet), and the painter itself
+  openPainter: id => openPainter(CARS.find(c => c.id === (id || S.car))), painter,
   // 🔧 v1.34 sweep: a game opened from a shared track's link, then ▶ PLAY (the same two steps as a real start)
   arrive: hash => { arriveFrom(hash); goHub(); return openArrived(); }, get arrived() { return arrived; }, shareLink: p => shareLink(p),
   startBuilt: pieces => { buildPieces = pieces; run = { kind: "built" }; startRace(builtTrack(pieces)); },

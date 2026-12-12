@@ -161,11 +161,48 @@ window.__sweep = async (only) => {
   document.getElementById("tr-ok").click();
   // 🪙 v1.28.2 have / need, as on the grid below: a paint or sticker price is gold when the coins cover it, red when not
   // and a word in place of a price ("Lab", "Boss": not for coins) is never in the "you can pay" gold
-  const swatchPrices = () => { for (const s of document.querySelectorAll("#s-garage .sw small")) { const m = /^(?:🪙)?\s*(\d+)$/.exec(s.textContent.trim());
+  const swatchPrices = (root = "#s-garage") => { for (const s of document.querySelectorAll(root + " .sw small")) { const m = /^(?:🪙)?\s*(\d+)$/.exec(s.textContent.trim());
     if (!m) { if (getComputedStyle(s).color === "rgb(255, 212, 0)") throw new Error(`"${s.textContent.trim()}" under a paint is in the gold of a price the player can pay`); continue; }
     const c = getComputedStyle(s).color, want = +m[1] <= td.S.coins ? "rgb(255, 212, 0)" : "rgb(255, 138, 128)"; if (c !== want) throw new Error(`paint price ${m[1]} with ${td.S.coins} coins is ${c}, not ${want}`); } };
-  await go("s-garage:paint", () => { document.querySelector('[data-gtab="paint"]').click(); swatchPrices(); }, "#s-garage");
-  document.querySelector('[data-gtab="up"]').click();
+  // 🎨 v1.35 the car painter: Paint on a car the player owns opens its first card, then the painter. Every part button,
+  // sticker button and the first row of paints is tapped only once it is on screen and on top; six stickers go on, each
+  // where a finger finds it on the big car (the canvas is on top there and the painter's own search finds that sticker);
+  // a part painted shows on its swatch ring; ◀ goes back to the Garage on the same car. A car not owned yet shows its
+  // paints locked in the Garage, as before.
+  const top = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return !el.hidden && r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); };
+  const press = (el, what) => { if (!el || !top(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
+  const scrollTo = el => el.scrollIntoView({ block: "nearest" });
+  // the painted car is one the player owns but is not driving (Blue Bolt), so ◀ landing on the driven car shows
+  await go("s-painttip", async () => { forgetTip("paint"); window.__paintOwned = [...td.S.owned]; if (!td.S.owned.includes("bolt")) td.S.owned.push("bolt"); td.S.ups.bolt ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 };
+    td.garage.open(td.S.car === "bolt" ? "zippy" : "bolt"); await wait(100); press(document.querySelector('[data-gtab="paint"]'), "Paint"); await wait(300);
+    if (document.getElementById("s-painttip").hidden) throw new Error("Paint on an owned car did not open the painter's first card"); if (!top(document.getElementById("ptt-ok"))) throw new Error("OK is not on screen and on top"); }, "#s-painttip");
+  await go("s-paint", async () => { press(document.getElementById("ptt-ok"), "OK"); await wait(400);
+    for (const b of document.querySelectorAll("#pt-parts button, #pt-stickers button")) if (!top(b)) throw new Error((b.getAttribute("aria-label") || "a button") + " is not on screen and on top");
+    if (!top(document.querySelector("#pt-paints .sw"))) throw new Error("the first paint is not on screen and on top");
+    swatchPrices("#s-paint"); }, "#s-paint");
+  await go("s-paint:stickers", async () => {
+    const car = td.painter.car, keep = { stickers: [...td.S.stickers], paints: [...td.S.paints], look: JSON.stringify(td.S.look), coins: td.S.coins };
+    window.__paintKeep = keep;
+    td.S.stickers = ["none", "flames", "stars", "bolt", "checker", "one"]; td.S.paints = [...new Set([...td.S.paints, "gold", "blue"])]; td.painter.renderSide();
+    press(document.querySelector('[data-part="roof"]'), "Roof"); const gold = document.querySelector('#pt-paints [data-paint="gold"]'); scrollTo(gold); await wait(80); press(gold, "the gold paint");
+    press(document.querySelector('[data-part="wheels"]'), "Wheels"); const blue = document.querySelector('#pt-paints [data-paint="blue"]'); scrollTo(blue); await wait(80); press(blue, "the blue paint");
+    if (!document.querySelector('#pt-paints [data-paint="blue"]').classList.contains("on")) throw new Error("the wheels' paint is not marked on its swatch");
+    for (const k of ["flames", "stars", "bolt", "checker", "one", "stars"]) press(document.querySelector(`#pt-stickers [data-sticker="${k}"]`), "the " + k + " sticker");
+    const l = td.S.look[car.id];
+    if (l.roof !== "gold" || l.wheels !== "blue" || l.stamps.length !== 6) throw new Error(`the look after the taps is ${JSON.stringify(l)}`);
+    await wait(200);
+    const cv = document.getElementById("pt-canvas"), r = cv.getBoundingClientRect(), k = r.width / cv.width, w = Math.min(cv.width * 0.8, cv.height * 1.08), yb = cv.height * 0.95;
+    const mon = car.type === "monster" || car.type === "rover", wh = mon ? w * 0.42 : w * 0.21, ptop = yb + (mon ? -wh * 0.72 : -wh * 0.42) - w * 0.3;
+    l.stamps.forEach((s, i) => { const x = r.left + (cv.width / 2 + s.x * w) * k, y = r.top + (ptop + s.y * w * 0.3) * k;
+      if (document.elementFromPoint(x, y) !== cv) throw new Error(`sticker ${i + 1} (${s.k}) is under ${document.elementFromPoint(x, y)?.id || "something"}, not on the car`); });
+  }, "#s-paint");
+  await go("s-garage:painted", async () => { const car = td.painter.car; press(document.querySelector("#s-paint [data-back]"), "◀"); await wait(300);
+    if (document.getElementById("s-garage").hidden || td.garage.carId() !== car.id) throw new Error("◀ did not go back to the Garage on the painted car");
+    const k = window.__paintKeep; Object.assign(td.S, { stickers: k.stickers, paints: k.paints, look: JSON.parse(k.look), coins: k.coins, owned: window.__paintOwned }); }, "#s-garage");
+  await go("s-garage:paint", async () => { let n = 0; while (td.S.owned.includes(td.garage.carId()) && n++ < 60) document.getElementById("g-next").click();
+    press(document.querySelector('[data-gtab="paint"]'), "Paint"); await wait(100);
+    if (document.getElementById("g-paint").hidden) throw new Error("Paint on a car not owned did not show the paints"); swatchPrices(); }, "#s-garage");
+  document.querySelector('[data-gtab="up"]').click(); td.garage.open();
   for (let k = 0; k < 40; k++) {   // step through every car (stops when it's back at the first one)
     const before = document.getElementById("g-name").textContent;
     await go("s-garage:" + before, async () => {}, "#s-garage");
