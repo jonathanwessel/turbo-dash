@@ -102,12 +102,13 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes about 7 minutes. A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
+   at the first failure. It takes about 27 minutes (v1.32.0: the Best badges 394 s, the career 506 s and the strategy bots
+   476 s are most of it), so it runs in the background. A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
    (`npm run guard -- --accept`, and say so in the changelog) only when the race picture changed on purpose. Re-record the drawing budget (`npm run perf -- --write`) only when the picture gained
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save, about 40 minutes (v1.30.0: 8 sizes at 260 s and the race frames; run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save, about 45 minutes (v1.30.0: 8 sizes at 260 s and the race frames; run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`.
 3. Look at the sweep's pictures of every screen you changed, plus its race frame per world. Then a helper that sees
@@ -1399,7 +1400,28 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   cut). Tests: `scripts/test-build.mjs` section 7 (keep order, cut points of six refusals, 2000 random rows open on a
   start the tray can finish), seen red with the further cut off (4 fail) and with 11 kept (2 fail); the v1.32 fixture in
   `scripts/test-saves.mjs`, seen red with the port taking any row.
-  Stopped at: step 1 done behind `npm test`; step 2 (the screen) next.
+  Step 2 notes (2026-12-11): the screen `s-mytracks` (a grid of board pictures drawn once when it opens, the green +
+  card first, a thin yellow scrollbar), the first-time card `s-mytip` (Your tracks wait here, Tap one, then Race!,
+  Tap + for a new one, with 🔊), and a My tracks button beside undo and the broom (hidden until a track is kept), drawn
+  as the same fanned stack of tracks as the card's first picture. Decision: a tap on a kept track opens it in the builder
+  closed, with 🏁 Race! as the brightest thing, rather than racing at once, so the same tap serves race and change. The
+  Build tab opens the shelf once a track is kept, unless a track is being built and not raced yet (then the builder).
+  ◀ and the back key go back one step without piling builder and shelf on the stack. Polish: the built race's result
+  card shows the track raced and has a 🔊. Found by the first two-size sweep and fixed: the list kept its old scroll
+  while hidden (now set after it shows, and the audit fails a list that opens scrolled, red on the old code), and the
+  builder's buttons waited for the board's size, so a builder opened from the shelf kept the last track's buttons
+  until the resize observer ran (the sweep picture's check was red on it). Audit: the tip opened from the real button,
+  the shelf's 11 cards with the + and newest on top, a kept track opening whole, Race! racing it (the HUD shows) and
+  moving it to the front, and the refused SSSL opening as SSS, every tap on screen and on top first. Helper, first pass:
+  "Tap one to race it" promised a race where a tap opens the builder, the three tiny tracks did not read, the My tracks
+  button (one track) did not read as my tracks, the + card's empty board had a stray start piece, and 🔧 Build was as
+  bright as 🔁 Again. All five fixed and swept at 8 sizes; the second read found them fixed, and "kept" a grown-up
+  word ("Tracks you race are kept" became "Your tracks wait here", swept at 8 sizes again). Decided to leave: the
+  yellow 🔊 is the same on every card in the game, and 🔧 Build wears the calm second-button look the other result
+  cards use (🏁 Races on the preview's end card). Left for the leftovers list: the shelf's pictures have different
+  shapes (each is cropped to its track), pink rings and boost arrows are tiny on a 360 px phone, the undo picture is a
+  guess for a young child.
+  Step 3 (release): see the box's Released line.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
@@ -1550,6 +1572,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   small (a dark bar with stripes, the flight arc hard to see); the built race's result card has no 🔊; a gray bar shows
   through the panel above the builder's undo and broom on a 360 px phone (the menu race's car behind the panel, older);
   in a built race's first frame the see-through ghost car covers the left steer button (older, the same GO finding).
+  Done in v1.32.0: the built race's result card has a 🔊 (and a picture of the track raced).
+  From the v1.32.0 picture review (new in v1.32.0 unless said): the My tracks shelf's pictures have different shapes
+  (each is cropped to its own track, so some have bands above and below); the board's pink rings and boost arrows are
+  tiny on a 360 px phone (older, the ramps the same); the undo picture (an arrow pulling a piece away) is a guess for a
+  young child (older).
 
 
 ## Waiting for the owner (do not act on these)

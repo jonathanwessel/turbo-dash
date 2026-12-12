@@ -671,9 +671,9 @@ function openMyTracks() {
 }
 /* a hidden list keeps its old scroll (setting it while hidden does nothing), so the top is set once it shows */
 function showMyTracks() { paintMyTracks(); show("s-mytracks"); $("mt-list").scrollTop = 0; }
-/* the + card: the empty floor with its start piece, and a big green + */
+/* the + card: the empty floor, and a big green + */
 function drawNewCard(cx, W, H) {
-  drawBoard(cx, W, H, "S");
+  drawBoard(cx, W, H, "");
   const r = Math.min(W, H) * 0.26;
   cx.fillStyle = "#22b14c"; cx.strokeStyle = "#fff"; cx.lineWidth = r * 0.14; cx.beginPath(); cx.arc(W / 2, H * 0.42, r, 0, Math.PI * 2); cx.fill(); cx.stroke();
   cx.fillStyle = "#fff"; const a = r * 0.62, b = r * 0.18; cx.fillRect(W / 2 - a, H * 0.42 - b, a * 2, b * 2); cx.fillRect(W / 2 - b, H * 0.42 - a, b * 2, a * 2);
@@ -690,15 +690,23 @@ $("mt-list").addEventListener("click", e => {
   if (nav.at(-1) === "s-build") nav.pop();   // ◀ from the builder comes back here, not to the builder before
   show("s-build"); paintBuild();
 });
-/* the first time My tracks opens: three pictures (a shelf of tracks, a finger on one, the + card) */
+/* the My tracks picture (on its first card and on the builder's button): three tracks in a fanned stack */
+function drawShelfPic(cx, W, H) {
+  cx.clearRect(0, 0, W, H);
+  const w = W * 0.62, h = w * 0.75;
+  ["SSLRLJLSOSLSSL", "SJBLSLSOSLSL", "SSSLSLSSSLSL"].forEach((p, k) => {
+    const x = W * 0.04 + k * (W - w - W * 0.08) / 2, y = H * 0.06 + (2 - k) * (H - h - H * 0.12) / 2;
+    cx.fillStyle = "#fff"; cx.fillRect(x - 2, y - 2, w + 4, h + 4); cx.fillStyle = "#e9c48f"; cx.fillRect(x, y, w, h);
+    cx.save(); cx.translate(x, y); drawBoard(cx, w, h, p, { crop: true }); cx.restore();
+  });
+}
+/* the first time My tracks opens: three pictures (a stack of tracks, a finger on one, the + card) */
 function openMyTip() {
-  const rows = [["Tracks you race stay here", "shelf"], ["Tap one to race it", "tap"], ["Tap + for a new one", "new"]];
+  const rows = [["Your tracks wait here", "shelf"], ["Tap one, then Race!", "tap"], ["Tap + for a new one", "new"]];
   $("mt-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
   rows.forEach(([, kind], i) => {
     const cv = $("mt-rows").children[i].querySelector("canvas"), cx = cv.getContext("2d");
-    if (kind === "shelf") ["SSSLSLSSSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL"].forEach((p, k) => {
-      const x = 2 + k * 53, y = 26 + (k % 2) * 10; cx.fillStyle = "rgba(255,255,255,.25)"; cx.fillRect(x, y, 50, 40);
-      cx.save(); cx.translate(x + 2, y + 2); drawBoard(cx, 46, 36, p, { crop: true }); cx.restore(); });
+    if (kind === "shelf") { cx.save(); cx.translate(15, 0); drawShelfPic(cx, 130, 110); cx.restore(); }
     if (kind === "tap") { cx.save(); cx.translate(10, 4); drawBoard(cx, 120, 90, S.myTracks[0] || "SSSLSLSSSLSL", { crop: true }); cx.restore(); cx.font = "44px sans-serif"; cx.textAlign = "center"; cx.textBaseline = "alphabetic"; drawEmojiText(cx, "👆", 122, 108); }
     if (kind === "new") { cx.save(); cx.translate(20, 5); drawNewCard(cx, 120, 100); cx.restore(); }
   });
@@ -748,8 +756,8 @@ $("bd-tray").addEventListener("click", e => {
   buildPieces += b.dataset.piece; paintBuild();
   if (buildEnd.closed) { sfx("win"); confetti(60); } else sfx("click");
 });
-{ // 💾 the My tracks button: a small closed track
-  const cv = $("bd-shelf").querySelector("canvas"); drawBoard(cv.getContext("2d"), cv.width, cv.height, "SSSLSLSSSLSL", { crop: true });
+{ // 💾 the My tracks button: the same stack of tracks as on the My tracks card
+  const cv = $("bd-shelf").querySelector("canvas"); drawShelfPic(cv.getContext("2d"), cv.width, cv.height);
 }
 $("bd-shelf").onclick = () => { sfx("click"); if (nav.at(-1) === "s-mytracks") back(); else openMyTracks(); };
 $("bd-undo").onclick = () => { if (buildPieces.length <= 1) return; sfx("click"); buildPieces = buildPieces.slice(0, -1); paintBuild(); };

@@ -7,11 +7,12 @@
   and a small track button beside undo and the broom opens it from the builder. A tap on a track opens it in the
   builder, closed and ready: 🏁 Race! at once, or undo to change it. The green **+** card starts a new track. A track
   raced again moves to the front, and an eleventh pushes off the one raced longest ago, so there is no delete button
-  to tap by mistake. The first visit shows a picture card: Tracks you race stay here, Tap one to race it, Tap + for a
+  to tap by mistake. The first visit shows a picture card: Your tracks wait here, Tap one, then Race!, Tap + for a
   new one.
 - A kept track the rules refuse (from a damaged save) opens cut back to the piece the rules name, and further back
   while the tray could not finish it, so the child is never left with every piece grayed out.
-- Polish: the result card of a built race shows a **picture of the track** raced, and has a 🔊.
+- Polish: the result card of a built race shows a **picture of the track** raced, and has a 🔊. Its 🔧 Build button
+  is calmer than 🔁 Again, so the brightest button is the race again.
 - Fixed: the builder's buttons (Race!, the tray) waited for the board to be measured, so opening the builder from
   another screen could show the old buttons for a frame.
 - **For the grown-ups:** the save is version 26 (`myTracks`, a list of piece rows). The port keeps rows of known
