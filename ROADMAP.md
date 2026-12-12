@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.33.0 🏔️ New track pieces (shipped)
+The builder gains a hill, and once Cloud Kingdom is open a bouncy cloud and a rainbow, each measured with the slowest
+and the fastest full car. A picture card names new pieces the first time they show. Third step of Make your own (M5).
+- Lesson: a cloud that sits in one lane is a gamble for a child who placed it; three across the road make the piece do
+  what its picture says for every car, and the race had to look for the cloud in the car's lane, not the first one.
+
 ### v1.32.0 💾 My tracks (shipped)
 Tracks raced in the builder are kept, up to 10, on a My tracks shelf of small board pictures; a tap races one again
 or changes it. The built race's result card shows the track. Second step of Make your own (M5).

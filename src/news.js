@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.33.0",
+    pics: [["🏔️", "Build a hill"], ["☁️", "Bounce on a cloud"], ["🌟", "Ride a rainbow"]],
+    notes: [
+      "The track builder has a new hill piece. Once Cloud Kingdom is open, it also has a bouncy cloud and a rainbow.",
+      "A cloud piece bounces a car in any lane, and the car lands before the next jump or loop.",
+      "A picture card shows new pieces the first time they appear.",
+      "Not checked on a real tablet yet. Please build a track with a hill and race on it.",
+    ],
+  },
+  {
     v: "1.32.0",
     pics: [["💾", "Your tracks are kept"], ["👆", "Tap one to race it again"]],
     notes: [

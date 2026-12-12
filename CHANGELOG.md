@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.33.0 — New track pieces 🏔️
+
+- **🏔️ A hill.** The builder's tray has a new piece: a hill, a green hump the road climbs over and rolls down. No car
+  flies off its top, and the slowest car keeps most of its speed over it.
+- **☁️🌟 A bouncy cloud and a rainbow**, once Cloud Kingdom is open. The cloud piece lays three clouds side by side
+  across the road, so a car in any lane bounces up and lands in the next square, before any ramp's gap or loop there.
+  The rainbow piece paints a rainbow down the road that speeds a car up, as on Cloud Kingdom's own tracks.
+- The tray holds the new pieces in two rows (more across when it has more), and the first time new pieces show, a
+  picture card names each one: Up and down a hill, Bounce up high, Ride the rainbow. The 🔧 Build tab wears its red dot
+  until then.
+- Polish: the words on the builder's picture cards never leave one word alone on a line ("Your tracks wait here").
+- **For the grown-ups:** the pieces are measured with a stock Zippy and a full Storm Crown with every research
+  (`scripts/test-build.mjs` section 8, each check seen red): no launch from a hill at any speed from 20 to 140, a
+  cloud's flight lands 7.5 units or more before the next piece's gap or loop in 126 flights, and a rainbow square is 6%
+  to 9% faster than a straight. The race now finds the cloud in the car's own lane (the same on every game track). Kept
+  tracks with the new pieces load from the save (no change to its shape).
+
 ## v1.32.0 — My tracks 💾
 
 - **💾 Tracks are kept.** Every track raced in the builder goes on a new **My tracks** shelf, up to 10, the one raced

@@ -241,6 +241,7 @@ window.__sweep = async (only) => {
     // closed, and a big track with every piece, and the result card of a race on it. The tab is tapped only once it is
     // on screen and on top where a finger lands; the glowing square must lie on the square the next piece goes on.
     const onTop = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return !el.hidden && r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); };
+    const tapOn = (el, what) => { if (!el || !onTop(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
     const marker = () => { const m = document.getElementById("bd-next"), e = td.buildEnd; if (!e?.box) { if (!m.hidden) throw new Error("a glowing square with no next square"); return; }
       const cv = document.getElementById("bd-canvas").getBoundingClientRect(), k = cv.width / document.getElementById("bd-canvas").width, r = m.getBoundingClientRect(), b = e.box;
       const want = { left: cv.left + b.x * k, top: cv.top + b.y * k, size: b.q * k };
@@ -248,16 +249,27 @@ window.__sweep = async (only) => {
     await go("s-tracks:build-tab", async () => { forgetTip("build"); toy(); td.openTracks(); await wait(60); const b = document.querySelector('[data-rtab="build"]'); if (!onTop(b)) throw new Error("the Build tab is not on screen and on top in Toy Track World"); }, "#s-tracks");
     await go("s-buildtip", async () => { document.querySelector('[data-rtab="build"]').click(); await wait(300); }, "#s-buildtip");
     await go("s-build:empty", async () => { const ok = document.getElementById("bt-ok"); if (!onTop(ok)) throw new Error("OK is not on screen"); ok.click(); await wait(300); marker(); }, "#s-build");
-    await go("s-build:half", async () => { td.build("SSSLSLS"); await wait(200); marker(); const t = [...document.querySelectorAll("#bd-tray button")]; if (!t.every(onTop)) throw new Error("a tray piece is off screen or covered"); }, "#s-build");
+    await go("s-build:half", async () => { td.build("SSSLSLS"); await wait(200); marker(); const t = [...document.querySelectorAll("#bd-tray button")].filter(b => !b.hidden); if (!t.every(onTop)) throw new Error("a tray piece is off screen or covered"); }, "#s-build");
     await go("s-build:closed", async () => { td.build("SSSLSLSSSLSL"); await wait(200); marker(); if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen when the track is closed"); }, "#s-build");
     await go("s-build:big", async () => { td.build("SSJSBLSOSSLSSJSLRLSOSL"); await wait(200); marker(); }, "#s-build");
+    // 🔧 v1.33 new pieces: the hill's card for a player who has built before (opened from the Build tab), the tray of
+    // seven before Cloud Kingdom, then with Cloud Kingdom open the cloud and rainbow's card and the tray of nine, and a
+    // closed track with every new piece. Every tray piece on screen and on top.
+    const trayShown = n => { const t = [...document.querySelectorAll("#bd-tray button")].filter(b => !b.hidden); if (t.length !== n) throw new Error(`${t.length} pieces on the tray, want ${n}`); if (!t.every(onTop)) throw new Error("a tray piece is off screen or covered"); };
+    const pieceTip = async n => { td.openTracks(); await wait(60); tapOn(document.querySelector('[data-rtab="build"]'), "the Build tab"); await wait(300);
+      const rows = document.querySelectorAll("#pt-rows .tr-row").length; if (rows !== n) throw new Error(`${rows} new pieces on the card, want ${n}`); if (!onTop(document.getElementById("pt-ok"))) throw new Error("OK is not on screen"); };
+    await go("s-piecetip:hill", async () => { forgetTip("pieceH"); td.build("S"); td.show("s-tracks"); await pieceTip(1); }, "#s-piecetip");
+    await go("s-build:seven", async () => { tapOn(document.getElementById("pt-ok"), "OK"); await wait(300); td.build("SSSLSLS"); await wait(200); marker(); trayShown(7); }, "#s-build");
+    await go("s-piecetip:sky", async () => { td.S.rank = 45; td.S.research = { ...td.S.research, skyBalloon: 1 }; forgetTip("pieceC"); forgetTip("pieceW"); td.build("S"); td.show("s-tracks"); await pieceTip(2); }, "#s-piecetip");
+    await go("s-build:nine", async () => { tapOn(document.getElementById("pt-ok"), "OK"); await wait(300); td.build("SSSLSLS"); await wait(200); marker(); trayShown(9); }, "#s-build");
+    await go("s-build:sky", async () => { td.build("SHJCBLWOCCLHCJWLRLSOSL"); await wait(200); marker(); if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen when the track is closed"); }, "#s-build");
+    td.S.rank = 37;
     await go("s-bdend:win", async () => { td.builtResult(1); await wait(300); }, "#s-bdend");
     await go("s-bdend:fourth", async () => { td.builtResult(4); await wait(300); }, "#s-bdend");
     // 💾 v1.32 My tracks: its first card (opened from the builder's My tracks button), the shelf full with a refused row
     // among the ten, a kept track opened in the builder (closed, Race! on screen), and the refused one opened cut back to
     // the piece the rules name. Every button is tapped only once it is on screen and on top.
     const MINE = ["SSOSLSLSJBSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSLSLSSSLSLS", "SSSLSSLSSSLSSL", "SSSSSLSLSSSSSLSL", "SSSSSLSSSSLSSSSSLSSSSL", "SSSL"];
-    const tapOn = (el, what) => { if (!el || !onTop(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
     await go("s-mytip", async () => { forgetTip("mytracks"); td.S.myTracks = [...MINE]; td.build("SSSLSLSSSLSL"); await wait(150); tapOn(document.getElementById("bd-shelf"), "the My tracks button"); await wait(300); }, "#s-mytip");
     await go("s-mytracks:full", async () => { tapOn(document.getElementById("mt-ok"), "OK"); await wait(300);
       const c = document.querySelectorAll("#mt-list [data-mt]"); if (c.length !== 11) throw new Error(`${c.length} cards, want the + card and 10 tracks`);

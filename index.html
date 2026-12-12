@@ -179,7 +179,7 @@
     <div class="bd-body">
       <div class="bd-board" id="bd-board"><canvas id="bd-canvas"></canvas><div class="bd-next" id="bd-next" hidden><i></i></div></div>
       <div class="bd-side">
-        <div class="bd-tray" id="bd-tray"><button data-piece="S" aria-label="Straight"><canvas width="120" height="120"></canvas></button><button data-piece="L" aria-label="Turn left"><canvas width="120" height="120"></canvas></button><button data-piece="R" aria-label="Turn right"><canvas width="120" height="120"></canvas></button><button data-piece="J" aria-label="Ramp"><canvas width="120" height="120"></canvas></button><button data-piece="O" aria-label="Loop"><canvas width="120" height="120"></canvas></button><button data-piece="B" aria-label="Booster"><canvas width="120" height="120"></canvas></button></div>
+        <div class="bd-tray" id="bd-tray"><button data-piece="S" aria-label="Straight"><canvas width="120" height="120"></canvas></button><button data-piece="L" aria-label="Turn left"><canvas width="120" height="120"></canvas></button><button data-piece="R" aria-label="Turn right"><canvas width="120" height="120"></canvas></button><button data-piece="J" aria-label="Ramp"><canvas width="120" height="120"></canvas></button><button data-piece="O" aria-label="Loop"><canvas width="120" height="120"></canvas></button><button data-piece="B" aria-label="Booster"><canvas width="120" height="120"></canvas></button><button data-piece="H" aria-label="Hill"><canvas width="120" height="120"></canvas></button><button data-piece="C" aria-label="Bouncy cloud"><canvas width="120" height="120"></canvas></button><button data-piece="W" aria-label="Rainbow"><canvas width="120" height="120"></canvas></button></div>
         <div class="bd-acts"><button id="bd-undo" class="bd-act" aria-label="Take the last piece away"><canvas width="96" height="96"></canvas></button><button id="bd-clear" class="bd-act" aria-label="Start again">🧹</button><button id="bd-shelf" class="bd-act" aria-label="My tracks" hidden><canvas width="96" height="96"></canvas></button></div>
         <button id="bd-go" class="big-btn go" hidden>🏁 Race!</button>
       </div>
@@ -363,6 +363,15 @@
       <h1 data-say>Build a track!</h1>
       <div class="tr-rows" id="bt-rows"></div>
       <div class="row"><button id="bt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
+  <!-- 🔧 v1.33 the first time the tray has new pieces: each new piece's picture and a few words -->
+  <section id="s-piecetip" class="screen dim" hidden>
+    <div class="card boss-card traits-card build-tip">
+      <h1 id="pt-title" data-say>New pieces!</h1>
+      <div class="tr-rows" id="pt-rows"></div>
+      <div class="row"><button id="pt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
     </div>
   </section>
 

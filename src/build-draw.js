@@ -56,6 +56,38 @@ export function drawPiece(cx, piece, x, y, q, dir, start = false) {
     for (const y of [0.3, 0.06, -0.18]) { cx.beginPath(); cx.moveTo(-0.15, y + 0.1); cx.lineTo(0, y - 0.06); cx.lineTo(0.15, y + 0.1); cx.lineTo(0.15, y + 0.02); cx.lineTo(0, y - 0.14); cx.lineTo(-0.15, y + 0.02); cx.closePath();
       cx.fillStyle = BOOST; cx.fill(); cx.strokeStyle = "#00547a"; cx.lineWidth = 0.025; cx.stroke(); }
   }
+  if (piece === "H") {   // 🔧 v1.33 a hill seen from the side: a wide round hump of earth with the orange road over its top and a
+    // car on the crest (from above a green mound read as a bush or a pond; a narrow pointed hump read as a cone)
+    cx.save(); cx.rotate(-(dir + 1) * Math.PI / 2);   // a side view stands upright on the screen whichever way the road runs
+    const X = 0.47, base = 0.26, top = -0.16, hy = x => base - (base - top) * (1 + Math.cos(Math.PI * x / X)) / 2;
+    const hump = () => { cx.beginPath(); for (let n = 0; n <= 24; n++) { const x = -X + 2 * X * n / 24; n ? cx.lineTo(x, hy(x)) : cx.moveTo(x, hy(x)); } };
+    hump(); cx.lineTo(X, base + 0.08); cx.lineTo(-X, base + 0.08); cx.closePath(); cx.fillStyle = "#b5702f"; cx.fill();
+    cx.lineJoin = "round"; cx.lineCap = "round";
+    hump(); cx.strokeStyle = "#fff"; cx.lineWidth = 0.13; cx.stroke();
+    hump(); cx.strokeStyle = ROAD; cx.lineWidth = 0.08; cx.stroke();
+    // the car on the crest: a body, a roof and two wheels
+    cx.fillStyle = "#e8262b"; cx.fillRect(-0.13, top - 0.17, 0.26, 0.09); cx.fillRect(-0.07, top - 0.23, 0.14, 0.07);
+    cx.fillStyle = "#222"; for (const x of [-0.08, 0.08]) { cx.beginPath(); cx.arc(x, top - 0.08, 0.045, 0, Math.PI * 2); cx.fill(); }
+    cx.restore();
+  }
+  if (piece === "C") {   // a bouncy cloud: a big white cloud across the road, and bounce lines above it (the ramp's dashed arc read
+    // as a second jump button)
+    const puffs = [[-0.2, 0.12, 0.14], [0.2, 0.12, 0.14], [0, 0.06, 0.19], [-0.1, 0.2, 0.12], [0.1, 0.2, 0.12]];
+    cx.fillStyle = "#fff"; cx.strokeStyle = "#5d9fd6"; cx.lineWidth = 0.04;
+    for (const [x, y, r] of puffs) { cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+    for (const [x, y, r] of puffs) { cx.beginPath(); cx.arc(x, y, r - 0.03, 0, Math.PI * 2); cx.fill(); }
+    cx.strokeStyle = "#fff"; cx.lineWidth = 0.05; cx.lineCap = "round";
+    for (const [x, h] of [[-0.2, 0.1], [0, 0.14], [0.2, 0.1]]) { cx.beginPath(); cx.moveTo(x, -0.2); cx.lineTo(x, -0.2 - h); cx.stroke(); }
+  }
+  if (piece === "W") {   // a rainbow: six stripes down the road, weaving a little
+    const cols = ["#ff3b3b", "#ff9b1a", "#ffe11a", "#3fd14a", "#2f8bff", "#a64dff"], sw = 0.046;
+    cx.lineWidth = sw; cx.lineCap = "butt";
+    cols.forEach((c, k) => {
+      const off = (k - 2.5) * sw; cx.strokeStyle = c; cx.beginPath();
+      for (let n = 0; n <= 20; n++) { const y = 0.5 - n / 20, x = off + 0.035 * Math.sin(n / 20 * Math.PI * 2); n ? cx.lineTo(x, y) : cx.moveTo(x, y); }
+      cx.stroke();
+    });
+  }
   if (turn) {   // a turn shows its arrow along the bend, so a left and a right never look alike
     const ox = turn * 0.5, oy = 0.5, r = 0.5, a0 = turn < 0 ? -0.35 : Math.PI + 0.35, a1 = turn < 0 ? -Math.PI / 2 + 0.5 : Math.PI * 1.5 - 0.5;
     cx.strokeStyle = "#fff"; cx.lineWidth = 0.06; cx.lineCap = "round"; cx.beginPath(); cx.arc(ox, oy, r, a0, a1, turn < 0); cx.stroke();
@@ -67,9 +99,9 @@ export function drawPiece(cx, piece, x, y, q, dir, start = false) {
 
 /* the whole board: the floor's squares, every piece, the start's flag. Returns the open end (openEnd), with box: where
    the next square sits on the canvas (x, y, size), for the glowing marker the screen lays over it. crop: only the
-   squares the track uses (a small picture of a track, as on the builder's first card) */
-export function drawBoard(cx, W, H, pieces, { crop = false } = {}) {
-  const end = openEnd(pieces), xs = end.cells.map(c => c.x), ys = end.cells.map(c => c.y);
+   squares the track uses (a small picture of a track, as on the builder's first card). tray: the tray's pieces (openEnd) */
+export function drawBoard(cx, W, H, pieces, { crop = false, tray } = {}) {
+  const end = openEnd(pieces, tray), xs = end.cells.map(c => c.x), ys = end.cells.map(c => c.y);
   const [x0, y0, nx, ny] = crop && xs.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1] : [0, 0, GRID.w, GRID.h];
   const q = Math.min(W / nx, H / ny), ox = (W - q * nx) / 2 - x0 * q, oy = (H - q * ny) / 2 - y0 * q;
   cx.clearRect(0, 0, W, H);

@@ -1416,8 +1416,9 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 .bd-next i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -16px 0 0 -14px; border: 16px solid transparent; border-left: 28px solid #fff; border-right: 0; filter: drop-shadow(0 0 2px #7a5200) drop-shadow(0 2px 2px rgba(0,0,0,.5)); transform: rotate(var(--bd-dir, 0deg)); }
 @keyframes bd-pulse { from { opacity: 1; } to { opacity: .6; } }
 .bd-side { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 10px; width: clamp(210px, 32vw, 360px); min-height: 0; }
-.bd-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.bd-tray[hidden] { display: none; }
+.bd-tray { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 8px; }
+.bd-tray[hidden], .bd-tray button[hidden] { display: none; }
+.bd-side.wide { width: clamp(240px, 42vw, 520px); }   /* v1.33: more pieces, more across, still two rows */
 .bd-tray button { aspect-ratio: 1; min-width: 0; padding: 4px; border-radius: 16px; background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); }
 .bd-tray button canvas { display: block; width: 100%; height: 100%; }
 .bd-tray button:disabled { opacity: .28; filter: grayscale(.8); }
@@ -1440,11 +1441,14 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 @keyframes bd-go { from { transform: scale(1); } to { transform: scale(1.06); } }
 @media (orientation: portrait) {
   .bd-body { flex-direction: column; }
-  .bd-side { width: 100%; flex: none; }
-  .bd-tray { grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
+  .bd-side, .bd-side.wide { width: 100%; flex: none; }
+  .bd-tray { grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
 }
 @media (orientation: landscape) and (max-height: 430px) { .bd-side { gap: 6px; } .bd-tray { gap: 6px; } .bd-tray button { padding: 2px; border-radius: 12px; } }
 .build-tip .tr-row canvas { aspect-ratio: 160 / 110; }
+.build-tip .tr-row b { text-wrap: balance; }   /* v1.33 polish: no word left alone on a line ("Your tracks wait here") */
+/* v1.33: the new pieces card has one or two pictures, kept the size of a three-picture card's and centered */
+@media (orientation: landscape) { #pt-rows { grid-template-columns: repeat(var(--n, 3), clamp(150px, 24vw, 240px)); justify-content: center; } }
 /* v1.31: Toy Track World has six tabs (🔧 Build is the sixth): on an upright phone they are a little smaller to fit
    360 px (384 px before) */
 @media (orientation: portrait) and (max-width: 440px) { .race-tabs:has(> [data-rtab="build"]:not([hidden])) { gap: 3px; } .race-tabs:has(> [data-rtab="build"]:not([hidden])) button { padding: 5px 5px; font-size: clamp(12px, 3.4vw, 18px); } }

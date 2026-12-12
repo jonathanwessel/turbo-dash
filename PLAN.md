@@ -1446,7 +1446,22 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   next loop), no rainbow, and the cloud always on the tray. Decision: the new pieces are straights only (a hill or a
   rainbow on a turn is a later box if wanted), and the save keeps rows with H, C and W (no shape change, the v1.32
   fixture's rule widened). Not on screen yet.
-  Stopped at: step 4a done and committed; 4b (pictures, tray, new-piece card, sweep, helper) is next.
+  Step 4b notes (2026-12-12): three tray buttons (⛰ a side-view hump with a car on its crest, kept upright on the screen
+  whichever way the road runs; a big cloud with bounce lines; six rainbow stripes down the road), hidden until their
+  world allows them; the tray is two rows, more across when it has more than six pieces (`--cols`, and a wider side
+  in landscape). A picture card `s-piecetip` the first time the tray has pieces not seen (one row per piece, upright as
+  on its button: Up and down a hill, Bounce up high, Go fast on a rainbow; "New piece!" for one), and the 🔧 Build tab
+  wears its red dot until then; a first visit's builder card marks the tray's pieces seen. Polish: the builder's picture
+  cards balance their lines (no word alone, "Your tracks wait here"). Audit: the hill card opened from the Build tab, the
+  tray of seven, the sky card and the tray of nine, every piece on screen and on top, and a closed track with every new
+  piece; sweep pictures for each and three race frames (the hill ahead, a cloud bounce, a rainbow ahead). Helper, first
+  pass: the hill button (a green mound from above) read as a bush or a pond, the cloud borrowed the ramp's dashed arc
+  (two jump buttons), "Ride the rainbow" did not say what it does, and the one-piece card said "New pieces!" with an
+  empty card. All fixed (the hill's first redraw read as a cone, and its card collapsed narrow; both fixed again).
+  Left for the leftovers list: the rainbow band covers a third of the road in the race and the playroom rug has rainbow
+  bands too, a sideways cloud on the board can read as a wall, a faint "?" box shows through the builder's panel.
+  Stopped at: step 4b built and swept clean at 740x360, 360x740 and 1280x800; the full sweep and the helper's second
+  read are next, then the release (4c).
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
@@ -1602,7 +1617,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   (each is cropped to its own track, so some have bands above and below); the board's pink rings and boost arrows are
   tiny on a 360 px phone (older, the ramps the same); the undo picture (an arrow pulling a piece away) is a guess for a
   young child (older). The race font's "i" dot barely shows, so "wait" reads as "walt" and "Again" as "Agaln" (older,
-  every card); "Your tracks wait here" leaves "here" alone on a line at 740x360 and 360x740.
+  every card); "Your tracks wait here" leaves "here" alone on a line at 740x360 and 360x740 (done in v1.33.0: the builder's
+  cards balance their lines).
+  From the v1.33.0 picture review (new in v1.33.0 unless said): the rainbow band covers about a third of the road in
+  the race, and the playroom rug's rainbow bands make it hard to pick out; a cloud piece on a sideways stretch of the
+  board can read as a white wall across the road; a faint "?" box from the menu race shows through the builder's panel
+  (older, the same as the gray bar).
 
 
 ## Waiting for the owner (do not act on these)

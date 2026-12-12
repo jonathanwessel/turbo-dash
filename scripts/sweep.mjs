@@ -59,7 +59,14 @@ const EXTRA = {
   "s-build-half": `(document.getElementById("bt-ok").click(), __td.build("SSSLSLS"), !document.getElementById("s-build").hidden)`,
   "s-build-closed": `(__td.build("SSSLSLSSSLSL"), !document.getElementById("bd-go").hidden)`,
   "s-build-big": `(__td.build("SSJSBLSOSSLSSJSLRLSOSL"), !document.getElementById("bd-go").hidden)`,
-  "s-bdend": `(__td.builtResult(1), !document.getElementById("s-bdend").hidden)`,
+  // v1.33: the new pieces' first card for a player who built before (the hill alone), the tray of seven, then with Cloud
+  // Kingdom open the cloud and rainbow's card, the tray of nine, and a closed track with every new piece
+  "s-piecetip-hill": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.pieceH; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.build("S"), __td.openTracks(), document.querySelector('[data-rtab="build"]').click(), document.querySelectorAll("#pt-rows .tr-row").length === 1 && !document.getElementById("s-piecetip").hidden)`,
+  "s-build-seven": `(document.getElementById("pt-ok").click(), __td.build("SSSLSLS"), [...document.querySelectorAll("#bd-tray button")].filter(b => !b.hidden).length === 7)`,
+  "s-piecetip-sky": `(__td.S.rank = 45, __td.S.research = { ...__td.S.research, skyBalloon: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.pieceC; delete t.pieceW; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.build("S"), __td.openTracks(), document.querySelector('[data-rtab="build"]').click(), document.querySelectorAll("#pt-rows .tr-row").length === 2 && !document.getElementById("s-piecetip").hidden)`,
+  "s-build-nine": `(document.getElementById("pt-ok").click(), __td.build("SSSLSLS"), [...document.querySelectorAll("#bd-tray button")].filter(b => !b.hidden).length === 9)`,
+  "s-build-sky": `(__td.build("SHJCBLWOCCLHCJWLRLSOSL"), !document.getElementById("bd-go").hidden)`,
+  "s-bdend": `(__td.S.rank = 37, __td.builtResult(1), !document.getElementById("s-bdend").hidden)`,
   // v1.32: My tracks: its first card, the shelf with ten kept tracks (a refused row among them), and a kept track opened
   // in the builder, with the My tracks button beside undo and the broom
   "s-mytip": `(__td.S.myTracks = ["SSOSLSLSJBSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSLSLSSSLSLS", "SSSLSSLSSSLSSL", "SSSSSLSLSSSSSLSL", "SSSSSLSSSSLSSSSSLSSSSL", "SSSL"], (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.mytracks; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.build("SSSLSLSSSLSL"), document.getElementById("bd-shelf").click(), !document.getElementById("s-mytip").hidden)`,
@@ -281,7 +288,10 @@ async function main() {
       // v1.30: the Cloud Puff lands off a cloud and zooms ahead (its power)
       ["cloud-zoom", "cloud", puff, "bounce", puffZoom, 120],
       // v1.31: a race on a built track (every piece), the car on the start straight, then with a loop just ahead
-      ["toy-built", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL"], ["toy-built-loop", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL", toyNear("T.loops[0].s0 - 40")]];
+      ["toy-built", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL"], ["toy-built-loop", "toy", played, "built:SSJSBLSOSSLSSJSLRLSOSL", toyNear("T.loops[0].s0 - 40")],
+      // v1.33: a built track with every new piece: the hill just ahead at the start, the car bouncing off a cloud, and a rainbow ahead
+      ["toy-built-hill", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL"], ["toy-built-cloud", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.clouds[1].s0 - 9"), 450],
+      ["toy-built-rainbow", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.rainbows[0].s0 - 7")]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
     for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {
