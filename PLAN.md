@@ -102,8 +102,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes about 27 minutes (v1.32.0: the Best badges 394 s, the career 506 s and the strategy bots
-   476 s are most of it), so it runs in the background. A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
+   at the first failure. It takes 10 to 27 minutes (v1.32.0 measured 635 s and 1636 s on the same machine: the Best
+   badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
+   checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
+   read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
    (`npm run guard -- --accept`, and say so in the changelog) only when the race picture changed on purpose. Re-record the drawing budget (`npm run perf -- --write`) only when the picture gained
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
@@ -1421,7 +1423,12 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   cards use (🏁 Races on the preview's end card). Left for the leftovers list: the shelf's pictures have different
   shapes (each is cropped to its track), pink rings and boost arrows are tiny on a 360 px phone, the undo picture is a
   guess for a young child.
-  Step 3 (release): see the box's Released line.
+  Step 3 (release): `npm run check` on e6a88d6 passed (Rank 45 on day 764), the helper's fixes went into d918d69,
+  swept clean at 8 sizes, the helper read the wording fixed, and `npm run check` passed again on d918d69: Rank 45 on day
+  764 (moon 106, ocean 181, glacier 270, toy 395, cloud 575), no 3D Rank 35 on day 362, strategy bots within 13%, 5%,
+  1%, 1%, picture guard and frame gate green (no race picture changed). Released as v1.32.0 (Pages live, install test
+  ok on the live site, GitHub release made from the tag). Not checked on a real tablet.
+  Stopped at: steps 1 to 3 done; step 4 (a hill, a bouncy cloud, a rainbow) is next, then the box is ticked.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
@@ -1576,7 +1583,8 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   From the v1.32.0 picture review (new in v1.32.0 unless said): the My tracks shelf's pictures have different shapes
   (each is cropped to its own track, so some have bands above and below); the board's pink rings and boost arrows are
   tiny on a 360 px phone (older, the ramps the same); the undo picture (an arrow pulling a piece away) is a guess for a
-  young child (older).
+  young child (older). The race font's "i" dot barely shows, so "wait" reads as "walt" and "Again" as "Agaln" (older,
+  every card); "Your tracks wait here" leaves "here" alone on a line at 740x360 and 360x740.
 
 
 ## Waiting for the owner (do not act on these)
@@ -1925,3 +1933,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   game forward. The sweep took 40 minutes at 8 sizes again, as the checklist says. Own slip: the red dot for the helper's last finding went
   into the release commit unswept (checklist step 3 says to sweep a fix made after the sweep) and failed every size at the
   full sweep; fixed and swept again before the push, which cost a second 40-minute sweep.
+- 2026-12-11 (v1.32.0): M5's second release. The builder box was split into four steps (kept tracks' rules, the My
+  tracks screen, the release, more pieces), and the first three shipped in one run. Seen this run: the first two-size
+  sweep caught two bugs no node test could (a hidden list keeps its old scroll, and the builder's buttons waited for the
+  board's measured size), and the picture helper caught a tip line that promised a race where the tap opens the builder.
+  Both point at the same habit: a check of a new screen opens it the way a child does (from the real button, after
+  another screen), and its words are read against what the tap really does. Seen twice, a new line in the checklist:
+  its timings are the ones the last release printed (the check took 10 to 27 minutes against "about 7"). Three releases
+  in a row (v1.30 to v1.32) moved the game forward. Next is step 4 of The builder (new pieces, measured with the slowest
+  and the fastest full car), then Share a track.
