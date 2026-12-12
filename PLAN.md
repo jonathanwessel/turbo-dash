@@ -30,7 +30,9 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    the release with no verdict and read as flat orange discs). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
    start a long check in the background on its own line, never at the end of a chain that commits (v1.29.0: a chain
    ran its commit and a sweep in the background, its log was read half written, and a second sweep was started on the
-   same port). A box's notes say "Released" only after the push
+   same port). The test before a commit sends its output to a file, never through a pipe: `npm test > log && git
+   commit`, or `set -o pipefail` first (v1.34.0, seen twice: v1.33.0's step commit followed a separate test, and
+   v1.34.0's followed `npm test | tail`, whose exit code hid a red emoji check). A box's notes say "Released" only after the push
    (v1.27.0's notes said it while the release was still uncommitted).
 2. **Release.** Run the release checklist below.
    - Green: publish, tick the boxes you finished, and add a one-line `Notes:` under each.
@@ -1475,7 +1477,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Decision: the What's new card uses 🏔️ and 🌟 (🌟 is the race's own rainbow mark), pictures the game already has; a new
   emoji needs `npm run emoji`, which downloads its picture.
   Notes: done in v1.31.0 to v1.33.0 (pieces, undo, refusals, My tracks, and the hill, cloud and rainbow).
-- [ ] **Share a track** as a code or a picture code. No server, no accounts.
+- [x] **Share a track** as a code or a picture code. No server, no accounts.
   Plan (2026-12-12), each step committed behind its checks with a `Stopped at:` line:
   1. **The rules** (pure, `src/toy/share.js`): a code is the track's pieces, one letter each, and a check letter, in
      fours ("SSSL-SLSS-SLSL-W"); a link is the public address with the code after `#t=`; reading a code takes small
@@ -1528,8 +1530,15 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   `.cd-in`'s own `flex`, which won), and a friend's track still did not look new (the 🎁 toast was gone before the
   picture). Fixed: the portrait rule moved after it, and the builder's title says "🎁 A new track!" while it shows a
   track that came from a link or a code, until it is raced (the toast went, so the screen does not say it twice). The
-  audit checks the title on both. Stopped at: step 2 built and committed as the v1.34.0 release candidate; next
-  `npm run check` on it, the full sweep at 8 sizes, the helper's third read of the code box and the new title.
+  audit checks the title on both.
+  Step 3 (release): `npm run check` passed on a752b32 in 640 s: Rank 45 on day 767 (moon 107, ocean 184, glacier 274,
+  toy 396, cloud 577), no 3D Rank 35 on day 361, strategy bots within 13%, 5%, 1%, 1%, frame gate medians 18.0 ms
+  against 25, picture guard unchanged (no race picture changed). The full sweep at 8 sizes with the race frames was
+  clean in 3064 s, with the new ◀ check on every screen at every size. The helper's third read found the code box and
+  the new title fixed. Released as v1.34.0 (Pages live, install test ok on the live site, GitHub release made from the
+  tag), and `scripts/probes/share-prod.mjs` on the live site opened the builder from a real link and drew the picture
+  code. Not checked on a real tablet or with a real phone's camera.
+  Notes: done in v1.34.0 (a picture code and a typed code, a link that opens the builder, ◀ above long titles).
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
@@ -1694,6 +1703,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the game is played in landscape, where they read); the `toy-built-cloud` frame catches the car in the puffs before it
   lifts, with no BOING; the rainbow race frame shows nothing of going fast; a car on every hill on the board could read
   as a car parked there.
+  From the v1.34.0 picture review (new in v1.34.0 unless said): on a 360 px phone "🎁 A new track!" breaks onto two
+  lines; a very long code scrolls inside the code box on a phone; the code box shows dashes when they are typed while
+  the share card shows spaces (both are read the same); "One letter is wrong" cannot say which letter (the check letter
+  only knows that one is); the My tracks button's stack of tracks still does not say what it does, and next to "🎁 A new
+  track!" a child may think it saves the friend's track (older, from v1.32.0).
 
 
 ## Waiting for the owner (do not act on these)
@@ -2061,3 +2075,15 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   commit followed a separate passing `npm test` instead of being chained behind it with `&&` (the step rule's words).
   Three releases in a row (v1.31 to v1.33) moved the game forward. Next is Share a track: no server, so a code a grown-up
   can type, or a picture code (the box needs a plan: a short text code from the pieces fits, 48 letters at most).
+- 2026-12-12 (v1.34.0): M5's fourth release: **Share a track** in one run, in three steps (the rules, the screens, the
+  release). No server: a track's code is its pieces and a check letter, the picture code is a QR code of a link to the
+  public site, and a link puts the track on the shelf. What came back: the step rule's commit slipped again, this time
+  through a pipe (`npm test | tail` hid a red emoji check), so step 1 of how the task works now says the test before a
+  commit writes to a file or runs under `set -o pipefail` (seen twice). New, seen once and closed by a check: on a 360
+  px phone the turned title of a long-titled screen lay over the middle of ◀, so a finger on ◀ tapped the title, and
+  every check had clicked ◀ from a script (the rule for every game, "a check taps only what a player can tap", now has
+  an audit line for every ◀). Also seen: another game's headless checks shared the machine, the sweep's browser died
+  once and left its Edge and dev server running (stopped by hand, only this checkout's), and the sweep then waited for a
+  quiet machine and passed. A probe proved the bundled QR library in a production build and on the live site, where the
+  dev server's sweep could not. Four releases in a row (v1.31 to v1.34) moved the game forward. Next is the **Car
+  painter**, then Photo mode and the M5 target.
