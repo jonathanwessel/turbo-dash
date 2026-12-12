@@ -166,6 +166,9 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     ctx.fillStyle = type === "sport" ? "#222" : def.accent;
     rr(ctx, -w * 0.53, top - w * 0.15, w * 1.06, w * 0.065, w * 0.02);
   }
+  // 🎨 a painted roof also gets a cap on top of the cabin, above a spoiler: on most cars the window and the wing hide
+  // all but a thin frame of the cabin, and a child's new roof read as no change (the v1.35 picture review)
+  if (def.roof && w > 16) { ctx.fillStyle = def.roofRainbow ? rainbowFill(ctx, w) : def.roof; rr(ctx, -w * 0.27 + cx, top - ch - w * 0.045, w * 0.54, w * 0.075, w * 0.03); }
   if (type === "fire" && w > 20) {
     ctx.fillStyle = "#c9ced8"; ctx.fillRect(-w * 0.36 + cx, top - ch - w * 0.06, w * 0.72, w * 0.035); ctx.fillRect(-w * 0.36 + cx, top - ch - w * 0.13, w * 0.72, w * 0.035);
     for (let i = 0; i < 6; i++) ctx.fillRect(-w * 0.34 + cx + i * w * 0.13, top - ch - w * 0.13, w * 0.025, w * 0.105);
@@ -218,15 +221,15 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     for (let i = 0; i < 4; i++) poly(ctx, [-w * 0.22 + i * w * 0.12, top + bh * 0.7, -w * 0.16 + i * w * 0.12, top + bh * 0.95, -w * 0.1 + i * w * 0.12, top + bh * 0.7]);
   }
 
-  // 🎨 v1.35 stickers, each where the player put it on the back (src/paint.js), on top of the stripes and lights
-  if (def.stamps?.length && w > 16) for (const st of def.stamps) stamp(ctx, st.k, st.x * w, top + st.y * bh, w * STAMP_R);
-
   if (def.dirt > 0 && w > 16) {
     // mud splats (one per race since the last wash, up to five): the Car Wash scrubs them off
     ctx.fillStyle = "rgba(112,74,38,0.88)";
     const P = [[-0.3, 0.55], [0.26, 0.38], [0.04, 0.78], [-0.14, 0.24], [0.36, 0.72]];
     for (let k = 0; k < Math.min(5, def.dirt); k++) { const [px, py] = P[k], mx = px * w, my = top + py * bh; ell(ctx, mx, my, w * 0.07, w * 0.042); ell(ctx, mx + w * 0.055, my + w * 0.028, w * 0.032, w * 0.022); ell(ctx, mx - w * 0.05, my - w * 0.02, w * 0.022, w * 0.016); }
   }
+  // 🎨 v1.35 stickers, each where the player put it on the back (src/paint.js), on top of the stripes, the lights and
+  // the mud (under the mud, a child's new stickers looked dirty or gone in the race, the v1.35 picture review)
+  if (def.stamps?.length && w > 16) for (const st of def.stamps) stamp(ctx, st.k, st.x * w, top + st.y * bh, w * STAMP_R);
   if (o.nitro) for (const s of [-1, 1]) flame(ctx, s * w * 0.2, by - w * 0.02, w * 0.075, t, 2.5);
   ctx.restore();
 }

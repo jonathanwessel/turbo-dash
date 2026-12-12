@@ -105,6 +105,10 @@ const onPanel = s => Math.abs(s.x) <= STAMP_X && s.y >= STAMP_Y0 && s.y <= STAMP
   check("a monster's painted wheels are drawn too", fills.includes("#654321"));
   fills.length = 0; drawCar(ctx, 0, 0, w, { ...zippy, stamps: kinds.map((k, i) => ({ k, x: SPOTS[i][0], y: SPOTS[i][1] })) }, { t: 0, flat: true });
   check("every kind of sticker is drawn", ["#ff7a00", "#fff6a8", "#ffe600", "#111", "#ffffff"].every(c => fills.includes(c)), JSON.stringify([...new Set(fills)]));
+  fills.length = 0; drawCar(ctx, 0, 0, w, { ...zippy, dirt: 5, stamps: [{ k: "stars", x: 0, y: 0.5 }] }, { t: 0, flat: true });
+  check("a sticker is drawn on top of the mud", fills.lastIndexOf("#fff6a8") > fills.lastIndexOf("rgba(112,74,38,0.88)") && fills.includes("rgba(112,74,38,0.88)"));
+  fills.length = 0; drawCar(ctx, 0, 0, w, { ...zippy, roof: "#123456", stamps: [] }, { t: 0, flat: true });
+  check("a painted roof gets a cap above the spoiler", fills.lastIndexOf("#123456") > fills.lastIndexOf(zippy.accent));
   fills.length = 0; drawCar(ctx, 0, 0, w, { ...zippy, stamps: [] }, { t: 0, flat: true });
   check("an unpainted car draws no sticker", !fills.includes("#ff7a00") && !fills.includes("#fff6a8"));
 }

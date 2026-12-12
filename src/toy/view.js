@@ -109,7 +109,9 @@ function carMesh(def) {
   // the four wheels: one instanced tire mesh and one instanced hub mesh (2 draw calls, not 12), spun every frame
   const turn = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
   const tire = new THREE.CylinderGeometry(wr, wr, monster ? 0.5 : 0.34, 18).applyMatrix4(turn);
-  const hub = mergeGeometries([new THREE.CylinderGeometry(wr * 0.5, wr * 0.5, monster ? 0.52 : 0.36, 12).applyMatrix4(turn), new THREE.BoxGeometry(0.38, wr * 1.1, 0.12)], false);
+  // 🎨 painted wheels get a wider hub (most of the wheel's side), or the paint showed as specks from the chase camera
+  const hr = def.rims ? 0.8 : 0.5, hw = monster ? 0.52 : 0.36;
+  const hub = mergeGeometries([new THREE.CylinderGeometry(wr * hr, wr * hr, hw, 12).applyMatrix4(turn), new THREE.BoxGeometry(0.38, wr * 1.1, 0.12)], false);
   const wheelAt = [[-0.86, -1.0], [0.86, -1.0], [-0.86, 1.0], [0.86, 1.0]].map(([x, z]) => V(x * (monster ? 1.08 : 1), wr, z));
   // 🎨 v1.35: painted wheels have hubs in the paint's color (unpainted, the silver hubs as before)
   const tires = new THREE.InstancedMesh(tire, dark, 4), hubs = new THREE.InstancedMesh(hub, def.rims ? std(def.rims, { roughness: 0.3, metalness: 0.2 }) : silver, 4);
