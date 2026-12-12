@@ -1612,6 +1612,9 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   construction; no separate red run). Swept clean at all 8 sizes after the fixes (3163 s).
   Notes: done in v1.35.0 (a paint for the body, the roof and the wheels, up to six stickers dragged anywhere, shown in
   2D and 3D races). Not checked on a real tablet: a finger's drag of a sticker was proved only with mouse events.
+  Released 2026-12-12 and live (Pages, version.json and the live install test ok). Check on the release commit:
+  741 s, Rank 45 on day 764 (worlds: moon 106, ocean 183, glacier 269, toy 394, cloud 574), no 3D Rank 35 on day 361,
+  strategy bots within 25% (Rank 10 +13%). No speed, prize or price change.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
@@ -1785,6 +1788,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   off until it is tried; the fourth row of paints is cut in half by the list's edge, so the Lab and Boss paints are
   found only by scrolling; the Black paint's swatch is dark on a dark ring and looks like an empty spot (older, the
   Garage too); the first card's pictures are about 60 px wide on an upright phone (older, every builder card too).
+  From the v1.35.0 third read: the roof's part button reads weakly (its ring around the cabin and wing could be read
+  as the wing or the window; a filled roof would say it), and the 🧹 looks faded enough to read as broken. The pale
+  star sticker is hard to see on a yellow stripe or a blue car.
 
 
 ## Waiting for the owner (do not act on these)
