@@ -93,6 +93,26 @@ export function closable(pieces, budget = 20000) {
   return walk(x, y, 1);
 }
 
+/* 💾 v1.32 My tracks: the save keeps up to KEEP tracks, as their pieces, the one raced last first. A track raced again
+   moves to the front, and when the shelf is full the one raced longest ago makes room (so a favorite raced often is
+   never pushed off, and there is no delete button for a child to tap by mistake). */
+export const KEEP = 10;
+export const isPieces = p => typeof p === "string" && p.length >= 1 && p.length <= GRID.w * GRID.h && /^[SLRJOB]+$/.test(p);
+export const keepTrack = (list, pieces) => [pieces, ...list.filter(p => p !== pieces)].slice(0, KEEP);
+
+/* A kept track as the builder opens it: a good one whole (closed, ready to race), and a refused one (from an older or
+   damaged save) cut back to the piece checkTrack names, so the glowing square sits where that piece was. The cut goes
+   back further while the tray could not close it (closable), so the child is never left with every piece grayed out.
+   { pieces, cut }: cut is the refusal, or null for a good track. */
+export function openPieces(pieces) {
+  const c = checkTrack(pieces);
+  if (c.ok) return { pieces, cut: null };
+  let p = pieces.slice(0, Math.max(1, c.at));
+  if (p[0] !== "S" || walkPieces(p).stop) p = "S";
+  while (p.length > 1 && !closable(p)) p = p.slice(0, -1);
+  return { pieces: p, cut: c };
+}
+
 /* the length of the plan (a loop's circle comes on top), and laps: three on a short track, two on a long one */
 export const planLength = pieces => [...pieces].reduce((a, p) => a + pieceLen(p), 0);
 export const lapsFor = pieces => planLength(pieces) < 600 ? 3 : 2;

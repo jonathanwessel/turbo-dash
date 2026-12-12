@@ -1382,6 +1382,24 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   saved track is checked with `checkTrack` when it loads, and a refused one opens in the builder on the piece it names.
   Rewritten 2026-12-11 from "All pieces, undo, save up to 10 tracks": undo, the six pieces and the refusal shipped in
   the prototype.
+  Plan (2026-12-11), two releases, each step committed behind its checks with a `Stopped at:` line:
+  1. **Kept tracks, the rules** (pure): `S.myTracks` (save v26, a port and a fixture), `keepTrack` (the one raced last
+     first, at most 10), `openPieces` (a refused one cut back to the piece it names, and further while the tray could
+     not close it).
+  2. **My tracks, the screen**: a shelf of small board pictures and a ＋ card, a first-time picture card, a shelf button
+     in the builder, the Build tab opening the shelf once a track is kept. Sweep frames and the helper's verdict.
+  3. **Release v1.32.0** with the checklist.
+  4. **More pieces**: a hill, and once Cloud Kingdom is open a bouncy cloud and a rainbow, each measured with the slowest
+     and the fastest full car (the launch rule), then their own release.
+  Step 1 notes (2026-12-11): `src/toy/build.js` gained `KEEP` (10), `isPieces`, `keepTrack` and `openPieces`. Decision:
+  a track is kept when it is raced (Race!), not when it closes, so undo and close again does not fill the shelf with near
+  copies. The shelf keeps the ten raced last, a track raced again moves to the front, and an eleventh pushes off the one
+  raced longest ago: no delete button for a child to tap by mistake, and a favorite raced often is never pushed off.
+  The save port keeps rows of known pieces that fit the floor, each once, at most 10, and keeps a refused row (it opens
+  cut). Tests: `scripts/test-build.mjs` section 7 (keep order, cut points of six refusals, 2000 random rows open on a
+  start the tray can finish), seen red with the further cut off (4 fail) and with 11 kept (2 fail); the v1.32 fixture in
+  `scripts/test-saves.mjs`, seen red with the port taking any row.
+  Stopped at: step 1 done behind `npm test`; step 2 (the screen) next.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.

@@ -5,8 +5,9 @@
 // progress to another device; Google Save (cloud.js) keeps a copy in the parent's Google Drive.
 import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH, WORLDS, CUPS, BOSSES, BONUS_TRACKS } from "./data.js";
 import { WEEK_RIVAL } from "./rival-week.js";
+import { isPieces, KEEP } from "./toy/build.js";
 
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -29,6 +30,7 @@ const DEFAULTS = () => ({
   trialMedals: {},     // trackId -> best medal (1 bronze, 2 silver, 3 gold)
   stunts: {},          // 🎢 v25 (1.28): Toy trackId -> best Stunt Show points
   stuntMedals: {},     // 🎢 v25 (1.28): Toy trackId -> best Stunt Show medal (1 bronze, 2 silver, 3 gold)
+  myTracks: [],        // 💾 v26 (1.32): tracks made in the builder, as their pieces ("SSSLSL..."), the one raced last first
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -83,6 +85,9 @@ export function port(d) {
   const toyId = k => TRACKS.some(t => t.id === k && t.world === "toy");
   s.stunts = Object.fromEntries(Object.entries(obj(d.stunts)).filter(([k, v]) => toyId(k) && typeof v === "number" && v > 0).map(([k, v]) => [k, Math.round(Math.min(v, 1e6))]));
   s.stuntMedals = Object.fromEntries(Object.entries(obj(d.stuntMedals)).filter(([k]) => toyId(k)).map(([k, v]) => [k, Math.round(num(v, 0, 0, 3))]).filter(([, v]) => v > 0));
+  // v26 (1.32): My tracks. Only rows of known pieces that fit the floor, each once, at most KEEP. A row the rules refuse
+  // is kept: the builder opens it cut back to the piece the refusal names (openPieces in src/toy/build.js).
+  s.myTracks = [...new Set(arr(d.myTracks).filter(isPieces))].slice(0, KEEP);
   // v24 (1.15): bosses count wins (boss rematches); up to v23 a beaten boss was `true`, which is one win
   s.bosses = Object.fromEntries(Object.entries(obj(d.bosses)).filter(([, v]) => v).map(([k, v]) => [k, v === true ? 1 : Math.round(num(+v, 1, 1, 9999))]));
   s.seen = Object.fromEntries(Object.entries(obj(d.seen)).filter(([, v]) => v === true));

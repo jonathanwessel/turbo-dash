@@ -10,7 +10,7 @@
 //   node scripts/test-build.mjs
 import { TRACKS, CARS } from "../src/data.js";
 import { buildToyTrack, toyPoint, MAX_BEND, CELL, DS } from "../src/toy/track.js";
-import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, PIECES } from "../src/toy/build.js";
+import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, PIECES, KEEP, keepTrack, isPieces, openPieces } from "../src/toy/build.js";
 import { openEnd, drawBoard, drawPiece } from "../src/build-draw.js";
 import { runRace, pinRaces } from "./racebot.mjs";
 
@@ -147,5 +147,31 @@ const RECT = "SSSLSLSSSLSL";
     check(road.length >= 3 && road.slice(0, 3).every(v => Math.abs(span(v) - Math.PI / 2) < 1e-9), `the ${p} turn's road spans a quarter circle (${road.slice(0, 3).map(v => (span(v) / Math.PI).toFixed(2) + "π").join(", ")})`);
   }
 }
-console.log(fails ? `test-build: ${fails} of ${checks} checks FAILED` : `test-build: all ${checks} checks pass`);
+// 7. 💾 v1.32 My tracks: the shelf keeps KEEP tracks, the one raced last first; a good kept track opens whole, a refused
+//    one opens cut back to the piece its refusal names, never left where the tray offers nothing
+{
+  let list = [];
+  for (let i = 0; i < 12; i++) list = keepTrack(list, "S".repeat(i + 1));
+  check(list.length === KEEP && KEEP === 10 && list[0] === "S".repeat(12) && list[9] === "SSS", `twelve tracks raced: the last ten stay, newest first (${list.length}, first ${list[0].length}, last ${list.at(-1).length})`);
+  const again = keepTrack(list, "SSS");
+  check(again.length === KEEP && again[0] === "SSS" && again.filter(p => p === "SSS").length === 1 && again.includes("SSSS"), "a track raced again moves to the front once, and the rest stay");
+  check(isPieces(RECT) && !isPieces("") && !isPieces("SSXL") && !isPieces(5) && !isPieces("S".repeat(GRID.w * GRID.h + 1)), "isPieces takes rows of known pieces that fit the floor");
+  const good = openPieces(RECT);
+  check(good.pieces === RECT && good.cut === null, "a good kept track opens whole");
+  const cases = [["SSSL", 3], ["SLLLS", 3], ["SRS", 1], ["SLLSLL", 4], ["LSSL", 1], ["SSXLSL", 2]];   // SLLL and SR and SLLSL cannot close, so they go back one more
+  for (const [code, len] of cases) {
+    const o = openPieces(code), r = checkTrack(code);
+    check(o.cut && o.cut.why === r.why && o.pieces.length <= Math.max(1, r.at) && o.pieces.length === len && closable(o.pieces), `refused ${code} (${r.why} at ${r.at}) opens as ${o.pieces}, cut at the piece it names and still closable (want ${len} pieces)`);
+  }
+  // every refused random row opens on something the tray can finish
+  let bad = 0;
+  for (let seed = 1; seed <= 2000; seed++) {
+    let a = seed; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+    let code = "S"; for (let k = 0; k < 4 + Math.floor(rnd() * 24); k++) code += "SSLRLRJOB"[Math.floor(rnd() * 9)];
+    const o = openPieces(code);
+    if (!o.pieces.startsWith("S") || !closable(o.pieces) || (!o.cut && o.pieces !== code) || (o.cut && !code.startsWith(o.pieces))) bad++;
+  }
+  check(bad === 0, `2000 random kept rows open on a start the tray can finish (${bad} bad)`);
+}
+console.log(fails ? `test-build: ${fails} of ${checks} checks FAILED`: `test-build: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);
