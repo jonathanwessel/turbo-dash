@@ -1476,6 +1476,26 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   emoji needs `npm run emoji`, which downloads its picture.
   Notes: done in v1.31.0 to v1.33.0 (pieces, undo, refusals, My tracks, and the hill, cloud and rainbow).
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
+  Plan (2026-12-12), each step committed behind its checks with a `Stopped at:` line:
+  1. **The rules** (pure, `src/toy/share.js`): a code is the track's pieces, one letter each, and a check letter, in
+     fours ("SSSL-SLSS-SLSL-W"); a link is the public address with the code after `#t=`; reading a code takes small
+     letters, spaces, dashes and a zero for O, and refuses a typo (never another track). The picture code is a QR code
+     of the link (`src/share-qr.js`, the `qrcode` package's core bundled with the game, so no request to another host).
+  2. **The screens**: a share button on the builder once the track closes, opening a card with the track's picture,
+     the picture code and the code; a code box on My tracks for a grown-up to type a code (the board draws as it is
+     typed, and Add shows when it reads); and a link that opens the game puts its track first on My tracks and, once
+     Toy Track World is open, opens the builder on it after ▶ PLAY. Sweep frames and the helper's verdict.
+  3. **Release v1.34.0** with the checklist.
+  Step 1 notes (2026-12-12): `readCode` says why it refuses (empty, letter, check, track), `readLink` reads `t=` from
+  the page's hash beside other words, `dropLink` takes it out once read. Decision: the check letter is one of the nine
+  piece letters, chosen so the weighted sum of the whole code (weights 1, 2, 1, 2 ...) is a multiple of nine, so every
+  one-letter typo and every swap of two neighbors is refused; the first try weighted only the pieces and let the last
+  piece swapped with the check letter through (46 of 86256 typos read as a track, the check's first red). The link
+  uses the public address, as the title screen's "Scan to share!" code does, so it works from any phone. No price or
+  prize: a built track pays nothing. Tests: `scripts/test-build.mjs` section 9 (11 checks): 400 tracks the tray closes
+  read back from their code and link, 86000 typos and swaps refused, the longest code 43 letters (49 at most), the QR code holds the
+  link (37 squares across at most). Each seen red: no zero for O, no link decoding, no check letter, the code left in
+  the address, no track check. Stopped at: step 1 done; next the screens (step 2).
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"

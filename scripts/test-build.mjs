@@ -12,6 +12,7 @@
 //    rainbow once Cloud Kingdom is open, and each is measured with the slowest car (a stock Zippy) and the fastest full
 //    car (a full Storm Crown, every research): no launch from a hill, a cloud in every lane, landing before the next
 //    piece's gap or loop at every speed from 20 to 140, and a rainbow that is faster than a straight
+// 9. 📤 v1.34 Share a track: a code and a link for every track the tray closes, typos refused, and the picture code
 //   node scripts/test-build.mjs
 import { TRACKS, CARS, UPGRADE_MAX } from "../src/data.js";
 import { statsFor } from "../src/stats.js";
@@ -20,6 +21,8 @@ import { buildToyTrack, toyPoint, MAX_BEND, CELL, DS, BUILT, CLOUD, RAINBOW, rai
 import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, PIECES, KEEP, keepTrack, isPieces, openPieces, trayPieces, SKY_PIECES } from "../src/toy/build.js";
 import { openEnd, drawBoard, drawPiece } from "../src/build-draw.js";
 import { runRace, pinRaces } from "./racebot.mjs";
+import { trackCode, plainCode, checkLetter, readCode, readLink, dropLink, shareLink, SITE } from "../src/toy/share.js";
+import { qrModules } from "../src/share-qr.js";
 
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } else if (process.env.VERBOSE) console.log("  ✔ " + msg); };
@@ -259,6 +262,53 @@ const RECT = "SSSLSLSSSLSL";
     const band = T.rainbows[0]; let away = 0; for (let s = band.s0; s <= band.s1; s += 0.5) away = Math.max(away, Math.abs(rainbowX(band, s)));
     check(on.n === 1 && on.t < off.t && away < RAINBOW.half, `${who.name}: a rainbow square takes ${on.t.toFixed(2)} s against ${off.t.toFixed(2)} s on a straight, counted ${on.n}, and the band stays under the middle of the road (${away.toFixed(2)} from it)`);
   }
+}
+// 9. 📤 v1.34 Share a track: a code a grown-up can type and a link a phone opens from a picture code. Every track the
+//    tray can close reads back from its code and its link; one wrong letter, two swapped, a missing check letter and a
+//    letter that is no piece are all refused (never another track); spaces, dashes, small letters and a zero for O are
+//    fine; and the picture code holds the link.
+{
+  const tracks = [];
+  for (let seed = 1; seed <= 400; seed++) {
+    let a = seed * 7919; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+    let code = "S";
+    for (let k = 0; k < GRID.w * GRID.h; k++) { const e = openEnd(code, PIECES); if (e.closed) break; const offer = PIECES.filter(p => e.can[p]); if (!offer.length) break; code += offer[Math.floor(rnd() * offer.length)]; }
+    if (checkTrack(code).ok) tracks.push(code);
+  }
+  let round = 0, slip = 0, slipTried = 0, longest = 0;
+  const wrongWay = [];
+  for (const p of tracks) {
+    const c = trackCode(p), plain = plainCode(p);
+    longest = Math.max(longest, plain.length);
+    const back = readCode(c), link = readLink("#t=" + plain), linkFull = readLink(new URL(shareLink(p)).hash);
+    if (back.ok && back.pieces === p && link === p && linkFull === p && readCode(c.toLowerCase().replace(/-/g, " ")).pieces === p) round++;
+    // every one-letter typo and every swap of two neighbors (that changes the code) is refused, never read as a track
+    for (let i = 0; i < plain.length; i++) {
+      for (const q of PIECES) {
+        if (q === plain[i]) continue;
+        slipTried++; const typo = plain.slice(0, i) + q + plain.slice(i + 1);
+        if (readCode(typo).ok) { slip++; if (wrongWay.length < 3) wrongWay.push(typo); }
+      }
+      if (i + 1 < plain.length && plain[i] !== plain[i + 1]) {
+        slipTried++; const swap = plain.slice(0, i) + plain[i + 1] + plain[i] + plain.slice(i + 2);
+        if (readCode(swap).ok) { slip++; if (wrongWay.length < 3) wrongWay.push(swap); }
+      }
+    }
+  }
+  check(tracks.length >= 300 && round === tracks.length, `${tracks.length} tracks the tray closed read back from their code, a small-letter code with spaces, and their link (${round} did)`);
+  check(slipTried > 10000 && slip === 0, `${slipTried} codes with one wrong letter or two swapped are all refused (${slip} read as a track: ${wrongWay.join(", ")})`);
+  check(longest <= GRID.w * GRID.h + 1, `the longest code is ${longest} letters (the floor holds ${GRID.w * GRID.h} pieces, plus the check letter)`);
+  check(trackCode(RECT) === "SSSL-SLSS-SLSL-" + checkLetter(RECT) && plainCode(RECT) === RECT + checkLetter(RECT), `the rectangle's code is ${trackCode(RECT)}: its pieces and a check letter, in fours`);
+  check(shareLink(RECT) === SITE + "#t=" + plainCode(RECT) && SITE.startsWith("https://") && SITE.endsWith("/"), `the link is the public address with the code (${shareLink(RECT)})`);
+  const zero = plainCode("SOSLSLSSSLSL").replace(/O/g, "0");
+  check(readCode(zero).ok && readCode(zero).pieces === "SOSLSLSSSLSL", `a zero reads as the loop's O (${zero})`);
+  check(readCode("").why === "empty" && readCode("S").why === "empty" && readCode("SSXL").why === "letter" && readCode(RECT).why === "check" && readCode("SSSL" + checkLetter("SSSL")).why === "track", "nothing typed, a letter that is no piece, a code with no check letter and pieces that make no track each say why");
+  check(readLink("") === null && readLink("#steps") === null && readLink("#t=" + RECT) === null && readLink("#steps&t=" + plainCode(RECT)) === RECT && readLink("#t=" + encodeURIComponent(trackCode(RECT).replace(/-/g, " "))) === RECT, "a link with no code, a bad code, or the code beside other words reads right");
+  check(dropLink("#t=" + plainCode(RECT)) === "" && dropLink("#steps&t=SS") === "steps" && dropLink("#steps") === "steps", "the code comes out of the address once read, and other words stay");
+  // the picture code: a QR code of the link
+  const q = qrModules(shareLink(RECT)), all = qrModules(shareLink("S".repeat(GRID.w * GRID.h)));
+  check(q.size >= 21 && q.size <= 45 && q.get(0, 0) && q.get(0, q.size - 1) && q.get(q.size - 1, 0) && !q.get(q.size - 1, q.size - 1), `the picture code is a QR code with its three corner squares (${q.size} squares across)`);
+  check(q.text === shareLink(RECT) && all.size <= 49, `it holds the link, and the longest link fits in ${all.size} squares across`);
 }
 console.log(fails ? `test-build: ${fails} of ${checks} checks FAILED`: `test-build: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);
