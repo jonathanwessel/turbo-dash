@@ -12,7 +12,7 @@
 //    rainbow once Cloud Kingdom is open, and each is measured with the slowest car (a stock Zippy) and the fastest full
 //    car (a full Storm Crown, every research): no launch from a hill, a cloud in every lane, landing before the next
 //    piece's gap or loop at every speed from 20 to 140, and a rainbow that is faster than a straight
-// 9. 📤 v1.34 Share a track: a code and a link for every track the tray closes, typos refused, and the picture code
+// 9. 🔧 v1.34 Share a track: a code and a link for every track the tray closes, typos refused, and the picture code
 //   node scripts/test-build.mjs
 import { TRACKS, CARS, UPGRADE_MAX } from "../src/data.js";
 import { statsFor } from "../src/stats.js";
@@ -263,7 +263,7 @@ const RECT = "SSSLSLSSSLSL";
     check(on.n === 1 && on.t < off.t && away < RAINBOW.half, `${who.name}: a rainbow square takes ${on.t.toFixed(2)} s against ${off.t.toFixed(2)} s on a straight, counted ${on.n}, and the band stays under the middle of the road (${away.toFixed(2)} from it)`);
   }
 }
-// 9. 📤 v1.34 Share a track: a code a grown-up can type and a link a phone opens from a picture code. Every track the
+// 9. 🔧 v1.34 Share a track: a code a grown-up can type and a link a phone opens from a picture code. Every track the
 //    tray can close reads back from its code and its link; one wrong letter, two swapped, a missing check letter and a
 //    letter that is no piece are all refused (never another track); spaces, dashes, small letters and a zero for O are
 //    fine; and the picture code holds the link.

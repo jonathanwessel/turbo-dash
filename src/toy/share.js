@@ -1,4 +1,4 @@
-// 📤 v1.34 Share a track: a built track as a short code a grown-up can type, and as a link a phone's camera opens from a
+// 🔧 v1.34 Share a track: a built track as a short code a grown-up can type, and as a link a phone's camera opens from a
 // picture code (a QR code). No server and no accounts: the whole track is in the code.
 // A code is the track's pieces, one letter each (the same letters as src/toy/build.js), then one check letter, shown in
 // groups of four: "SSSL-SLSS-SLSL-W". The check letter catches a mistyped letter or two letters swapped, so a typo

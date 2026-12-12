@@ -1,4 +1,4 @@
-// 📤 v1.34 the picture code (a QR code) for a shared track's link. The squares come from the qrcode package's core,
+// 🔧 v1.34 the picture code (a QR code) for a shared track's link. The squares come from the qrcode package's core,
 // bundled with the game (no request to another host), so the node tests read the same squares the screen draws.
 import QR from "qrcode/lib/core/qrcode.js";
 
