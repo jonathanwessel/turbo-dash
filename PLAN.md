@@ -84,6 +84,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   tabs past a 360 px phone, and each time the words shrank to fit). A new mode for one world opens from an existing tab
   or from inside its own screen, never as a seventh tab, and a tab the sweep finds too wide is not fixed by shrinking
   the words again.
+- **A new picture borrows no other picture's mark** (v1.33.0, seen twice: v1.31.0's loop wore the booster's mark, and
+  v1.33.0's cloud piece wore the ramp's dashed flight arc, so a child saw two jump buttons). A new tray piece, button or
+  chip is drawn with marks no other one on that screen uses, and a thing with height (a hill, a jump) is drawn from the
+  side, since from above it read as a bush or a pond.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -1378,7 +1382,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   glacier 275, toy 400, cloud 582; the default career is unseeded, v1.30.0 read 760 to 763), no 3D Rank 35 on day 360,
   strategy bots within 13%, 5%, 1%, 1%, frame gate medians 18.0 ms against 25, picture guard unchanged (0.00% on every
   frame: no game track changed). The full sweep at 8 sizes found the red dot (added after the three-size sweep for the helper's last finding) spilling every fresh tab; it is painted inside the tab now, swept clean at 8 sizes with the race frames (43 minutes), and the check passed again on 19f116d: Rank 45 on day 762 (moon 107, ocean 184, glacier 274, toy 396, cloud 574), no 3D Rank 35 on day 364. Released as v1.31.0 (Pages live, install test ok on the live site, GitHub release made from the tag).
-- [ ] **The builder.** Save up to 10 built tracks (a save change: a port and a fixture in `scripts/test-saves.mjs`),
+- [x] **The builder.** Save up to 10 built tracks (a save change: a port and a fixture in `scripts/test-saves.mjs`),
   each kept as its pieces and shown as a small picture of its board (`drawBoard` with `crop`); pick one to race or to
   change. More pieces: a hill, and once Cloud Kingdom is open a bouncy cloud and a rainbow (each one measured with the
   slowest and the fastest full car, the launch rule). Undo and the refusal that names a piece exist since v1.31.0; a
@@ -1460,8 +1464,17 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   empty card. All fixed (the hill's first redraw read as a cone, and its card collapsed narrow; both fixed again).
   Left for the leftovers list: the rainbow band covers a third of the road in the race and the playroom rug has rainbow
   bands too, a sideways cloud on the board can read as a wall, a faint "?" box shows through the builder's panel.
-  Stopped at: step 4b built and swept clean at 740x360, 360x740 and 1280x800; the full sweep and the helper's second
-  read are next, then the release (4c).
+  The full sweep at 8 sizes with the race frames was clean (48 minutes), and the helper's second read found the hill
+  button, the cloud button, the ramp and cloud pair on the board, the rainbow words and the one-piece card fixed.
+  Left for the leftovers (new in its second read): the card pictures are small on an upright phone, the race's cloud
+  frame caught the car before it lifted, and a car on every hill on the board could read as parked.
+  Step 4c (release): `npm run check` passed on 1dc71ea in 631 s: Rank 45 on day 763 (moon 101, ocean 181, glacier 269,
+  toy 392, cloud 574), no 3D Rank 35 on day 361, strategy bots within 13%, 5%, 1%, 1%, frame gate medians 18.0 ms against
+  25, picture guard unchanged (0.00%: the race's cloud lookup changed nothing on the game's tracks). Released as v1.33.0
+  (Pages live, install test ok on the live site, GitHub release made from the tag). Not checked on a real tablet.
+  Decision: the What's new card uses 🏔️ and 🌟 (🌟 is the race's own rainbow mark), pictures the game already has; a new
+  emoji needs `npm run emoji`, which downloads its picture.
+  Notes: done in v1.31.0 to v1.33.0 (pieces, undo, refusals, My tracks, and the hill, cloud and rainbow).
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
@@ -1622,7 +1635,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   From the v1.33.0 picture review (new in v1.33.0 unless said): the rainbow band covers about a third of the road in
   the race, and the playroom rug's rainbow bands make it hard to pick out; a cloud piece on a sideways stretch of the
   board can read as a white wall across the road; a faint "?" box from the menu race shows through the builder's panel
-  (older, the same as the gray bar).
+  (older, the same as the gray bar). From its second read: on an upright phone the new pieces card's pictures are about
+  25 by 45 px (the builder cards' pictures take 26% of a row there, and an upright piece uses the middle of its picture;
+  the game is played in landscape, where they read); the `toy-built-cloud` frame catches the car in the puffs before it
+  lifts, with no BOING; the rainbow race frame shows nothing of going fast; a car on every hill on the board could read
+  as a car parked there.
 
 
 ## Waiting for the owner (do not act on these)
@@ -1980,3 +1997,13 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   its timings are the ones the last release printed (the check took 10 to 27 minutes against "about 7"). Three releases
   in a row (v1.30 to v1.32) moved the game forward. Next is step 4 of The builder (new pieces, measured with the slowest
   and the fastest full car), then Share a track.
+- 2026-12-12 (v1.33.0): M5's third release, and the builder box is ticked. The new pieces shipped in one run: the rules
+  measured with the slowest and the fastest full car (no launch from a hill, a cloud's landing 7.5 units or more before
+  the next gap or loop in 126 flights), then the tray, a picture card for new pieces, and the release. The picture
+  helper's first read found three of the four new pictures wrong (a hill from above read as a bush, the cloud borrowed
+  the ramp's arc, and "Ride the rainbow" named no effect), and the hill's first redraw read as a cone. Seen twice, a new
+  rule: a new picture borrows no other picture's mark, and a thing with height is drawn from the side. New pieces' race
+  findings (a narrow rainbow band, a cloud frame shot before the lift) went to the leftovers. Own slip: the rules step's
+  commit followed a separate passing `npm test` instead of being chained behind it with `&&` (the step rule's words).
+  Three releases in a row (v1.31 to v1.33) moved the game forward. Next is Share a track: no server, so a code a grown-up
+  can type, or a picture code (the box needs a plan: a short text code from the pieces fits, 48 letters at most).
