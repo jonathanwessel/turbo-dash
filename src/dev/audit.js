@@ -41,6 +41,12 @@ window.__audit = (rootSel) => {
     if (!hiddenByScroll) items.push({ e, r, scrolled, clipped });
   }
   const issues = unreachable.map(u => "CAN'T SCROLL TO " + u);
+  // v1.34: a screen's ◀ takes a tap on its middle (the turned title lay over it on a 360 px phone, so a finger on ◀
+  // tapped the title, and only the script's click ever pressed it)
+  for (const e of root.querySelectorAll("[data-back]")) if (vis(e)) {
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, at = x > 0 && y > 0 && x < W && y < H ? document.elementFromPoint(x, y) : null;
+    if (at && !e.contains(at)) issues.push(`◀ UNDER ${name(at)}: a tap on the middle of ${name(e)} lands on it`);
+  }
   // a screen's big green buttons must be on screen without scrolling (v1.9: Word Lap hid below the School). Small
   // Back and Done buttons at the end of the long grown-up pages (Progress, Guide, Parent Corner) are meant to be scrolled to.
   // v1.11.3: the Racer Rank hint and its Rank up button too (the hint sat below the gauges, off a 360 px screen)
@@ -287,6 +293,31 @@ window.__sweep = async (only) => {
       if (td.S.myTracks[0] !== MINE[1] || td.S.myTracks.length !== 10) throw new Error("the raced track did not move to the front"); }, "#s-mytracks");
     await go("s-build:cut", async () => { const card = document.querySelector(`#mt-list [data-mt="${td.S.myTracks.indexOf("SSSL")}"]`); card.scrollIntoView({ block: "center" }); await wait(150);
       tapOn(card, "the refused track's card"); await wait(300); if (td.buildPieces !== "SSS") throw new Error(`the refused SSSL opened as ${td.buildPieces}, want SSS`); marker(); }, "#s-build");
+    // 🔧 v1.34 Share a track: no share button while the track is open, the share card from the button on a closed long
+    // track (its code is the link's code, the picture code and OK on screen), the code box empty, with a typo and with a
+    // good code typed in small letters and spaces, ➕ Add opening the builder on it with the track first on the shelf and
+    // ◀ back to My tracks, and a game opened from a link, then ▶ PLAY, opening the builder on the link's track
+    const LONG = "SSJSBLSOSSLSSJSLRLSOSL", typeIn = async v => { const i = document.getElementById("cd-in"); i.value = v; i.dispatchEvent(new Event("input")); await wait(150); };
+    const plainOf = p => td.shareLink(p).split("#t=")[1];
+    await go("s-share", async () => { td.build("SSSLSLS"); await wait(150); if (!document.getElementById("bd-send").hidden) throw new Error("a share button on a track that is not closed");
+      td.build(LONG); await wait(200); tapOn(document.getElementById("bd-send"), "the share button"); await wait(300);
+      const code = document.getElementById("sh-code").textContent; if (code !== plainOf(LONG)) throw new Error(`the card shows ${code}, the link holds ${plainOf(LONG)}`);
+      for (const id of ["sh-qr", "sh-ok"]) if (!onTop(document.getElementById(id))) throw new Error(id + " is not on screen and on top"); }, "#s-share");
+    await go("s-code:empty", async () => { tapOn(document.getElementById("sh-ok"), "OK"); await wait(300); td.S.myTracks = MINE.slice(0, 3); td.myTracks(); await wait(300);
+      tapOn(document.getElementById("mt-code"), "Type a code"); await wait(300); if (!onTop(document.getElementById("cd-in"))) throw new Error("the code box is not on screen"); }, "#s-code");
+    const GOOD = "SSSLSSLSSSLSSL", gc = plainOf(GOOD), typo = gc.slice(0, 5) + (gc[5] === "R" ? "L" : "R") + gc.slice(6);
+    await go("s-code:typo", async () => { await typeIn(typo); if (!document.getElementById("cd-add").disabled) throw new Error("Add lights up for a typo"); if (!document.getElementById("cd-why").textContent) throw new Error("no line says why"); }, "#s-code");
+    await go("s-code:good", async () => { await typeIn(gc.toLowerCase().match(/.{1,4}/g).join(" ")); const a = document.getElementById("cd-add"); if (a.disabled || !onTop(a)) throw new Error("Add is not lit, on screen and on top for a good code"); }, "#s-code");
+    await go("s-build:added", async () => { tapOn(document.getElementById("cd-add"), "Add"); await wait(300);
+      if (td.buildPieces !== GOOD || td.S.myTracks[0] !== GOOD) throw new Error(`Add opened ${td.buildPieces} with ${td.S.myTracks[0]} first, want ${GOOD}`);
+      if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen on an added track");
+      if (!document.getElementById("bd-title").textContent.includes("A new track")) throw new Error("the title does not say the track is new"); }, "#s-build");
+    await go("s-mytracks:added", async () => { tapOn(document.querySelector("#s-build [data-back]"), "◀"); await wait(300); }, "#s-mytracks");
+    await go("s-build:arrived", async () => { const p = "SSOSLSLSJBSLSL", h = "#steps&t=" + plainOf(p);
+      if (!td.arrive(h)) throw new Error("the link did not open the builder"); await wait(300);
+      if (td.buildPieces !== p || td.S.myTracks[0] !== p) throw new Error(`the link opened ${td.buildPieces}, want ${p}`);
+      if (location.hash.includes("t=")) throw new Error("the code stayed in the address"); if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen");
+      if (!document.getElementById("bd-title").textContent.includes("A new track")) throw new Error("the title does not say the track is new"); }, "#s-build");
     td.S.myTracks = [];
     Object.assign(td.S, JSON.parse(keep)); td.openTracks(); await wait(60); document.querySelector('[data-rtab="races"]').click();
   }

@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.34.0",
+    pics: [["📱", "Share your track"], ["🎁", "Get a friend's track"]],
+    notes: [
+      "A finished track in the builder has a share button. It shows a picture code and a short code.",
+      "A phone camera opens the picture code. The game puts the track on My tracks and opens it.",
+      "My tracks has a Type a code button for grown-ups. A mistyped code is always caught.",
+      "The back button is easier to tap on an upright phone. A long title no longer covers it.",
+      "Not checked on a real tablet yet. Please share a track and scan its picture code with a phone.",
+    ],
+  },
+  {
     v: "1.33.0",
     pics: [["🏔️", "Build a hill"], ["☁️", "Bounce on a cloud"], ["🌟", "Ride a rainbow"]],
     notes: [

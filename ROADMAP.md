@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.34.0 🔧 Share a track (shipped)
+A built track can be shared as a picture code a phone opens, or as a code a grown-up types on My tracks. A link puts
+the track on the shelf and opens it in the builder. Fourth step of Make your own (M5).
+- Lesson: a button the script clicks can still be one no finger reaches. The turned title of every long-titled screen
+  lay over the middle of ◀ on a 360 px phone, and every check clicked ◀ from a script; the audit now taps where a finger would.
+
 ### v1.33.0 🏔️ New track pieces (shipped)
 The builder gains a hill, and once Cloud Kingdom is open a bouncy cloud and a rainbow, each measured with the slowest
 and the fastest full car. A picture card names new pieces the first time they show. Third step of Make your own (M5).

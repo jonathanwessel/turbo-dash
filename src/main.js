@@ -13,8 +13,10 @@ import { townSVG, SITE_PIPS } from "./town.js";
 import { holidayOn } from "./holiday.js";
 import { createLab } from "./lab.js";
 import { drawCar } from "./draw.js";
-import { checkTrack, builtTrack, keepTrack, openPieces, trayPieces } from "./toy/build.js";
+import { checkTrack, builtTrack, keepTrack, openPieces, trayPieces, walkPieces } from "./toy/build.js";
 import { drawBoard, drawTrayPiece, drawPiece, openEnd } from "./build-draw.js";
+import { trackCode, readCode, readLink, dropLink, shareLink } from "./toy/share.js";
+import { qrModules, drawQR } from "./share-qr.js";
 import { MISSIONS_RANK, todaysMissions, missionText, countRace, missionsReady } from "./missions.js";
 import { unseen, fullest } from "./news.js";
 import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
@@ -243,7 +245,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
 let nav = [], navBack = false;
 function show(id) {
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
@@ -251,7 +253,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip"].includes(id);
+  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -655,7 +657,7 @@ function showTrialResult(r) {
 /* ---------- 🔧 v1.31 the track builder. The rules are in src/toy/build.js, the pictures in src/build-draw.js. The
    track being built lives here; a track raced is kept in the save (💾 v1.32 My tracks, S.myTracks). A race on it pays
    no coins and counts for nothing: it is for play. ---------- */
-let buildPieces = "S", buildEnd = null, boardPx = { w: 0, h: 0 };
+let buildPieces = "S", buildEnd = null, boardPx = { w: 0, h: 0 }, giftTrack = null;   // giftTrack: a track that came from a link or a code, until it is raced
 /* the Build tab: the first card the first time, the track being built when there is one not kept yet, else My tracks */
 function openBuild() {
   if (!tipSeen("build")) { openBuildTip(); return; }
@@ -758,6 +760,8 @@ function paintBuild() {
   const cols = Math.max(3, Math.ceil(t.length / 2)); $("bd-tray").style.setProperty("--cols", cols); $("bd-tray").closest(".bd-side").classList.toggle("wide", cols > 3);
   $("bd-undo").disabled = $("bd-clear").disabled = buildPieces.length <= 1;
   $("bd-shelf").hidden = !S.myTracks.length;
+  $("bd-send").hidden = !end.closed;   // 🔧 v1.34 share a closed track
+  $("bd-title").textContent = giftTrack && buildPieces === giftTrack ? "🎁 A new track!" : "Build a track";   // 🔧 v1.34 one that just came in
 }
 new ResizeObserver(([e]) => {
   const cv = $("bd-canvas"), r = e.contentRect, dpr = Math.min(2, devicePixelRatio || 1);
@@ -785,6 +789,7 @@ $("bd-clear").onclick = () => { if (buildPieces.length <= 1) return; sfx("click"
 $("bd-go").onclick = () => {
   if (!checkTrack(buildPieces).ok) { sfx("nope"); return; }
   S.myTracks = keepTrack(S.myTracks, buildPieces); save();   // 💾 a raced track is kept (My tracks)
+  giftTrack = null;
   sfx("click"); run = { kind: "built" }; startRace(builtTrack(buildPieces));
 };
 function showBuiltResult(r) {
@@ -796,6 +801,72 @@ function showBuiltResult(r) {
   show("s-bdend"); sfx(r.place <= 3 ? "win" : "lose"); if (r.place === 1) confetti(80);
 }
 $("be-again").onclick = () => { sfx("click"); run = { kind: "built" }; startRace(currentTrack); };
+
+/* ---------- 🔧 v1.34 Share a track: a picture code (a QR code of the track's link) and the code a grown-up types.
+   The rules are in src/toy/share.js. No server: the whole track is in the code. ---------- */
+{ // the share button's picture: a small picture code, the same mark as the title screen's "Scan to share!"
+  const cv = $("bd-send").querySelector("canvas"); drawQR(cv.getContext("2d"), 0, 0, cv.width, { size: 21, get: (r, c) => qrIcon(r, c) });
+}
+/* a 21-square picture code's corner squares and a few dots between them, for the button (it holds no link) */
+function qrIcon(r, c) {
+  const corner = (a, b) => { const y = r - a, x = c - b; if (y < 0 || x < 0 || y > 6 || x > 6) return null; return y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4); };
+  for (const [a, b] of [[0, 0], [0, 14], [14, 0]]) { const k = corner(a, b); if (k !== null) return k; }
+  if (r === 7 || c === 7 || r === 13 || c === 13) return false;
+  return ((r * 7 + c * 3) % 5) < 2;
+}
+function openShare() {
+  if (!checkTrack(buildPieces).ok) { sfx("nope"); return; }
+  const b = $("sh-board"); drawBoard(b.getContext("2d"), b.width, b.height, buildPieces, { crop: true });
+  const q = $("sh-qr"); drawQR(q.getContext("2d"), 0, 0, q.width, qrModules(shareLink(buildPieces)));
+  // the code in groups of four, each group kept whole, so a long code breaks between groups on a narrow screen
+  $("sh-code").innerHTML = trackCode(buildPieces).split("-").map(g => `<span>${g}</span>`).join("");
+  sfx("click"); show("s-share");
+}
+$("bd-send").onclick = openShare;
+$("sh-ok").onclick = () => { sfx("click"); show("s-build"); paintBuild(); };
+/* the code box on My tracks: the board draws the pieces as they are typed, and ➕ Add lights up once the code reads */
+const CODE_WHY = { empty: "Type the letters from a friend's track", letter: "Only the letters S L R J O B H C W", check: "One letter is wrong", track: "These pieces make no track" };
+function openCode() { $("cd-in").value = ""; paintCode(); show("s-code"); setTimeout(() => $("cd-in").focus(), 250); }
+/* the pieces typed so far that lie on the floor (a check letter on the end is not a piece yet, so it is cut while it
+   runs off the floor or onto the track) */
+function typedPieces(text) {
+  let p = String(text).toUpperCase().replace(/0/g, "O").replace(/[^SLRJOBHCW]/g, "").slice(0, 48);
+  while (p && walkPieces(p).stop) p = p.slice(0, -1);
+  return p;
+}
+function paintCode() {
+  const r = readCode($("cd-in").value), cv = $("cd-board");
+  drawBoard(cv.getContext("2d"), cv.width, cv.height, r.ok ? r.pieces : typedPieces($("cd-in").value));
+  $("cd-add").disabled = !r.ok;
+  $("cd-why").textContent = r.ok ? "" : CODE_WHY[r.why];
+}
+$("cd-in").addEventListener("input", paintCode);
+$("cd-in").addEventListener("keydown", e => { if (e.key === "Enter") $("cd-add").click(); });
+$("mt-code").onclick = () => { sfx("click"); openCode(); };
+$("cd-add").onclick = () => {
+  const r = readCode($("cd-in").value); if (!r.ok) { sfx("nope"); return; }
+  $("cd-in").blur(); S.myTracks = keepTrack(S.myTracks, r.pieces); save();   // on the shelf at once, first
+  buildPieces = giftTrack = r.pieces; sfx("buy"); show("s-build"); paintBuild();   // ◀ from the builder goes back to My tracks
+};
+/* A link with a track (#t=...) opens the game: the track goes first on My tracks at once, and the address loses the
+   code (a reload does not add it again). After ▶ PLAY, once Toy Track World is open, the builder opens on it with 🏁
+   Race! (its first card first, if the builder is new). Before that it waits on the shelf. */
+let arrived = null;
+function arriveFrom(hash) {
+  arrived = readLink(hash); if (!arrived) return;
+  S.myTracks = keepTrack(S.myTracks, arrived); save();
+  const rest = dropLink(hash);
+  try { history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : "")); } catch (e) { /* the address stays */ }
+}
+function openArrived() {
+  const p = arrived; arrived = null;
+  if (!p || !worldOpen(S, "toy")) return false;
+  S.world = "toy"; buildPieces = giftTrack = openPieces(p).pieces;
+  if (!tipSeen("build")) openBuildTip(); else if (newPieces().length) openPieceTip(); else { show("s-build"); paintBuild(); }
+  setTimeout(() => { sfx("chest"); confetti(80); }, 300);   // it came from someone else (the builder's title says so)
+  return true;
+}
+arriveFrom(location.hash);
 $("be-build").onclick = () => { sfx("click"); run = RACE(); menuDemo(); show("s-build"); paintBuild(); };
 
 /* ---------- 🎢 Stunt Show (v1.28): a Toy track alone, scored on loops, air time and flips (src/stunt.js) ---------- */
@@ -1739,7 +1810,7 @@ function pause() { if (mode !== "race" || race.state === "done") return; paused 
 $("btn-play").onclick = () => {
   initAudio(); goFullscreen(); sfx("click");
   if (S.opts.tilt && typeof DeviceMotionEvent?.requestPermission === "function") DeviceMotionEvent.requestPermission().catch(() => {});
-  if (!S.name) askName(); else goHub();
+  if (!S.name) askName(); else { goHub(); openArrived(); }   // 🔧 v1.34 a shared track's link opens the builder on it
   cloudWake().then(r => { if (r === "loaded") location.reload(); });   // quietly reconnect Google Save (needs this tap)
 };
 let coinsSeen = S.coins, coinsSave = S;
@@ -1996,6 +2067,8 @@ if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place
   build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; }, get buildPieces() { return buildPieces; },
   myTracks: () => openMyTracks(), openBuild: () => openBuild(),
+  // 🔧 v1.34 sweep: a game opened from a shared track's link, then ▶ PLAY (the same two steps as a real start)
+  arrive: hash => { arriveFrom(hash); goHub(); return openArrived(); }, get arrived() { return arrived; }, shareLink: p => shareLink(p),
   startBuilt: pieces => { buildPieces = pieces; run = { kind: "built" }; startRace(builtTrack(pieces)); },
   builtResult: place => { run = { kind: "built" }; currentTrack = builtTrack("SSSLSLSSSLSL"); showBuiltResult({ place, coins: 0, time: 40 }); },
   // 👑 v1.15 sweep: a boss's intro after `wins` wins, and a boss race's result card (the sweep and probes only)

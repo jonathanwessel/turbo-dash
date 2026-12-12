@@ -72,6 +72,13 @@ const EXTRA = {
   "s-mytip": `(__td.S.myTracks = ["SSOSLSLSJBSLSL", "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSLSLSSSLSLS", "SSSLSSLSSSLSSL", "SSSSSLSLSSSSSLSL", "SSSSSLSSSSLSSSSSLSSSSL", "SSSL"], (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.mytracks; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.build("SSSLSLSSSLSL"), document.getElementById("bd-shelf").click(), !document.getElementById("s-mytip").hidden)`,
   "s-mytracks": `(document.getElementById("mt-ok").click(), document.querySelectorAll("#mt-list [data-mt]").length === 11)`,
   "s-build-kept": `(document.querySelector('#mt-list [data-mt="1"]').click(), !document.getElementById("s-build").hidden && !document.getElementById("bd-shelf").hidden && !document.getElementById("bd-go").hidden)`,
+  // v1.34: Share a track: the share card of a long track (its picture, the picture code and the code), the code box on
+  // My tracks empty, with a typo and with a good code, and a game opened from a shared track's link after ▶ PLAY
+  "s-share": `(__td.build("SSJSBLSOSSLSSJSLRLSOSL"), document.getElementById("bd-send").click(), !document.getElementById("s-share").hidden)`,
+  "s-code": `(document.getElementById("sh-ok").click(), __td.myTracks(), document.getElementById("mt-code").click(), !document.getElementById("s-code").hidden)`,
+  "s-code-typo": `(() => { const c = __td.shareLink("SSSLSSLSSSLSSL").split("#t=")[1], i = document.getElementById("cd-in"); i.value = c.slice(0, 5) + (c[5] === "R" ? "L" : "R") + c.slice(6); i.dispatchEvent(new Event("input")); return document.getElementById("cd-add").disabled; })()`,
+  "s-code-good": `(() => { const c = __td.shareLink("SSSLSSLSSSLSSL").split("#t=")[1], i = document.getElementById("cd-in"); i.value = c.match(/.{1,4}/g).join("-"); i.dispatchEvent(new Event("input")); return !document.getElementById("cd-add").disabled; })()`,
+  "s-build-arrived": `(__td.arrive("#t=" + __td.shareLink("SSOSLSLSJBSLSL").split("#t=")[1]) && !document.getElementById("s-build").hidden && !document.getElementById("bd-go").hidden)`,
   // v1.28.1: a device that cannot show 3D, far into the game (a copy of the Rank 16 save at Rank 37 with every world
   // kit): the world bar with no Toy Track World, the Garage's car list ending at the Glacier cars, and Racer Rank 35 at
   // the top (the next picture turns 3D back on)

@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.34.0 — Share a track 🔧
+
+- **Share a track.** Once a track in the builder comes back to the start, a small picture-code button shows beside
+  undo and the broom. It opens a card with the track's picture, a big picture code (a QR code) and the track's code in
+  groups of four letters. A phone's camera opens the picture code as a link to the game, and the game puts the track
+  first on My tracks and opens the builder on it after ▶ PLAY, with a 🎁 and confetti. No server and no accounts: the
+  whole track is in the code.
+- **Type a code.** My tracks has a **Type a code** button for a grown-up. The board draws the pieces as the letters
+  are typed, ➕ Add lights up once the code reads, and a short line says why it does not yet. A mistyped letter or two
+  letters swapped are always caught, never read as another track.
+- Fixed: on an upright phone a long screen title lay over the middle of the ◀ button, so a tap there hit the title.
+  ◀ is on top now on every screen.
+- Polish: a friend's track arrives with a 🎁 toast and confetti.
+- **For the grown-ups:** a code is the track's pieces (S straight, L and R turns, J ramp, O loop, B booster, H hill,
+  C cloud, W rainbow) and one check letter. `scripts/test-build.mjs` section 9 reads 400 random tracks back from their
+  codes and links and refuses 86000 typos and swaps; the picture code is checked square for square against the
+  library that makes it. The link uses the public site, so it works from any phone with the internet.
+
 ## v1.33.0 — New track pieces 🏔️
 
 - **🏔️ A hill.** The builder's tray has a new piece: a hill, a green hump the road climbs over and rolls down. No car

@@ -1496,6 +1496,40 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   read back from their code and link, 86000 typos and swaps refused, the longest code 43 letters (49 at most), the QR code holds the
   link (37 squares across at most). Each seen red: no zero for O, no link decoding, no check letter, the code left in
   the address, no track check. Stopped at: step 1 done; next the screens (step 2).
+  Own slip in step 1: its commit ran behind `npm test | tail`, the pipe hid a red emoji check (a 📤 in a comment has no
+  picture), and a second commit fixed it. Every chain since runs with `set -o pipefail`.
+  Step 2 notes (2026-12-12): a share button (a small picture code, the same mark as the title screen's "Scan to share!")
+  joins undo, the broom and My tracks once the track closes, and opens the card `s-share`: "Share your track!", the
+  track's picture, the picture code with "📱 Scan with a phone", the code in groups of four (a long code breaks between
+  groups), OK and 🔊. In landscape the picture code stands on the right of the rest, so the card fits a 360 px high
+  screen. My tracks has a "Type a code" button after its title (the coin counter covers the head's right end), opening
+  `s-code`: a code box, ➕ Add (lit once the code reads), a line that says why it does not (Type the letters from a
+  friend's track, Only the letters S L R J O B H C W, One letter is wrong, These pieces make no track), and the board
+  drawing the pieces as they are typed. Add puts the track first on the shelf and opens the builder on it; ◀ goes back
+  to the shelf. A page opened with `#t=` puts the track first on the shelf at once, takes the code out of the address,
+  and after ▶ PLAY, once Toy Track World is open, opens the builder on it with a 🎁 toast and confetti (the builder's
+  first cards first, if new). Decisions: no share sheet of the phone (a child could send messages from it), the picture
+  code is drawn with a white border of 4 squares (a node check compares it square for square with the library's own
+  drawing, seen red on a border of 2 and on a turned picture), a shared track races with every piece in it even before
+  Cloud Kingdom opens on that tablet (a built race pays nothing), and Main Street's gift waits for the next visit when
+  a link opens the builder at once. A probe, `scripts/probes/share-prod.mjs`, opens a production build from a link
+  with a Rank 37 save, taps ▶ PLAY and the share button: the builder opened on the link's track, kept it first, and the
+  card drew the picture code (the dev server's sweep could not prove the bundled library works in a real build).
+  Found by the first sweeps and fixed: the coin counter covered "Type a code" at the head's right end, the share card
+  scrolled at 740x360, and on a 360 px phone the turned title lay over the middle of ◀ on every screen with a long
+  title, so a finger on ◀ tapped the title (only the script's click had ever pressed it). ◀ is above the title now, and
+  the audit checks that every ◀ takes a tap on its middle (seen red on the builder at 360x740 without the fix).
+  Helper, first read: the code box cut the code off on a phone, the code was spelled with spaces on the card and dashes
+  in the box, "picture code" was a grown-up word, a friend's track arrived with no sign it was new, and the new button
+  pushed "My tracks" onto two lines on a phone; all fixed. Not new: the My tracks button's stack of tracks does not say
+  what it does (the v1.32 leftover), and "One letter is wrong" cannot say which (the check letter only knows that one is).
+  Second read (two-size sweep, clean at 740x360 and 360x740 with the new ◀ check on every screen): the wording, the
+  spaces and the two-line title read fixed; the code box was still cut on a phone (the portrait rule came before
+  `.cd-in`'s own `flex`, which won), and a friend's track still did not look new (the 🎁 toast was gone before the
+  picture). Fixed: the portrait rule moved after it, and the builder's title says "🎁 A new track!" while it shows a
+  track that came from a link or a code, until it is raced (the toast went, so the screen does not say it twice). The
+  audit checks the title on both. Stopped at: step 2 built and committed as the v1.34.0 release candidate; next
+  `npm run check` on it, the full sweep at 8 sizes, the helper's third read of the code box and the new title.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"

@@ -22,7 +22,8 @@ import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, 
 import { openEnd, drawBoard, drawPiece } from "../src/build-draw.js";
 import { runRace, pinRaces } from "./racebot.mjs";
 import { trackCode, plainCode, checkLetter, readCode, readLink, dropLink, shareLink, SITE } from "../src/toy/share.js";
-import { qrModules } from "../src/share-qr.js";
+import { qrModules, drawQR, QUIET } from "../src/share-qr.js";
+import QRCode from "qrcode";
 
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } else if (process.env.VERBOSE) console.log("  ✔ " + msg); };
@@ -309,6 +310,19 @@ const RECT = "SSSLSLSSSLSL";
   const q = qrModules(shareLink(RECT)), all = qrModules(shareLink("S".repeat(GRID.w * GRID.h)));
   check(q.size >= 21 && q.size <= 45 && q.get(0, 0) && q.get(0, q.size - 1) && q.get(q.size - 1, 0) && !q.get(q.size - 1, q.size - 1), `the picture code is a QR code with its three corner squares (${q.size} squares across)`);
   check(q.text === shareLink(RECT) && all.size <= 49, `it holds the link, and the longest link fits in ${all.size} squares across`);
+  // the picture the card draws is the library's own code, square for square, the right way round (not mirrored or
+  // turned), with a white border of QUIET squares (4, as QR codes need, so a phone finds it on the dark card)
+  const want = (await QRCode.toString(shareLink(RECT), { type: "utf8", margin: 0, errorCorrectionLevel: "M" })).split("\n").filter(l => l.length);
+  const grid = []; for (const l of want) { const top = [], bot = []; for (const ch of l) { top.push(ch === "█" || ch === "▀"); bot.push(ch === "█" || ch === "▄"); } grid.push(top, bot); }
+  const rects = []; let fill = null;
+  const mock = { set fillStyle(v) { fill = v; }, get fillStyle() { return fill; }, fillRect: (x, y, w, h) => rects.push({ fill, x, y, w, h }) };
+  const PX = 410; drawQR(mock, 0, 0, PX, q);
+  const n = q.size + 2 * (QUIET || 0), sq = PX / n, dark = new Set();
+  let edge = 0;
+  for (const r of rects.slice(1)) { const c = Math.round(r.x / sq) - QUIET, w = Math.round(r.y / sq) - QUIET; dark.add(w + "," + c); if (c < 0 || w < 0 || c >= q.size || w >= q.size) edge++; }
+  let wrong = 0; for (let r = 0; r < q.size; r++) for (let c = 0; c < q.size; c++) if (!!grid[r]?.[c] !== dark.has(r + "," + c)) wrong++;
+  check(QUIET >= 4 && rects[0].fill === "#fff" && rects[0].w === PX && rects[0].h === PX && edge === 0 && wrong === 0 && grid.length >= q.size,
+    `the drawn picture code matches the library's own drawing square for square (${wrong} wrong of ${q.size * q.size}), inside a white border of ${QUIET} squares (${edge} dark squares in it)`);
 }
 console.log(fails ? `test-build: ${fails} of ${checks} checks FAILED`: `test-build: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);

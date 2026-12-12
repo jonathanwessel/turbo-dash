@@ -1099,7 +1099,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; user-select
    The back button sits top-LEFT on every panel (like every other tablet app); the coins move to the top-right
    there so they don't share the corner. The content between the header and the bottom is centered when it fits and
    scrolls when it doesn't (auto margins collapse to 0 when it overflows). */
-.screen-head .back { left: 0; right: auto; }
+.screen-head .back { left: 0; right: auto; z-index: 2; }   /* v1.34: above the title, which is drawn later and turned, and caught the middle of ◀ on a 360 px phone */
 @media (orientation: landscape) and (max-height: 420px) { .screen-head .back { transform-origin: top left; } }
 body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)); }
 .screen.panel > .screen-head + * { margin-top: auto; }
@@ -1423,7 +1423,7 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 .bd-tray button canvas { display: block; width: 100%; height: 100%; }
 .bd-tray button:disabled { opacity: .28; filter: grayscale(.8); }
 .bd-tray button:not(:disabled):active { transform: scale(.94); }
-.bd-acts { display: flex; gap: 12px; justify-content: center; }
+.bd-acts { display: flex; gap: clamp(6px, 1.6vmin, 12px); justify-content: center; flex-wrap: wrap; }   /* v1.34: four buttons once a closed track can be shared */
 .bd-act { width: clamp(52px, 11vmin, 76px); height: clamp(52px, 11vmin, 76px); padding: 6px; border-radius: 16px; font-size: clamp(28px, 6vmin, 40px); background: rgba(255,255,255,.14); border: 3px solid rgba(255,255,255,.35); display: grid; place-items: center; }
 .bd-act canvas { width: 100%; height: 100%; }
 .bd-act:disabled { opacity: .3; }
@@ -1456,3 +1456,30 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
    Street's badges: the glowing outline alone read as an ordinary tab in the picture review. The dot is painted inside
    the button (a dot hung outside it counted as spilled text at every size) */
 .race-tabs button.fresh { background-image: radial-gradient(circle at calc(100% - 7px) 7px, #ff3b3b 4.5px, #fff 5px, #fff 6.5px, transparent 7px); }
+/* 🔧 v1.34 Share a track: the track, its picture code and its code; and the code box on My tracks. In landscape the
+   picture code stands on the right beside everything else, so the card never scrolls on a short screen. */
+.share-card { display: grid; grid-template-columns: minmax(0, clamp(220px, 44vw, 400px)) auto; grid-template-areas: "h qr" "board qr" "code qr" "row qr"; column-gap: clamp(14px, 4vmin, 30px); row-gap: 6px; align-items: center; justify-items: center; max-width: 96vw; }
+.share-card h1 { grid-area: h; margin: 2px 0 0; font-size: clamp(24px, 6.5vmin, 40px); }
+.sh-board { grid-area: board; width: clamp(110px, 30vmin, 220px); aspect-ratio: 4 / 3; height: auto; }
+.sh-qr { grid-area: qr; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sh-qr canvas { width: clamp(140px, 52vmin, 300px); aspect-ratio: 1; height: auto; border-radius: 8px; }
+.sh-qr b { font-family: var(--race); font-weight: 400; font-size: clamp(16px, 4vmin, 24px); color: var(--lane); white-space: nowrap; }
+.sh-code { grid-area: code; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; padding: 4px 12px; border-radius: 14px; background: #fff; color: #1a0b3d; font: 900 clamp(16px, 4.4vmin, 28px) ui-monospace, Consolas, monospace; letter-spacing: 1px; user-select: text; -webkit-user-select: text; }
+.sh-code span { white-space: nowrap; }
+.share-card .row { grid-area: row; margin-top: 4px; }
+@media (orientation: portrait) {
+  .share-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "board" "qr" "code" "row"; }
+  .sh-qr canvas { width: clamp(160px, 60vmin, 320px); }
+}
+.mt-codebtn { flex: none; }   /* after the title, like the Garage's All cars (the coin counter covers the head's right end) */
+#s-mytracks .screen-head { flex-wrap: wrap; row-gap: 4px; } #s-mytracks .screen-head h2 { white-space: nowrap; }   /* on a phone the button takes a row of its own */
+.cd-body { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 14px max(10px, env(safe-area-inset-bottom)); }
+.cd-row { display: flex; gap: 10px; width: min(100%, 720px); align-items: stretch; }
+.cd-in { flex: 1; min-width: 0; font: 900 clamp(18px, 5vmin, 30px) ui-monospace, Consolas, monospace; letter-spacing: 2px; text-transform: uppercase; padding: .3em .5em; border-radius: 16px; border: 4px solid #ffd400; background: #fff; color: #1a0b3d; user-select: text; -webkit-user-select: text; }
+.cd-in::placeholder { color: #b8aed0; }
+.cd-add { flex: none; font-size: clamp(20px, 5vmin, 30px); padding: .3em .8em; }
+.cd-add:disabled { opacity: .35; filter: grayscale(.8); }
+.cd-why { min-height: 1.3em; font-weight: 900; font-size: clamp(15px, 3.8vmin, 20px); color: #ffd400; text-align: center; }
+.cd-board { flex: 1 1 auto; min-height: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+/* the whole code box across a phone, ➕ Add under it (after .cd-in, whose flex would win) */
+@media (orientation: portrait) { .cd-row { flex-wrap: wrap; } .cd-in { flex: 1 1 100%; } .cd-add { margin: 0 auto; } }

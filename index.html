@@ -175,12 +175,12 @@
 
   <!-- 🔧 v1.31 the track builder: the playroom floor from above, a tray of pieces, and a race on the closed track -->
   <section id="s-build" class="screen panel" hidden>
-    <div class="screen-head"><button class="back" data-back>◀</button><h2>Build a track</h2></div>
+    <div class="screen-head"><button class="back" data-back>◀</button><h2 id="bd-title">Build a track</h2></div>
     <div class="bd-body">
       <div class="bd-board" id="bd-board"><canvas id="bd-canvas"></canvas><div class="bd-next" id="bd-next" hidden><i></i></div></div>
       <div class="bd-side">
         <div class="bd-tray" id="bd-tray"><button data-piece="S" aria-label="Straight"><canvas width="120" height="120"></canvas></button><button data-piece="L" aria-label="Turn left"><canvas width="120" height="120"></canvas></button><button data-piece="R" aria-label="Turn right"><canvas width="120" height="120"></canvas></button><button data-piece="J" aria-label="Ramp"><canvas width="120" height="120"></canvas></button><button data-piece="O" aria-label="Loop"><canvas width="120" height="120"></canvas></button><button data-piece="B" aria-label="Booster"><canvas width="120" height="120"></canvas></button><button data-piece="H" aria-label="Hill"><canvas width="120" height="120"></canvas></button><button data-piece="C" aria-label="Bouncy cloud"><canvas width="120" height="120"></canvas></button><button data-piece="W" aria-label="Rainbow"><canvas width="120" height="120"></canvas></button></div>
-        <div class="bd-acts"><button id="bd-undo" class="bd-act" aria-label="Take the last piece away"><canvas width="96" height="96"></canvas></button><button id="bd-clear" class="bd-act" aria-label="Start again">🧹</button><button id="bd-shelf" class="bd-act" aria-label="My tracks" hidden><canvas width="96" height="96"></canvas></button></div>
+        <div class="bd-acts"><button id="bd-undo" class="bd-act" aria-label="Take the last piece away"><canvas width="96" height="96"></canvas></button><button id="bd-clear" class="bd-act" aria-label="Start again">🧹</button><button id="bd-shelf" class="bd-act" aria-label="My tracks" hidden><canvas width="96" height="96"></canvas></button><button id="bd-send" class="bd-act" aria-label="Share this track" hidden><canvas width="96" height="96"></canvas></button></div>
         <button id="bd-go" class="big-btn go" hidden>🏁 Race!</button>
       </div>
     </div>
@@ -188,8 +188,18 @@
 
   <!-- 💾 v1.32 My tracks: the tracks raced in the builder as small pictures of their boards, and a + for a new one -->
   <section id="s-mytracks" class="screen panel" hidden>
-    <div class="screen-head"><button class="back" data-back>◀</button><h2>My tracks</h2></div>
+    <div class="screen-head"><button class="back" data-back>◀</button><h2>My tracks</h2><button id="mt-code" class="g-gridbtn mt-codebtn">Type a code</button></div>
     <div class="mt-list" id="mt-list"></div>
+  </section>
+
+  <!-- 🔧 v1.34 a track's code, typed by a grown-up: the board draws as it is typed, and Add shows once it reads -->
+  <section id="s-code" class="screen panel" hidden>
+    <div class="screen-head"><button class="back" data-back>◀</button><h2>Type a code</h2></div>
+    <div class="cd-body">
+      <div class="cd-row"><input id="cd-in" class="cd-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="80" aria-label="Track code" placeholder="SSSL SLSS SLSL H"><button id="cd-add" class="big-btn go cd-add" disabled>➕ Add</button></div>
+      <div class="cd-why" id="cd-why"></div>
+      <canvas id="cd-board" class="cd-board" width="480" height="360"></canvas>
+    </div>
   </section>
 
   <section id="s-garage" class="screen panel" data-room="garage" hidden>
@@ -380,6 +390,17 @@
       <h1 data-say>My tracks!</h1>
       <div class="tr-rows" id="mt-rows"></div>
       <div class="row"><button id="mt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
+  <!-- 🔧 v1.34 share a track: its picture, a picture code a phone's camera opens, and the code to type -->
+  <section id="s-share" class="screen dim" hidden>
+    <div class="card boss-card share-card">
+      <h1 data-say>Share your track!</h1>
+      <canvas id="sh-board" class="sh-board" width="320" height="240"></canvas>
+      <div class="sh-qr"><canvas id="sh-qr" width="360" height="360"></canvas><b data-say>📱 Scan with a phone</b></div>
+      <div class="sh-code" id="sh-code"></div>
+      <div class="row"><button id="sh-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
     </div>
   </section>
 

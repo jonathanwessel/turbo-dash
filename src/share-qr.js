@@ -9,10 +9,12 @@ export function qrModules(text) {
   return { size: m.size, get: (r, c) => !!m.get(r, c), text: q.segments.map(s => typeof s.data === "string" ? s.data : new TextDecoder().decode(s.data)).join("") };
 }
 
-/* draw it on a canvas: white with a quiet border of 2 squares, dark squares in the game's deep purple */
+/* draw it on a canvas: white with a quiet border of QUIET squares (a phone's camera finds the code by its white
+   border; the card around it is dark), dark squares in the game's deep purple */
+export const QUIET = 4;
 export function drawQR(cx, x, y, px, mods) {
-  const n = mods.size + 4, s = px / n;
+  const n = mods.size + 2 * QUIET, s = px / n;
   cx.fillStyle = "#fff"; cx.fillRect(x, y, px, px);
   cx.fillStyle = "#1a0b3d";
-  for (let r = 0; r < mods.size; r++) for (let c = 0; c < mods.size; c++) if (mods.get(r, c)) cx.fillRect(Math.floor(x + (c + 2) * s), Math.floor(y + (r + 2) * s), Math.ceil(s), Math.ceil(s));
+  for (let r = 0; r < mods.size; r++) for (let c = 0; c < mods.size; c++) if (mods.get(r, c)) cx.fillRect(Math.floor(x + (c + QUIET) * s), Math.floor(y + (r + QUIET) * s), Math.ceil(s), Math.ceil(s));
 }
