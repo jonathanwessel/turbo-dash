@@ -6,8 +6,9 @@
 import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH, WORLDS, CUPS, BOSSES, BONUS_TRACKS } from "./data.js";
 import { WEEK_RIVAL } from "./rival-week.js";
 import { isPieces, KEEP } from "./toy/build.js";
+import { portLook } from "./paint.js";
 
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -17,7 +18,7 @@ const DEFAULTS = () => ({
   name: "",            // the player's name (asked on the first run; used in the game's messages)
   races: 0, wins: 0, lastGift: "", giftStreak: 0, lastTrack: "sunny",
   music: true, sfx: true,
-  paints: ["stock"], stickers: ["none"], look: {},   // look: carId -> { paint, sticker }
+  paints: ["stock"], stickers: ["none"], look: {},   // 🎨 v27 (1.35): look: carId -> { paint, roof, wheels, stamps: [{ k, x, y }] } (src/paint.js)
   stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, playMs: 0, coinsEarned: 0 }, claimed: [], world: "earth", bosses: {}, daily: {}, bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0, srv: 0 },
   opened: {},          // trackId -> 1: every track that has opened stays open (seasonal ones too)
   trials: {},          // trackId -> best Time Trial time (seconds)
@@ -116,10 +117,10 @@ export function port(d) {
 
   s.paints = [...new Set(["stock", ...arr(d.paints).filter(x => typeof x === "string")])];
   s.stickers = [...new Set(["none", ...arr(d.stickers).filter(x => typeof x === "string")])];
-  s.look = Object.fromEntries(Object.entries(obj(d.look)).map(([id, l]) => [id, {
-    paint: PAINTS.some(p => p.id === obj(l).paint) && s.paints.includes(obj(l).paint) ? obj(l).paint : "stock",
-    sticker: STICKERS.some(p => p.id === obj(l).sticker) && s.stickers.includes(obj(l).sticker) ? obj(l).sticker : "none",
-  }]));
+  // v27 (1.35): a paint per part and stickers placed freely; a look from before keeps its paint on the body, and its
+  // one sticker (a pattern) becomes the stamps it was drawn as (portLook in src/paint.js)
+  const lookIds = { paints: s.paints, stickers: s.stickers, paintIds: new Set(PAINTS.map(p => p.id)), stickerIds: new Set(STICKERS.map(p => p.id)) };
+  s.look = Object.fromEntries(Object.entries(obj(d.look)).map(([id, l]) => [id, portLook(l, lookIds)]));
   s.stats = Object.fromEntries(Object.keys(def.stats).map(k => [k, Math.round(num(obj(d.stats)[k], 0, 0))]));
   s.claimed = [...new Set(arr(d.claimed).filter(x => typeof x === "string"))];
   s.chipLog = Object.fromEntries(Object.entries(obj(d.chipLog)).filter(([, v]) => v));

@@ -10,6 +10,8 @@ import { drawEmojiText } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
+import { stamp } from "../draw.js";
+import { STAMP_R } from "../paint.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -109,11 +111,20 @@ function carMesh(def) {
   const tire = new THREE.CylinderGeometry(wr, wr, monster ? 0.5 : 0.34, 18).applyMatrix4(turn);
   const hub = mergeGeometries([new THREE.CylinderGeometry(wr * 0.5, wr * 0.5, monster ? 0.52 : 0.36, 12).applyMatrix4(turn), new THREE.BoxGeometry(0.38, wr * 1.1, 0.12)], false);
   const wheelAt = [[-0.86, -1.0], [0.86, -1.0], [-0.86, 1.0], [0.86, 1.0]].map(([x, z]) => V(x * (monster ? 1.08 : 1), wr, z));
-  const tires = new THREE.InstancedMesh(tire, dark, 4), hubs = new THREE.InstancedMesh(hub, silver, 4);
+  // 🎨 v1.35: painted wheels have hubs in the paint's color (unpainted, the silver hubs as before)
+  const tires = new THREE.InstancedMesh(tire, dark, 4), hubs = new THREE.InstancedMesh(hub, def.rims ? std(def.rims, { roughness: 0.3, metalness: 0.2 }) : silver, 4);
   tires.castShadow = true; g.add(tires, hubs);
   const wheels = { tires, hubs, at: wheelAt, ang: 0 };
   spinWheels(wheels, 0);
   for (const x of [-0.55, 0.55]) add(new THREE.BoxGeometry(0.36, 0.14, 0.05), std("#ff2a2a", { emissive: "#ff1010", emissiveIntensity: 0.8 }), x, ride + 0.42, 1.51);
+  // 🎨 v1.35: a painted roof is a cap on the cabin in the paint's color, and the stickers ride on a picture at the back,
+  // each where the player put it on the 2D car's back panel (x across the width, y from the panel's top)
+  if (def.roof) add(new RoundedBoxGeometry(1.2, 0.07, 1.36, 2, 0.03), plastic(def.roof), 0, ride + 1.03, 0.18);
+  if (def.stamps?.length) {
+    const tex = canvasTex(320, 96, (c, w, h) => { for (const st of def.stamps) stamp(c, st.k, (st.x + 0.5) * w, st.y * h, w * STAMP_R); });
+    const decal = add(new THREE.PlaneGeometry(1.62, 0.49), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, depthWrite: false }), 0, ride + 0.355, 1.512);
+    decal.castShadow = false;
+  }
   const extra = {};
   if (type === "rocket") for (const x of [-0.95, 0.95]) { add(new THREE.CylinderGeometry(0.2, 0.2, 1.8, 12), silver, x, ride + 0.4, 0.3, Math.PI / 2); add(new THREE.ConeGeometry(0.2, 0.4, 12), std("#e8262b"), x, ride + 0.4, -0.8, -Math.PI / 2); }
   if (type === "shark") add(new THREE.ConeGeometry(0.35, 0.8, 4), paint, 0, ride + 1.15, 0.8, 0, Math.PI / 4).scale.set(0.3, 1, 1);

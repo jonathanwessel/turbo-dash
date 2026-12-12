@@ -1540,6 +1540,34 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   code. Not checked on a real tablet or with a real phone's camera.
   Notes: done in v1.34.0 (a picture code and a typed code, a link that opens the builder, ◀ above long titles).
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
+  Plan (2026-12-12), each step committed behind its checks with a `Stopped at:` line:
+  1. **The rules** (pure, `src/paint.js`, save v27): a look is a paint for each of three parts (the body, the roof,
+     the wheels) and up to six stickers, each placed on the back of the car; an old look keeps its paint on the body,
+     and its one sticker (a pattern across the back) becomes the marks the pattern drew. The 2D car and the 3D toy car
+     draw each part and each sticker. Garage taps keep working (a sticker tap puts one on at the next free spot).
+  2. **The painter screen**: the Garage's 🎨 tab gets three part buttons drawn as the car with that part lit, the
+     swatches paint the part picked, the big car stands still while the tab is open, a sticker is dragged anywhere on
+     the car's back and dragged off to take it away, and a picture card the first time. Audit and sweep frames, and the
+     helper's verdict.
+  3. **Release v1.35.0** with the checklist.
+  Step 1 notes (2026-12-12): `src/paint.js` holds the rules: `portLook` (owned paints and stickers only, stickers
+  kept on the panel, at most six), `addStamp` (the next of six spots with no sticker near it), `moveStamp` (a drag
+  stops at the panel's edge, and well past it takes the sticker off), `stampAt` (the top sticker under a finger) and
+  `applyLook` (what `drawCar` needs). Save v27 with a port and a fixture (`v1.34`: a pattern sticker becomes two
+  marks, an unowned paint is the car's own). `drawCar` draws a painted roof in its color, painted wheels as a rim in
+  the paint's color (a monster's tires get one too), and each sticker where it was placed, on top of the stripes and
+  lights. The 3D toy car gets hubs in the wheels' paint, a roof cap in the roof's paint, and a picture at the back
+  with the stickers where they sit on the 2D car. Unpainted parts draw exactly as before, so the race pictures of the
+  game's own cars do not change. Decisions: the body keeps the old `paint` key, so every save's paint stays on the
+  body; the old checkers band becomes two small checker flags (one mark per sticker, like the others); a rainbow roof
+  or wheels shine in the rainbow's colors in 2D and in its pink in 3D (only the body's paint is animated there).
+  No price or prize changes (the paints and stickers keep their prices; painting a part is free once the paint is
+  owned, as painting the body was). Tests: `scripts/test-paint.mjs` (65 checks, in `npm test`) and the save test's
+  look checks, each seen red: no pattern port, no clamp to the panel, no drag-off, no cap of six, the roof drawn in the
+  body's shade, a monster's rim not drawn, a sticker size too big for its area (the size is one constant, `STAMP_R`,
+  that the 2D and 3D drawings and the test read), and a port that drops the stickers.
+  Stopped at: step 1 done (npm test green, not swept: no screen changed but the paint tab's sticker taps); next the
+  painter screen (step 2).
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.

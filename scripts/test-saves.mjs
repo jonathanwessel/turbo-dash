@@ -46,6 +46,7 @@ const FIXTURES = {
   "v1.28 (stunt show, a broken score)": { v: 25, coins: 420000, owned: ["zippy", "toyRacer"], car: "toyRacer", rank: 37, world: "toy", research: { shrinkRay: 1 }, best: { bedroom: 1 }, bestD: { "bedroom:normal": 1 }, stunts: { bedroom: 1240, double: 860, sunny: 500, blocks: "lots" }, stuntMedals: { bedroom: 3, double: 2, sunny: 1, blocks: 7 } },
   "v1.30 (cloud bounces)": { v: 25, coins: 760000, owned: ["zippy", "glider"], car: "glider", rank: 41, world: "cloud", stats: { roadCoins: 9000, stunts: 400, turbos: 500, bams: 20, powers: 90, rings: 600, pearls: 950, drifts: 120, loops: 90, bounces: 37, playMs: 9000000, coinsEarned: 4000000 } },
   "v1.32 (my tracks, broken rows among them)": { v: 26, coins: 430000, owned: ["zippy", "toyRacer"], car: "toyRacer", rank: 38, world: "toy", myTracks: ["SSSLSLSSSLSL", "SJBLSLSOSLSL", "SSSL", "SSSLSLSSSLSL", "SSXL", 7, "", null, "SLLSLL", "SSLSLSSSLSLS", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSSSSLSLSSSSSLSL", "SSLSSLSSLSSL", "SSSLSSLSSSLSSL", "SSSLSLSSSLSLX"] },
+  "v1.34 (paint and one sticker per car)": { v: 26, coins: 52000, owned: ["zippy", "bolt", "monster", "toyRacer"], car: "bolt", rank: 30, paints: ["stock", "red", "gold", "rainbow"], stickers: ["none", "flames", "checker", "one"], look: { zippy: { paint: "red", sticker: "flames" }, bolt: { paint: "gold", sticker: "none" }, monster: { paint: "rainbow", sticker: "checker" }, toyRacer: { paint: "blue", sticker: "stars" } } },
   "damaged save (wrong types, unknown ids)": { coins: "1500", owned: "zippy", car: "flyingCar", ups: { zippy: { engine: 99, turbo: -3, tires: "x" } }, best: { sunny: 0, desert: 7, snow: 2 }, rank: -2, diff: "insane", research: { coinBoost: 3.7, nope: 5 }, lab: { benches: [{ p: "gone", end: "soon" }, null] }, parent: null, missions: { day: 5 }, history: "lots", look: { zippy: { paint: "unpaid", sticker: null } } },
 };
 
@@ -110,6 +111,15 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (raw.stats?.loops) check(name, S.stats.loops === raw.stats.loops, "loop count lost");
   // v1.30: the cloud bounce count (the Cloud Puff's counter) is kept, and a save from before it starts at 0
   check(name, S.stats.bounces === (raw.stats?.bounces || 0), `bounce count ${S.stats.bounces} vs ${raw.stats?.bounces}`);
+  // 🎨 v1.35 (save v27): every look has a paint per part and its stickers placed; an old look keeps its body paint,
+  // and its one sticker (a pattern) becomes that pattern's two marks, when the save owns that sticker
+  check(name, Object.values(S.look).every(l => ["paint", "roof", "wheels"].every(k => S.paints.includes(l[k])) && Array.isArray(l.stamps) && l.stamps.length <= 6 && l.stamps.every(s => S.stickers.includes(s.k) && s.k !== "none" && Math.abs(s.x) <= 0.4 && s.y >= 0.3 && s.y <= 0.74)), `bad look ${JSON.stringify(S.look)}`);
+  for (const [id, l] of Object.entries(raw.look || {})) if (l && typeof l === "object" && S.look[id]) {
+    const ownsP = (raw.paints || []).includes(l.paint), ownsS = (raw.stickers || []).includes(l.sticker) && l.sticker !== "none";
+    check(name, S.look[id].paint === (ownsP ? l.paint : "stock") && S.look[id].roof === "stock" && S.look[id].wheels === "stock", `body paint of ${id} lost`);
+    check(name, S.look[id].stamps.length === (ownsS ? 2 : 0) && S.look[id].stamps.every(s => s.k === l.sticker), `sticker of ${id} not kept as its marks: ${JSON.stringify(S.look[id].stamps)}`);
+  }
+  if (name.startsWith("v1.34")) check(name, S.look.zippy.stamps.length === 2 && S.look.monster.paint === "rainbow" && S.look.monster.stamps[0].k === "checker" && S.look.toyRacer.paint === "stock" && S.look.toyRacer.stamps.length === 0 && S.look.bolt.stamps.length === 0, "the v1.34 looks were not ported");
   // v1.32: My tracks keeps rows of known pieces, each once, at most 10; a save from before has none
   { const want = [...new Set((Array.isArray(raw.myTracks) ? raw.myTracks : []).filter(p => typeof p === "string" && /^[SLRJOBHCW]{1,48}$/.test(p)))].slice(0, 10);
     check(name, JSON.stringify(S.myTracks) === JSON.stringify(want), `my tracks ${JSON.stringify(S.myTracks)} vs ${JSON.stringify(want)}`);

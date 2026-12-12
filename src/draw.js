@@ -1,4 +1,5 @@
 // Procedural art: cars, roadside things, coins and the sky. No image files, so it loads instantly and works offline.
+import { STAMP_R } from "./paint.js";
 
 const shadeCache = new Map();
 export function shade(hex, amt) {
@@ -49,11 +50,14 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
   ctx.fillStyle = "#151515";
   rr(ctx, -w * 0.52, -wh, ww, wh, ww * 0.3);
   rr(ctx, w * 0.52 - ww, -wh, ww, wh, ww * 0.3);
+  // 🎨 v1.35: painted wheels show a rim in the paint's color (a monster's big tires get one too); unpainted, as before
+  const rim = def.rims ? (def.rimsRainbow ? rainbowFill(ctx, w) : def.rims) : null;
+  if (monster && rim && w > 24) for (const wx of [-w * 0.52, w * 0.52 - ww]) { ctx.fillStyle = rim; rr(ctx, wx + ww * 0.2, -wh * 0.78, ww * 0.6, wh * 0.56, ww * 0.2); }
   if (!monster && w > 24) {
     const roll = (o.spin || 0) % 1;
     for (const wx of [-w * 0.52, w * 0.52 - ww]) {
-      ctx.fillStyle = "#2b2b2b"; rr(ctx, wx + ww * 0.18, -wh + 2, ww * 0.64, wh - 4, ww * 0.2);
-      ctx.fillStyle = "#3d3d3d";
+      ctx.fillStyle = rim || "#2b2b2b"; rr(ctx, wx + ww * 0.18, -wh + 2, ww * 0.64, wh - 4, ww * 0.2);
+      ctx.fillStyle = rim ? "rgba(0,0,0,0.28)" : "#3d3d3d";
       for (let i = 0; i < 3; i++) { const yy = -wh + ((i / 3 + roll) % 1) * wh; if (yy > -wh + 3 && yy < -4) ctx.fillRect(wx + ww * 0.22, yy, ww * 0.56, Math.max(1, wh * 0.08)); }
     }
   }
@@ -85,10 +89,8 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     for (const sx of [-0.075, 0.075]) { ctx.beginPath(); ctx.moveTo(sx * w, y0); for (let k = 1; k <= n; k++) ctx.lineTo(sx * w + (k % 2 ? 1 : -1) * w * 0.045, y0 + (y1 - y0) * k / n); ctx.lineTo(sx * w, y1); ctx.stroke(); }
   }
   let g;
-  if (def.rainbow) {
-    g = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
-    ["#ff3d3d", "#ff9d00", "#ffe600", "#3ddc5a", "#2fa8ff", "#8a3cff"].forEach((c, i) => g.addColorStop(i / 5, c));
-  } else if (o.flat) g = def.body;   // Simple effects: no gradient per car per frame
+  if (def.rainbow) g = rainbowFill(ctx, w);
+  else if (o.flat) g = def.body;   // Simple effects: no gradient per car per frame
   else {
     g = ctx.createLinearGradient(0, top, 0, by);
     g.addColorStop(0, shade(def.body, 0.3)); g.addColorStop(0.5, def.body); g.addColorStop(1, shade(def.body, -0.35));
@@ -105,11 +107,10 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
       ctx.restore();
     }
   }
-  if (def.sticker && def.sticker !== "none" && w > 16) sticker(ctx, def.sticker, w, top, bh);
 
-  // cabin
+  // cabin (🎨 v1.35: in the roof's own paint when the roof is painted)
   const ch = w * 0.22;
-  ctx.fillStyle = shade(def.body, -0.12);
+  ctx.fillStyle = def.roof ? (def.roofRainbow ? rainbowFill(ctx, w) : def.roof) : shade(def.body, -0.12);
   poly(ctx, [-w * 0.4 + cx, top + 2, -w * 0.29 + cx, top - ch, w * 0.29 + cx, top - ch, w * 0.4 + cx, top + 2]);
   if (type === "racer" || type === "sport") {
     ctx.fillStyle = def.accent;
@@ -210,6 +211,9 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     for (let i = 0; i < 4; i++) poly(ctx, [-w * 0.22 + i * w * 0.12, top + bh * 0.7, -w * 0.16 + i * w * 0.12, top + bh * 0.95, -w * 0.1 + i * w * 0.12, top + bh * 0.7]);
   }
 
+  // 🎨 v1.35 stickers, each where the player put it on the back (src/paint.js), on top of the stripes and lights
+  if (def.stamps?.length && w > 16) for (const st of def.stamps) stamp(ctx, st.k, st.x * w, top + st.y * bh, w * STAMP_R);
+
   if (def.dirt > 0 && w > 16) {
     // mud splats (one per race since the last wash, up to five): the Car Wash scrubs them off
     ctx.fillStyle = "rgba(112,74,38,0.88)";
@@ -225,34 +229,37 @@ function star(ctx, x, y, r) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); }
   ctx.closePath(); ctx.fill();
 }
-function sticker(ctx, id, w, top, bh) {
-  const y0 = top + bh * 0.62;
+const RAINBOW = ["#ff3d3d", "#ff9d00", "#ffe600", "#3ddc5a", "#2fa8ff", "#8a3cff"];
+function rainbowFill(ctx, w) {
+  const g = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+  RAINBOW.forEach((c, i) => g.addColorStop(i / 5, c));
+  return g;
+}
+/* 🎨 one sticker (v1.35), its middle at (x, y), about 2r across. Before v1.35 a sticker was a pattern across the back;
+   each pattern was two of these marks (stars four, the checkers a band), so a sticker now is one mark placed freely. */
+const pts = (ctx, x, y, r, P) => poly(ctx, P.map((v, i) => (i % 2 ? y : x) + v * r));
+export function stamp(ctx, id, x, y, r) {
   switch (id) {
     case "flames":
-      for (const s of [-1, 1]) {
-        ctx.fillStyle = "#ff7a00"; poly(ctx, [s * w * 0.48, top + bh * 0.95, s * w * 0.48, top + bh * 0.45, s * w * 0.4, top + bh * 0.6, s * w * 0.36, top + bh * 0.35, s * w * 0.3, top + bh * 0.62, s * w * 0.24, top + bh * 0.5, s * w * 0.18, top + bh * 0.95]);
-        ctx.fillStyle = "#ffe14d"; poly(ctx, [s * w * 0.46, top + bh * 0.95, s * w * 0.44, top + bh * 0.65, s * w * 0.38, top + bh * 0.75, s * w * 0.34, top + bh * 0.58, s * w * 0.28, top + bh * 0.78, s * w * 0.22, top + bh * 0.95]);
-      }
+      ctx.fillStyle = "#ff7a00"; pts(ctx, x, y, r, [1, 1.05, 1, -0.6, 0.45, -0.1, 0.2, -1.15, -0.2, -0.05, -0.55, -0.55, -1, 1.05]);
+      ctx.fillStyle = "#ffe14d"; pts(ctx, x, y, r, [0.85, 1.05, 0.7, 0, 0.35, 0.35, 0.1, -0.35, -0.25, 0.45, -0.65, 1.05]);
       break;
     case "stars":
-      ctx.fillStyle = "#fff6a8";
-      for (const [x, y, r] of [[-0.33, 0.68, 0.06], [-0.22, 0.82, 0.04], [0.33, 0.68, 0.06], [0.22, 0.82, 0.04]]) star(ctx, x * w, top + y * bh, r * w);
+      ctx.fillStyle = "#fff6a8"; star(ctx, x, y, r * 1.05);
       break;
     case "bolt":
-      ctx.fillStyle = "#ffe600";
-      for (const s of [-1, 1]) poly(ctx, [s * w * 0.42, top + bh * 0.5, s * w * 0.3, top + bh * 0.72, s * w * 0.36, top + bh * 0.72, s * w * 0.24, top + bh * 0.96, s * w * 0.4, top + bh * 0.66, s * w * 0.34, top + bh * 0.66]);
+      ctx.fillStyle = "#ffe600"; pts(ctx, x, y, r, [1.2, -0.92, -0.4, -0.04, 0.4, -0.04, -1.2, 0.92, 0.93, -0.28, 0.13, -0.28]);
       break;
     case "checker": {
-      const n = 12, cw = w * 0.9 / n;
-      for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? "#111" : "#fff"; ctx.fillRect(-w * 0.45 + i * cw, top + bh * 0.04 + j * cw * 0.6, cw, cw * 0.6); }
+      const cw = r * 0.5, ch = r * 0.45;
+      ctx.fillStyle = "#111"; ctx.fillRect(x - cw * 2 - 1, y - ch * 1.5 - 1, cw * 4 + 2, ch * 3 + 2);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x - cw * 2 + i * cw, y - ch * 1.5 + j * ch, cw, ch); }
       break;
     }
     case "one":
-      for (const s of [-1, 1]) {
-        ctx.fillStyle = "#ffffff"; ell(ctx, s * w * 0.32, y0 + bh * 0.08, w * 0.075, w * 0.075);
-        ctx.fillStyle = "#e8262b"; ctx.font = `900 ${Math.round(w * 0.11)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("1", s * w * 0.32, y0 + bh * 0.09);
-      }
+      ctx.fillStyle = "#ffffff"; ell(ctx, x, y, r, r);
+      ctx.fillStyle = "#e8262b"; ctx.font = `900 ${Math.round(r * 1.47)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("1", x, y + r * 0.07);
       break;
   }
 }

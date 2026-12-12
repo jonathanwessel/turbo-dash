@@ -5,13 +5,11 @@ import { drawCar } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
 import { S, save, upsOf } from "./save.js";
 import { worldOf, homeNote } from "./physics-common.js";
+import { applyLook, addStamp } from "./paint.js";
 
-/* A car with its paint and sticker applied. */
+/* A car with its paints (body, roof, wheels) and stickers applied (src/paint.js). */
 export function lookOf(car) {
-  const look = S.look[car.id] || {}, paint = PAINTS.find(p => p.id === look.paint);
-  const out = { ...car, sticker: look.sticker || "none", dirt: S.dirt?.[car.id] || 0 };
-  if (paint && paint.color) Object.assign(out, { body: paint.color, rainbow: !!paint.rainbow, shiny: !!paint.shiny });
-  return out;
+  return { ...applyLook(car, S.look[car.id], PAINTS), dirt: S.dirt?.[car.id] || 0 };
 }
 
 /* ❓ A car you can't buy yet (a cup or boss prize, a building, the Driver School, or a world that isn't open) stays a
@@ -27,7 +25,7 @@ export function drawCarOrMystery(ctx, x, yb, w, car, o = {}) {
   const W = ctx.canvas.width, H = ctx.canvas.height;
   off ||= document.createElement("canvas"); if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
   const c = off.getContext("2d"); c.clearRect(0, 0, W, H);
-  drawCar(c, x, yb, w, { ...car, sticker: "none", dirt: 0 }, { ...o, noShadow: true, nitro: false });
+  drawCar(c, x, yb, w, { ...car, stamps: [], dirt: 0 }, { ...o, noShadow: true, nitro: false });
   c.globalCompositeOperation = "source-atop"; c.fillStyle = MYSTERY; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over";
   ctx.drawImage(off, 0, 0);
   ctx.font = `${Math.round(w * 0.32)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; drawEmojiText(ctx, "❓", x + w * 0.42, yb - w * 0.62);
@@ -147,7 +145,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   }
 
   function renderPaint(car, owned) {
-    const look = S.look[car.id] || {}, cur = look.paint || "stock", curS = look.sticker || "none";
+    const look = S.look[car.id] || {}, cur = look.paint || "stock", onCar = new Set((look.stamps || []).map(s => s.k));
     const swatch = p => p.rainbow ? "conic-gradient(#ff3d3d,#ff9d00,#ffe600,#3ddc5a,#2fa8ff,#8a3cff,#ff3d3d)" : (p.color || car.body);
     const label = (has, price) => has ? "" : `<small class="${S.coins >= price ? "" : "poor"}">🪙${price}</small>`;
     $("g-paint").innerHTML = (owned ? "" : `<div class="g-note">${carKnown(car) ? "Buy " + car.name + " first to paint it!" : "This car is still a mystery!"}</div>`) +
@@ -155,7 +153,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
       // 👑 a boss paint (v1.15) is never sold: it shows a crown until it is won in Round 2 against that boss
       PAINTS.filter(p => !p.boss || shown(BOSSES.find(b => b.id === p.boss))).map(p => { const has = S.paints.includes(p.id), lab = p.lab && !S.research[p.lab], boss = p.boss && !has; return `<button class="sw ${cur === p.id ? "on" : ""} ${has ? "" : "locked"} ${lab || boss ? "lablock" : ""}" data-paint="${p.id}" title="${p.name}"><i style="background:${swatch(p)}">${lab ? "🔬" : boss ? "👑" : ""}</i>${lab ? "<small>Lab</small>" : boss ? "<small>Boss</small>" : label(has, p.price)}</button>`; }).join("") +
       `</div><div class="sw-title">✨ Stickers</div><div class="swatches">` +
-      STICKERS.map(k => { const has = S.stickers.includes(k.id); return `<button class="sw st ${curS === k.id ? "on" : ""} ${has ? "" : "locked"}" data-sticker="${k.id}" title="${k.name}"><i>${k.icon}</i>${label(has, k.price)}</button>`; }).join("") +
+      STICKERS.map(k => { const has = S.stickers.includes(k.id); return `<button class="sw st ${(k.id === "none" ? !onCar.size : onCar.has(k.id)) ? "on" : ""} ${has ? "" : "locked"}" data-sticker="${k.id}" title="${k.name}"><i>${k.icon}</i>${label(has, k.price)}</button>`; }).join("") +
       `</div>`;
   }
 
@@ -209,7 +207,10 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
       if (!spend(item.price)) return;
       list.push(id); sfx("buy"); celebrate();
     } else sfx("click");
-    setLook(isPaint ? "paint" : "sticker", id); zoom = 1; render();
+    // 🎨 v1.35: a sticker goes on the car at the next free spot (✖ takes them all off)
+    if (isPaint) setLook("paint", id);
+    else { const l = S.look[car.id] || {}; S.look[car.id] = id === "none" ? { ...l, stamps: [] } : addStamp({ stamps: [], ...l }, id); save(); }
+    zoom = 1; render();
   });
 
   function draw(dt) {
