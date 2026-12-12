@@ -298,8 +298,9 @@ export class ToyRace {
     }
     // ☁️ a bouncy cloud under the car (in its lane, on the ground)
     if ((T.flag[k] & 16) && !p.fly && p.air <= 0 && p.fallT <= 0) {
-      const cl = T.clouds.find(c => k * DS >= c.s0 - 0.5 && k * DS <= c.s1 + 0.5);
-      if (cl && Math.abs(p.x - cl.x) < CLOUD.half) this.bounce(cl);
+      // the cloud in the car's lane (🔧 v1.33: a built cloud piece is three side by side, one in each lane)
+      const cl = T.clouds.find(c => k * DS >= c.s0 - 0.5 && k * DS <= c.s1 + 0.5 && Math.abs(p.x - c.x) < CLOUD.half);
+      if (cl) this.bounce(cl);
     }
     const lp = T.loopEnd.get(k);
     if (lp) { this.runStats.loops++; this.coins += 3; if (this.stunt) this.points += STUNT.loop; this.popup(lp.n ? "DOUBLE LOOP!" : "LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }
@@ -356,7 +357,7 @@ export class ToyRace {
       const g = (T.flag[ci] & 2) && T.gaps.find(g => c.dist % T.L >= g.s0 && c.dist % T.L <= g.s1);
       c.air = g ? (g.big ? 8 : 4.5) * Math.sin(Math.PI * ((c.dist % T.L) - g.s0) / (g.s1 - g.s0)) : 0;
       // ☁️ a rival whose lane crosses a bouncy cloud hops over it in a neat arc too
-      if (!g && (T.flag[ci] & 16) && !(c.hop > 0)) { const cl = T.clouds.find(q => (c.dist % T.L) >= q.s0 - 0.5 && (c.dist % T.L) <= q.s1 + 0.5); if (cl && Math.abs(c.x - cl.x) < CLOUD.half) c.hop = c.dist; }
+      if (!g && (T.flag[ci] & 16) && !(c.hop > 0)) { const cl = T.clouds.find(q => (c.dist % T.L) >= q.s0 - 0.5 && (c.dist % T.L) <= q.s1 + 0.5 && Math.abs(c.x - q.x) < CLOUD.half); if (cl) c.hop = c.dist; }
       if (c.hop > 0) { const u = (c.dist - c.hop) / 24; if (u >= 1) c.hop = 0; else c.air = 2.4 * Math.sin(Math.PI * u); }
       if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); }
       const gap = c.dist - p.dist;

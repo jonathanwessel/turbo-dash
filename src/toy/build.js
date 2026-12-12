@@ -1,7 +1,8 @@
 // 🔧 v1.31 Make your own: the rules of the track builder (no screen code, so the node tests and bots use it too).
 // A built track is a row of pieces, one letter each, laid on a grid of squares on the playroom floor:
 //   S straight, L a quarter turn left, R a quarter turn right, J a ramp (a jump over a gap), O a loop-the-loop
-//   (with its own booster at its start), B a booster.
+//   (with its own booster at its start), B a booster, and since v1.33 H a hill, C a bouncy cloud (three across the
+//   road) and W a rainbow. A cloud and a rainbow are Cloud Kingdom's, so the tray offers them once it is open (TRAY).
 // The first piece is always the start (a straight, the start line in its middle) and sits on START, heading east.
 // Each piece leads into the next square; a track is done when the last piece leads back into the start the way
 // the start points. checkTrack says whether a row of pieces makes a track and, if not, which piece to change.
@@ -10,7 +11,10 @@
 import { CELL, pieceLen } from "./track.js";
 import { strSeed } from "../physics-common.js";
 
-export const PIECES = ["S", "L", "R", "J", "O", "B"];
+export const PIECES = ["S", "L", "R", "J", "O", "B", "H", "C", "W"];
+/* the tray's pieces, in its order: Cloud Kingdom's cloud and rainbow only once that world is open (v1.33) */
+export const SKY_PIECES = ["C", "W"];
+export const trayPieces = cloudOpen => PIECES.filter(p => cloudOpen || !SKY_PIECES.includes(p));
 export const GRID = { w: 8, h: 6 };                  // squares across and deep (8 x 6 x CELL fits the playroom rug)
 export const START = { x: 2, y: 5, dir: 0 };         // the start square, on the near row, heading east
 export const MIN_PIECES = 8;                         // a closed track needs at least this many pieces
@@ -97,7 +101,7 @@ export function closable(pieces, budget = 20000) {
    moves to the front, and when the shelf is full the one raced longest ago makes room (so a favorite raced often is
    never pushed off, and there is no delete button for a child to tap by mistake). */
 export const KEEP = 10;
-export const isPieces = p => typeof p === "string" && p.length >= 1 && p.length <= GRID.w * GRID.h && /^[SLRJOB]+$/.test(p);
+export const isPieces = p => typeof p === "string" && p.length >= 1 && p.length <= GRID.w * GRID.h && /^[SLRJOBHCW]+$/.test(p);
 export const keepTrack = (list, pieces) => [pieces, ...list.filter(p => p !== pieces)].slice(0, KEEP);
 
 /* A kept track as the builder opens it: a good one whole (closed, ready to race), and a refused one (from an older or

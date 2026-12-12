@@ -107,7 +107,7 @@ export function buildToyTrack(track) {
 /* 🔧 v1.31 the plan and features of a built track: each piece lands in its own square of the floor (src/toy/build.js) */
 function pieceLayout(track) {
   const P = piecePlan(track.pieces, track.start), NP = P.N, step = P.step, { KS } = curvature(P);
-  const loops = [], jumps = [], boosts = [], used = [];
+  const loops = [], jumps = [], boosts = [], used = [], hills = [], clouds = [], rainbows = [];
   const at = (i, u) => P.index(i, u);   // the plan index u units into piece i
   // the stretch from u0 to u1 units into piece i, kept clear of coin rows and boxes (its end may pass NP, never wraps)
   const keep = (i, u0, u1) => used.push([at(i, u0), at(i, u0) + Math.round((u1 - u0) / step)]);
@@ -119,14 +119,25 @@ function pieceLayout(track) {
     if (p === "O") { loops.push(at(i, CELL / 2)); boosts.push(at(i, 3)); keep(i, 0, CELL); }
     // a booster: 6 long, in the middle of its square
     if (p === "B") { boosts.push(at(i, CELL / 2 - 3)); keep(i, CELL / 2 - 10, CELL / 2 + 10); }
+    // 🔧 v1.33 a hill: one hump from +3 to +47, BUILT.hill high at the middle (the race keeps a car on a hill; nothing
+    // launches from its top)
+    if (p === "H") { hills.push({ c: at(i, CELL / 2), half: (CELL / 2 - 3) / step, h: BUILT.hill }); keep(i, 0, CELL); }
+    // a bouncy cloud: three side by side across the road at +3, so every car bounces; the flight's ceiling
+    // (CLOUD.reach) lands it in the next square's first few units, before any ramp's gap or loop there
+    if (p === "C") { for (const x of BUILT.cloudX) clouds.push({ c: at(i, BUILT.cloudAt), x }); keep(i, 0, CELL); }
+    // a rainbow: a band from +4 to +46, weaving as on Cloud Kingdom's own rainbows
+    if (p === "W") { rainbows.push({ c: at(i, CELL / 2), half: (CELL / 2 - 4) / step }); keep(i, 0, CELL); }
   }
-  return { P, NP, step, KS, loops, jumps, big: -1, boosts, hills: [], rainbows: [], clouds: [], winds: [], used, nC: 1 };
+  return { P, NP, step, KS, loops, jumps, big: -1, boosts, hills, rainbows, clouds, winds: [], used, nC: 1 };
 }
 
 /* The plan of a built track: straights and quarter turns through the middle of each square, sampled every DS (a
    little more or less, so the samples close the loop), starting at the middle of the first piece (the start line).
    index(i, u): the plan sample u units into piece i. */
 export const CELL = 50;   // a square of the floor: a quarter turn through it bends 1/25, under MAX_BEND
+// 🔧 v1.33 the new pieces: a hill's height, and where a cloud piece's three clouds sit (units into the square, and
+// across the road: three lanes of CLOUD.half each way cover the whole road between the walls)
+export const BUILT = { hill: 8, cloudAt: 3, cloudX: [-2.2, 0, 2.2] };
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // east, south, west, north (a right turn is the next one)
 export const turnOf = p => p === "L" ? -1 : p === "R" ? 1 : 0;
 export const pieceLen = p => turnOf(p) ? Math.PI * CELL / 4 : CELL;

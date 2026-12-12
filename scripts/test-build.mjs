@@ -7,15 +7,22 @@
 //    glowing square lies on the next square
 // 5. a built track is cached by its pieces (two tracks with other pieces are two tracks), and the game's own tracks
 //    never come from pieces
+// 7. My tracks: the shelf keeps ten, and a refused kept track opens cut back to a start the tray can finish
+// 8. 🔧 v1.33 the hill, the bouncy cloud and the rainbow: each in its own square, the tray offers the cloud and the
+//    rainbow once Cloud Kingdom is open, and each is measured with the slowest car (a stock Zippy) and the fastest full
+//    car (a full Storm Crown, every research): no launch from a hill, a cloud in every lane, landing before the next
+//    piece's gap or loop at every speed from 20 to 140, and a rainbow that is faster than a straight
 //   node scripts/test-build.mjs
-import { TRACKS, CARS } from "../src/data.js";
-import { buildToyTrack, toyPoint, MAX_BEND, CELL, DS } from "../src/toy/track.js";
-import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, PIECES, KEEP, keepTrack, isPieces, openPieces } from "../src/toy/build.js";
+import { TRACKS, CARS, UPGRADE_MAX } from "../src/data.js";
+import { statsFor } from "../src/stats.js";
+import { ToyRace } from "../src/toy/race.js";
+import { buildToyTrack, toyPoint, MAX_BEND, CELL, DS, BUILT, CLOUD, RAINBOW, rainbowX } from "../src/toy/track.js";
+import { checkTrack, walkPieces, builtTrack, closable, GRID, START, MIN_PIECES, PIECES, KEEP, keepTrack, isPieces, openPieces, trayPieces, SKY_PIECES } from "../src/toy/build.js";
 import { openEnd, drawBoard, drawPiece } from "../src/build-draw.js";
 import { runRace, pinRaces } from "./racebot.mjs";
 
 let fails = 0, checks = 0;
-const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
+const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } else if (process.env.VERBOSE) console.log("  ✔ " + msg); };
 // the middle of a square of the floor, in the room's units (the floor's middle is 0, 0)
 const mid = c => [(c.x - (GRID.w - 1) / 2) * CELL, (c.y - (GRID.h - 1) / 2) * CELL];
 const inside = (p, c, pad = 0) => { const [x, z] = mid(c); return Math.abs(p[0] - x) <= CELL / 2 + pad && Math.abs(p[2] - z) <= CELL / 2 + pad; };
@@ -82,12 +89,12 @@ const RECT = "SSSLSLSSSLSL";
     const r = checkTrack(code);
     check(!r.ok && r.why === why && r.at === at, `${what}: "${code}" should be refused as ${why} at piece ${at} (got ${JSON.stringify(r)})`);
   }
-  check(MIN_PIECES === 8 && PIECES.join("") === "SLRJOB", "eight pieces at least, and the six piece types");
+  check(MIN_PIECES === 8 && PIECES.join("") === "SLRJOBHCW", "eight pieces at least, and the nine piece types");
   // a closed track never uses a square twice and never leaves the floor, for every track a random walk closes
   let tried = 0, good = 0, badSeen = 0;
   for (let seed = 1; seed <= 3000; seed++) {
     let a = seed; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
-    let code = "S"; for (let k = 0; k < 6 + Math.floor(rnd() * 22); k++) code += "SSLRLRJOB"[Math.floor(rnd() * 9)];
+    let code = "S"; for (let k = 0; k < 6 + Math.floor(rnd() * 22); k++) code += "SSLRLRJOBHCW"[Math.floor(rnd() * 12)];
     tried++; const r = checkTrack(code), W = walkPieces(code);
     if (r.ok) { good++; const sq = new Set(W.cells.map(c => c.x + "," + c.y)); if (sq.size !== code.length || W.cells.some(c => c.x < 0 || c.y < 0 || c.x >= GRID.w || c.y >= GRID.h)) badSeen++; }
     else if (!(r.at >= 0 && r.at < Math.max(1, code.length))) badSeen++;
@@ -100,7 +107,9 @@ const RECT = "SSSLSLSSSLSL";
   const zippy = CARS.find(c => c.id === "zippy"), toy = CARS.find(c => c.id === "toyRacer");
   // a big one with every piece: up the left, along the back, a ramp, two loops, boosters, turns both ways
   const BIG = "SSJSBLSOSSLSSJSLRLSOSL";
-  for (const code of [RECT, "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", BIG]) {
+  // 🔧 v1.33 and one with every new piece, a cloud before a ramp, a rainbow before a loop, two clouds in a row
+  const NEW = "SHJCBLWOCCLHCJWLRLSOSL";   // BIG with its straights swapped
+  for (const code of [RECT, "SJBLSLSOSLSL", "SSLRLJLSOSLSSL", BIG, NEW]) {
     const ck = checkTrack(code); check(ck.ok, `${code} is a track (${JSON.stringify(ck)})`); if (!ck.ok) continue;
     const tr = builtTrack(code);
     for (const [car, ups] of [[zippy, NONE], [toy, FULL]]) {
@@ -124,7 +133,7 @@ const RECT = "SSSLSLSSSLSL";
     let a = seed; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
     let code = "S";
     for (let k = 0; k < GRID.w * GRID.h; k++) {
-      const e = openEnd(code); if (e.closed) break;
+      const e = openEnd(code, seed % 2 ? PIECES : trayPieces(false)); if (e.closed) break;
       const offer = PIECES.filter(p => e.can[p]); if (!offer.length) break;
       code += offer[Math.floor(rnd() * offer.length)]; steps++;
     }
@@ -155,7 +164,7 @@ const RECT = "SSSLSLSSSLSL";
   check(list.length === KEEP && KEEP === 10 && list[0] === "S".repeat(12) && list[9] === "SSS", `twelve tracks raced: the last ten stay, newest first (${list.length}, first ${list[0].length}, last ${list.at(-1).length})`);
   const again = keepTrack(list, "SSS");
   check(again.length === KEEP && again[0] === "SSS" && again.filter(p => p === "SSS").length === 1 && again.includes("SSSS"), "a track raced again moves to the front once, and the rest stay");
-  check(isPieces(RECT) && !isPieces("") && !isPieces("SSXL") && !isPieces(5) && !isPieces("S".repeat(GRID.w * GRID.h + 1)), "isPieces takes rows of known pieces that fit the floor");
+  check(isPieces(RECT) && isPieces("SHCWJOB") && !isPieces("") && !isPieces("SSXL") && !isPieces(5) && !isPieces("S".repeat(GRID.w * GRID.h + 1)), "isPieces takes rows of known pieces that fit the floor");
   const good = openPieces(RECT);
   check(good.pieces === RECT && good.cut === null, "a good kept track opens whole");
   const cases = [["SSSL", 3], ["SLLLS", 3], ["SRS", 1], ["SLLSLL", 4], ["LSSL", 1], ["SSXLSL", 2]];   // SLLL and SR and SLLSL cannot close, so they go back one more
@@ -167,11 +176,89 @@ const RECT = "SSSLSLSSSLSL";
   let bad = 0;
   for (let seed = 1; seed <= 2000; seed++) {
     let a = seed; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
-    let code = "S"; for (let k = 0; k < 4 + Math.floor(rnd() * 24); k++) code += "SSLRLRJOB"[Math.floor(rnd() * 9)];
+    let code = "S"; for (let k = 0; k < 4 + Math.floor(rnd() * 24); k++) code += "SSLRLRJOBHCW"[Math.floor(rnd() * 12)];
     const o = openPieces(code);
     if (!o.pieces.startsWith("S") || !closable(o.pieces) || (!o.cut && o.pieces !== code) || (o.cut && !code.startsWith(o.pieces))) bad++;
   }
   check(bad === 0, `2000 random kept rows open on a start the tray can finish (${bad} bad)`);
+}
+// 8. 🔧 v1.33 the new pieces
+{
+  const none = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, full = { engine: UPGRADE_MAX, turbo: UPGRADE_MAX, tires: UPGRADE_MAX, magnet: UPGRADE_MAX };
+  const LAB = { windUp: 5, skyEngine: 5, loopGrip: 5, boosterTune: 5, rainbowShine: 5, cloudSprings: 5, airCtl: 5, wallBumpers: 5 };
+  const car = id => CARS.find(c => c.id === id);
+  const SLOW = { name: "a stock Zippy", s: statsFor(car("zippy"), none, {}), c: car("zippy") };
+  const FAST = { name: "a full Storm Crown", s: statsFor(car("stormCrown"), full, LAB), c: car("stormCrown") };
+  const hooks = () => ({ sfx() {}, engine() {}, onFinish() {}, onPower() {} });
+  // a race alone on a built track, the car at distance s, sideways x, at speed v (its own top speed when v is null)
+  const at = (code, who, s, x = 0, v = null) => {
+    const r = new ToyRace(null, hooks()); r.setup(builtTrack(code), "race", who.c, who.s, { diff: "normal", trial: true });
+    r.state = "race"; r.count = 0; const p = r.player; p.dist = s; p.x = x; p.speed = v ?? r.topSpeed(); r.prevIdx = Math.floor(((s % r.T.L) + r.T.L) % r.T.L / DS) % r.T.N;
+    return r;
+  };
+  // the tray: the cloud and the rainbow only once Cloud Kingdom is open
+  check(trayPieces(false).join("") === "SLRJOBH" && trayPieces(true).join("") === PIECES.join("") && SKY_PIECES.every(p => !trayPieces(false).includes(p)), `the tray before Cloud Kingdom ${trayPieces(false).join("")}, after ${trayPieces(true).join("")}`);
+  check(!("C" in openEnd("SSS", trayPieces(false)).can) && openEnd("SSS", trayPieces(true)).can.C === true, "the tray offers a cloud only once Cloud Kingdom is open");
+  // each lies in its own square: a long rectangle with a hill, a cloud and a rainbow on its near side
+  const code = "SHCWSLSLSSSSSLSL", w = walkPieces(code), T = buildToyTrack(builtTrack(code));
+  check(checkTrack(code).ok, `${code} is a track`);
+  const sq = p => w.cells[code.indexOf(p)], plan = p => code.indexOf(p) * CELL - CELL / 2;   // where the piece starts along the track (the start line is the middle of piece 0)
+  const hy = s => toyPoint(T, s)[1], flat = hy(plan("S") + CELL * 0 + 5);
+  let peak = 0, peakS = 0; for (let s = plan("H"); s <= plan("H") + CELL; s += 0.5) if (hy(s) > peak) { peak = hy(s); peakS = s; }
+  check(Math.abs(peak - flat - BUILT.hill) < 0.3 && inside(toyPoint(T, peakS), sq("H")) && Math.abs(hy(plan("H") + 1) - flat) < 0.05 && Math.abs(hy(plan("H") + CELL - 1) - flat) < 0.05, `the hill is ${(peak - flat).toFixed(2)} high at the middle of its square and flat at both ends (want ${BUILT.hill})`);
+  check(T.clouds.length === 3 && T.clouds.every(c => inside(toyPoint(T, c.s0, c.x), sq("C")) && inside(toyPoint(T, c.s1, c.x), sq("C"))) && T.clouds.map(c => c.x).join() === BUILT.cloudX.join(), `three clouds side by side in the cloud's square (${T.clouds.map(c => c.x).join(", ")})`);
+  check(T.rainbows.length === 1 && inside(toyPoint(T, T.rainbows[0].s0), sq("W")) && inside(toyPoint(T, T.rainbows[0].s1), sq("W")), "the rainbow lies in the rainbow's square");
+  const base = buildToyTrack(builtTrack("SSSSSLSLSSSSSLSL"));
+  check(!base.clouds.length && !base.rainbows.length && Math.max(...base.py) - Math.min(...base.py) < 0.05, "a track of plain pieces has no cloud, rainbow or hill");
+  // a hill: nothing launches from its top, at any speed from 20 to 140, and the slowest car keeps most of its speed
+  for (const who of [SLOW, FAST]) {
+    let flew = 0, low = Infinity, top = 0;
+    for (let v = 20; v <= 140; v += 20) {
+      const r = at(code, who, plan("H") - 4, 0, v), p = r.player;
+      for (let t = 0; t < 4 && p.dist < plan("H") + CELL + 2; t += 1 / 120) { r.update(1 / 120); if (p.fly) flew++; }
+    }
+    { const r = at(code, who, plan("H") - 4), p = r.player; top = r.topSpeed(); for (let t = 0; t < 4 && p.dist < plan("H") + CELL; t += 1 / 120) { r.update(1 / 120); low = Math.min(low, p.speed); } }
+    check(flew === 0 && low > 0.75 * top, `${who.name}: never leaves a hill (${flew} steps in the air) and keeps ${(100 * low / top).toFixed(0)}% of its speed over it (want over 75%)`);
+  }
+  // a cloud: every lane bounces, and each car lands on the track
+  for (const who of [SLOW, FAST]) for (const x of [-3, -1.2, 0, 1.2, 3]) {
+    const r = at(code, who, plan("C") - 3, x), p = r.player; let flew = false, landed = false, fell = false;
+    for (let t = 0; t < 4 && !landed; t += 1 / 120) { r.update(1 / 120); if (p.fly) flew = true; if (flew && !p.fly) landed = true; if (p.fallT > 0) fell = true; }
+    check(flew && landed && !fell && r.runStats.bounces === 1, `${who.name} in lane ${x}: a cloud piece bounces it once and it lands (${flew}, ${landed}, fell ${fell})`);
+  }
+  // a cloud before every piece, at every speed from 20 to 140: it lands before that piece's gap or loop, and never falls
+  {
+    const found = {};
+    for (let seed = 1; seed <= 3000 && Object.keys(found).length < PIECES.length; seed++) {
+      let a = seed; const rnd = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+      let c = "S";
+      for (let k = 0; k < GRID.w * GRID.h; k++) { const e = openEnd(c); if (e.closed) break; const o = PIECES.filter(p => e.can[p]); if (!o.length) break; c += o[Math.floor(rnd() * o.length)]; }
+      if (!checkTrack(c).ok) continue;
+      for (let i = 1; i < c.length - 1; i++) if (!"LR".includes(c[i]) && !found[c[i + 1]]) { found[c[i + 1]] = { code: c.slice(0, i) + "C" + c.slice(i + 1), i }; break; }
+    }
+    check(Object.keys(found).length === PIECES.length, `a track with a cloud before each piece (${Object.keys(found).join("")})`);
+    let worst = { room: Infinity }, fell = 0, runs = 0;
+    for (const [P, { code: c, i }] of Object.entries(found)) {
+      const TT = buildToyTrack(builtTrack(c)), cl = TT.clouds.filter(q => q.s0 >= i * CELL - CELL / 2 - 1).sort((a, b) => a.s0 - b.s0)[0];
+      // the next piece's gap or loop starts here (the track's end when it has neither)
+      const next = Math.min(...TT.gaps.map(g => g.s0).filter(s => s > cl.s0), ...TT.loops.map(l => l.s0).filter(s => s > cl.s0), cl.s0 + 2 * CELL);
+      for (const who of [SLOW, FAST]) for (let v = 20; v <= 140; v += 20) {
+        // the first landing (counted by the race, so a landing on the next cloud that bounces again in the same step counts)
+        const r = at(c, who, cl.s0 - 6, 0, v), p = r.player, n0 = p.landN; let land = null; runs++;
+        for (let t = 0; t < 6 && p.dist < cl.s0 + 2 * CELL; t += 1 / 120) { r.update(1 / 120); if (p.landN > n0 && land === null) land = p.dist; if (p.fallT > 0) { fell++; break; } }
+        const room = next - (land ?? Infinity);
+        if (room < worst.room) worst = { room, P, v, who: who.name };
+      }
+    }
+    check(fell === 0 && worst.room > 0, `${runs} cloud flights before every piece land before its gap or loop and never fall (${fell} falls, the closest ${worst.room.toFixed(1)} units before it: ${worst.who} at ${worst.v} before ${worst.P})`);
+  }
+  // a rainbow: counted once, and faster than a straight for the slowest and the fastest car (both drive the middle)
+  for (const who of [SLOW, FAST]) {
+    const time = c => { const r = at(c, who, plan("W") - 2), p = r.player; let t = 0; for (; t < 6 && p.dist < plan("W") + CELL; t += 1 / 120) r.update(1 / 120); return { t, n: r.runStats.rainbows }; };
+    const on = time(code), off = time(code.replace("W", "S"));
+    const band = T.rainbows[0]; let away = 0; for (let s = band.s0; s <= band.s1; s += 0.5) away = Math.max(away, Math.abs(rainbowX(band, s)));
+    check(on.n === 1 && on.t < off.t && away < RAINBOW.half, `${who.name}: a rainbow square takes ${on.t.toFixed(2)} s against ${off.t.toFixed(2)} s on a straight, counted ${on.n}, and the band stays under the middle of the road (${away.toFixed(2)} from it)`);
+  }
 }
 console.log(fails ? `test-build: ${fails} of ${checks} checks FAILED`: `test-build: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);

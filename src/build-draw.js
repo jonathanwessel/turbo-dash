@@ -1,7 +1,7 @@
 // 🔧 v1.31 the track builder's pictures: the playroom floor from above as a grid of squares, the pieces on it, and
 // the pictures on the tray's buttons. Plain 2D canvas, drawn only when something changed (no frame loop). The rules
 // (which square, which way) come from src/toy/build.js, so the picture and the race always agree.
-import { walkPieces, closable, GRID, START } from "./toy/build.js";
+import { walkPieces, closable, GRID, START, PIECES } from "./toy/build.js";
 
 export const ROAD = "#ff7a1a", WALL = "#ffb06b", LINE = "#fff3c4";
 const GAP = "#5a3a22", LOOP = "#ff3fa4", BOOST = "#3cf2ff", FLOOR = ["#e9c48f", "#dfb57c"];
@@ -9,14 +9,15 @@ const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
 /* What the open end of a row of pieces does next. next: the square the next piece goes on and its heading (null when
    the track is closed), closed, and for each piece type whether the tray offers it: only when the track can still close
-   after it (closable in src/toy/build.js), so tapping what is offered never gets stuck. */
-export function openEnd(pieces) {
+   after it (closable in src/toy/build.js), so tapping what is offered never gets stuck. tray: the pieces the tray has
+   (trayPieces: v1.33's cloud and rainbow once Cloud Kingdom is open). */
+export function openEnd(pieces, tray = PIECES) {
   const w = walkPieces(pieces);
   if (w.stop) return { next: null, closed: false, can: {}, cells: w.cells };
   if (closable(pieces) && w.closed) return { next: null, closed: true, can: {}, cells: w.cells };
   const { x, y, dir } = w.end, free = x >= 0 && y >= 0 && x < GRID.w && y < GRID.h && !w.seen.has(x + "," + y);
   const can = {};
-  if (free) for (const p of ["S", "L", "R", "J", "O", "B"]) can[p] = closable(pieces + p);
+  if (free) for (const p of tray) can[p] = closable(pieces + p);
   return { next: free ? { x, y, dir } : null, closed: false, can, cells: w.cells };
 }
 

@@ -111,7 +111,7 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   // v1.30: the cloud bounce count (the Cloud Puff's counter) is kept, and a save from before it starts at 0
   check(name, S.stats.bounces === (raw.stats?.bounces || 0), `bounce count ${S.stats.bounces} vs ${raw.stats?.bounces}`);
   // v1.32: My tracks keeps rows of known pieces, each once, at most 10; a save from before has none
-  { const want = [...new Set((Array.isArray(raw.myTracks) ? raw.myTracks : []).filter(p => typeof p === "string" && /^[SLRJOB]{1,48}$/.test(p)))].slice(0, 10);
+  { const want = [...new Set((Array.isArray(raw.myTracks) ? raw.myTracks : []).filter(p => typeof p === "string" && /^[SLRJOBHCW]{1,48}$/.test(p)))].slice(0, 10);
     check(name, JSON.stringify(S.myTracks) === JSON.stringify(want), `my tracks ${JSON.stringify(S.myTracks)} vs ${JSON.stringify(want)}`);
     if (name.startsWith("v1.32")) check(name, S.myTracks.length === 10 && S.myTracks[0] === "SSSLSLSSSLSL" && S.myTracks.includes("SSSL") && S.myTracks.includes("SLLSLL") && !S.myTracks.includes("SSXL"), "my tracks: the good ones and the refused rows of known pieces kept in order, unknown pieces dropped"); }
   if (raw.seen) check(name, Object.keys(raw.seen).every(k => S.seen[k] === true), "seen moments lost");

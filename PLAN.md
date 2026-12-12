@@ -1428,7 +1428,25 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   764 (moon 106, ocean 181, glacier 270, toy 395, cloud 575), no 3D Rank 35 on day 362, strategy bots within 13%, 5%,
   1%, 1%, picture guard and frame gate green (no race picture changed). Released as v1.32.0 (Pages live, install test
   ok on the live site, GitHub release made from the tag). Not checked on a real tablet.
-  Stopped at: steps 1 to 3 done; step 4 (a hill, a bouncy cloud, a rainbow) is next, then the box is ticked.
+  Step 4 plan (2026-12-12): 4a the rules (H hill, C cloud, W rainbow, all straights; the tray offers C and W once
+  Cloud Kingdom is open), 4b the pictures, the tray (two rows when it has more than six pieces) and a first-time picture
+  card for new pieces, 4c release v1.33.0.
+  Step 4a notes (2026-12-12): `src/toy/build.js` knows nine pieces (`PIECES`, `trayPieces(cloudOpen)`, `SKY_PIECES`),
+  `openEnd` in build-draw.js takes the tray's pieces, and `pieceLayout` in track.js places each in its own square
+  (`BUILT`): a hill 8 high from +3 to +47 (the game's hills are 4 to 9), three clouds side by side at +3 (one in each
+  lane, so every car bounces; the race now finds the cloud in the car's lane, the same result on every game track, where
+  no two clouds share a stretch), and a rainbow band from +4 to +46. Measured with a stock Zippy and a full Storm Crown
+  (every research), `scripts/probes/new-pieces.mjs` and `cloud-next.mjs`: a hill launches nothing at any speed from 20
+  to 140 (the race keeps cars on hills), the Zippy keeps 83% of its speed over it (h 10 kept 75%, h 6 90%); a cloud
+  flies 0.78 to 0.89 s and lands at most 63 units after the cloud, 7.5 units or more before the next piece's gap or
+  loop at every speed from 20 to 140, never falling (126 flights; the flight's ceiling `CLOUD.reach` is what keeps it
+  there); a rainbow square is 6% faster for the Zippy (1.88 s against 2.00) and 9% for the Storm Crown. Tests:
+  `scripts/test-build.mjs` section 8 (21 checks) and a track with every new piece for the kid bot; seen red with a hill
+  30 high (the Zippy kept 15%), the old cloud lookup (only the left lane bounced), a cloud at +20 (5.5 units into the
+  next loop), no rainbow, and the cloud always on the tray. Decision: the new pieces are straights only (a hill or a
+  rainbow on a turn is a later box if wanted), and the save keeps rows with H, C and W (no shape change, the v1.32
+  fixture's rule widened). Not on screen yet.
+  Stopped at: step 4a done and committed; 4b (pictures, tray, new-piece card, sweep, helper) is next.
 - [ ] **Share a track** as a code or a picture code. No server, no accounts.
 - [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
