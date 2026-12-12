@@ -113,5 +113,30 @@ const onPanel = s => Math.abs(s.x) <= STAMP_X && s.y >= STAMP_Y0 && s.y <= STAMP
   check("an unpainted car draws no sticker", !fills.includes("#ff7a00") && !fills.includes("#fff6a8"));
 }
 
+// 7. the painter's part buttons: each part's picture has its own mark, so the body's and the roof's do not read alike
+// (the v1.35.0 picture review mixed them up when only the roof's thin frame was lit). The roof gets one ring around
+// the cabin and the wheels one ring each. Seen red with no roof ring.
+{
+  const mem = {};
+  globalThis.localStorage ??= { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  const { drawPartPic } = await import("../src/painter.js");
+  let stroke = "", rings = [], path = [];   // a ring is an ellipse that is stroked (a filled one is part of the car)
+  const ctx = new Proxy({}, { get(t, k) {
+    if (k === "strokeStyle") return stroke;
+    if (k === "beginPath") return () => { path = []; };
+    if (k === "ellipse") return (x, y, rx, ry) => path.push({ x, y, rx, ry });
+    if (k === "stroke") return () => { for (const e of path) rings.push({ ...e, c: stroke }); path = []; };
+    if (k === "createLinearGradient") return () => ({ addColorStop() {} });
+    return t[k] ?? (() => {});
+  }, set(t, k, v) { if (k === "strokeStyle") stroke = v; else t[k] = v; return true; } });
+  for (const id of ["zippy", "monster"]) {
+    const car = CARS.find(c => c.id === id), lit = {};
+    for (const part of ["paint", "roof", "wheels"]) { rings = []; drawPartPic(ctx, 74, 54, car, part); lit[part] = rings.filter(r => r.c === "#14e1ff"); }
+    check(`${id}: the body's button has no ring, the roof's one, the wheels' two`, lit.paint.length === 0 && lit.roof.length === 1 && lit.wheels.length === 2, JSON.stringify(Object.fromEntries(Object.entries(lit).map(([k, v]) => [k, v.length]))));
+    const r = lit.roof[0];
+    check(`${id}: the roof's ring stays inside its picture and above the wheels' rings`, !!r && r.y - r.ry >= 0 && r.y + r.ry <= 54 && lit.wheels.every(q => q.y > r.y), JSON.stringify(r));
+  }
+}
+
 console.log(failed ? `✖ paint: ${failed} of ${n} checks failed` : `✔ paint: ${n} checks`);
 if (failed) process.exit(1);

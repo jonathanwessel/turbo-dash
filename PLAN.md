@@ -27,7 +27,11 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    (v1.28.0, the fourth time: step 3 added six frames and stopped with "the picture helper next", and the release's
    review found the coin popups reading as stunt points). A fix of something a picture review flagged is done only when
    the helper reads its new frame as fixed (v1.30.0, the fifth time: the brown 3D coins made bright yellow went into
-   the release with no verdict and read as flat orange discs). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
+   the release with no verdict and read as flat orange discs). A helper's finding the run thinks is already right is
+   measured from the pixels before it is left (a color read from the saved picture, a size in pixels), and a finding
+   two reads make the same way is fixed, not argued (v1.35.0: the short-of-coins prices were left as "already red"
+   after the first read, read as gold again in the second, and the pixels were a pink-red that looks gold beside a
+   gold coin at 12 px). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
    start a long check in the background on its own line, never at the end of a chain that commits (v1.29.0: a chain
    ran its commit and a sweep in the background, its log was read half written, and a second sweep was started on the
    same port). The test before a commit sends its output to a file, never through a pipe: `npm test > log && git
@@ -1539,7 +1543,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   tag), and `scripts/probes/share-prod.mjs` on the live site opened the builder from a real link and drew the picture
   code. Not checked on a real tablet or with a real phone's camera.
   Notes: done in v1.34.0 (a picture code and a typed code, a link that opens the builder, ◀ above long titles).
-- [ ] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
+- [x] **Car painter.** Colors per part and stickers placed freely, from the paints and stickers the player owns.
   Plan (2026-12-12), each step committed behind its checks with a `Stopped at:` line:
   1. **The rules** (pure, `src/paint.js`, save v27): a look is a paint for each of three parts (the body, the roof,
      the wheels) and up to six stickers, each placed on the back of the car; an old look keeps its paint on the body,
@@ -1588,6 +1592,26 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   `scripts/probes/painter.mjs`, drags a sticker with real mouse events and drags it off the car. Swept clean at
   740x360 and 360x740.
   Stopped at: step 2 built and swept at two sizes; the picture helper's read is next, then the release (step 3).
+  Helper, first read: the roof button and a painted roof read as no change (on most cars the window and the spoiler
+  hide all but a thin frame of the cabin), the mud covered the stickers in the 2D race, and painted wheels showed as
+  specks in 3D. Fixed: a painted roof gets a cap above the spoiler, stickers are drawn over the mud, and painted wheels
+  get a wider hub in 3D (two node checks, each seen red). Decided to leave: it read the short-of-coins prices as gold,
+  but they are the game's red for every price since v1.28.2 (pink-red on small text) and the audit checks each one's
+  color. Left for the leftovers: below.
+  Step 3 notes (2026-12-12, the next run): the helper's second read, on frames swept after the fixes: the roof, the
+  stickers over the mud and the 2D wheels read as fixed, but the 3D wheels still showed only a green sliver (the wider
+  hub sits on the wheel's side, and the chase camera sees the tread). Fixed with a band of the paint around the middle
+  of each tire's tread (`carMesh` is exported so test-toy builds it in node: the band reaches past the tire, plain
+  wheels have none, seen red without it), and the new frame shows four green bands. The same read mixed up the body's
+  and the roof's part buttons (only the roof's thin frame was lit), so the roof's button rings the cabin as the wheels'
+  rings each wheel (test-paint section 7: body no ring, roof one, wheels two, seen red with no roof ring). And for the
+  second review in a row it read the short-of-coins prices as gold: the pixels are the pink-red `#ff8a80`, which next
+  to a gold coin at 12 px reads as gold (it did to this run too). Decided to fix it now (two misreads are the rule's
+  "seen twice"): a stronger red (`#ff5c5c`) on the painter and the All cars grid, and the audit's two color checks
+  with it (they compare the computed color exactly, so the new color against the old stylesheet is red by
+  construction; no separate red run). Swept clean at all 8 sizes after the fixes (3163 s).
+  Notes: done in v1.35.0 (a paint for the body, the roof and the wheels, up to six stickers dragged anywhere, shown in
+  2D and 3D races). Not checked on a real tablet: a finger's drag of a sticker was proved only with mouse events.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
@@ -1756,6 +1780,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the share card shows spaces (both are read the same); "One letter is wrong" cannot say which letter (the check letter
   only knows that one is); the My tracks button's stack of tracks still does not say what it does, and next to "🎁 A new
   track!" a child may think it saves the friend's track (older, from v1.32.0).
+  From the v1.35.0 picture review (new in v1.35.0 unless said): nothing in the painter says a sticker can be dragged
+  once its first card is closed (a small hand on the first sticker placed would); the 🧹 does not say it takes stickers
+  off until it is tried; the fourth row of paints is cut in half by the list's edge, so the Lab and Boss paints are
+  found only by scrolling; the Black paint's swatch is dark on a dark ring and looks like an empty spot (older, the
+  Garage too); the first card's pictures are about 60 px wide on an upright phone (older, every builder card too).
 
 
 ## Waiting for the owner (do not act on these)
@@ -2135,3 +2164,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   quiet machine and passed. A probe proved the bundled QR library in a production build and on the live site, where the
   dev server's sweep could not. Four releases in a row (v1.31 to v1.34) moved the game forward. Next is the **Car
   painter**, then Photo mode and the M5 target.
+- 2026-12-12 (v1.35.0): M5's fifth release: **Car painter**, built in one run and released by the next (the first run
+  stopped after the helper's first read and its fixes, with the release entries half written and no verdict on the
+  fixes). The second read found that one of the three fixes (the 3D wheels' hub) still did not show from the chase
+  camera, which is why a fix counts only once the helper reads its new frame as fixed. New, seen twice: a picture
+  finding the run "decided to leave" was the same finding the next review made (the short-of-coins prices read as gold
+  in both reads). A rule in step 1 of how the task works: a finding left as "already right" is measured from the pixels
+  first, and a finding two reads make the same way is fixed, not argued. Five releases in a row (v1.31 to v1.35) moved
+  the game forward. Next is **Photo mode**, then the M5 target (a bot builds 50 random tracks).

@@ -116,6 +116,14 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
     check(Math.hypot(tr.pieces[0].position.x - at[0], tr.pieces[0].position.z - at[2]) < 0.5 && tr.puffs.some(m => m.visible), "the engine is drawn where trainAt puts it, and it puffs smoke"); }
   const hl = view.headlights();
   check(count(hl, m => m.isMesh && m.material.blending === THREE.AdditiveBlending) >= 3, "the headlights have two beams and a pool of light");
+  // 🎨 v1.35: painted wheels show from behind. The chase camera sees a wheel's tread, so the paint is a band around it,
+  // a little taller than the tire (the wider hub alone stayed inside the tire and read as no paint). Seen red without it.
+  for (const type of ["racer", "monster"]) {
+    const wheelsOf = def => { const w = view.carMesh({ type, body: "#1f6fff", accent: "#ffcc00", ...def }).userData.wheels; w.hubs.geometry.computeBoundingBox(); w.tires.geometry.computeBoundingBox(); return w; };
+    const painted = wheelsOf({ rims: "#33dd33" }), plain = wheelsOf({});
+    check(painted.hubs.geometry.boundingBox.max.y > painted.tires.geometry.boundingBox.max.y && plain.hubs.geometry.boundingBox.max.y < plain.tires.geometry.boundingBox.max.y && painted.hubs.material.color.getHexString() === "33dd33",
+      `a ${type}'s painted wheels have a band of the paint around the tread, and plain wheels none`);
+  }
   // reset() really adds them (a quiet "if" must not hide a part that was never connected)
   const src = fs.readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8"), reset = src.slice(src.indexOf("  reset(race) {"), src.indexOf("  /* 💤 the room's lights"));
   // 💤 v1.27: the night is dark where the player looks. The room reflection lights the floor more than the lamps do (at

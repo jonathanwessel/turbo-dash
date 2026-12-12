@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.35.0",
+    pics: [["🎨", "Paint the body, roof and wheels"], ["⭐", "Drag stickers anywhere"]],
+    notes: [
+      "The Garage's Paint button opens a car painter. The body, the roof and the wheels each get their own color.",
+      "A tap puts a sticker on the car, up to six. A finger drags it anywhere on the back, or off to take it away.",
+      "The new colors and stickers show in every race, in the 3D Toy Track World too. Old stickers are kept.",
+      "Not checked on a real tablet yet. Please drag a sticker with a finger and race the painted car.",
+    ],
+  },
+  {
     v: "1.34.0",
     pics: [["📱", "Share your track"], ["🎁", "Get a friend's track"]],
     notes: [

@@ -163,7 +163,7 @@ window.__sweep = async (only) => {
   // and a word in place of a price ("Lab", "Boss": not for coins) is never in the "you can pay" gold
   const swatchPrices = (root = "#s-garage") => { for (const s of document.querySelectorAll(root + " .sw small")) { const m = /^(?:🪙)?\s*(\d+)$/.exec(s.textContent.trim());
     if (!m) { if (getComputedStyle(s).color === "rgb(255, 212, 0)") throw new Error(`"${s.textContent.trim()}" under a paint is in the gold of a price the player can pay`); continue; }
-    const c = getComputedStyle(s).color, want = +m[1] <= td.S.coins ? "rgb(255, 212, 0)" : "rgb(255, 138, 128)"; if (c !== want) throw new Error(`paint price ${m[1]} with ${td.S.coins} coins is ${c}, not ${want}`); } };
+    const c = getComputedStyle(s).color, want = +m[1] <= td.S.coins ? "rgb(255, 212, 0)" : "rgb(255, 92, 92)"; if (c !== want) throw new Error(`paint price ${m[1]} with ${td.S.coins} coins is ${c}, not ${want}`); } };
   // 🎨 v1.35 the car painter: Paint on a car the player owns opens its first card, then the painter. Every part button,
   // sticker button and the first row of paints is tapped only once it is on screen and on top; six stickers go on, each
   // where a finger finds it on the big car (the canvas is on top there and the painter's own search finds that sticker);
@@ -217,7 +217,7 @@ window.__sweep = async (only) => {
     const cards = [...document.querySelectorAll("#g-grid .gc")].map(b => [b.querySelector("small"), /^(?:🪙)?\s*(\d+)$/.exec(b.querySelector("small").textContent.trim())]).filter(([, m]) => m);
     let red = 0;
     for (const [s, m] of cards) {
-      const c = getComputedStyle(s).color, want = +m[1] <= coins ? "rgb(255, 212, 0)" : "rgb(255, 138, 128)";
+      const c = getComputedStyle(s).color, want = +m[1] <= coins ? "rgb(255, 212, 0)" : "rgb(255, 92, 92)";
       if (c !== want) throw new Error(`price ${m[1]} with ${coins} coins is ${c}, not ${want}`);
       if (+m[1] > coins) red++;
     }

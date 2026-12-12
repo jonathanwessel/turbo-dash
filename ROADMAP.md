@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.35.0 🎨 Car painter (shipped)
+The Garage's Paint opens a painter: a paint for the body, the roof and the wheels, and up to six stickers dragged
+anywhere on the back of the car, shown in 2D and 3D races. Fifth step of Make your own (M5).
+- Lesson: a sticker small enough to look right on the Garage's car is too small for a finger to drag. The painter got
+  its own screen with the car as big as it fits, and the stickers moved beside the car, where a long list of paints
+  had pushed them below the fold.
+
 ### v1.34.0 🔧 Share a track (shipped)
 A built track can be shared as a picture code a phone opens, or as a code a grown-up types on My tracks. A link puts
 the track on the shelf and opens it in the builder. Fourth step of Make your own (M5).

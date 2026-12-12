@@ -23,6 +23,12 @@ export function drawPartPic(cx, W, H, car, part) {
     cx.strokeStyle = LIT; cx.lineWidth = Math.max(2, w * 0.035);
     for (const s of [-1, 1]) { cx.beginPath(); cx.ellipse(W / 2 + s * (w * 0.52 - ww / 2), yb - wh / 2, ww * 0.85, wh * 0.68, 0, 0, 7); cx.stroke(); }
   }
+  if (part === "roof") {   // from behind the roof is a thin frame over the window: a ring around the cabin, as the wheels
+    // have, so the roof's button does not read as the body's (the v1.35.0 picture review mixed the two up)
+    const lw = Math.max(2, w * 0.035), ch = w * 0.22, my = yb + backPanel(w, car).top - ch * 0.5;
+    cx.strokeStyle = LIT; cx.lineWidth = lw;
+    cx.beginPath(); cx.ellipse(W / 2, my, w * 0.4, Math.min(ch * 0.95, my - lw), 0, 0, 7); cx.stroke();
+  }
 }
 /* where the car stands on the painter's canvas, and its back panel (the stickers' place) in canvas pixels */
 export function carSpot(W, H, car) {

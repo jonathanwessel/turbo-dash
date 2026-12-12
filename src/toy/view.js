@@ -92,7 +92,7 @@ function askGpu() {
   } catch (e) { return ""; }
 }
 /* ---------- a toy car, front facing -z ---------- */
-function carMesh(def) {
+export function carMesh(def) {
   const g = new THREE.Group(), body = new THREE.Group(), type = def.type, monster = type === "monster" || type === "rover";
   g.add(body);
   const paint = plastic(def.body, { metalness: def.shiny ? 0.55 : 0.05 }), accent = std(def.accent, { roughness: 0.35 });
@@ -108,10 +108,13 @@ function carMesh(def) {
   }
   // the four wheels: one instanced tire mesh and one instanced hub mesh (2 draw calls, not 12), spun every frame
   const turn = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
-  const tire = new THREE.CylinderGeometry(wr, wr, monster ? 0.5 : 0.34, 18).applyMatrix4(turn);
-  // 🎨 painted wheels get a wider hub (most of the wheel's side), or the paint showed as specks from the chase camera
+  const tw = monster ? 0.5 : 0.34, tire = new THREE.CylinderGeometry(wr, wr, tw, 18).applyMatrix4(turn);
+  // 🎨 painted wheels get a wider hub (most of the wheel's side) and a band of the paint around the middle of the
+  // tread: the chase camera sees the wheels from behind, where the hubs on their sides hardly show (v1.35.0's review)
   const hr = def.rims ? 0.8 : 0.5, hw = monster ? 0.52 : 0.36;
-  const hub = mergeGeometries([new THREE.CylinderGeometry(wr * hr, wr * hr, hw, 12).applyMatrix4(turn), new THREE.BoxGeometry(0.38, wr * 1.1, 0.12)], false);
+  const hubParts = [new THREE.CylinderGeometry(wr * hr, wr * hr, hw, 12).applyMatrix4(turn), new THREE.BoxGeometry(0.38, wr * 1.1, 0.12)];
+  if (def.rims) hubParts.push(new THREE.CylinderGeometry(wr * 1.05, wr * 1.05, tw * 0.45, 18).applyMatrix4(turn));
+  const hub = mergeGeometries(hubParts, false);
   const wheelAt = [[-0.86, -1.0], [0.86, -1.0], [-0.86, 1.0], [0.86, 1.0]].map(([x, z]) => V(x * (monster ? 1.08 : 1), wr, z));
   // 🎨 v1.35: painted wheels have hubs in the paint's color (unpainted, the silver hubs as before)
   const tires = new THREE.InstancedMesh(tire, dark, 4), hubs = new THREE.InstancedMesh(hub, def.rims ? std(def.rims, { roughness: 0.3, metalness: 0.2 }) : silver, 4);

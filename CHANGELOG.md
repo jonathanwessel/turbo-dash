@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.35.0 — Car painter 🎨
+
+- **🎨 The car painter.** In the Garage, **🎨 Paint** on a car you own opens a big picture of the car from behind.
+  Three buttons pick what to paint: the body, the roof or the wheels. Tap a color and that part changes. Every paint
+  the player owns works on every part, and a paint not owned yet is bought with a tap, as before.
+- **Stickers go anywhere.** The stickers stand beside the car. A tap puts one on the back of the car, up to six, and a
+  finger drags each one wherever it should go. Drag a sticker off the car to take it away, or tap the broom to take
+  them all off. Stickers bought before this release are now single stickers, placed where the old pattern drew them.
+- The painted roof, wheels and stickers show in every race, in the 3D Toy Track World too. A painted roof gets a cap
+  on top, painted wheels in 3D get a band of the color around each tire, and stickers stay clean on top of any mud.
+- A picture card shows the painter the first time: Pick a part, Pick a color, Drag a sticker.
+- Polish: the wheels' paint shows as a colored rim on every car, even a monster truck's big tires. The roof's part
+  button rings the cabin, so it no longer looks like the body's button.
+- Polish: a price the player cannot pay yet is a stronger red, in the painter and on the All cars grid. The old
+  pink-red looked gold next to the gold coin.
+- **For the grown-ups:** save version 27. An old look keeps its paint on the body, and its one sticker becomes two
+  stickers in the places the pattern was drawn (the checkers band becomes two small checker flags). The rules are in
+  `src/paint.js` with 67 checks in `scripts/test-paint.mjs`, each seen failing on purpose. No prices changed.
+
 ## v1.34.0 — Share a track 🔧
 
 - **Share a track.** Once a track in the builder comes back to the start, a small picture-code button shows beside
