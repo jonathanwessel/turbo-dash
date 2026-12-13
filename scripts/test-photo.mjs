@@ -166,6 +166,11 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
   check("9: a car off the line close to the camera is in the way, one as far off the line farther on is not", inTheWay(cam, aim, side(0.15, IN_WAY_NEAR * 0.8)) && !inTheWay(cam, aim, side(0.6, IN_WAY_NEAR * 0.8)));
 }
 
+{
+  const { offPicture } = await import("../src/photo.js");
+  check("9: a middle past the picture's bottom or side is off the picture, one inside is not", offPicture({ x: 0, y: -1.3 }) && offPicture({ x: 1.1, y: 0 }) && !offPicture({ x: 0.9, y: -0.9 }));
+}
+
 // 7. a picture's file name says the game and the time
 check("7: the file name", photoName(new Date(2026, 11, 3, 9, 5, 7)) === "turbo-dash-2026-12-03-090507.png", photoName(new Date(2026, 11, 3, 9, 5, 7)));
 

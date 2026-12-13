@@ -92,6 +92,11 @@ export function inTheWay(cam, aim, at, r = IN_WAY_R) {
   return Math.hypot(at.x - cam.x - dx * k, at.y - cam.y - dy * k, at.z - cam.z - dz * k) < r;
 }
 
+// a point the camera projected to the screen (x and y from -1 to 1 across the picture) lies off the picture: a car
+// nearer the camera than the player whose middle is off the picture is cut by its edge, and is left out of a photo
+// (seen twice: a rival's roof across the picture's bottom edge was the biggest thing in it)
+export const offPicture = s => Math.abs(s.x) > 1 || Math.abs(s.y) > 1;
+
 // the picture file's name: the game's name and the time it was taken, so two pictures never share a name
 export function photoName(d) {
   const p = n => String(n).padStart(2, "0");

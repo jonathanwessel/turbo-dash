@@ -12,7 +12,7 @@ import { drawTargetBadge } from "../rival-week.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { STAMP_R } from "../paint.js";
-import { cam3d, inTheWay } from "../photo.js";
+import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
 // 📷 v1.36 Photo mode: a camera on a shot (src/photo.js) around a car at pos whose directions on the track are fr (fw
@@ -781,11 +781,12 @@ export class ToyView {
     this.bounce(pg, dt, kick, p.speed, race.steerVis || 0);
     // 📷 in a photo, a rival between the camera and the player is left out (the camera is placed here first, and
     // again below where the race camera would go)
-    const phCam = this.shot ? (photoCamera(this.camera, pPos, fr, this.shot), this.camera.position.clone()) : null, phAim = phCam && pPos.clone().addScaledVector(fr.up, PHOTO_AIM);
+    const phCam = this.shot ? (photoCamera(this.camera, pPos, fr, this.shot), this.camera.updateMatrixWorld(), this.camera.position.clone()) : null, phAim = phCam && pPos.clone().addScaledVector(fr.up, PHOTO_AIM);
+    const inPhotoWay = at => inTheWay(phCam, phAim, at) || (at.distanceTo(phCam) < phAim.distanceTo(phCam) - IN_WAY_GAP && offPicture(at.clone().project(this.camera)));
     race.rivals.forEach((c, k) => {
       const g = this.cars.get("r" + k); if (!g) return; this.place(g, T, c.dist, c.x, c.air || 0, c.knockT > 0 ? Math.sin(t * 30) * 0.4 : 0); this.spinCar(g, c.speed, dt, false, t);
       // a rival in the gap between the camera and the player turns see-through, so it never fills the picture (v1.13)
-      const gap = p.dist - c.dist, way = phCam ? inTheWay(phCam, phAim, g.position.clone().addScaledVector(fr.up, PHOTO_AIM)) : gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0;
+      const gap = p.dist - c.dist, way = phCam ? inPhotoWay(g.position.clone().addScaledVector(fr.up, PHOTO_AIM)) : gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0;
       g.visible = !(phCam && way);   // 📷 a car in the way of the photo camera is left out (see-through, it read as a glitch in a still picture)
       this.fadeCar(g, way && !phCam ? 0.2 : 1, this.shot ? 1 : dt);
       if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !this.shot && !(c.mood && faceShow(race) > 0); }   // the face shows first; 📷 a photo has no badge
