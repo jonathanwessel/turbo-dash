@@ -77,15 +77,17 @@ export function cam3d(shot) {
   return { back: r * Math.cos(el) * Math.cos(a), up: r * Math.sin(el), side: r * Math.cos(el) * Math.sin(a) };
 }
 
-// a car in the way in 3D: its middle (at) is within r of the line from the camera (cam) to the player's middle (aim),
-// and nearer the camera than the player by more than a car's length, so a car right beside the player stays solid.
+// a car in the way in 3D: its middle (at) is nearer the camera than the player by more than a car's length (so a car
+// right beside the player stays), and it is within r of the line from the camera (cam) to the player's middle (aim) or
+// within IN_WAY_NEAR of the camera (a car that close fills the picture's edge and was the biggest thing in it).
 // Points are { x, y, z }. Such a car is left out of a photo (one between the chase camera and the car turns see-through).
-export const IN_WAY_R = 1.6, IN_WAY_GAP = 1.5;
+export const IN_WAY_R = 1.6, IN_WAY_GAP = 1.5, IN_WAY_NEAR = 4;
 export function inTheWay(cam, aim, at, r = IN_WAY_R) {
   const dx = aim.x - cam.x, dy = aim.y - cam.y, dz = aim.z - cam.z, L = Math.hypot(dx, dy, dz);
   if (!(L > 0)) return false;
   const along = ((at.x - cam.x) * dx + (at.y - cam.y) * dy + (at.z - cam.z) * dz) / L;
   if (along <= 0 || along >= L - IN_WAY_GAP) return false;
+  if (Math.hypot(at.x - cam.x, at.y - cam.y, at.z - cam.z) < IN_WAY_NEAR) return true;
   const k = along / L;
   return Math.hypot(at.x - cam.x - dx * k, at.y - cam.y - dy * k, at.z - cam.z - dz * k) < r;
 }

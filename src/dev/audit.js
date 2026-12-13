@@ -195,11 +195,12 @@ window.__photoCheck = async () => {
     if ($("s-photo").hidden) throw new Error("📷 in 3D did not open the picture"); const cam = td.toyView?.camera; if (!cam) throw new Error("no 3D view");
     // a rival over the player's car on the screen and nearer the camera is left out (or see-through), and one away from it is solid.
     // Measured on the screen: each car's middle projected by the camera, within a quarter of the screen's height of the
-    // player's middle is over it, past two fifths is away.
+    // player's middle is over it, past two fifths is away. One within 3.5 of the camera is right in front of it.
     const cover = (need) => { const cars = td.toyView.cars, mid = g => g.position.clone().setY(g.position.y + 0.8), pm = mid(cars.get("p")), pd = pm.distanceTo(cam.position), ps = pm.clone().project(cam); let n = 0;
       for (const [k, g] of cars) { if (!/^r/.test(k)) continue; const m = mid(g), sc = m.clone().project(cam), off = Math.hypot((sc.x - ps.x) * innerWidth / innerHeight, sc.y - ps.y), f = g.userData.fade ?? 1;
         if (m.distanceTo(cam.position) < pd - 1.5 && sc.z < 1 && off < 0.5) { n++; if (g.visible && !(f < 0.5)) throw new Error(`the rival ${k} covers the player's car in the photo and is solid`); }
-        else if (off > 0.8 && (f < 0.99 || !g.visible)) throw new Error(`the rival ${k} is away from the player's car in the photo and not drawn solid`); }
+        else if (m.distanceTo(cam.position) < 3.5 && m.distanceTo(cam.position) < pd - 1.5) { if (g.visible && !(f < 0.5)) throw new Error(`the rival ${k} is right in front of the camera and solid`); }
+        else if (off > 0.8 && m.distanceTo(cam.position) > 5 && (f < 0.99 || !g.visible)) throw new Error(`the rival ${k} is away from the player's car in the photo and not drawn solid`); }
       if (n < need) throw new Error(`a rival put between the camera and the car was not over the car on the screen (${n})`); };
     // one rival put between the camera and the player's car (the race paused, so it stays there), then the camera swung off it
     const r0 = td.race.rivals[0], pl = td.race.player; r0.dist = pl.dist - 2.5; r0.x = pl.x; r0.air = 0; td.photo.set(td.photo.shot); await wait(250); cover(1);
