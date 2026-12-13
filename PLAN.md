@@ -1616,6 +1616,35 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   741 s, Rank 45 on day 764 (worlds: moon 106, ocean 183, glacier 269, toy 394, cloud 574), no 3D Rank 35 on day 361,
   strategy bots within 25% (Rank 10 +13%). No speed, prize or price change.
 - [ ] **Photo mode.** Pause, move the camera, save a picture.
+  Plan (2026-12-12), each step committed behind its checks with a `Stopped at:` line:
+  1. **The rules** (pure, `src/photo.js`, no save change): a shot is three numbers (turn, up, far), each moved by a
+     finger and held inside its limits. `cam2d` turns a shot into the classic road's camera (a slide sideways, a height
+     and a distance behind the car; the first shot is exactly the race camera) and `cam3d` into the toy camera's place
+     around the car (a full circle, never under the track, never inside the car). The classic road draws the car
+     where the moved camera sees it (only while a photo is open: the race picture does not change) and the 3D view
+     puts its camera on the shot with nothing drawn on top. Tests in `scripts/test-photo.mjs`, each seen red.
+  2. **The screen**: a 📷 on the pause card opens the race picture with no buttons on it but ◀, ➕ ➖ and a big 📸; a
+     finger drags the camera around the car (sideways and up on the classic road), two fingers pinch it closer, and 📸
+     flashes and saves a picture file to the device (a download: a picture file is what a tablet's gallery shows, and a
+     share sheet is too many choices for a young child). A picture card the first time. Audit and sweep frames (the
+     photo screen on the classic road and in 3D, a moved camera in each), and the helper's verdict.
+  3. **Release v1.36.0** with the checklist.
+  Step 1 notes (2026-12-12): `src/photo.js` holds the rules. On the classic road a pseudo-3D camera can only look down
+  the road, so a shot there slides the camera sideways (the car moves up to 30% of the screen's width from the middle,
+  following the finger), lowers it (the car rises toward the middle) and moves it back (log scale, 0.75 to 4 times the
+  race distance, so a pinch grows the car by the pinch). The engine draws the car and what rides with it (dust, lights,
+  shield) at the road's spot under the moved camera, shrunk with the distance (`carSpot2d`), and the first shot is the
+  race picture call for call. In 3D the camera circles the car all the way round, from just over the track to nearly
+  over the car, 3.5 to 20 units away, in the car's own directions, so it works upside down in a loop
+  (`photoCamera` in view.js, exported for node), and the overlay (speed lines, word pop-ups) is left empty. Both race
+  classes have `photo(shot)`; null puts the race camera back. No save change, no speed, prize or price change.
+  Tests: `scripts/test-photo.mjs` (23 checks, in `npm test`), each seen red on purpose: no shrink with distance, the
+  camera's height or distance not moved, the 3D side the wrong way, the 3D camera not looking at the car, no limit on
+  the distance, photo(null) keeping the shot, the 2D drag the wrong way. The 2D check measures where the engine really
+  paints the car (the player's rims get a paint no other car has) against the road the engine projected at the car's
+  place, not through `carSpot2d` (its first version did, and stayed green with the shrink removed).
+  Stopped at: step 1 done (npm test green; not swept: no screen changed); next the photo screen (step 2). The 3D hook's
+  wiring (`this.shot` read in `draw`) is proved only by step 2's audit and frames.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
 

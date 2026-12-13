@@ -12,8 +12,17 @@ import { drawTargetBadge } from "../rival-week.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { STAMP_R } from "../paint.js";
+import { cam3d } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
+// 📷 v1.36 Photo mode: a camera on a shot (src/photo.js) around a car at pos whose directions on the track are fr (fw
+// ahead, up, rt to its right), looking at the middle of the car. Exported so scripts/test-photo.mjs runs it in node.
+export function photoCamera(camera, pos, fr, shot) {
+  const c = cam3d(shot);
+  camera.position.copy(pos).addScaledVector(fr.fw, -c.back).addScaledVector(fr.up, c.up).addScaledVector(fr.rt, c.side);
+  camera.up.copy(fr.up); camera.lookAt(pos.clone().addScaledVector(fr.up, PHOTO_AIM));
+}
+export const PHOTO_AIM = 0.8;   // how far above the track the photo camera looks (the middle of a toy car)
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function canvasTex(w, h, paint, repeat) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"), w, h);
@@ -773,7 +782,7 @@ export class ToyView {
     race.rivals.forEach((c, k) => {
       const g = this.cars.get("r" + k); if (!g) return; this.place(g, T, c.dist, c.x, c.air || 0, c.knockT > 0 ? Math.sin(t * 30) * 0.4 : 0); this.spinCar(g, c.speed, dt, false, t);
       // a rival in the gap between the camera and the player turns see-through, so it never fills the picture (v1.13)
-      const gap = p.dist - c.dist; this.fadeCar(g, gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0 ? 0.2 : 1, dt);
+      const gap = p.dist - c.dist; this.fadeCar(g, gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0 && !this.shot ? 0.2 : 1, this.shot ? 1 : dt);   // 📷 a photo shows every car solid
       if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !(c.mood && faceShow(race) > 0); }   // the face shows first
       const up = g.userData.wasAir > 0.3 && !(c.air > 0.3); g.userData.wasAir = c.air || 0;
       this.bounce(g, dt, up ? 8 : 0, c.speed, 0);
@@ -835,10 +844,13 @@ export class ToyView {
       this.camPos.copy(pPos).add(this.camOff); this.camUp.lerp(fr.up, this.snapCam ? 1 : 1 - Math.exp(-dt * 5)).normalize(); this.snapCam = false;
       this.look = pPos.clone().addScaledVector(fr.fw, 8).addScaledVector(fr.up, 1.0);
     }
-    const shake = race.shake > 0 ? race.shake * 0.4 : 0;
+    const shake = race.shake > 0 && !this.shot ? race.shake * 0.4 : 0;
     this.camera.position.copy(this.camPos).add(V((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0));
     this.camera.up.copy(this.camUp); this.camera.lookAt(this.look);
-    this.camera.fov = 62 + (fast ? 8 : 0) * 1; this.camera.updateProjectionMatrix();
+    // 📷 v1.36 Photo mode (src/photo.js): the camera on the shot, placed in the car's own directions (back along the
+    // track, up from it, to its right) and looking at the car, so it circles the car in a loop as on the floor
+    if (this.shot) photoCamera(this.camera, pPos, fr, this.shot);
+    this.camera.fov = 62 + (fast && !this.shot ? 8 : 0) * 1; this.camera.updateProjectionMatrix();
     if (this.safeMsg) { this.safeMsg = false; race.popup("🧸 Simple 3D", "#ffffff"); }
     if (this.lost) { this.overlay(race, W, H, t, fast, falling); return; }
     R.render(this.scene, this.camera);
@@ -848,6 +860,7 @@ export class ToyView {
 
   /* 2D things on top: speed lines, the toy hand, Auto Steer robot, popups */
   overlay(race, W, H, t, fast, falling) {
+    if (this.shot) { if (this.ovHad) { this.ctx.clearRect(0, 0, W, H); this.ovHad = false; } return; }   // 📷 a photo has nothing on top
     const honking = race.rivals.some(c => c.honkT > 0), you = faceShow(race), faces = you > 0 && race.rivals.some(c => c.mood);
     const ctx = this.ctx, windy = !!race.wind && !falling, need = fast || falling || windy || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0;
     if (!need && !this.ovHad) return;   // nothing on it now or last frame: leave the clear canvas alone (v1.10)

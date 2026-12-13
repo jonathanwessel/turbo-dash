@@ -5,6 +5,7 @@ import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
+import { cam2d, carSpot2d } from "./photo.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
@@ -790,10 +791,14 @@ export class Race {
     };
   }
 
+  photo(shot) { this.shot = shot; }   // 📷 v1.36 a shot moves the camera (src/photo.js); null puts the race camera back
+
   render() {
     const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height, F = H / 2;
     const { segs, length: L, theme: th } = this.T, N = segs.length, p = this.player, t = this.t;
-    const depth = this.camDepth || CAM_DEPTH, playerZ = CAM_H * depth, q = this.quality || 3;
+    // 📷 v1.36 Photo mode (src/photo.js): a shot moves the camera sideways, up and back; with none it is the race camera
+    const ph = this.shot ? cam2d(this.shot, W / H) : null;
+    const depth = this.camDepth || CAM_DEPTH, playerZ = CAM_H * depth * (ph ? ph.back : 1), q = this.quality || 3;
     const DRAW_DIST = (QUALITY[q] || QUALITY[3]).dist, FAR = DRAW_DIST * 0.6;
     const carZ = mod(this.startZ + p.dist, L), camZ = mod(carZ - playerZ, L);
     const base = segs[Math.floor(camZ / SEG) % N], basePct = (camZ % SEG) / SEG;
@@ -801,7 +806,7 @@ export class Race {
     const playerY = lerp(pseg.p1.world.y, pseg.p2.world.y, ppct);
 
     ctx.save();
-    if (this.shake > 0) ctx.translate((Math.random() - 0.5) * H * 0.03 * this.shake * 3, (Math.random() - 0.5) * H * 0.03 * this.shake * 3);
+    if (this.shake > 0 && !ph) ctx.translate((Math.random() - 0.5) * H * 0.03 * this.shake * 3, (Math.random() - 0.5) * H * 0.03 * this.shake * 3);
     // the far scenery sinks a little as you climb and rises as you drop, so hills feel like hills
     const yMid = this.T.yMid ?? (this.T.yMid = (Math.min(...segs.map(s => s.p1.world.y)) + Math.max(...segs.map(s => s.p1.world.y))) / 2);
     const bgLift = clamp((playerY - yMid) * H * 0.000008, -H * 0.08, H * 0.08);
@@ -809,7 +814,7 @@ export class Race {
     // project the road first (v1.10): every road piece paints grass across the whole width, so below the far end
     // of the road nothing of the sky or the hills would ever be seen. The background is only painted above it.
     let maxy = H, x = 0, dx = -(base.curve * basePct), low = 0;
-    const camOff = this.camOff ?? p.offset, camX = camOff * ROAD_W, camY = playerY + CAM_H + p.air * 0.55;
+    const camOff = this.camOff ?? p.offset, camX = ph ? (camOff + ph.side) * ROAD_W : camOff * ROAD_W, camY = playerY + (ph ? CAM_H * ph.height : CAM_H) + p.air * 0.55;
     const carShift = (p.offset - camOff) * H;   // how far the car sits from the screen center (road half-width at the car is H px)
     const shown = this.shown || (this.shown = []); shown.length = 0;
     const drawn = this.drawn || (this.drawn = { sprites: 0, pics: 0, skipped: 0 }); drawn.sprites = drawn.pics = drawn.skipped = 0;   // for scripts/perf.mjs
@@ -899,6 +904,10 @@ export class Race {
     const pw = CAR_W * ROAD_W * F / CAM_H;
     const bounce = Math.abs(p.offset) > 1 && p.speed > 100 ? (Math.random() - 0.5) * H * 0.012 : Math.sin(t * 20) * H * 0.002 * Math.min(1, p.speed / BASE_MAX);
     const lift = Math.min(p.air, 900) * 0.45 / CAM_H * F;
+    // 📷 a moved camera draws the car and everything that rides with it where that camera sees it: the race's drawing,
+    // moved to the road's spot under the camera's middle and shrunk with the distance (carSpot2d)
+    const spot = ph && (ph.back !== 1 || ph.height !== 1 || ph.side !== 0) && carSpot2d(ph, W, H);   // the first shot is the race picture
+    if (spot) { ctx.save(); ctx.translate(spot.x, spot.y); ctx.scale(spot.k, spot.k); ctx.translate(-W / 2, -H); }
     if (p.air > 0) { ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(W / 2, H - H * 0.01, pw * 0.5 * (1 - Math.min(0.5, p.air / 1500)), pw * 0.06, 0, 0, 7); ctx.fill(); }
     const dustCol = th.grass[0];
     ctx.save(); ctx.translate(carShift, 0);   // screen-space dust and smoke follow the car
@@ -926,7 +935,7 @@ export class Race {
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
     drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite });
     if (spinA) ctx.restore();
-    if (this.autoTarget !== null) {
+    if (this.autoTarget !== null && !spot) {
       const segs2 = this.T.segs, pidx = pseg.index;
       ctx.fillStyle = "rgba(255,255,255,0.8)";
       for (const k of [4, 8, 12]) {
@@ -946,6 +955,7 @@ export class Race {
       ctx.globalAlpha = a; ctx.strokeStyle = "#3cf2ff"; ctx.lineWidth = H * 0.008; ctx.fillStyle = "rgba(60,242,255,0.15)";
       ctx.beginPath(); ctx.ellipse(W / 2, H - H * 0.02 - lift - pw * 0.28, pw * 0.68, pw * 0.42, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
     }
+    if (spot) ctx.restore();
     behind.sort((a, b) => b.c.dist - a.c.dist);
     for (const it of behind) this.drawRival(ctx, it, F);
 
@@ -964,7 +974,7 @@ export class Race {
     // browser blends for free, instead of one more canvas-full of pixels every frame (v1.10). main.js shows it.
     this.tint = (this.inTunnel ? "linear-gradient(rgba(10,8,20,0.28),rgba(10,8,20,0.28))," : "") + (this.weather === "rain" ? "linear-gradient(rgba(40,60,90,0.18),rgba(40,60,90,0.18))," : "")
       + (th.water ? "linear-gradient(rgba(20,120,170,0.04),rgba(10,70,120,0.16))," : "") + (th.storm ? "linear-gradient(rgba(235,240,248,0.22),rgba(235,240,248,0.06))," : "");
-    if (this.drafting) {
+    if (this.drafting && !spot) {
       ctx.strokeStyle = "rgba(220,245,255,0.5)"; ctx.lineWidth = Math.max(1, H * 0.003); ctx.beginPath();
       for (let k = 0; k < 8; k++) { const sx = W / 2 + (k % 2 ? 1 : -1) * pw * (0.45 + (k >> 1) * 0.1), sy = ((t * 2.5 + k * 0.23) % 1) * H * 0.45 + H * 0.45; ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + H * 0.06); }
       ctx.stroke();

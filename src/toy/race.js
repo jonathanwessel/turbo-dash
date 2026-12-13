@@ -391,4 +391,5 @@ export class ToyRace {
   }
 
   render() { this.view?.draw(this); }
+  photo(shot) { if (this.view) this.view.shot = shot; }   // 📷 v1.36 a shot moves the 3D view's camera (null: the race camera)
 }
