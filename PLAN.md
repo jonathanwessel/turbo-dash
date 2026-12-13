@@ -1740,6 +1740,27 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   cloud 573), no 3D Rank 35 on day 360, strategy bots within 25% (Rank 10 +13%).
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
+  Working on (2026-12-13): `scripts/buildbot.mjs` (`npm run buildbot`, a step of `npm run check`). It builds 50
+  tracks by tapping only what the tray offers (half with Cloud Kingdom's pieces), and 50 rows a grown-up could type as
+  a code (random letters, and tray tracks with a piece swapped, cut or added). Every accepted one is raced by the kid
+  bot in the slowest car (a stock Zippy) and the fastest full car, seeded; every refused one must name a piece whose
+  pieces before it still walk the floor. The verdict prints its counts and the worst case beside its allowance.
+  Step 1 notes (2026-12-13): `scripts/buildbot.mjs` passes on seeds 0 to 11 (`BUILDBOT_SEED`; the check runs 0). Seed 0:
+  50 tray tracks from 50 builds (none stuck, none refused), 50 typed rows (8 accepted, 42 refused: 19 edge, 14 open, 5
+  cross, 3 piece, 1 start), 58 accepted tracks raced 116 times, every piece used. Each accepted one must finish at an
+  average speed of at least 60% of the same car's on Bedroom Loop (the worst: 83% on seed 0, 73% over 12 seeds) and
+  with at most 0.5 falls a lap (0 on every seed; `scripts/probes/build-falls.mjs` finds 0 on all 12 of the game's 3D
+  tracks too). Each refusal must name a piece in range with a known reason, the pieces before it must walk the floor,
+  and the builder must open it cut back to a start the tray can finish; a typed code must read the same as the rules.
+  Found while building it: a Toy fall puts the car down past the gap, so a kid always finishes and a speed line alone
+  missed a track full of falls (gaps made 40 long: 316 falls, every track still at 84% speed). Hence the falls line.
+  Seen red: tray offers pieces that cannot close (401 failed: stuck builds), a refusal naming the piece past the end
+  (15 failed), a crossing named one piece late (5 failed), gaps 40 long (54 failed on falls), and gaps 40 long with a
+  fall sent back before the gap (103 failed: falls and never finishing). Not red: a hill 60 high and a loop with no
+  booster (the kid still finishes both at speed, so they are not walls). In `npm run check` after the boss rounds
+  (about 1 s).
+  Stopped at: step 1 done (the bot, in the check). Next: a polish piece from the v1.36.0 leftovers, then the release
+  as v1.36.1.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - [ ] A pet that rides along and cheers.

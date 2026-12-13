@@ -22,7 +22,8 @@
     "guard": "node scripts/guard.mjs",
     "frames": "node scripts/frames.mjs",
     "say-test": "node scripts/say-test.mjs",
-    "bots": "node scripts/bots.mjs"
+    "bots": "node scripts/bots.mjs",
+    "buildbot": "node scripts/buildbot.mjs"
   },
   "devDependencies": {
     "vite": "^8.3.6"
