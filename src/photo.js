@@ -79,7 +79,7 @@ export function cam3d(shot) {
 
 // a car in the way in 3D: its middle (at) is within r of the line from the camera (cam) to the player's middle (aim),
 // and nearer the camera than the player by more than a car's length, so a car right beside the player stays solid.
-// Points are { x, y, z }. Such a car turns see-through in a photo, as one between the chase camera and the car does.
+// Points are { x, y, z }. Such a car is left out of a photo (one between the chase camera and the car turns see-through).
 export const IN_WAY_R = 1.6, IN_WAY_GAP = 1.5;
 export function inTheWay(cam, aim, at, r = IN_WAY_R) {
   const dx = aim.x - cam.x, dy = aim.y - cam.y, dz = aim.z - cam.z, L = Math.hypot(dx, dy, dz);

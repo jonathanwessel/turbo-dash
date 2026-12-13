@@ -1530,6 +1530,16 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 body.photo #hud, body.photo #controls, body.photo #coach-tips, body.photo #tint, body.photo .coinbar { visibility: hidden; }
 /* the ➕ ➖ pictures are dark, so their buttons are light (on the race's dark buttons they could not be seen) */
 #s-photo .ph-z { background: #fff; color: var(--ink, #10142a); }
+body.on-pause #coach-tips { visibility: hidden; }
+.ph-finder { position: absolute; pointer-events: none; display: none; }
+.ph-finder i { position: absolute; width: 34px; height: 34px; border: 0 solid #fff; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.ph-finder i:nth-child(1) { left: 10px; top: 10px; border-width: 5px 0 0 5px; border-top-left-radius: 10px; }
+.ph-finder i:nth-child(2) { right: 10px; top: 10px; border-width: 5px 5px 0 0; border-top-right-radius: 10px; }
+.ph-finder i:nth-child(3) { left: 10px; bottom: 10px; border-width: 0 0 5px 5px; border-bottom-left-radius: 10px; }
+.ph-finder i:nth-child(4) { right: 10px; bottom: 10px; border-width: 0 5px 5px 0; border-bottom-right-radius: 10px; }
+@media (orientation: portrait) { .ph-finder { display: block; } }
+/* the first card in portrait: each picture above its words, bigger (beside them a finger in the picture was a speck) */
+@media (orientation: portrait) { #s-phototip .tr-row { flex-direction: column; text-align: center; gap: 2px; } #s-phototip .tr-row canvas { width: 56%; max-width: 220px; } }
 /* in portrait the race picture is a band across the middle, so 📸 goes to the bottom right, off the picture */
 @media (orientation: portrait) { .ph-snap { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); } }
 .ph-chip { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: #fff; vertical-align: middle; }

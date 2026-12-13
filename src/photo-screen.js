@@ -57,10 +57,14 @@ export function createPhotoScreen(d) {
     }, "image/png");
   }
   $("ph-snap").onclick = snap;
+  // white corners around the race picture, like a camera's screen (shown in portrait, where the picture is a band)
+  const finder = $("ph-finder");
+  function frame() { const r = d.canvas.getBoundingClientRect(); Object.assign(finder.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); }
+  addEventListener("resize", () => { if (shot) frame(); });
 
   return {
     get shot() { return shot; }, get last() { return last; },
-    start() { fingers.clear(); $("ph-pic").hidden = true; set(newShot(d.toy() ? "3d" : "2d")); },
+    start() { fingers.clear(); $("ph-pic").hidden = true; set(newShot(d.toy() ? "3d" : "2d")); frame(); },
     end() { if (!shot) return; fingers.clear(); set(null); },
     snap, set,
   };

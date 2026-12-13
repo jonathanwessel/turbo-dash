@@ -173,7 +173,8 @@ window.__photoCheck = async () => {
     if (!l || l === before || l.bytes < 20000 || l.w !== c.width || l.h !== c.height) throw new Error(`📸 saved no picture of the race (${JSON.stringify(l)})`);
     if (!/^turbo-dash-\d{4}-\d\d-\d\d-\d{6}\.png$/.test(l.name)) throw new Error("the picture's file name is " + l.name);
   };
-  await step("s-pause", async () => { tips(t => { delete t.photo; }); await race("sunny", 6500); if (!top($("btn-photo"))) throw new Error("📷 Photo is not on screen and on top"); }, "#s-pause");
+  await step("s-pause", async () => { tips(t => { delete t.photo; }); await race("sunny", 6500); if (!top($("btn-photo"))) throw new Error("📷 Photo is not on screen and on top");
+    if (getComputedStyle($("coach-tips")).visibility !== "hidden" && !$("coach-tips").hidden) throw new Error("a race tip shows over the pause card"); }, "#s-pause");
   await step("s-phototip", async () => { press($("btn-photo"), "📷 Photo"); await wait(300);
     if ($("s-phototip").hidden) throw new Error("📷 the first time did not open the picture card"); if ($("pht-rows").querySelectorAll("canvas").length !== 3) throw new Error("the card does not have its three pictures");
     for (const id of ["coach-tips", "controls", "hud"]) if (getComputedStyle($(id)).visibility !== "hidden" && !$(id).hidden) throw new Error(`#${id} shows over the first card`); }, "#s-phototip");
@@ -181,6 +182,8 @@ window.__photoCheck = async () => {
     if ($("s-photo").hidden) throw new Error("OK did not open the picture");
     for (const id of ["hud", "controls", "coach-tips"]) if (getComputedStyle($(id)).visibility !== "hidden" && !$(id).hidden) throw new Error(`#${id} shows on the picture`);
     for (const id of ["ph-back", "ph-in", "ph-out", "ph-snap"]) if (!top($(id))) throw new Error(`#${id} is not on screen and on top`);
+    if (innerHeight > innerWidth) { const f = $("ph-finder").getBoundingClientRect(), c = $("game").getBoundingClientRect();   // the corners frame the picture
+      if (getComputedStyle($("ph-finder")).display === "none" || [["left", "left"], ["top", "top"], ["right", "right"], ["bottom", "bottom"]].some(([a]) => Math.abs(f[a] - c[a]) > 2)) throw new Error("the white corners do not frame the race picture"); }
     const s0 = { ...td.photo.shot }, p0 = sum(); await drag(0.15, -0.12);
     const s1 = td.photo.shot; if (s1.turn === s0.turn || s1.up === s0.up) throw new Error("a drag did not move the camera " + JSON.stringify(s1)); if (sum() === p0) throw new Error("a drag moved the camera but the picture stayed the same");
     press($("ph-in"), "➕"); await wait(100); if (!(td.photo.shot.far < s1.far)) throw new Error("➕ did not bring the camera closer");
@@ -190,13 +193,13 @@ window.__photoCheck = async () => {
   // 3D: the first card is seen, so 📷 opens the picture at once
   await step("s-photo:toy", async () => { await race("bedroom", 9000); press($("btn-photo"), "📷 Photo"); await wait(300);
     if ($("s-photo").hidden) throw new Error("📷 in 3D did not open the picture"); const cam = td.toyView?.camera; if (!cam) throw new Error("no 3D view");
-    // a rival over the player's car on the screen and nearer the camera is see-through, and one away from it is solid.
+    // a rival over the player's car on the screen and nearer the camera is left out (or see-through), and one away from it is solid.
     // Measured on the screen: each car's middle projected by the camera, within a quarter of the screen's height of the
     // player's middle is over it, past two fifths is away.
     const cover = (need) => { const cars = td.toyView.cars, mid = g => g.position.clone().setY(g.position.y + 0.8), pm = mid(cars.get("p")), pd = pm.distanceTo(cam.position), ps = pm.clone().project(cam); let n = 0;
       for (const [k, g] of cars) { if (!/^r/.test(k)) continue; const m = mid(g), sc = m.clone().project(cam), off = Math.hypot((sc.x - ps.x) * innerWidth / innerHeight, sc.y - ps.y), f = g.userData.fade ?? 1;
-        if (m.distanceTo(cam.position) < pd - 1.5 && sc.z < 1 && off < 0.5) { n++; if (!(f < 0.5)) throw new Error(`the rival ${k} covers the player's car in the photo and is solid`); }
-        else if (off > 0.8 && f < 0.99) throw new Error(`the rival ${k} is away from the player's car in the photo and see-through`); }
+        if (m.distanceTo(cam.position) < pd - 1.5 && sc.z < 1 && off < 0.5) { n++; if (g.visible && !(f < 0.5)) throw new Error(`the rival ${k} covers the player's car in the photo and is solid`); }
+        else if (off > 0.8 && (f < 0.99 || !g.visible)) throw new Error(`the rival ${k} is away from the player's car in the photo and not drawn solid`); }
       if (n < need) throw new Error(`a rival put between the camera and the car was not over the car on the screen (${n})`); };
     // one rival put between the camera and the player's car (the race paused, so it stays there), then the camera swung off it
     const r0 = td.race.rivals[0], pl = td.race.player; r0.dist = pl.dist - 2.5; r0.x = pl.x; r0.air = 0; td.photo.set(td.photo.shot); await wait(250); cover(1);

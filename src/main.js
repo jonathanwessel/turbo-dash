@@ -255,6 +255,7 @@ function show(id) {
   document.body.classList.toggle("photo", id === "s-photo" || id === "s-phototip");   // the race's buttons and tips hide (they lay over the first card)
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
   stopSay();   // 🔊 leaving a card (or painting it again, as the preview's ◀ ▶ do) stops its voice
+  document.body.classList.toggle("on-pause", id === "s-pause");   // the race's tips hide on the pause card (the horn tip lay over "Paused")
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
