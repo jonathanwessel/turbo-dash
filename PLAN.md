@@ -1645,6 +1645,28 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   place, not through `carSpot2d` (its first version did, and stayed green with the shrink removed).
   Stopped at: step 1 done (npm test green; not swept: no screen changed); next the photo screen (step 2). The 3D hook's
   wiring (`this.shot` read in `draw`) is proved only by step 2's audit and frames.
+  Step 2 notes (2026-12-13; built by the run of 2026-12-12, which stopped before committing, and finished by the
+  next): `src/photo-screen.js` is the screen `s-photo`: 📷 Photo on the pause card shows the paused race with only ◀,
+  ➕ ➖ (bottom left) and a big 📸 (right in landscape, bottom right in portrait, where the race picture is a band
+  across the middle). One finger drags the camera, two fingers pinch, and 📸 plays a click, flashes, saves a PNG named
+  `turbo-dash-<date>-<time>.png` as a download (the 3D layer, the 2D layer and the classic road's tint, as the screen
+  shows them), and pops the picture up for a moment. ◀ and leaving the screen any way put the race camera back. The
+  first time, the picture card `s-phototip` (Drag to look around, Tap ➕ to come closer, Tap 📸 for a picture, 🔊).
+  The race's buttons, tips and coin counter hide on both. Fixed in this run from the probe's and the sweep's pictures:
+  the coin counter lay over ◀, the dark ➕ ➖ could not be seen on the dark race buttons (now white buttons, and the
+  card's ➕ sits on a white dot), the race's horn tip and its finger lay over the first card, and the rival of the
+  week's target badge showed in photos (now hidden in 2D and 3D, test-photo check 8, seen red without the fix).
+  Audit (`__photoCheck`, once per size): 📷 from a real pause, the card's three pictures and no race tip over it, every
+  button on screen and on top before its tap, a drag that changes both the shot and the pixels, ➕ closer, 📸 saves a
+  PNG as big as the canvas with the right name, ◀ back to the pause card with the race camera and its buttons, then the
+  same in Toy Track World, where a drag must move the 3D camera. Seen red on purpose (a throwaway runner of only
+  `__photoCheck`): the 3D view ignoring the shot (moved 0.00), the race's buttons not hidden, 📸 saving nothing, the
+  coin counter over ◀, and the horn tip over the card. The sweep counts the PNG files 📸 saved in its own downloads
+  folder (6 at 2 sizes). `scripts/probes/photo.mjs` drives it with real touch (one-finger drag, two-finger pinch) and
+  the mouse, on the classic road and in 3D, at 740x360, 360x740 and 1280x800: all moved the shot. No save change, no
+  speed, prize or price change.
+  Stopped at: step 2 built; swept clean at 740x360 and 360x740 before the last two fixes (the card's ➕ dot and the
+  tips hidden over the card); the full sweep and the picture helper's read are next, then the release (step 3).
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
 

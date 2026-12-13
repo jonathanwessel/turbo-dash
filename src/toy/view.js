@@ -783,7 +783,7 @@ export class ToyView {
       const g = this.cars.get("r" + k); if (!g) return; this.place(g, T, c.dist, c.x, c.air || 0, c.knockT > 0 ? Math.sin(t * 30) * 0.4 : 0); this.spinCar(g, c.speed, dt, false, t);
       // a rival in the gap between the camera and the player turns see-through, so it never fills the picture (v1.13)
       const gap = p.dist - c.dist; this.fadeCar(g, gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0 && !this.shot ? 0.2 : 1, this.shot ? 1 : dt);   // 📷 a photo shows every car solid
-      if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !(c.mood && faceShow(race) > 0); }   // the face shows first
+      if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !this.shot && !(c.mood && faceShow(race) > 0); }   // the face shows first; 📷 a photo has no badge
       const up = g.userData.wasAir > 0.3 && !(c.air > 0.3); g.userData.wasAir = c.air || 0;
       this.bounce(g, dt, up ? 8 : 0, c.speed, 0);
     });

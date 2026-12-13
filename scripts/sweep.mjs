@@ -9,7 +9,7 @@
 //   npm run sweep -- --race toy-train,toy-night -> only these race frames, no screens (for fixing a picture, v1.27)
 // Never point this at the play server (port 5183): it serves the family's real game and save.
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -100,6 +100,10 @@ const EXTRA = {
   "s-painttip": `(document.getElementById("pt-canvas") && (__td.no3d(false), Object.assign(__td.S, __mid()), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.paint; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("garage")}, document.getElementById("s-traits").hidden || document.getElementById("tr-ok").click(), document.querySelector('[data-gtab="paint"]').click(), !document.getElementById("s-painttip").hidden))`,
   "s-paint": `(document.getElementById("ptt-ok").click(), !document.getElementById("s-paint").hidden)`,
   "s-paint-full": `(__td.S.owned.includes("monster") || __td.S.owned.push("monster"), __td.S.paints = [...new Set([...__td.S.paints, "purple", "gold", "neonGreen"])], __td.S.stickers = ["none", "flames", "stars", "bolt", "checker", "one"], __td.S.look.monster = { paint: "purple", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: -0.2, y: 0.32 }, { k: "stars", x: 0.2, y: 0.32 }, { k: "one", x: 0, y: 0.45 }, { k: "checker", x: 0.12, y: 0.72 }] }, __td.goHub(), __td.openPainter("monster"), document.querySelector('[data-part="wheels"]').click(), !document.getElementById("s-paint").hidden)`,
+  // 📷 v1.36 Photo mode: the first card from 📷 on the pause card, the picture with the camera moved and brought
+  // closer, the moment after 📸 (the flash and the picture taken), and the 3D picture swung round the car
+  "s-phototip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __photoPic("tip"))`, "s-photo": `__photoPic("photo")`, "s-photo-snap": `__photoPic("snap")`,
+  "s-photo-toy": `__photoPic("toy")`, "s-photo-home": `__photoPic("home")`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit
@@ -199,6 +203,9 @@ async function main() {
   const page = await until("headless Edge", async () => (await (await fetch(`http://127.0.0.1:${CDP}/json/list`)).json()).find(t => t.type === "page"));
   const c = cdp(page.webSocketDebuggerUrl); await c.ready;
   await c.send("Page.enable"); await c.send("Runtime.enable");
+  // 📷 v1.36: a picture 📸 saves lands in the sweep's own folder (never the machine's Downloads), and is counted at the end
+  const saved = join(out, "downloads"); rmSync(saved, { recursive: true, force: true }); mkdirSync(saved, { recursive: true });
+  await c.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: resolve(saved) });
   const js = async (expr, ms = 600000) => {
     const r = await Promise.race([c.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }), wait(ms).then(() => { throw new Error("timed out: " + expr.slice(0, 60)); })]);
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -331,6 +338,12 @@ async function main() {
     }
   }
   c.close();
+  // 📷 every size's 📸 taps saved a picture file (the audit's two and the pictures' one): a real PNG on disk
+  if (!ONLY) {
+    const pngs = readdirSync(saved).filter(f => /^turbo-dash-.*\.png$/.test(f) && readFileSync(join(saved, f)).subarray(1, 4).toString() === "PNG");
+    if (pngs.length < sizes.length) report["photo files"] = { saved: [`📸 saved ${pngs.length} picture files at ${sizes.length} sizes`] };
+    console.log(`photo files: ${pngs.length} pictures saved by 📸`);
+  }
   if (!ONLY) writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 1) + "\n");
   const bad = Object.values(report).reduce((a, r) => a + Object.keys(r).length, 0);
   console.log(`\n${bad ? `✖ ${bad} problems` : "✔ Sweep clean"} at ${sizes.length} sizes in ${((Date.now() - t0) / 1000).toFixed(0)}s. Pictures and report.json in ${out}`);

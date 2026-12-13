@@ -565,8 +565,27 @@
       <h1>Paused</h1>
       <div class="row">
         <button id="btn-resume" class="big-btn go">▶ Go!</button>
+        <button id="btn-photo" class="big-btn">📷 Photo</button>
         <button id="btn-quit" class="big-btn">🏠 Home</button>
       </div>
+    </div>
+  </section>
+
+  <!-- 📷 v1.36 Photo mode: the paused race with nothing on it but ◀, ➕ ➖ and 📸; a finger moves the camera -->
+  <section id="s-photo" class="screen" hidden>
+    <div class="ph-drag" id="ph-drag"></div>
+    <button id="ph-back" class="back ph-back" aria-label="Back">◀</button>
+    <div class="ph-zoom"><button id="ph-in" class="icon-btn ph-z" aria-label="Closer">➕</button><button id="ph-out" class="icon-btn ph-z" aria-label="Farther">➖</button></div>
+    <button id="ph-snap" class="ph-snap" aria-label="Take a picture">📸</button>
+    <div id="ph-flash" class="ph-flash"></div>
+    <img id="ph-pic" class="ph-pic" alt="" hidden>
+  </section>
+
+  <section id="s-phototip" class="screen dim" hidden>
+    <div class="card boss-card traits-card build-tip">
+      <h1 data-say>Take a picture!</h1>
+      <div class="tr-rows" id="pht-rows"></div>
+      <div class="row"><button id="pht-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
     </div>
   </section>
 

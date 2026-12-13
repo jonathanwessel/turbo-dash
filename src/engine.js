@@ -1061,9 +1061,9 @@ export class Race {
       } else if (c.mood && !ghost && w > 10 && faceShow(this) > 0 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
         // on the start grid every rival shows its face over the car (it takes the target badge's place for a moment)
         ctx.save(); ctx.globalAlpha *= faceShow(this); drawFaceBubble(ctx, x, y - w * 0.6 - 2, Math.max(12, Math.min(34, w * 0.26)), c.mood, c.def); ctx.restore();
-      } else if (c.week && !ghost && w > 10 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
+      } else if (c.week && !this.shot && !ghost && w > 10 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
         // 🎯 the rival of the week wears a target badge (the horn bubble takes its place while it honks). Its tail
-        // touches the roof (CAR_TOP leaves room for tall trucks and left it floating over a low car)
+        // touches the roof (CAR_TOP leaves room for tall trucks and left it floating over a low car). 📷 A photo has no badge.
         drawTargetBadge(ctx, x, y - w * 0.6 - 2, Math.max(11, Math.min(28, w * 0.22)));
       }
     });

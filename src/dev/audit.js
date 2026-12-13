@@ -128,7 +128,71 @@ window.__sweepAll = async () => {
   await as("new", { rank: 1, wins: 0, owned: ["zippy"], car: "zippy", world: "earth", best: {}, bestD: {}, research: {}, cups: {}, bosses: {} });
   await as("mid", window.__mid());
   await as("now", {});
+  Object.assign(window.__td.S, JSON.parse(keep));
+  for (const [k, v] of Object.entries(await window.__photoCheck())) out["photo " + k] = v;   // 📷 once per size: it races
   Object.assign(window.__td.S, JSON.parse(keep)); window.__td.goHub();
+  return out;
+};
+/* 📷 v1.36 Photo mode, the way a child gets there: a race, ⏸, 📷 on the pause card, the first card, then the race
+   picture with ◀ ➕ ➖ 📸. Every button is tapped only once it is on screen and on top; a finger's drag on the picture
+   (where the picture is on top) moves the camera and changes the picture; ➕ brings it closer; 📸 saves a picture as
+   big as the screen's canvas; ◀ goes back to the pause card with the race camera back. Then the same in 3D (Toy Track
+   World), where the drag must swing the 3D camera round the car, which proves the view reads the shot. */
+// a finger dragged across the photo picture from its middle, in 8 moves (a fraction of the screen's width and height)
+window.__photoDrag = async (dx, dy) => {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), pad = document.getElementById("ph-drag"), x = innerWidth * 0.45, y = innerHeight * 0.5, at = document.elementFromPoint(x, y);
+  if (at !== pad) throw new Error(`a finger on the picture lands on ${at?.id || at?.className || "nothing"}, not the picture`);
+  const ev = (type, k) => pad.dispatchEvent(new PointerEvent(type, { pointerId: 9, isPrimary: true, bubbles: true, clientX: x + dx * innerWidth * k, clientY: y + dy * innerHeight * k }));
+  ev("pointerdown", 0); for (let k = 1; k <= 8; k++) { ev("pointermove", k / 8); await wait(16); } ev("pointerup", 1); await wait(150);
+};
+/* the sweep's pictures of Photo mode (scripts/sweep.mjs): the first card on the classic road, the picture with the
+   camera moved, the moment after 📸, and the 3D picture swung round the car. Each returns false when its screen is not up. */
+window.__photoPic = async step => {
+  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+  const race = async (id, ms) => { td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(ms); td.pause(); await wait(250); };
+  if (step === "tip") { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.photo; localStorage.setItem("turbodash.tips", JSON.stringify(t)); await race("sunny", 6500); $("btn-photo").click(); await wait(300); return !$("s-phototip").hidden; }
+  if (step === "photo") { $("pht-ok").click(); await wait(300); await window.__photoDrag(0.12, -0.18); $("ph-in").click(); await wait(200); return !$("s-photo").hidden; }
+  if (step === "snap") { $("ph-snap").click(); await wait(300); return !$("s-photo").hidden && !$("ph-pic").hidden; }
+  if (step === "toy") { $("ph-back").click(); await wait(100); $("btn-quit").click(); await race("bedroom", 9000); $("btn-photo").click(); await wait(300); await window.__photoDrag(0.3, 0.15); return !$("s-photo").hidden; }
+  if (step === "home") { $("ph-back").click(); await wait(100); $("btn-quit").click(); await wait(200); return !$("s-hub").hidden; }
+  return false;
+};
+window.__photoCheck = async () => {
+  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+  const top = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return !el.hidden && r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); };
+  const press = (el, what) => { if (!el || !top(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
+  const step = async (k, fn, sel) => { try { await fn(); await wait(400); const iss = window.__audit(sel); if (iss.length) out[k] = iss; } catch (e) { out[k] = ["ERR " + e.message]; } };
+  const tips = f => { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); f(t); localStorage.setItem("turbodash.tips", JSON.stringify(t)); };
+  const drag = window.__photoDrag;
+  const sum = () => { const c = $("game"), g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 97) s = (s * 31 + d[i]) % 1e9; return s; };
+  const race = async (id, ms) => { td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(ms); td.pause(); await wait(250); if ($("s-pause").hidden) throw new Error("the race did not pause"); };
+  const snapOk = async () => {
+    const before = td.photo.last; press($("ph-snap"), "📸"); await wait(900);
+    const l = td.photo.last, c = $("game");
+    if (!l || l === before || l.bytes < 20000 || l.w !== c.width || l.h !== c.height) throw new Error(`📸 saved no picture of the race (${JSON.stringify(l)})`);
+    if (!/^turbo-dash-\d{4}-\d\d-\d\d-\d{6}\.png$/.test(l.name)) throw new Error("the picture's file name is " + l.name);
+  };
+  await step("s-pause", async () => { tips(t => { delete t.photo; }); await race("sunny", 6500); if (!top($("btn-photo"))) throw new Error("📷 Photo is not on screen and on top"); }, "#s-pause");
+  await step("s-phototip", async () => { press($("btn-photo"), "📷 Photo"); await wait(300);
+    if ($("s-phototip").hidden) throw new Error("📷 the first time did not open the picture card"); if ($("pht-rows").querySelectorAll("canvas").length !== 3) throw new Error("the card does not have its three pictures");
+    for (const id of ["coach-tips", "controls", "hud"]) if (getComputedStyle($(id)).visibility !== "hidden" && !$(id).hidden) throw new Error(`#${id} shows over the first card`); }, "#s-phototip");
+  await step("s-photo", async () => { press($("pht-ok"), "OK"); await wait(300);
+    if ($("s-photo").hidden) throw new Error("OK did not open the picture");
+    for (const id of ["hud", "controls", "coach-tips"]) if (getComputedStyle($(id)).visibility !== "hidden" && !$(id).hidden) throw new Error(`#${id} shows on the picture`);
+    for (const id of ["ph-back", "ph-in", "ph-out", "ph-snap"]) if (!top($(id))) throw new Error(`#${id} is not on screen and on top`);
+    const s0 = { ...td.photo.shot }, p0 = sum(); await drag(0.15, -0.12);
+    const s1 = td.photo.shot; if (s1.turn === s0.turn || s1.up === s0.up) throw new Error("a drag did not move the camera " + JSON.stringify(s1)); if (sum() === p0) throw new Error("a drag moved the camera but the picture stayed the same");
+    press($("ph-in"), "➕"); await wait(100); if (!(td.photo.shot.far < s1.far)) throw new Error("➕ did not bring the camera closer");
+    await snapOk(); }, "#s-photo");
+  await step("s-pause:back", async () => { press($("ph-back"), "◀"); await wait(250);
+    if ($("s-pause").hidden || td.photo.shot !== null) throw new Error("◀ did not go back to the pause card with the race camera"); if (getComputedStyle($("hud")).visibility === "hidden") throw new Error("the race's buttons stayed hidden"); }, "#s-pause");
+  // 3D: the first card is seen, so 📷 opens the picture at once
+  await step("s-photo:toy", async () => { await race("bedroom", 9000); press($("btn-photo"), "📷 Photo"); await wait(300);
+    if ($("s-photo").hidden) throw new Error("📷 in 3D did not open the picture"); const cam = td.toyView?.camera; if (!cam) throw new Error("no 3D view");
+    const a = cam.position.clone(); await drag(0.4, 0.1); const moved = cam.position.distanceTo(a);
+    if (!(moved > 3)) throw new Error(`a drag moved the 3D camera only ${moved.toFixed(2)}`);
+    press($("ph-out"), "➖"); await wait(100); await snapOk(); }, "#s-photo");
+  try { press($("ph-back"), "◀"); await wait(200); press($("btn-quit"), "🏠 Home"); await wait(300); } catch (e) { out["photo home"] = ["ERR " + e.message]; td.goHub(); }
   return out;
 };
 window.__sweep = async (only) => {

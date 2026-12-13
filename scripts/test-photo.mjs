@@ -143,6 +143,14 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
   check("6: a moved 2D camera draws the car on the road where the car is, as big as the road there (within 0.6%)", worst <= 0.006, `${(worst * 100).toFixed(2)}%: ${said}`);
   draw({ kind: "2d", turn: 0.5, up: 0.4, far: 0.6 });
   check("6: photo(null) puts the race camera back", draw(null).join("|") === race.join("|"));
+  // 8. the rival of the week's target badge (its red rings) is in the race picture and never in a photo
+  const near = r.rivals[0], moved = { kind: "2d", turn: 0.2, up: 0.6, far: 0.4 };
+  near.dist = r.player.dist + 6 * SEG; near.offset = 0; near.mood = null;
+  const reds = cs => cs.filter(c => c[0] === "=fillStyle" && c[1] === "#e8262b").length;
+  near.week = false; const raceOff = reds(draw(null)), photoOff = reds(draw(moved));
+  near.week = true; const raceOn = reds(draw(null)), photoOn = reds(draw(moved));
+  near.week = false; draw(null);
+  check("8: the target badge is drawn in the race and not in a photo", raceOn > raceOff && photoOn === photoOff, `race ${raceOff}->${raceOn}, photo ${photoOff}->${photoOn}`);
 }
 
 // 7. a picture's file name says the game and the time

@@ -29,6 +29,7 @@ import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, 
 import { confetti, coinBurst } from "./fx.js";
 import { carKnown, drawCarOrMystery, createGarage, lookOf, worldOf } from "./garage.js";
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
+import { createPhotoScreen, drawPhotoTip } from "./photo-screen.js";
 import { backAction, BACK_FREE } from "./backkey.js";
 
 const VERSION = import.meta.env.DEV ? "dev" : __APP_VERSION__;
@@ -248,7 +249,10 @@ let inRoom = false;   // inside a building: its room picture fills the screen, s
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
 const NO_RETURN = new Set(["s-painttip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
 let nav = [], navBack = false;
+let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 function show(id) {
+  if (id !== "s-photo" && id !== "s-phototip") photoScr?.end();
+  document.body.classList.toggle("photo", id === "s-photo" || id === "s-phototip");   // the race's buttons and tips hide (they lay over the first card)
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
   stopSay();   // 🔊 leaving a card (or painting it again, as the preview's ◀ ▶ do) stops its voice
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
@@ -1910,6 +1914,25 @@ $("btn-auto").onclick = () => {
   $("btn-auto").classList.toggle("on", S.autoOn);
 };
 $("btn-resume").onclick = () => { sfx("click"); paused = false; show(null); };
+/* 📷 v1.36 Photo mode (src/photo-screen.js, the rules in src/photo.js): 📷 on the pause card shows the paused race
+   with ◀, ➕ ➖ and 📸 on it. The first time, a picture card first: drag, come closer, snap. */
+photoScr = createPhotoScreen({ $, sfx, buzz, race: () => race, toy: () => race === toyRace, canvas, gl: () => glCanvas,
+  redraw: () => { pauseDrawn = false; }, tint: () => race === classic ? classic.tint || "" : "" });
+function openPhoto() {
+  if (mode !== "race" || !paused) return;
+  photoScr.start();
+  if (!tipSeen("photo")) { openPhotoTip(); return; }
+  show("s-photo");
+}
+function openPhotoTip() {
+  const rows = [["Drag to look around", "drag"], ["Tap <span class=\"ph-chip\">➕</span> to come closer", "zoom"], ["Tap 📸 for a picture", "snap"]];   // ➕ is dark, so it sits on white as on its button
+  $("pht-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => { const cv = $("pht-rows").children[i].querySelector("canvas"); drawPhotoTip(cv.getContext("2d"), cv.width, cv.height, kind, race.player.def); });
+  markTip("photo"); sfx("chest"); show("s-phototip");
+}
+$("btn-photo").onclick = () => { sfx("click"); openPhoto(); };
+$("pht-ok").onclick = () => { sfx("click"); show("s-photo"); };
+$("ph-back").onclick = () => { sfx("click"); show("s-pause"); };
 $("btn-quit").onclick = () => { sfx("click"); run = RACE(); menuDemo(); show("s-hub"); };
 // coming back to the game: draw the paused race again (a phone may have dropped the canvas while it was hidden)
 document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(); stopSay(); } else pauseDrawn = false; });
@@ -2086,6 +2109,8 @@ if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews
   myTracks: () => openMyTracks(), openBuild: () => openBuild(),
   // 🎨 v1.35 sweep: the painter on a car (the first card if not seen yet), and the painter itself
   openPainter: id => openPainter(CARS.find(c => c.id === (id || S.car))), painter,
+  // 📷 v1.36 sweep: the photo screen and its state (the last picture saved), the pause card, and the first card again
+  get photo() { return photoScr; }, pause: () => pause(),
   // 🔧 v1.34 sweep: a game opened from a shared track's link, then ▶ PLAY (the same two steps as a real start)
   arrive: hash => { arriveFrom(hash); goHub(); return openArrived(); }, get arrived() { return arrived; }, shareLink: p => shareLink(p),
   startBuilt: pieces => { buildPieces = pieces; run = { kind: "built" }; startRace(builtTrack(pieces)); },

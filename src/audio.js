@@ -82,6 +82,7 @@ export function sfx(name) {
     case "bonk": tone(200, 0.3, "triangle", 0.35, 0, 0.3); noise(0.15, 0.3, 300); break;
     case "bam": noise(0.3, 0.5, 800, 0, 0.2); tone(150, 0.25, "square", 0.15, 0, 0.4); break;
     case "click": tone(660, 0.06, "triangle", 0.15); break;
+    case "snap": noise(0.05, 0.45, 3500); noise(0.08, 0.35, 1800, 0.07); tone(1400, 0.04, "square", 0.06, 0.07); break;   // 📸 a camera's click-clack
     case "buy": [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "square", 0.1, i * 0.07)); break;
     case "nope": tone(220, 0.15, "square", 0.12); tone(180, 0.2, "square", 0.12, 0.12); break;
     case "chest": noise(0.4, 0.3, 2000, 0, 0.5); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.3, "triangle", 0.12, 0.1 + i * 0.08)); break;
