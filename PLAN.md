@@ -1735,6 +1735,9 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   in 3D, ➕ ➖ and a pinch bring it closer, 📸 saves a PNG to the device). Not checked on a real tablet: the drag and the
   pinch were proved with emulated touch, and where a tablet's browser puts the downloaded picture (its gallery or only
   its Downloads folder) is not checked. No save change, no speed, prize or price change.
+  Released 2026-12-13 and live (Pages, version.json and the live install test ok, the GitHub release made from the
+  tag). Check on the release commit: 703 s, Rank 45 on day 763 (worlds: moon 104, ocean 181, glacier 269, toy 394,
+  cloud 573), no 3D Rank 35 on day 360, strategy bots within 25% (Rank 10 +13%).
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
 
