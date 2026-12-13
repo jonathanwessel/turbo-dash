@@ -1795,6 +1795,18 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   The player's spoiler bar on the classic road reads as a yellow stripe floating over the roof from behind. On the
   pause card the 🏠 on Home is small and pale on its dark button, and under the card the race's rocket button glows as
   the brightest thing on screen, as if it were the next tap.
+  Working on (2026-12-13, v1.36.1's polish): measured in headless Edge, the race's ⏸ sits at x 369 to 415 on a 360 px
+  upright phone (off the screen), and with the fullest top bar (🤖 Auto Steer, the 📚 Good Student tag, 999 coins) at
+  x 726 to 772 on a 740x360 phone too. Fix: the top bar's middle (lap and progress bar) may shrink and its buttons never
+  do; in portrait the bar is a grid with ⏸ and 🤖 in a row under the coins and the 📚 tag under the coin count. The
+  race's touch buttons hide under the pause card (the glowing rocket). An audit check fills the top bar and proves
+  every HUD part is on screen with a gap, and the photo check now pauses with a tap on ⏸, not from a script.
+  Stopped at (2026-12-13): the top bar and the pause card parts done, not yet swept at every size. `__photoCheck`'s
+  `race:hud` step fills the bar and measures every part; seen red on the old styles at 360x740 (coins, 🤖 and ⏸ off the
+  screen) and at 740x360 (⏸ at x 726 to 772), and its new pause-card line red there too (◀, 🚀 and ▶ showing on the
+  card). Green at both sizes after the fix. The check also loads Toy Track World before its 3D race now: run on its own
+  (`npm run sweep -- 360x740 --probe "__photoCheck()"`) the 3D race never started and the check read Main Street.
+  Left in this box: the spoiler bar from behind, and the 🏠 on the pause card's Home button.
 - [ ] **v1.15.1 picture review leftovers** (all on screen before v1.15.1, so that release shipped). Garage: the
   green "✓ Driving" looks like a button but only shows a state (make it a flat mark like MAX!), at 360x740 the
   "Garage" title touches the back button, and the world chips' "🚗 13/13" is small. Lab words a young child may not

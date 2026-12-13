@@ -11,14 +11,27 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
   pointer-events: none; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
 .hud-pos { font-size: clamp(40px, 11vmin, 84px); font-weight: 900; line-height: 1; color: #ffd400; -webkit-text-stroke: 2px #6a3b00; }
 .hud-pos small { font-size: .45em; margin-left: 2px; }
-.hud-mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.hud-mid { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
 .hud-lap { font-size: clamp(18px, 5vmin, 30px); font-weight: 900; background: rgba(0,0,0,.35); border-radius: 999px; padding: 2px 16px; }
-#h-track { position: relative; width: min(46vw, 420px); height: 14px; background: rgba(0,0,0,.35); border-radius: 999px; border: 2px solid rgba(255,255,255,.6); }
+#h-track { position: relative; width: min(46vw, 420px, calc(100% - 56px)); height: 14px; background: rgba(0,0,0,.35); border-radius: 999px; border: 2px solid rgba(255,255,255,.6); }
 #h-track i { position: absolute; left: 0; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid #fff; }
 #h-track i.me { width: 22px; height: 22px; z-index: 2; box-shadow: 0 0 0 3px #ffd400; }
 #h-track::after { content: "🏁"; position: absolute; right: -26px; top: 50%; transform: translateY(-55%); font-size: 18px; }
 .hud-coins { white-space: nowrap; font-size: clamp(22px, 6vmin, 38px); font-weight: 900; background: rgba(0,0,0,.35); border-radius: 999px; padding: 2px 14px; }
 .hud-btn { pointer-events: auto; width: 48px; height: 48px; border-radius: 14px; background: rgba(0,0,0,.4); font-size: 24px; }
+/* v1.36.1: the top bar's middle (lap and progress bar) shrinks and its buttons never do. With 🤖, the 📚 tag and three-digit
+   coins, ⏸ sat past the right edge of a 740x360 phone, and on a 360 px upright phone it was always off the screen. */
+.hud-left, .hud-coins, .hud-btn { flex: none; }
+@media (orientation: portrait) {
+  /* upright: the coins on top at the right, ⏸ and 🤖 in a row under them, and the 📚 tag under the coin count */
+  #hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 8px; }
+  .hud-left { grid-area: 1 / 1 / 3 / 2; }
+  .hud-mid { grid-area: 1 / 2 / 3 / 3; }
+  .hud-coins { grid-area: 1 / 3 / 2 / 5; justify-self: end; text-align: center; border-radius: 18px; }
+  .hud-coins .h-gs { display: block; width: fit-content; margin: 2px auto 2px; }
+  #btn-auto { grid-area: 2 / 3 / 3 / 4; margin-right: 0; }
+  #btn-pause { grid-area: 2 / 4 / 3 / 5; }
+}
 
 #countdown { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
   font-size: clamp(90px, 30vmin, 220px); font-weight: 900; color: #ffd400; -webkit-text-stroke: 4px #6a3b00; text-shadow: 0 8px 0 rgba(0,0,0,.35); }
@@ -1531,6 +1544,9 @@ body.photo #hud, body.photo #controls, body.photo #coach-tips, body.photo #tint,
 /* the ➕ ➖ pictures are dark, so their buttons are light (on the race's dark buttons they could not be seen) */
 #s-photo .ph-z { background: #fff; color: var(--ink, #10142a); }
 body.on-pause #coach-tips { visibility: hidden; }
+/* v1.36.1: the race's touch buttons hide under the pause card too (the ready rocket glowed past its corner, the brightest
+   thing on screen, as if it were the next tap) */
+body.on-pause #controls { visibility: hidden; }
 .ph-finder { position: absolute; pointer-events: none; display: none; }
 .ph-finder i { position: absolute; width: 34px; height: 34px; border: 0 solid #fff; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 .ph-finder i:nth-child(1) { left: 10px; top: 10px; border-width: 5px 0 0 5px; border-top-left-radius: 10px; }

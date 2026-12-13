@@ -166,15 +166,48 @@ window.__photoCheck = async () => {
   const tips = f => { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); f(t); localStorage.setItem("turbodash.tips", JSON.stringify(t)); };
   const drag = window.__photoDrag;
   const sum = () => { const c = $("game"), g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 97) s = (s * 31 + d[i]) % 1e9; return s; };
-  const race = async (id, ms) => { td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(ms); td.pause(); await wait(250); if ($("s-pause").hidden) throw new Error("the race did not pause"); };
+  // a race paused the way a child pauses it, with a tap on ⏸ (v1.36.1: ⏸ sat off a 360 px upright phone while every
+  // check paused from a script)
+  // A 3D track waits for Toy Track World to load first (startRace alone opens no 3D race when it was never loaded, and
+  // the check then read the Main Street behind it)
+  const race = async (id, ms) => { if (id === "bedroom") await td.loadToy(); td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(ms);
+    if (td.race?.track?.id !== id) throw new Error("the race on " + id + " did not start");
+    press($("btn-pause"), "⏸"); await wait(250); if ($("s-pause").hidden) throw new Error("the race did not pause"); };
+  // ⏸ v1.36.1 the race's top bar at its fullest (🤖 Auto Steer, the 📚 Good Student tag and three-digit coins): each part
+  // of it and each touch button lies on the screen, 4 px or more from its neighbors, and each button takes a tap on its
+  // middle. Read at rest: an endless animation (the ready rocket's pulse) is stopped while the boxes are measured.
+  const hudCheck = () => {
+    const parts = [...document.querySelectorAll("#hud > *, #controls > *")].filter(e => !e.hidden && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden");
+    const nm = e => e.id ? "#" + e.id : "." + String(e.className).split(" ")[0], W = innerWidth, H = innerHeight, bad = [];
+    const anim = parts.map(e => e.style.animation); parts.forEach(e => e.style.animation = "none");
+    const R = parts.map(e => [e, e.getBoundingClientRect()]);
+    for (const [e, r] of R) {
+      if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) bad.push(`${nm(e)} is off the screen [${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}]`);
+      else if (e.tagName === "BUTTON" && !top(e)) bad.push(`${nm(e)} does not take a tap on its middle`);
+    }
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+      const [a, A] = R[i], [b, B] = R[j], gap = Math.max(A.left - B.right, B.left - A.right, A.top - B.bottom, B.top - A.bottom);
+      if (gap < 4) bad.push(`${nm(a)} and ${nm(b)} are ${Math.round(gap)} px apart`);
+    }
+    parts.forEach((e, i) => e.style.animation = anim[i]);
+    return bad;
+  };
+  const fill = () => { td.S.research.autoSteer = Math.max(1, td.S.research.autoSteer || 0); td.S.parent.autoSteer = true; td.S.school.boosts = [{ p: 50, until: Date.now() + 600000 }]; };
   const snapOk = async () => {
     const before = td.photo.last; press($("ph-snap"), "📸"); await wait(900);
     const l = td.photo.last, c = $("game");
     if (!l || l === before || l.bytes < 20000 || l.w !== c.width || l.h !== c.height) throw new Error(`📸 saved no picture of the race (${JSON.stringify(l)})`);
     if (!/^turbo-dash-\d{4}-\d\d-\d\d-\d{6}\.png$/.test(l.name)) throw new Error("the picture's file name is " + l.name);
   };
+  await step("race:hud", async () => { fill(); td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === "sunny")); await wait(6500); td.race.coins = 999; await wait(200);
+    if ($("btn-auto").hidden || $("h-gs").hidden) throw new Error("the top bar is not at its fullest (🤖 and 📚 should show)");
+    const bad = hudCheck(); if (bad.length) throw new Error("the race's top bar: " + bad.join(", "));
+    press($("btn-pause"), "⏸"); await wait(250); if ($("s-pause").hidden) throw new Error("⏸ did not pause the race"); }, "#s-pause");
   await step("s-pause", async () => { tips(t => { delete t.photo; }); await race("sunny", 6500); if (!top($("btn-photo"))) throw new Error("📷 Photo is not on screen and on top");
-    if (getComputedStyle($("coach-tips")).visibility !== "hidden" && !$("coach-tips").hidden) throw new Error("a race tip shows over the pause card"); }, "#s-pause");
+    if (getComputedStyle($("coach-tips")).visibility !== "hidden" && !$("coach-tips").hidden) throw new Error("a race tip shows over the pause card");
+    // v1.36.1: the race's touch buttons hide under the pause card (the ready rocket glowed past its corner)
+    const shows = [...document.querySelectorAll("#controls > button")].filter(b => !b.hidden && getComputedStyle(b).visibility !== "hidden");
+    if (shows.length) throw new Error("the race's buttons show on the pause card: " + shows.map(b => "#" + b.id).join(", ")); }, "#s-pause");
   await step("s-phototip", async () => { press($("btn-photo"), "📷 Photo"); await wait(300);
     if ($("s-phototip").hidden) throw new Error("📷 the first time did not open the picture card"); if ($("pht-rows").querySelectorAll("canvas").length !== 3) throw new Error("the card does not have its three pictures");
     for (const id of ["coach-tips", "controls", "hud"]) if (getComputedStyle($(id)).visibility !== "hidden" && !$(id).hidden) throw new Error(`#${id} shows over the first card`); }, "#s-phototip");
