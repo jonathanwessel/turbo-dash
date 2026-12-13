@@ -38,6 +38,10 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    commit`, or `set -o pipefail` first (v1.34.0, seen twice: v1.33.0's step commit followed a separate test, and
    v1.34.0's followed `npm test | tail`, whose exit code hid a red emoji check). A box's notes say "Released" only after the push
    (v1.27.0's notes said it while the release was still uncommitted).
+   A step writes a `Working on:` line in its box's Notes before its first source edit (what it is building and how), so a
+   run cut off before its first commit still leaves a map (2026-12-13: the run of 2026-12-12 built all of Photo mode's
+   step 2 and stopped with nothing committed and nothing in the box; the fourth run to stop mid-step). While a sweep
+   runs, edits go to the scratchpad only (2026-12-13: a source file saved during a sweep reloaded its page and lost it).
 2. **Release.** Run the release checklist below.
    - Green: publish, tick the boxes you finished, and add a one-line `Notes:` under each.
    - Red: fix it, or stash the broken part and publish what is green. Never push red.
@@ -94,6 +98,12 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   v1.33.0's cloud piece wore the ramp's dashed flight arc, so a child saw two jump buttons). A new tray piece, button or
   chip is drawn with marks no other one on that screen uses, and a thing with height (a hill, a jump) is drawn from the
   side, since from above it read as a bush or a pond.
+- **A card over a paused race hides the race's tips** (v1.36.0, seen twice in one release: the horn tip and its finger
+  lay over the photo card, then over Paused on the pause card itself). A card that gains a button gets its own sweep
+  picture in that step (the pause card had none, so the horn tip over it was never seen).
+- **A dark picture sits on a light ground** (v1.36.0, seen three times in one release: ➕ ➖ on the race's dark buttons,
+  the ➕ in the first card's words, and 📷 on the pause card's Photo button). The emoji pictures ➕ ➖ 📷 are dark gray,
+  so on a dark button or card they stand on white (`.ph-chip` in words, a white button for a button of their own).
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -1615,7 +1625,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Released 2026-12-12 and live (Pages, version.json and the live install test ok). Check on the release commit:
   741 s, Rank 45 on day 764 (worlds: moon 106, ocean 183, glacier 269, toy 394, cloud 574), no 3D Rank 35 on day 361,
   strategy bots within 25% (Rank 10 +13%). No speed, prize or price change.
-- [ ] **Photo mode.** Pause, move the camera, save a picture.
+- [x] **Photo mode.** Pause, move the camera, save a picture.
   Plan (2026-12-12), each step committed behind its checks with a `Stopped at:` line:
   1. **The rules** (pure, `src/photo.js`, no save change): a shot is three numbers (turn, up, far), each moved by a
      finger and held inside its limits. `cam2d` turns a shot into the classic road's camera (a slide sideways, a height
@@ -1667,6 +1677,64 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   speed, prize or price change.
   Stopped at: step 2 built; swept clean at 740x360 and 360x740 before the last two fixes (the card's ➕ dot and the
   tips hidden over the card); the full sweep and the picture helper's read are next, then the release (step 3).
+  Helper, first read (17 pictures from the full sweep, clean at 8 sizes in 3519 s, 24 picture files saved by 📸): the
+  tip card's lines and pictures read right; in 3D the rivals between the camera and the player's car filled the
+  picture and the player's car could not be told apart. Fixed: in a 3D photo a rival in the way of the photo camera
+  turns see-through, as one between the chase camera and the car does in the race (`inTheWay` in src/photo.js: within
+  1.6 of the line from the camera to the car's middle and more than 1.5 nearer the camera; four node checks, seen red
+  with no gap and with every car in the way). The audit puts a rival between the camera and the car, checks on the
+  screen that a rival over the car and nearer is see-through and one away from it is solid, before and after a swing
+  (seen red with every car solid and with every car faded; green at 740x360, 1280x800, 360x740 and 1920x1080). The
+  drag picture's finger now touches the arc's end. The sweep also shoots the pause card, which gained 📷 Photo (it had
+  no picture). Decided to leave: a marker on the player's car in a photo (a photo is the scene as it is, and the car
+  is where the camera points); the empty bands above and below the race in portrait (the race itself shows them, and
+  the game is played in landscape); the tip pictures are small on a 360 px phone (the card is the shared picture card
+  every first-time card uses). Not in this box: a way to see the pictures again in the game (the tablet's gallery
+  shows them); added below as a small delight. A save during the pause-picture sweep reloaded its page and spoiled it
+  (the rule in step 1 above); swept again after the fixes.
+  Swept clean at 740x360, 360x740 and 1280x800 after the fixes (1182 s, 9 picture files saved).
+  Helper, second read (the 3-size sweep's pictures, the pause card's first): the drag finger, the ➕ on white and the
+  2D photo read right. Fixed from it: the race's horn tip lay over "Paused" on the pause card at 740x360 (the second
+  time a race tip lay over a card, after the first card's, so the pause card hides the race's tips too, an audit check
+  seen red); the see-through car in a 3D photo read as a glitch or a double image in a still picture, so a car in the
+  photo camera's way is now left out of the picture (the race keeps its see-through car; the audit check, seen red
+  with every car shown and with every car left out); and two findings both reads made the same way are fixed, not
+  argued: the first card's pictures were small on a 360 px phone (in portrait they now stand above their words, about
+  twice as big), and the empty dark bands above and below the picture in portrait (white corners now frame the
+  picture like a camera's screen, placed over the race canvas on open and on every resize, an audit check seen red
+  with the corners not placed). The yellow car near the camera at the bottom of the 3D frame is left: it is not over
+  the player's car, and a photo shows the cars that are there.
+  Helper, third read (the 4-size sweep's pictures, clean in 1577 s): the pause card has nothing on it now, the first
+  card's pictures read at 360 px, the corners make the portrait picture read as a camera's screen, and no car looks
+  like a ghost. It found, as the second read had, that a rival right in front of the 3D camera (its roof across the
+  picture's bottom edge) was the biggest thing in the picture, so the eye went to it and not the player's car. Fixed
+  (two reads, the same finding): a car within 4 of the photo camera and nearer than the player is left out too. The
+  sweep after it still showed the car: the sweep's pack stood differently from the audit's, and that rival was just
+  past 4. So the rule that matches what the reads saw was added: a car nearer the camera than the player whose middle
+  is off the picture (cut by its edge) is left out, measured by projecting it with the photo camera (`offPicture`).
+  Node checks for both and audit checks for both, measured on the screen by the audit's own projection; the edge rule
+  alone hides the audit's near rival, and with both rules off the audit is red. Decided to leave: the race's rocket
+  button showing past the pause card's corner at 740x360 and the pause button missing in portrait (both the race's own
+  layout, older than this box, put on the polish list), no corners in landscape (there the picture fills the screen,
+  and corners would sit under ◀ and ➕ ➖), the dark strip under the portrait picture (the buttons sit in it, as on a
+  phone's camera).
+  The fixed near line then became a share of the player's distance (0.65: a car that near looks over 1.5 times as big
+  as the player's car), since a fixed 4 units missed the rival in the sweep's own frame, which paused with the pack a
+  little differently from the audit's (the node check seen red with the near rule off). The sweep's 3D frame then
+  showed the player's car alone in front: swept clean at 740x360 and 360x740 (786 s). Helper, fourth read (those
+  frames and the pause card): the player's car is the clear subject in both 3D frames, nothing blocks it and nothing
+  looks broken. It found the 📷 on the pause card's Photo button dark gray on dark blue, the third dark picture on a dark
+  ground in this box (after ➕ ➖ on the buttons and the ➕ in the card's words), so it now stands on a white dot like
+  the card's ➕, and a rule under the owner's rules says so (the helper's verdict on the new frame: good contrast, the
+  camera reads clearly). Swept clean at 740x360 and 360x740 after it (787 s); the
+  larger sizes were not swept again for that one button (the row has more room there, and they were swept clean at
+  all 8 sizes before the second and third reads' fixes, which were swept at the four sizes they touch). Left for the
+  leftovers: the player's spoiler bar reading as a floating stripe from behind (the race's own drawing).
+  Stopped at: step 2 done; the release (step 3) next: entries written, then `npm run check` on the release commit.
+  Notes: done in v1.36.0 (📷 Photo on the pause card: a finger moves the camera round the car on the classic road and
+  in 3D, ➕ ➖ and a pinch bring it closer, 📸 saves a PNG to the device). Not checked on a real tablet: the drag and the
+  pinch were proved with emulated touch, and where a tablet's browser puts the downloaded picture (its gallery or only
+  its Downloads folder) is not checked. No save change, no speed, prize or price change.
 - [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
 
@@ -1674,6 +1742,8 @@ Each new track adds one new thing to see. Each release re-checks the career run.
 - [ ] A pet that rides along and cheers.
 - [ ] A sticker book that fills as the player sees new things: roadside animals, bosses, weather.
 - [ ] A replay of the last few seconds on the result screen.
+- [ ] A photo album: the last pictures 📸 took, on a wall in the Trophy room, each opening big with a tap (v1.36.0's
+  picture read: a child cannot find a picture again in the game, only in the tablet's gallery).
 - [x] Holiday decorations on Main Street by the calendar.
   Notes: v1.22.0's polish. `src/holiday.js` picks the holiday from the date, any year: fall (pumpkins, orange trees and
   a scarecrow, 1 October to 30 November), winter (snow, string lights, snowmen and a big tree with a star, 1 December to
@@ -1695,6 +1765,12 @@ Each new track adds one new thing to see. Each release re-checks the career run.
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.36.0 picture review leftovers** (the race's own layout, seen for the first time because the pause card got
+  its first sweep picture). At 740x360 the race's rocket button shows past the pause card's bottom right corner. The
+  race in portrait shows no pause button in its top bar (landscape has one): check whether an upright phone can pause.
+  The player's spoiler bar on the classic road reads as a yellow stripe floating over the roof from behind. On the
+  pause card the 🏠 on Home is small and pale on its dark button, and under the card the race's rocket button glows as
+  the brightest thing on screen, as if it were the next tap.
 - [ ] **v1.15.1 picture review leftovers** (all on screen before v1.15.1, so that release shipped). Garage: the
   green "✓ Driving" looks like a button but only shows a state (make it a flat mark like MAX!), at 360x740 the
   "Garage" title touches the back button, and the world chips' "🚗 13/13" is small. Lab words a young child may not
@@ -2229,3 +2305,15 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   in both reads). A rule in step 1 of how the task works: a finding left as "already right" is measured from the pixels
   first, and a finding two reads make the same way is fixed, not argued. Five releases in a row (v1.31 to v1.35) moved
   the game forward. Next is **Photo mode**, then the M5 target (a bot builds 50 random tracks).
+- 2026-12-13: Photo mode is done (v1.36.0), so Make your own has one box left, its target (a bot builds 50 random
+  tracks). What came back this time: the run of 2026-12-12 built all of step 2 and stopped before any commit, with no
+  word in the box, so this run had to read a 35 KB diff to learn what was done (the fourth run to stop mid-step, after
+  v1.18.0, v1.22.0 and v1.23.0, and the first to leave nothing in the notes at all). A rule in step 1 of how the task
+  works: a step writes its `Working on:` line in the box's Notes when it starts, before the first source edit, so a run
+  cut off before its commit still leaves a map. Also seen twice in one release: a race overlay (the horn tip and its
+  finger) lay over a card opened from a paused race, first the photo card, then the pause card itself, and the sweep
+  had no picture of the pause card at all. A rule under the owner's rules: a card opened over a paused race hides the
+  race's tips, and a card that gains a button gets a sweep picture in that step. And this run saved a source file
+  during a sweep and lost the sweep: a line in step 1 now says edits go to the scratchpad until the sweep ends. Six
+  releases in a row (v1.31 to v1.36) moved the game forward. Next is the M5 target.
+  New box under Small delights: a photo album (the reads found no way to see a picture again in the game).

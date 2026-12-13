@@ -12,8 +12,8 @@ export const NEWS = [
     notes: [
       "The pause card has a Photo button. It shows the race with only a few big buttons on it.",
       "A finger drags the camera around the car, and the plus and minus buttons bring it closer or farther.",
-      "The big camera button flashes and saves the picture to the tablet, where the gallery shows it.",
-      "Not checked on a real tablet yet. Please take a picture and look for it in the tablet's gallery.",
+      "The big camera button flashes and saves the picture to the tablet as a download.",
+      "Not checked on a real tablet yet. Please take a picture and find it in the gallery or Downloads.",
     ],
   },
   {

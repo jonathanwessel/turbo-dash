@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.36.0 — Photo mode 📷
+
+- **📷 Photo mode.** In a race, pause and tap **📷 Photo**. The race stays still and only a few big buttons stay on it:
+  ◀ back, ➕ and ➖, and a big 📸. A finger drags the camera around the car (sideways and up and down on the classic
+  road, all the way round the car in the 3D worlds), two fingers pinch it closer or farther, and ➕ ➖ do the same with
+  a tap.
+- **📸 saves a picture.** A camera click, a white flash, and the picture pops up for a moment. It is saved on the
+  device as a picture file (a download) named with the day and time.
+- A picture card shows Photo mode the first time: Drag to look around, Tap ➕ to come closer, Tap 📸 for a picture.
+- Polish: in a 3D picture a rival between the camera and the player's car, or one so near the camera that it would be
+  the biggest thing in the picture, is left out, so the player's car is never hidden. The race's buttons, tips, coin
+  counter and the rival of the week's target badge stay off the picture. On an upright phone white corners frame the
+  picture like a camera's screen.
+- Polish: the race's tips no longer lie over the pause card (the horn tip covered Paused on a small phone).
+- **For the grown-ups:** no save change and no price change. The camera rules are in `src/photo.js` with 30 checks in
+  `scripts/test-photo.mjs`, and the screen's audit taps every button the way a child would, each check seen failing on
+  purpose. A real finger's drag was proved only with emulated touch, not on a tablet.
+
 ## v1.35.0 — Car painter 🎨
 
 - **🎨 The car painter.** In the Garage, **🎨 Paint** on a car you own opens a big picture of the car from behind.
