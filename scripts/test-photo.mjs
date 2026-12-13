@@ -153,6 +153,17 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
   check("8: the target badge is drawn in the race and not in a photo", raceOn > raceOff && photoOn === photoOff, `race ${raceOff}->${raceOn}, photo ${photoOff}->${photoOn}`);
 }
 
+// 9. a car between the 3D photo camera and the player is in the way; one beside the player, behind the camera or off
+//    to the side is not
+{
+  const { inTheWay, IN_WAY_R, IN_WAY_GAP } = await import("../src/photo.js");
+  const cam = { x: 0, y: 2, z: 0 }, aim = { x: 0, y: 0.8, z: -10 }, on = k => ({ x: 0, y: 2 + (0.8 - 2) * k, z: -10 * k });
+  check("9: a car on the line half way is in the way", inTheWay(cam, aim, on(0.5)));
+  check("9: a car just off the line is in the way, one past its reach is not", inTheWay(cam, aim, { ...on(0.5), x: IN_WAY_R * 0.9 }) && !inTheWay(cam, aim, { ...on(0.5), x: IN_WAY_R * 1.1 }));
+  check("9: a car right beside the player is not", !inTheWay(cam, aim, on(1 - (IN_WAY_GAP * 0.5) / Math.hypot(1.2, 10))));
+  check("9: a car behind the camera or past the player is not", !inTheWay(cam, aim, on(-0.2)) && !inTheWay(cam, aim, on(1.3)));
+}
+
 // 7. a picture's file name says the game and the time
 check("7: the file name", photoName(new Date(2026, 11, 3, 9, 5, 7)) === "turbo-dash-2026-12-03-090507.png", photoName(new Date(2026, 11, 3, 9, 5, 7)));
 

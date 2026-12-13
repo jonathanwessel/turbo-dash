@@ -100,9 +100,9 @@ const EXTRA = {
   "s-painttip": `(document.getElementById("pt-canvas") && (__td.no3d(false), Object.assign(__td.S, __mid()), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.paint; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("garage")}, document.getElementById("s-traits").hidden || document.getElementById("tr-ok").click(), document.querySelector('[data-gtab="paint"]').click(), !document.getElementById("s-painttip").hidden))`,
   "s-paint": `(document.getElementById("ptt-ok").click(), !document.getElementById("s-paint").hidden)`,
   "s-paint-full": `(__td.S.owned.includes("monster") || __td.S.owned.push("monster"), __td.S.paints = [...new Set([...__td.S.paints, "purple", "gold", "neonGreen"])], __td.S.stickers = ["none", "flames", "stars", "bolt", "checker", "one"], __td.S.look.monster = { paint: "purple", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: -0.2, y: 0.32 }, { k: "stars", x: 0.2, y: 0.32 }, { k: "one", x: 0, y: 0.45 }, { k: "checker", x: 0.12, y: 0.72 }] }, __td.goHub(), __td.openPainter("monster"), document.querySelector('[data-part="wheels"]').click(), !document.getElementById("s-paint").hidden)`,
-  // 📷 v1.36 Photo mode: the first card from 📷 on the pause card, the picture with the camera moved and brought
+  // 📷 v1.36 Photo mode: the pause card with 📷 Photo, the first card from 📷, the picture with the camera moved and brought
   // closer, the moment after 📸 (the flash and the picture taken), and the 3D picture swung round the car
-  "s-phototip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __photoPic("tip"))`, "s-photo": `__photoPic("photo")`, "s-photo-snap": `__photoPic("snap")`,
+  "s-pause": `(__td.no3d(false), Object.assign(__td.S, __mid()), __photoPic("pause"))`, "s-phototip": `__photoPic("tip")`, "s-photo": `__photoPic("photo")`, "s-photo-snap": `__photoPic("snap")`,
   "s-photo-toy": `__photoPic("toy")`, "s-photo-home": `__photoPic("home")`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,

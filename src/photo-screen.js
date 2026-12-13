@@ -75,7 +75,7 @@ export function drawPhotoTip(cx, W, H, kind, car) {
     cx.strokeStyle = "#fff"; cx.lineWidth = 5; cx.lineCap = "round";
     cx.beginPath(); cx.ellipse(W / 2, H - 40, 66, 28, 0, Math.PI * 0.95, Math.PI * 2.05, true); cx.stroke();
     for (const [x, s] of [[W / 2 - 66, 1], [W / 2 + 66, -1]]) { cx.beginPath(); cx.moveTo(x - 9, H - 46 + s * 4); cx.lineTo(x, H - 36); cx.lineTo(x + 9, H - 46 + s * 4); cx.stroke(); }
-    cx.font = "36px sans-serif"; drawEmojiText(cx, "👆", W / 2 + 56, 44);
+    cx.font = "30px sans-serif"; drawEmojiText(cx, "👆", W / 2 + 60, H - 2);   // the fingertip on the arc's right end
   }
   if (kind === "zoom") {   // ➖ with a small car, ➕ with a big one
     cx.fillStyle = "#fff"; for (const x of [22, 96]) { cx.beginPath(); cx.arc(x, 52, 19, 0, 7); cx.fill(); }   // white like the buttons: ➕ ➖ are dark

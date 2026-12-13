@@ -145,12 +145,13 @@ window.__photoDrag = async (dx, dy) => {
   const ev = (type, k) => pad.dispatchEvent(new PointerEvent(type, { pointerId: 9, isPrimary: true, bubbles: true, clientX: x + dx * innerWidth * k, clientY: y + dy * innerHeight * k }));
   ev("pointerdown", 0); for (let k = 1; k <= 8; k++) { ev("pointermove", k / 8); await wait(16); } ev("pointerup", 1); await wait(150);
 };
-/* the sweep's pictures of Photo mode (scripts/sweep.mjs): the first card on the classic road, the picture with the
+/* the sweep's pictures of Photo mode (scripts/sweep.mjs): the pause card with 📷 Photo, the first card on the classic road, the picture with the
    camera moved, the moment after 📸, and the 3D picture swung round the car. Each returns false when its screen is not up. */
 window.__photoPic = async step => {
   const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
   const race = async (id, ms) => { td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(ms); td.pause(); await wait(250); };
-  if (step === "tip") { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.photo; localStorage.setItem("turbodash.tips", JSON.stringify(t)); await race("sunny", 6500); $("btn-photo").click(); await wait(300); return !$("s-phototip").hidden; }
+  if (step === "pause") { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.photo; localStorage.setItem("turbodash.tips", JSON.stringify(t)); await race("sunny", 6500); return !$("s-pause").hidden; }
+  if (step === "tip") { $("btn-photo").click(); await wait(300); return !$("s-phototip").hidden; }
   if (step === "photo") { $("pht-ok").click(); await wait(300); await window.__photoDrag(0.12, -0.18); $("ph-in").click(); await wait(200); return !$("s-photo").hidden; }
   if (step === "snap") { $("ph-snap").click(); await wait(300); return !$("s-photo").hidden && !$("ph-pic").hidden; }
   if (step === "toy") { $("ph-back").click(); await wait(100); $("btn-quit").click(); await race("bedroom", 9000); $("btn-photo").click(); await wait(300); await window.__photoDrag(0.3, 0.15); return !$("s-photo").hidden; }
@@ -189,8 +190,19 @@ window.__photoCheck = async () => {
   // 3D: the first card is seen, so 📷 opens the picture at once
   await step("s-photo:toy", async () => { await race("bedroom", 9000); press($("btn-photo"), "📷 Photo"); await wait(300);
     if ($("s-photo").hidden) throw new Error("📷 in 3D did not open the picture"); const cam = td.toyView?.camera; if (!cam) throw new Error("no 3D view");
+    // a rival over the player's car on the screen and nearer the camera is see-through, and one away from it is solid.
+    // Measured on the screen: each car's middle projected by the camera, within a quarter of the screen's height of the
+    // player's middle is over it, past two fifths is away.
+    const cover = (need) => { const cars = td.toyView.cars, mid = g => g.position.clone().setY(g.position.y + 0.8), pm = mid(cars.get("p")), pd = pm.distanceTo(cam.position), ps = pm.clone().project(cam); let n = 0;
+      for (const [k, g] of cars) { if (!/^r/.test(k)) continue; const m = mid(g), sc = m.clone().project(cam), off = Math.hypot((sc.x - ps.x) * innerWidth / innerHeight, sc.y - ps.y), f = g.userData.fade ?? 1;
+        if (m.distanceTo(cam.position) < pd - 1.5 && sc.z < 1 && off < 0.5) { n++; if (!(f < 0.5)) throw new Error(`the rival ${k} covers the player's car in the photo and is solid`); }
+        else if (off > 0.8 && f < 0.99) throw new Error(`the rival ${k} is away from the player's car in the photo and see-through`); }
+      if (n < need) throw new Error(`a rival put between the camera and the car was not over the car on the screen (${n})`); };
+    // one rival put between the camera and the player's car (the race paused, so it stays there), then the camera swung off it
+    const r0 = td.race.rivals[0], pl = td.race.player; r0.dist = pl.dist - 2.5; r0.x = pl.x; r0.air = 0; td.photo.set(td.photo.shot); await wait(250); cover(1);
     const a = cam.position.clone(); await drag(0.4, 0.1); const moved = cam.position.distanceTo(a);
     if (!(moved > 3)) throw new Error(`a drag moved the 3D camera only ${moved.toFixed(2)}`);
+    cover(0);
     press($("ph-out"), "➖"); await wait(100); await snapOk(); }, "#s-photo");
   try { press($("ph-back"), "◀"); await wait(200); press($("btn-quit"), "🏠 Home"); await wait(300); } catch (e) { out["photo home"] = ["ERR " + e.message]; td.goHub(); }
   return out;
