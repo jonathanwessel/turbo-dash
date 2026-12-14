@@ -1807,6 +1807,8 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   card). Green at both sizes after the fix. The check also loads Toy Track World before its 3D race now: run on its own
   (`npm run sweep -- 360x740 --probe "__photoCheck()"`) the 3D race never started and the check read Main Street.
   Left in this box: the spoiler bar from behind, and the 🏠 on the pause card's Home button.
+  Working on (2026-12-14): the 🏠 on Home stands on the same white dot as Photo's 📷 (`.ph-chip`), so the row reads
+  alike and the house is not pale on dark blue. Then the full sweep, the helper's read and the release as v1.36.1.
 - [ ] **v1.15.1 picture review leftovers** (all on screen before v1.15.1, so that release shipped). Garage: the
   green "✓ Driving" looks like a button but only shows a state (make it a flat mark like MAX!), at 360x740 the
   "Garage" title touches the back button, and the world chips' "🚗 13/13" is small. Lab words a young child may not
