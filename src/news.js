@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.36.1",
+    pics: [["⏸", "Pause fits on every screen"], ["🏠", "Home is easy to see"]],
+    notes: [
+      "On an upright phone, and on a small phone with a full top bar, the race's pause button is back on the screen.",
+      "The pause card hides the race's buttons, its three buttons are one size, and Home has a clearer house.",
+      "A new check builds 100 tracks and races each one. Every track the builder lets you make can be finished.",
+      "Not checked on a real tablet yet. Please pause a race on a phone held upright.",
+    ],
+  },
+  {
     v: "1.36.0",
     pics: [["📷", "Pause and take a picture"], ["👆", "Drag to look around the car"]],
     notes: [

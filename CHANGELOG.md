@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.36.1 — Every track can be finished ⏸
+
+- **⏸ Pause on every screen.** On a phone held upright the race's pause button sat past the right edge, and on a
+  small phone held sideways a full top bar (Auto Steer, the Good Student tag and many coins) pushed it off too. The
+  middle of the bar (the lap and the progress bar) now shrinks first and the buttons never do. Upright, the bar has two
+  rows: ⏸ and 🤖 under the coins.
+- Polish: the race's touch buttons (the glowing 🚀 among them) hide under the pause card, the 🏠 on Home stands on a
+  sky-blue dot, so it is no longer small and pale on the dark button, and on an upright phone the card's three buttons
+  are one width, so ▶ Go! is no longer the narrowest.
+- **For the grown-ups:** `npm run buildbot` (a step of `npm run check`) builds 50 tracks by tapping only what the
+  builder's tray offers and 50 typed codes. Every track the builder accepts is raced by the kid bot in a stock Zippy and
+  in the fastest full car and must finish at 60% or more of Bedroom Loop's speed with at most half a fall a lap, and
+  every code it refuses names the first piece that breaks. This is Make your own's target (M5). No save change, no
+  speed, prize or price change.
+
 ## v1.36.0 — Photo mode 📷
 
 - **📷 Photo mode.** In a race, pause and tap **📷 Photo**. The race stays still and only a few big buttons stay on it:

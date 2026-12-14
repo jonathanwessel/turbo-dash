@@ -104,6 +104,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A dark picture sits on a light ground** (v1.36.0, seen three times in one release: ➕ ➖ on the race's dark buttons,
   the ➕ in the first card's words, and 📷 on the pause card's Photo button). The emoji pictures ➕ ➖ 📷 are dark gray,
   so on a dark button or card they stand on white (`.ph-chip` in words, a white button for a button of their own).
+  A picture with pale parts stands on a colored dot instead (v1.36.1: the 🏠's cream walls read pale on the dark button,
+  then pale again on a white dot, and read clearly on sky blue, `.ph-chip.sky`).
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -1738,7 +1740,7 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   Released 2026-12-13 and live (Pages, version.json and the live install test ok, the GitHub release made from the
   tag). Check on the release commit: 703 s, Rank 45 on day 763 (worlds: moon 104, ocean 181, glacier 269, toy 394,
   cloud 573), no 3D Rank 35 on day 360, strategy bots within 25% (Rank 10 +13%).
-- [ ] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
+- [x] **Target:** a bot builds 50 random tracks. Every one the builder accepts can be finished by the "kid"
   driver, and every one it refuses names a piece.
   Working on (2026-12-13): `scripts/buildbot.mjs` (`npm run buildbot`, a step of `npm run check`). It builds 50
   tracks by tapping only what the tray offers (half with Cloud Kingdom's pieces), and 50 rows a grown-up could type as
@@ -1761,13 +1763,35 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   (about 1 s).
   Stopped at: step 1 done (the bot, in the check). Next: a polish piece from the v1.36.0 leftovers, then the release
   as v1.36.1.
+  Notes: done in v1.36.1, with the race's ⏸ kept on screen as its polish (the v1.36.0 leftovers below). The target
+  passes in `npm run check` on the release commit. No save change, no speed, prize or price change.
+
+### M6. Things to find and keep (v1.37 on, one box per release)
+Planned 2026-12-14, after M5's target: every milestone before this one is done, and the Small delights list held the
+ideas nobody had picked up. Each box is one release that moves the game forward, built in steps with `Stopped at:`
+lines like M5's. Each new thing gets its picture card the first time, its sweep frames and the helper's verdict in the
+step that adds it.
+- [ ] **Photo album.** The last 12 pictures 📸 took hang on a wall in the Trophy room, newest first, and a tap opens
+  one big (v1.36.0's picture read: a child cannot find a picture again in the game). A small copy of each picture is
+  kept under its own `turbodash.photos` key, never in the save, so a full album never stops the save from writing; the
+  oldest falls off when a 13th is taken. Node checks for the list rules (keep 12, newest first, a broken entry
+  skipped), an audit that takes a picture and finds it on the wall, and a sweep frame of a full wall.
+- [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
+  boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
+  shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
+  so the career run fills the book too. A save port and a fixture (the book is in the save).
+- [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
+  real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
+  check that the replay's frames match the race's, and the frame gate gets a replay case.
+- [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
+  cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
+  bought with coins at a price the career run measures.
+- [ ] **Target:** the career run finds a new sticker at least every 3 play days in its first 60 days and fills the
+  book by the day of Rank 45, with its first sticker on its first day. Every clause is read by `npm run career` (it
+  prints the longest gap between stickers and the day the book fills beside their lines, and fails past them).
 
 ### Small delights (take one as the "Polish" piece of any release)
-- [ ] A pet that rides along and cheers.
-- [ ] A sticker book that fills as the player sees new things: roadside animals, bosses, weather.
-- [ ] A replay of the last few seconds on the result screen.
-- [ ] A photo album: the last pictures 📸 took, on a wall in the Trophy room, each opening big with a tap (v1.36.0's
-  picture read: a child cannot find a picture again in the game, only in the tablet's gallery).
+- The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
 - [x] Holiday decorations on Main Street by the calendar.
   Notes: v1.22.0's polish. `src/holiday.js` picks the holiday from the date, any year: fall (pumpkins, orange trees and
   a scarecrow, 1 October to 30 November), winter (snow, string lights, snowmen and a big tree with a star, 1 December to
@@ -1809,6 +1833,28 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   Left in this box: the spoiler bar from behind, and the 🏠 on the pause card's Home button.
   Working on (2026-12-14): the 🏠 on Home stands on the same white dot as Photo's 📷 (`.ph-chip`), so the row reads
   alike and the house is not pale on dark blue. Then the full sweep, the helper's read and the release as v1.36.1.
+  Swept clean at 8 sizes in 3584 s after the 🏠 dot. The sweep has no race frame on a phone, so a probe shot the race
+  with the fullest top bar at 360x740 and 740x360 (⏸ at x 300 to 348 and 680 to 728, on screen at both).
+  Helper, first read (the two probe shots, the pause card at 3 sizes, a classic and a 3D race frame): ⏸ is on screen
+  and reads as a button at every size; the 🏠 is still small and pale, cream walls on the white dot; on an upright
+  phone ▶ Go! is the narrowest of the three buttons, though it is the one to tap. Working on: the 🏠 on a sky-blue dot
+  and the three buttons one width in portrait.
+  Swept clean at 360x740, 800x1280 and 740x360 (1567 s); the audit's new Go-width line seen red on the old style at
+  360x740 (Go 117 px wide). Helper, second read: Go is still the narrowest in the sideways row (about three quarters of
+  the others), and the house is still washed out, cream on pale blue. Two reads, the same finding: fixed, not argued.
+  Working on: a strong blue dot (#2f80d1) under the 🏠, and the three buttons one width in a row too (three equal
+  columns), with the audit's Go-width line covering the row as well as the stack.
+  Stopped at: both done; the Go-width line seen red on the old row at 740x360 (Go 117 px), green at 740x360 and
+  360x740. Not swept yet at every size: the full sweep, the helper's third read and the release are next.
+  Done in v1.36.1: ⏸ on screen at every size with a full bar, the race's buttons hidden under the pause card, and the
+  🏠 on its own dot. Left in this box: the spoiler bar from behind (the race's own drawing, a picture guard change).
+- [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
+  sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
+  over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠
+  Home are navy buttons on a navy card and read as panels. On an upright phone ⏸ and 🤖 are the same dark square side
+  by side, so ⏸ does not stand out. The horn's 📯 is a post horn a young child may not read as a horn. On a tablet ⏸
+  is the smallest control on the race screen. A tool gap found with them: the sweep has no race frame on a phone, so
+  v1.36.1's top bar fix was shot by a probe; the sweep should shoot the race with the fullest top bar at every size.
 - [ ] **v1.15.1 picture review leftovers** (all on screen before v1.15.1, so that release shipped). Garage: the
   green "✓ Driving" looks like a button but only shows a state (make it a flat mark like MAX!), at 360x740 the
   "Garage" title touches the back button, and the world chips' "🚗 13/13" is small. Lab words a young child may not
@@ -2355,3 +2401,16 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   during a sweep and lost the sweep: a line in step 1 now says edits go to the scratchpad until the sweep ends. Six
   releases in a row (v1.31 to v1.36) moved the game forward. Next is the M5 target.
   New box under Small delights: a photo album (the reads found no way to see a picture again in the game).
+- 2026-12-14 (v1.36.1): Make your own's target passed (a bot builds 100 tracks and races each one the builder
+  accepts), so M5 is done, and every milestone in this plan is done with it. Added **M6. Things to find and keep**
+  from the Small delights list nobody had picked up (photo album, sticker book, replay, a pet), one box per release
+  that moves the game forward, with a target the career run reads; its numbers are a guess written before the stretch
+  is built, to be moved in the open once the sticker book's first step measures them. What came back: the 🏠 fix was
+  read as "still pale" on its first frame, the fourth time a fix of a picture finding was not fixed on its first try
+  (the rule that a fix is done only when the helper reads its new frame as fixed caught it). A pale picture is the
+  other half of the dark-picture rule: a picture with light parts needs a colored ground, not white, so the rule under
+  the owner's rules now says so. Also seen: the sweep has no race frame on a phone, so a top bar fix had to be shot by a
+  probe; the next box that touches the race's top bar adds a phone race frame to the sweep. The machine slept through
+  most of this run's first sweep (its notification came six hours after the start), so the lock was nearly stale; a
+  run refreshes the lock as soon as it wakes. Seven releases in a row moved the game forward or finished a target
+  before this fix release, so the next release (M6's photo album) moves the game forward.

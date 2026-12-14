@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.36.1 ⏸ Every track can be finished (shipped)
+A bot builds 100 tracks in the builder and races every one it accepts (Make your own's target, M5), and the race's
+pause button stays on screen on an upright phone and with a full top bar.
+- Lesson: a Toy Track World fall puts the car down past the gap, so a kid bot always finishes; a speed line alone
+  passed a track full of falls, and only counting the falls made the check able to fail.
+
 ### v1.36.0 📷 Photo mode (shipped)
 Pause a race, tap 📷 Photo, move the camera round the car with a finger and save the picture with 📸, on the classic
 road and in 3D. Sixth step of Make your own (M5).

@@ -1559,3 +1559,9 @@ body.on-pause #controls { visibility: hidden; }
 /* in portrait the race picture is a band across the middle, so 📸 goes to the bottom right, off the picture */
 @media (orientation: portrait) { .ph-snap { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); } }
 .ph-chip { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: #fff; vertical-align: middle; }
+/* v1.36.1: the 🏠 has cream walls, so it stands on a strong blue (on white, then on pale sky blue, it read washed out) */
+.ph-chip.sky { background: #2f80d1; }
+/* v1.36.1: the pause card's three buttons are one width, side by side or one above the other, so ▶ Go! is never the
+   narrowest (it was, in both) */
+#s-pause .row { display: grid; grid-template-columns: repeat(3, 1fr); justify-content: center; }
+@media (orientation: portrait) { #s-pause .row { grid-template-columns: auto; } }

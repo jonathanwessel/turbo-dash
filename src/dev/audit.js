@@ -207,7 +207,10 @@ window.__photoCheck = async () => {
     if (getComputedStyle($("coach-tips")).visibility !== "hidden" && !$("coach-tips").hidden) throw new Error("a race tip shows over the pause card");
     // v1.36.1: the race's touch buttons hide under the pause card (the ready rocket glowed past its corner)
     const shows = [...document.querySelectorAll("#controls > button")].filter(b => !b.hidden && getComputedStyle(b).visibility !== "hidden");
-    if (shows.length) throw new Error("the race's buttons show on the pause card: " + shows.map(b => "#" + b.id).join(", ")); }, "#s-pause");
+    if (shows.length) throw new Error("the race's buttons show on the pause card: " + shows.map(b => "#" + b.id).join(", "));
+    // v1.36.1: in a row or stacked in portrait, ▶ Go! is never narrower than 📷 Photo or 🏠 Home (it was the narrowest in both)
+    const wd = id => $(id).getBoundingClientRect().width;
+    if (wd("btn-resume") < Math.max(wd("btn-photo"), wd("btn-quit")) - 1) throw new Error(`▶ Go! is ${Math.round(wd("btn-resume"))} px wide, narrower than the other buttons`); }, "#s-pause");
   await step("s-phototip", async () => { press($("btn-photo"), "📷 Photo"); await wait(300);
     if ($("s-phototip").hidden) throw new Error("📷 the first time did not open the picture card"); if ($("pht-rows").querySelectorAll("canvas").length !== 3) throw new Error("the card does not have its three pictures");
     for (const id of ["coach-tips", "controls", "hud"]) if (getComputedStyle($(id)).visibility !== "hidden" && !$(id).hidden) throw new Error(`#${id} shows over the first card`); }, "#s-phototip");
