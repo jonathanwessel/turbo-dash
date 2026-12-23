@@ -1840,6 +1840,9 @@ step that adds it.
   Notes: done in v1.37.0. Not checked on a real tablet: where the wall's pictures come from is the same picture 📸
   saves, but a tablet's storage room for the album (about 50 KB a picture, 12 at most) is not measured on a device.
   No save change (the album is its own key, `turbodash.photos`), no speed, prize or price change.
+  Released 2026-12-23 and live (Pages, version.json and the live install test ok, the GitHub release made from the
+  tag). Check on the release commit: Rank 45 on day 769 (worlds: moon 103, ocean 184, glacier 275, toy 399, cloud
+  580), no 3D Rank 35 on day 361, strategy bots within 25% (Rank 10 +13%).
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
