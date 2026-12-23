@@ -1818,7 +1818,17 @@ step that adds it.
   "OK!"). The black and gold ring over the wall was the HUD dot the old fill left (fixed above). Decided to leave: the
   arrows sit under the picture in portrait (no room beside it on an upright phone); a portrait picture "cuts" cars at
   its edge (it is the race as the phone showed it, a band across the middle, not the big view cropping it).
-  Stopped at: the fixes green in probes at 740x360 and 360x740; the full sweep and the helper's second read next.
+  Swept clean at all 8 sizes after them (3760 s). Helper, second read: five of its findings fixed (the ring, the
+  scrollbar, the dots, the sign, OK!). Two the reads made the same way, fixed: the first card still covered the wall on
+  a phone and the glow had faded before any shot (the card now sits low on an upright screen, under the wall, and the
+  wall stays lit until a picture is tapped; audit lines for both, seen red); on an upright phone four pictures filled
+  the wall exactly and nothing said it scrolls (◀ ▶ at the wall's two ends, beside the pictures as on Main Street,
+  each shown only when pictures are that way; arrows laid over the pictures first, and the audit caught the overlap and
+  a last picture under ▶; audit lines seen red). Measured, not argued: the portrait big view does not crop (at 360x740
+  the picture is 360x378 and shows at 324x340, the same shape; it is a different picture from the landscape one, shot
+  on an upright phone, where the race shows less to the sides).
+  Stopped at: those fixes green in probes at 360x740 and 740x360; a sweep of the sizes they touch and the helper's third
+  read next.
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,

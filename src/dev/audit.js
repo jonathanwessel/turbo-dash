@@ -520,23 +520,29 @@ window.__sweep = async (only) => {
   if (td.album.list.length < 12) await window.__albumFill();
   await go("s-trophies:albumtip", async () => { forgetTip("album"); await hub("trophy")(); await wait(300);
     if (document.getElementById("al-tip").hidden) throw new Error("the first card did not open with pictures on the wall");
+    if (innerHeight > innerWidth) { const card = document.querySelector("#al-tip .card").getBoundingClientRect(), w = document.getElementById("album-wrap").getBoundingClientRect(); if (card.top < w.bottom - 1) throw new Error("on an upright screen the first card covers the wall it tells about"); }
     const cvs = [...document.querySelectorAll("#alt-rows canvas")]; if (cvs.length !== 2) throw new Error("the first card does not have its two pictures");
     for (const c of cvs) { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; if (n < c.width * c.height * 0.15) throw new Error("a picture on the first card is nearly empty"); }
     if (!top(document.getElementById("alt-ok"))) throw new Error("OK on the first card is not on screen and on top"); }, "#al-tip");
   await go("s-trophies:wall", async () => { press(document.getElementById("alt-ok"), "OK"); await wait(200);
-    if (!document.getElementById("album").classList.contains("glow")) throw new Error("the wall does not glow after the first card's OK");
+    if (!document.getElementById("album-wrap").classList.contains("glow")) throw new Error("the wall does not glow after the first card's OK");
     const fr = [...document.querySelectorAll("#album .al-frame")], list = td.album.list;
     if (fr.length !== 12 || list.length !== 12) throw new Error(`the wall has ${fr.length} pictures and the album ${list.length}, want 12`);
     fr.forEach((f, i) => { if (f.querySelector("img").getAttribute("src") !== list[i].src) throw new Error(`picture ${i + 1} on the wall is not the album's ${i + 1}`); });
     for (let i = 1; i < list.length; i++) if (!(list[i - 1].t >= list[i].t)) throw new Error("the album is not newest first");
     if (!top(fr[0])) throw new Error("the newest picture is not on screen and on top");
-    const a = document.getElementById("album").getBoundingClientRect(), g = document.getElementById("goals").getBoundingClientRect(), sh = document.getElementById("shelf").getBoundingClientRect();
+    const al = document.getElementById("album"); await wait(100); if (al.scrollWidth > al.clientWidth + 10 && !top(document.getElementById("al-more"))) throw new Error("pictures are off the wall's right edge and no ▶ says so");
+    if (getComputedStyle(document.getElementById("al-less")).visibility !== "hidden") throw new Error("◀ shows on the wall with no pictures to its left");
+    press(document.getElementById("al-more"), "▶ on the wall"); await wait(700); if (!(al.scrollLeft > 20)) throw new Error("▶ on the wall did not move it"); if (!top(document.getElementById("al-less"))) throw new Error("◀ is not on the wall once it moved"); al.scrollLeft = 0; await wait(100);
+    const a = document.getElementById("album-wrap").getBoundingClientRect(), g = document.getElementById("goals").getBoundingClientRect(), sh = document.getElementById("shelf").getBoundingClientRect();
     if (innerHeight > innerWidth ? a.bottom > sh.top + 1 : a.bottom > g.top + 1) throw new Error("the wall is not above the " + (innerHeight > innerWidth ? "shelf" : "goals"));
     // each picture takes a tap on its middle once the wall is scrolled to it
     for (const f of fr) { f.scrollIntoView({ inline: "nearest", block: "nearest" }); await wait(20); if (!top(f)) throw new Error(`picture ${fr.indexOf(f) + 1} does not take a tap once scrolled to`); }
     document.getElementById("album").scrollLeft = 0; }, "#s-trophies");
   await go("s-trophies:big", async () => { const fr = [...document.querySelectorAll("#album .al-frame")], list = td.album.list, img = document.getElementById("al-img");
+    if (!document.getElementById("album-wrap").classList.contains("glow")) throw new Error("the wall stopped glowing before a picture was tapped");
     press(fr[1], "the second picture"); await wait(250);
+    if (document.getElementById("album-wrap").classList.contains("glow")) throw new Error("the wall still glows after a picture was tapped");
     if (document.getElementById("al-big").hidden || img.getAttribute("src") !== list[1].src) throw new Error("a tap on the second picture did not open it big");
     press(document.getElementById("al-next"), "▶"); await wait(100); if (img.getAttribute("src") !== list[2].src) throw new Error("▶ did not show the next (older) picture");
     press(document.getElementById("al-prev"), "◀"); await wait(100); press(document.getElementById("al-prev"), "◀"); await wait(100);

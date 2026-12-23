@@ -1427,9 +1427,9 @@ function keepPhoto(e) {
   if (kept) album = album.slice(0, kept);   // a full device keeps the newest that fit (none kept: this visit still shows them)
 }
 function paintAlbum() {
-  const el = $("album"); el.hidden = !album.length;
+  const el = $("album"); $("album-wrap").hidden = !album.length;
   el.innerHTML = album.map((p, i) => `<button class="al-frame" data-al="${i}" aria-label="Picture ${i + 1}"><img src="${p.src}" alt=""></button>`).join("");   // v1.37 read: no 📸 sign before them (it is the race's camera button, and read as one here)
-  el.scrollLeft = 0; el.classList.remove("glow");
+  el.scrollLeft = 0; $("album-wrap").classList.remove("glow"); requestAnimationFrame(albumArrows);
 }
 function openAlbumTip() {
   const rows = [["Your pictures hang here", "wall"], ["Tap one to see it big", "big"]];
@@ -1446,12 +1446,19 @@ function openBig(i) {
   $("al-dots").innerHTML = album.map((p, i) => `<i class="${i === albumAt ? "on" : ""}"></i>`).join("");   // which picture, of how many
   $("al-big").hidden = false;
 }
-$("album").addEventListener("click", e => { const b = e.target.closest("[data-al]"); if (!b) return; sfx("click"); openBig(+b.dataset.al); });
+$("album").addEventListener("click", e => { const b = e.target.closest("[data-al]"); if (!b) return; sfx("click"); $("album-wrap").classList.remove("glow"); openBig(+b.dataset.al); });
+// ◀ ▶ on the wall's edges when pictures are off to that side, as on Main Street (v1.37 read: on an upright phone four
+// pictures filled the wall exactly, and nothing said there were more)
+// They sit at the wall's two ends, beside the pictures, and keep their place when there is nothing that way.
+function albumArrows() { const w = $("album"), max = w.scrollWidth - w.clientWidth; $("al-less").classList.toggle("gone", w.scrollLeft < 10); $("al-more").classList.toggle("gone", max < 10 || w.scrollLeft > max - 10); }
+$("album").addEventListener("scroll", albumArrows, { passive: true });
+$("al-less").onclick = () => { sfx("click"); $("album").scrollBy({ left: -$("album").clientWidth * 0.7, behavior: "smooth" }); };
+$("al-more").onclick = () => { sfx("click"); $("album").scrollBy({ left: $("album").clientWidth * 0.7, behavior: "smooth" }); };
 $("al-prev").onclick = () => { sfx("click"); openBig(albumAt - 1); };
 $("al-next").onclick = () => { sfx("click"); openBig(albumAt + 1); };
 $("al-close").onclick = () => { sfx("click"); $("al-big").hidden = true; };
 // after the first card, the wall it told about glows a moment (on a phone the card covered it)
-$("alt-ok").onclick = () => { sfx("click"); $("al-tip").hidden = true; const w = $("album"); w.classList.remove("glow"); void w.offsetWidth; w.classList.add("glow"); };
+$("alt-ok").onclick = () => { sfx("click"); $("al-tip").hidden = true; $("album-wrap").classList.add("glow"); };
 $("goals").addEventListener("click", e => {
   const b = e.target.closest("[data-goal]"); if (!b) return;
   const g = GOALS.find(x => x.id === b.dataset.goal);
