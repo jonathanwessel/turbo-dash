@@ -1796,6 +1796,13 @@ step that adds it.
   The audit fills the wall with 12 of the game's own pictures, checks the card, the wall, the big view and each tap;
   the photo check finds its two new pictures first on the wall and none in the save. Sweep frames: the card, the full
   wall, one big.
+  Stopped at (2026-12-23): step 1 built. `src/album.js` with 13 node checks in `scripts/test-photo.mjs` (seen red with
+  no 12 cap and with a store that never drops the oldest); the wall, the big view and the first card in the Trophy
+  Room; the Android back closes the album's pop-ups (main.js now finds the open pop-up from `BACK_OVERLAYS` itself, a
+  test-back line says so). Audit steps `s-trophies:albumtip`, `:wall`, `:big`, `:closed` (each overlay audited by its own
+  root, as the Lab sheet is) and `s-trophies:photos` in the photo check, green in probes at 740x360, 360x740 and
+  1280x800; seen red with 📸 keeping no copy (both photo lines) and with the wall drawn oldest first. Not swept at
+  every size yet; the full sweep, the helper's read of the three new frames and the release are next.
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,

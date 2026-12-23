@@ -29,8 +29,9 @@ import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, 
 import { confetti, coinBurst } from "./fx.js";
 import { carKnown, drawCarOrMystery, createGarage, lookOf, worldOf } from "./garage.js";
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
-import { createPhotoScreen, drawPhotoTip } from "./photo-screen.js";
-import { backAction, BACK_FREE } from "./backkey.js";
+import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js";
+import { loadAlbum, storeAlbum, addPhoto } from "./album.js";
+import { backAction, BACK_FREE, BACK_OVERLAYS } from "./backkey.js";
 
 const VERSION = import.meta.env.DEV ? "dev" : __APP_VERSION__;
 const who = () => S.name || "Racer";   // the player's own name (asked on the first run)
@@ -280,7 +281,7 @@ function armBack() {
 const onScreen = id => { const el = $(id); return !!el && !el.hidden && el.offsetParent !== null; };
 addEventListener("popstate", () => {
   if (backSkip) { backSkip--; armBack(); return; }
-  const overlay = ["lab-sheet", "levelup"].find(id => $(id) && !$(id).hidden) || null;
+  const overlay = BACK_OVERLAYS.map(([id]) => id).find(id => $(id) && !$(id).hidden && !$(id).closest("section[hidden]")) || null;   // v1.37: the 📸 album's pop-ups too, and only on the screen that shows
   const a = backAction({ screen, racing: mode === "race", overlay, shown: onScreen });
   if (a.pause) pause();
   else if (a.tap) $(a.tap).click();
@@ -1411,8 +1412,44 @@ function openTrophies() {
       <div class="gm"><b>${g.name}</b><div class="bar"><i style="width:${Math.round(100 * have / g.goal)}%"></i></div><small>${have} / ${g.goal}</small></div>
       <button data-goal="${g.id}">${done ? "✔ Got it" : "🪙 " + g.reward}</button></div>`;
   }).join("");
+  paintAlbum(); $("al-big").hidden = true; $("al-tip").hidden = true;
   show("s-trophies");
+  if (album.length && !tipSeen("album")) openAlbumTip();
 }
+/* 📸 v1.37 the photo album (the rules in src/album.js): the last 12 pictures 📸 took hang on a wall in the Trophy Room,
+   newest first, kept under turbodash.photos (never in the save). A tap opens one big, and ◀ ▶ step through them. The
+   first time the wall has a picture, a picture card says what it is. */
+const STORE = (() => { try { return localStorage; } catch (e) { return null; } })();
+let album = loadAlbum(STORE), albumAt = 0;
+function keepPhoto(e) {
+  album = addPhoto(loadAlbum(STORE), e);
+  const kept = storeAlbum(STORE, album);
+  if (kept) album = album.slice(0, kept);   // a full device keeps the newest that fit (none kept: this visit still shows them)
+}
+function paintAlbum() {
+  const el = $("album"); el.hidden = !album.length;
+  el.innerHTML = album.length ? `<span class="al-sign" aria-hidden="true">📸</span>` + album.map((p, i) => `<button class="al-frame" data-al="${i}" aria-label="Picture ${i + 1}"><img src="${p.src}" alt=""></button>`).join("") : "";
+  el.scrollLeft = 0;
+}
+function openAlbumTip() {
+  const rows = [["Your pictures hang here", "wall"], ["Tap one to see it big", "big"]];
+  $("alt-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  const img = new Image();
+  img.onload = () => rows.forEach(([, kind], i) => { const cv = $("alt-rows").children[i].querySelector("canvas"); drawAlbumTip(cv.getContext("2d"), cv.width, cv.height, kind, img); });
+  img.src = album[0].src;
+  markTip("album"); sfx("chest"); $("al-tip").hidden = false;
+}
+function openBig(i) {
+  albumAt = Math.max(0, Math.min(album.length - 1, i));
+  $("al-img").src = album[albumAt].src;
+  $("al-prev").classList.toggle("gone", albumAt === 0); $("al-next").classList.toggle("gone", albumAt >= album.length - 1);
+  $("al-big").hidden = false;
+}
+$("album").addEventListener("click", e => { const b = e.target.closest("[data-al]"); if (!b) return; sfx("click"); openBig(+b.dataset.al); });
+$("al-prev").onclick = () => { sfx("click"); openBig(albumAt - 1); };
+$("al-next").onclick = () => { sfx("click"); openBig(albumAt + 1); };
+$("al-close").onclick = () => { sfx("click"); $("al-big").hidden = true; };
+$("alt-ok").onclick = () => { sfx("click"); $("al-tip").hidden = true; };
 $("goals").addEventListener("click", e => {
   const b = e.target.closest("[data-goal]"); if (!b) return;
   const g = GOALS.find(x => x.id === b.dataset.goal);
@@ -1918,7 +1955,7 @@ $("btn-resume").onclick = () => { sfx("click"); paused = false; show(null); };
 /* 📷 v1.36 Photo mode (src/photo-screen.js, the rules in src/photo.js): 📷 on the pause card shows the paused race
    with ◀, ➕ ➖ and 📸 on it. The first time, a picture card first: drag, come closer, snap. */
 photoScr = createPhotoScreen({ $, sfx, buzz, race: () => race, toy: () => race === toyRace, canvas, gl: () => glCanvas,
-  redraw: () => { pauseDrawn = false; }, tint: () => race === classic ? classic.tint || "" : "" });
+  redraw: () => { pauseDrawn = false; }, tint: () => race === classic ? classic.tint || "" : "", keep: e => keepPhoto(e) });
 function openPhoto() {
   if (mode !== "race" || !paused) return;
   photoScr.start();
@@ -2112,6 +2149,8 @@ if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews
   openPainter: id => openPainter(CARS.find(c => c.id === (id || S.car))), painter,
   // 📷 v1.36 sweep: the photo screen and its state (the last picture saved), the pause card, and the first card again
   get photo() { return photoScr; }, pause: () => pause(),
+  // 📸 v1.37 sweep: the album (its pictures, newest first), one picture put on it, and the Trophy Room opened
+  album: { get list() { return album; }, keep: e => keepPhoto(e), clear: () => { album = []; storeAlbum(STORE, []); } }, openTrophies: () => openTrophies(),
   // 🔧 v1.34 sweep: a game opened from a shared track's link, then ▶ PLAY (the same two steps as a real start)
   arrive: hash => { arriveFrom(hash); goHub(); return openArrived(); }, get arrived() { return arrived; }, shareLink: p => shareLink(p),
   startBuilt: pieces => { buildPieces = pieces; run = { kind: "built" }; startRace(builtTrack(pieces)); },

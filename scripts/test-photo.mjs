@@ -171,6 +171,37 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
   check("9: a middle past the picture's bottom or side is off the picture, one inside is not", offPicture({ x: 0, y: -1.3 }) && offPicture({ x: 1.1, y: 0 }) && !offPicture({ x: 0.9, y: -0.9 }));
 }
 
+// 10. 📸 v1.37 the photo album (src/album.js): the last 12 pictures, newest first, a broken entry skipped, kept under
+//     its own key and never in the save, and a full device drops the oldest pictures first
+{
+  const { ALBUM_KEY, ALBUM_MAX, readAlbum, addPhoto, albumSize, loadAlbum, storeAlbum, okPhoto } = await import("../src/album.js");
+  const pic = (t, w = 640, h = 360) => ({ t, src: "data:image/jpeg;base64," + "QUJD".repeat(30 + (t % 7)), w, h });
+  let list = [];
+  for (let t = 1; t <= 13; t++) list = addPhoto(list, pic(t * 1000));
+  check("10: 13 pictures keep the newest 12", list.length === ALBUM_MAX && ALBUM_MAX === 12, String(list.length));
+  check("10: newest first, the oldest fell off", list[0].t === 13000 && list[11].t === 2000 && list.every((p, i) => !i || list[i - 1].t > p.t), list.map(p => p.t / 1000).join(","));
+  const late = addPhoto(list, pic(500));   // an older picture than the wall's oldest (a clock moved back) still goes on the wall in its place
+  check("10: a picture is placed by its time", late.length === 12 && late[0].t === 13000 && !late.some(p => p.t === 500) === true);
+  const broken = [pic(9000), { t: "x", src: "data:image/jpeg;base64,QUJD" }, null, 7, { t: 8000, src: "javascript:alert(1)", w: 9, h: 9 }, { t: 7000, src: pic(1).src }, pic(6000, 0, 10), pic(5000)];
+  const read = readAlbum(JSON.stringify(broken));
+  check("10: broken entries are skipped (no size, not a picture, not a number)", read.length === 2 && read[0].t === 9000 && read[1].t === 5000, JSON.stringify(read.map(p => p.t)));
+  check("10: something that is not a list reads as an empty album", readAlbum("{}").length === 0 && readAlbum("not json").length === 0 && readAlbum(null).length === 0);
+  check("10: a picture's src must be a whole data: picture", !okPhoto({ ...pic(1), src: pic(1).src + "<" }) && !okPhoto({ ...pic(1), src: "data:text/html;base64,QUJD".padEnd(100, "Q") }));
+  const sz = albumSize(2560, 1440), tall = albumSize(720, 1480), small = albumSize(300, 200);
+  check("10: the small copy keeps the shape, its longest side 640", sz.w === 640 && sz.h === 360 && tall.h === 640 && tall.w === 311 && small.w === 300 && small.h === 200, JSON.stringify([sz, tall, small]));
+  // a store like localStorage that holds at most `room` characters in all, with a save already in it
+  const store = room => { const m = new Map([["turbodash.save", "S".repeat(1000)]]), used = () => [...m.values()].reduce((a, v) => a + v.length, 0);
+    return { m, getItem: k => m.has(k) ? m.get(k) : null, removeItem: k => m.delete(k), setItem(k, v) { const was = m.get(k); m.set(k, String(v)); if (used() > room) { was === undefined ? m.delete(k) : m.set(k, was); throw new Error("QuotaExceededError"); } } }; };
+  const big = store(1e7), kept = storeAlbum(big, list);
+  check("10: the album is kept under turbodash.photos and read back the same", ALBUM_KEY === "turbodash.photos" && kept === 12 && JSON.stringify(loadAlbum(big)) === JSON.stringify(list));
+  check("10: the album never writes the save", big.m.get("turbodash.save") === "S".repeat(1000) && [...big.m.keys()].every(k => k.startsWith("turbodash.")));
+  const one = JSON.stringify(list.slice(0, 1)).length, tight = store(1000 + JSON.stringify(list.slice(0, 5)).length + 5), k5 = storeAlbum(tight, list);
+  check("10: a full device keeps the newest pictures that fit and drops the oldest", k5 === 5 && loadAlbum(tight)[0].t === 13000 && loadAlbum(tight).length === 5 && tight.m.get("turbodash.save").length === 1000, String(k5));
+  const none = store(1000 + one - 10), k0 = storeAlbum(none, list);
+  check("10: when not even one fits, nothing is kept and the save is untouched", k0 === 0 && loadAlbum(none).length === 0 && none.m.get("turbodash.save").length === 1000, String(k0));
+  check("10: a store that throws reads as an empty album", loadAlbum({ getItem() { throw new Error("blocked"); } }).length === 0);
+}
+
 // 7. a picture's file name says the game and the time
 check("7: the file name", photoName(new Date(2026, 11, 3, 9, 5, 7)) === "turbo-dash-2026-12-03-090507.png", photoName(new Date(2026, 11, 3, 9, 5, 7)));
 

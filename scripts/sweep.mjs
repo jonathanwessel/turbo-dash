@@ -104,6 +104,8 @@ const EXTRA = {
   // closer, the moment after 📸 (the flash and the picture taken), and the 3D picture swung round the car
   "s-pause": `(__td.no3d(false), Object.assign(__td.S, __mid()), __photoPic("pause"))`, "s-phototip": `__photoPic("tip")`, "s-photo": `__photoPic("photo")`, "s-photo-snap": `__photoPic("snap")`,
   "s-photo-toy": `__photoPic("toy")`, "s-photo-home": `__photoPic("home")`,
+  // 📸 v1.37 the photo album: its first card (12 pictures of the game's own races on the wall), the full wall, one big
+  "s-trophies-albumtip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __albumPic("tip"))`, "s-trophies-wall": `__albumPic("wall")`, "s-trophies-big": `__albumPic("big")`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit

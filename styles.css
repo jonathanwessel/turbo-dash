@@ -1565,3 +1565,27 @@ body.on-pause #controls { visibility: hidden; }
    narrowest (it was, in both) */
 #s-pause .row { display: grid; grid-template-columns: repeat(3, 1fr); justify-content: center; }
 @media (orientation: portrait) { #s-pause .row { grid-template-columns: auto; } }
+/* 📸 v1.37 the photo album: the last 12 pictures 📸 took hang on a wooden wall above the goals (above the shelf in
+   portrait), newest first, and the wall scrolls sideways. A tap opens one big over the room, with ◀ ▶ and OK. */
+.tr-side { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.album { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding: 8px 12px 10px; background: linear-gradient(#7a4a22, #5a3416); border: 4px solid #a8743f; border-radius: 18px; scrollbar-width: thin; scrollbar-color: #ffd400 transparent; }
+.album[hidden] { display: none; }
+.al-sign { flex: 0 0 auto; font-size: clamp(26px, 7vmin, 40px); line-height: 1; }
+.al-frame { flex: 0 0 auto; padding: 4px; background: #fff; border: 0; border-radius: 4px; box-shadow: 0 4px 0 rgba(0,0,0,.35); line-height: 0; transform: rotate(1.5deg); }
+.al-frame:nth-child(odd) { transform: rotate(-2deg); }
+.al-frame img { display: block; height: clamp(52px, 15vmin, 96px); width: auto; max-width: 200px; object-fit: cover; border-radius: 2px; }
+.al-big { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 10px; background: rgba(13,17,26,.88); }
+.al-big[hidden], .al-tip[hidden] { display: none; }
+.al-view { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 0; max-width: 100%; }
+.al-view img { display: block; min-width: 0; max-width: calc(100vw - 160px); max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); background: #fff; padding: 6px; border-radius: 6px; box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+.al-arrow.gone { visibility: hidden; }
+.al-tip { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: var(--s4, 16px); background: rgba(10,4,30,.65); }
+.al-tip .tr-rows { grid-template-columns: repeat(2, 1fr); }
+@media (orientation: portrait) {
+  .tr-side { display: contents; }
+  .album { order: -1; }
+  .al-view { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 12px 48px; }
+  .al-view img { grid-column: 1 / -1; grid-row: 1; max-width: calc(100vw - 24px); max-height: calc(100dvh - 200px); }
+  #s-trophies .al-tip .tr-rows { grid-template-columns: 1fr; }
+  #s-trophies .al-tip .tr-row { flex-direction: column; text-align: center; gap: 2px; } #s-trophies .al-tip .tr-row canvas { width: 56%; max-width: 220px; }
+}

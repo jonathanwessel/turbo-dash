@@ -25,6 +25,8 @@ for (const [id, body] of sections) {
 }
 for (const id of Object.keys(BACK_BUTTON)) check(sections.has(id), `BACK_BUTTON names ${id}, which is not a screen`);
 for (const [box, btn] of BACK_OVERLAYS) check(all(box) && all(btn), `overlay ${box} or its button ${btn} is missing`);
+// v1.37: the back press finds the open pop-up from BACK_OVERLAYS itself, so a new pop-up there is never missed
+check(/BACK_OVERLAYS\.map\(/.test(main) && !/\["lab-sheet", "levelup"\]\.find/.test(main), "main.js finds the open pop-up from its own list, not BACK_OVERLAYS");
 for (const id of BACK_WAITS) check(sections.has(id), `BACK_WAITS names ${id}, which is not a screen`);
 
 // the rules themselves

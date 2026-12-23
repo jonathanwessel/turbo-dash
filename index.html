@@ -247,7 +247,21 @@
     <div class="screen-head"><button class="back" data-back>◀</button><h2>Trophy Room</h2></div>
     <div class="trophies">
       <div class="shelf" id="shelf"></div>
-      <div class="goals" id="goals"></div>
+      <div class="tr-side">
+        <div class="album" id="album" hidden></div>
+        <div class="goals" id="goals"></div>
+      </div>
+    </div>
+    <div class="al-big" id="al-big" hidden>
+      <div class="al-view"><button id="al-prev" class="arrow al-arrow" aria-label="Newer picture">◀</button><img id="al-img" alt=""><button id="al-next" class="arrow al-arrow" aria-label="Older picture">▶</button></div>
+      <button id="al-close" class="big-btn go">OK</button>
+    </div>
+    <div class="al-tip" id="al-tip" hidden>
+      <div class="card boss-card traits-card build-tip">
+        <h1 data-say>Your pictures!</h1>
+        <div class="tr-rows" id="alt-rows"></div>
+        <div class="row"><button id="alt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+      </div>
     </div>
   </section>
 

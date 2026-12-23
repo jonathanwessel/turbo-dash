@@ -14,7 +14,7 @@ export const BACK_BUTTON = {
   "s-painttip": "ptt-ok", "s-photo": "ph-back", "s-phototip": "pht-ok",
 };
 /* pop-ups that sit on top of a screen: the first one open is closed first */
-export const BACK_OVERLAYS = [["lab-sheet", "ls-close"], ["levelup", "lu-go"]];
+export const BACK_OVERLAYS = [["lab-sheet", "ls-close"], ["levelup", "lu-go"], ["al-tip", "alt-ok"], ["al-big", "al-close"]];   // 📸 v1.37 the album's first card and its big picture
 /* screens where back waits: the break timer and the update (they close by themselves) */
 export const BACK_WAITS = new Set(["s-rest", "s-update"]);
 /* where a back press is never caught, so the phone's own back leaves the game (the title screen keeps nothing to lose) */

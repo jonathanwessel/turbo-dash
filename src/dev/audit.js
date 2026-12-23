@@ -158,8 +158,30 @@ window.__photoPic = async step => {
   if (step === "home") { $("ph-back").click(); await wait(100); $("btn-quit").click(); await wait(200); return !$("s-hub").hidden; }
   return false;
 };
+/* 📸 v1.37 a full album of the game's own pictures, as 📸 makes them: a classic race, a Moon race and a 3D race, each
+   paused and shot from four places round the car (the same small copy 📸 keeps). The old album is cleared first. */
+window.__albumFill = async () => {
+  const td = window.__td, wait = ms => new Promise(r => setTimeout(r, ms));
+  td.album.clear();
+  const SHOTS = { "2d": [[0, 1, 0.13], [0.6, 0.5, 0.4], [-0.7, 0.2, 0.7], [0.2, 0.8, 0.05]], "3d": [[0, 0.33, 0.6], [0.3, 0.2, 0.3], [-0.2, 0.7, 0.8], [0.5, 0.25, 0.35]] };
+  for (const id of ["sunny", "crater", "bedroom"]) {
+    if (id === "bedroom") await td.loadToy();
+    td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(id === "bedroom" ? 7000 : 5000); td.pause(); await wait(200);
+    const kind = id === "bedroom" ? "3d" : "2d";
+    for (const [turn, up, far] of SHOTS[kind]) { td.photo.set({ kind, turn, up, far }); await wait(150); td.album.keep(td.photo.albumCopy()); await wait(5); }
+    td.photo.end(); td.goHub(); await wait(100);
+  }
+  return td.album.list.length;
+};
+window.__albumPic = async step => {
+  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+  if (step === "tip") { await window.__albumFill(); const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.album; localStorage.setItem("turbodash.tips", JSON.stringify(t)); td.goHub(); await wait(60); td.openTrophies(); await wait(400); return !$("al-tip").hidden; }
+  if (step === "wall") { $("alt-ok").click(); await wait(200); return $("al-tip").hidden && document.querySelectorAll("#album .al-frame").length === 12; }
+  if (step === "big") { document.querySelectorAll("#album .al-frame")[1].click(); await wait(300); return !$("al-big").hidden; }
+  return false;
+};
 window.__photoCheck = async () => {
-  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), out = {}, t0 = Date.now();
   const top = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return !el.hidden && r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); };
   const press = (el, what) => { if (!el || !top(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
   const step = async (k, fn, sel) => { try { await fn(); await wait(400); const iss = window.__audit(sel); if (iss.length) out[k] = iss; } catch (e) { out[k] = ["ERR " + e.message]; } };
@@ -194,7 +216,10 @@ window.__photoCheck = async () => {
   };
   const fill = () => { td.S.research.autoSteer = Math.max(1, td.S.research.autoSteer || 0); td.S.parent.autoSteer = true; td.S.school.boosts = [{ p: 50, until: Date.now() + 600000 }]; };
   const snapOk = async () => {
-    const before = td.photo.last; press($("ph-snap"), "📸"); await wait(900);
+    const before = td.photo.last, kept = td.album.list[0]; press($("ph-snap"), "📸"); await wait(900);
+    // 📸 v1.37 the picture's small copy goes first on the Trophy Room's wall, kept under its own key
+    const now = td.album.list[0], stored = JSON.parse(localStorage.getItem("turbodash.photos") || "[]")[0];
+    if (!now || now === kept || !(now.t > (kept?.t || 0)) || stored?.t !== now.t) throw new Error("📸 put no new picture first in the album (or did not keep it under turbodash.photos)");
     const l = td.photo.last, c = $("game");
     if (!l || l === before || l.bytes < 20000 || l.w !== c.width || l.h !== c.height) throw new Error(`📸 saved no picture of the race (${JSON.stringify(l)})`);
     if (!/^turbo-dash-\d{4}-\d\d-\d\d-\d{6}\.png$/.test(l.name)) throw new Error("the picture's file name is " + l.name);
@@ -247,6 +272,12 @@ window.__photoCheck = async () => {
     cover(0);
     press($("ph-out"), "➖"); await wait(100); await snapOk(); }, "#s-photo");
   try { press($("ph-back"), "◀"); await wait(200); press($("btn-quit"), "🏠 Home"); await wait(300); } catch (e) { out["photo home"] = ["ERR " + e.message]; td.goHub(); }
+  // 📸 v1.37 the two pictures this check took hang first on the wall, newest first (the 3D one), and the save holds none
+  await step("s-trophies:photos", async () => { td.goHub(); await wait(60); const tb = document.querySelector('[data-go="trophy"]'); tb.scrollIntoView({ inline: "center", block: "nearest" }); await wait(300); if (!top(tb)) throw new Error("the Trophy Room on Main Street is not on screen and on top"); tb.dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(300);
+    if (!$("al-tip").hidden) { press($("alt-ok"), "OK"); await wait(150); }
+    const imgs = [...document.querySelectorAll("#album .al-frame img")].map(i => i.getAttribute("src")), l = td.album.list;
+    if (imgs.length < 2 || imgs[0] !== l[0].src || imgs[1] !== l[1].src || !(l[0].t > l[1].t) || !(l[1].t >= t0)) throw new Error("the two pictures this check took are not first on the wall, newest first");
+    if ((localStorage.getItem("turbodash.save") || "").includes("data:image")) throw new Error("a picture went into the save"); }, "#s-trophies");
   return out;
 };
 window.__sweep = async (only) => {
@@ -477,6 +508,37 @@ window.__sweep = async (only) => {
     Object.assign(td.S, JSON.parse(keep)); td.openTracks(); await wait(60); document.querySelector('[data-rtab="races"]').click();
   }
   await go("s-trophies", hub("trophy"));
+  // 📸 v1.37 the photo album: its first card the first time the wall has a picture, the full wall of 12 (newest first,
+  // above the goals, or above the shelf in portrait), and a tap on a picture opening it big with ◀ ▶ and OK. Every
+  // button is tapped only once it is on screen and on top. The pictures are the game's own (window.__albumFill).
+  if (td.album.list.length < 12) await window.__albumFill();
+  await go("s-trophies:albumtip", async () => { forgetTip("album"); await hub("trophy")(); await wait(300);
+    if (document.getElementById("al-tip").hidden) throw new Error("the first card did not open with pictures on the wall");
+    const cvs = [...document.querySelectorAll("#alt-rows canvas")]; if (cvs.length !== 2) throw new Error("the first card does not have its two pictures");
+    for (const c of cvs) { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; if (n < c.width * c.height * 0.15) throw new Error("a picture on the first card is nearly empty"); }
+    if (!top(document.getElementById("alt-ok"))) throw new Error("OK on the first card is not on screen and on top"); }, "#al-tip");
+  await go("s-trophies:wall", async () => { press(document.getElementById("alt-ok"), "OK"); await wait(200);
+    const fr = [...document.querySelectorAll("#album .al-frame")], list = td.album.list;
+    if (fr.length !== 12 || list.length !== 12) throw new Error(`the wall has ${fr.length} pictures and the album ${list.length}, want 12`);
+    fr.forEach((f, i) => { if (f.querySelector("img").getAttribute("src") !== list[i].src) throw new Error(`picture ${i + 1} on the wall is not the album's ${i + 1}`); });
+    for (let i = 1; i < list.length; i++) if (!(list[i - 1].t >= list[i].t)) throw new Error("the album is not newest first");
+    if (!top(fr[0])) throw new Error("the newest picture is not on screen and on top");
+    const a = document.getElementById("album").getBoundingClientRect(), g = document.getElementById("goals").getBoundingClientRect(), sh = document.getElementById("shelf").getBoundingClientRect();
+    if (innerHeight > innerWidth ? a.bottom > sh.top + 1 : a.bottom > g.top + 1) throw new Error("the wall is not above the " + (innerHeight > innerWidth ? "shelf" : "goals"));
+    // each picture takes a tap on its middle once the wall is scrolled to it
+    for (const f of fr) { f.scrollIntoView({ inline: "nearest", block: "nearest" }); await wait(20); if (!top(f)) throw new Error(`picture ${fr.indexOf(f) + 1} does not take a tap once scrolled to`); }
+    document.getElementById("album").scrollLeft = 0; }, "#s-trophies");
+  await go("s-trophies:big", async () => { const fr = [...document.querySelectorAll("#album .al-frame")], list = td.album.list, img = document.getElementById("al-img");
+    press(fr[1], "the second picture"); await wait(250);
+    if (document.getElementById("al-big").hidden || img.getAttribute("src") !== list[1].src) throw new Error("a tap on the second picture did not open it big");
+    press(document.getElementById("al-next"), "▶"); await wait(100); if (img.getAttribute("src") !== list[2].src) throw new Error("▶ did not show the next (older) picture");
+    press(document.getElementById("al-prev"), "◀"); await wait(100); press(document.getElementById("al-prev"), "◀"); await wait(100);
+    if (img.getAttribute("src") !== list[0].src) throw new Error("◀ did not step back to the newest picture");
+    if (getComputedStyle(document.getElementById("al-prev")).visibility !== "hidden") throw new Error("◀ shows on the newest picture, where there is none newer");
+    const r = img.getBoundingClientRect(), small = fr[0].querySelector("img").getBoundingClientRect();
+    if (!(r.width >= small.width * 2.5) || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) throw new Error(`the big picture is ${Math.round(r.width)} px wide (the small one ${Math.round(small.width)}) or off the screen`);
+    if (!top(document.getElementById("al-close"))) throw new Error("OK is not on screen and on top"); }, "#al-big");
+  await go("s-trophies:closed", async () => { press(document.getElementById("al-close"), "OK"); await wait(150); if (!document.getElementById("al-big").hidden) throw new Error("OK did not close the big picture"); }, "#s-trophies");
   await go("s-rank", hub("rank"));
   await go("s-school", hub("school"));
   await go("s-math", async () => { await hub("school")(); await wait(60); document.getElementById("sch-math").click(); });
