@@ -13,6 +13,7 @@ import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, 
 import { honk, tickHonks } from "../horn.js";
 import { weekBase } from "../rival-week.js";
 import { STUNT, landing } from "../stunt.js";
+import { raceStickers } from "../book.js";
 
 export const V0 = 26;            // toy-world speed of a starter car (track units per second)
 const G = 30;                    // gravity
@@ -33,6 +34,7 @@ export class ToyRace {
     this.assist = Math.max(this.diff.assist, opts.helper || 0); this.pull = opts.helper || 0;
     // 🎢 a Stunt Show run (src/stunt.js): alone, scored on stunts, with no Auto Steer (the player does the stunts)
     this.stunt = !!opts.stunt; this.points = 0; this.flips = 0;
+    this.bookOpts = { boss: opts.boss || null };   // 📖 v1.38: what the finish tells the sticker book
     this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const c of T.coins) c.taken = false;
     for (const b of T.boxes) b.until = [0, 0, 0];
@@ -233,7 +235,7 @@ export class ToyRace {
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined });
+      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, seen: raceStickers(this.track, this.bookOpts) });
     }
     h.engine(p.speed / V0, fast);
   }

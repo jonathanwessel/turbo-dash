@@ -106,6 +106,10 @@ const EXTRA = {
   "s-photo-toy": `__photoPic("toy")`, "s-photo-home": `__photoPic("home")`,
   // 📸 v1.37 the photo album: its first card (12 pictures of the game's own races on the wall), the full wall, one big
   "s-trophies-albumtip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __albumPic("tip"))`, "s-trophies-wall": `__albumPic("wall")`, "s-trophies-big": `__albumPic("big")`,
+  // 📖 v1.38 the sticker book: its first card, the book lit on the shelf, the book open (two new ones popping on), and a
+  // result with the new-sticker pop beside the card
+  "s-trophies-booktip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("tip"))`, "s-trophies-booktile": `__bookPic("tile")`, "s-trophies-book": `__bookPic("book")`,
+  "s-result-sticker": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("result"))`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit

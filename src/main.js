@@ -31,6 +31,8 @@ import { carKnown, drawCarOrMystery, createGarage, lookOf, worldOf } from "./gar
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
 import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js";
 import { loadAlbum, storeAlbum, addPhoto } from "./album.js";
+import { addStickers, bookCount, sticker } from "./book.js";
+import { bookPages, bookTile, drawBookTip } from "./book-screen.js";
 import { backAction, BACK_FREE, BACK_OVERLAYS } from "./backkey.js";
 
 const VERSION = import.meta.env.DEV ? "dev" : __APP_VERSION__;
@@ -256,7 +258,8 @@ function show(id) {
   document.body.classList.toggle("photo", id === "s-photo" || id === "s-phototip");   // the race's buttons and tips hide (they lay over the first card)
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
   stopSay();   // 🔊 leaving a card (or painting it again, as the preview's ◀ ▶ do) stops its voice
-  document.body.classList.toggle("on-pause", id === "s-pause");   // the race's tips hide on the pause card (the horn tip lay over "Paused")
+  document.body.classList.toggle("on-pause", id === "s-pause");
+  if (id !== "s-result" && id !== "s-bdend") { const sp = $("sticker-pop"); if (sp) sp.hidden = true; }   // 📖 the new-sticker pop stays with its result only   // the race's tips hide on the pause card (the horn tip lay over "Paused")
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
@@ -1289,6 +1292,7 @@ function chipToast(got) { if (!got) return; save(); refreshChips(); setTimeout((
 let chestValues = [], chestDone = false, nextTrack = null;
 function showResult(r) {
   if (isPreview()) { showPreviewResult(r); return; }
+  stickerPop(addStickers(S, r.seen, shown)); save();   // 📖 v1.38: what the race showed goes in the sticker book
   if (run.kind === "built") { showBuiltResult(r); return; }
   if (run.kind === "trial") { showTrialResult(r); return; }
   if (run.kind === "stunt") { showStuntResult(r); return; }
@@ -1403,7 +1407,7 @@ $("gift-take").onclick = () => {
 /* ---------- trophy room + goals ---------- */
 const claimable = () => GOALS.filter(g => shown(g) && !S.claimed.includes(g.id) && g.have(S) >= g.goal);
 function openTrophies() {
-  $("shelf").innerHTML = TRACKS.filter(shown).map(t => { const b = Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) < 99 ? Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) : 0; return `<div class="${b ? "" : "none"}"><b>${b ? (MEDAL[b] || "🏁") : "🏆"}</b>${t.icon} ${t.name}</div>`; }).join("");
+  $("shelf").innerHTML = bookBtn() + TRACKS.filter(shown).map(t => { const b = Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) < 99 ? Math.min(...DIFFS.map(d => S.bestD[t.id + ":" + d.id] || 99)) : 0; return `<div class="${b ? "" : "none"}"><b>${b ? (MEDAL[b] || "🏁") : "🏆"}</b>${t.icon} ${t.name}</div>`; }).join("");
   const rank = g => S.claimed.includes(g.id) ? 2 : g.have(S) >= g.goal ? 0 : 1;
   const list = GOALS.filter(shown).sort((a, b) => rank(a) - rank(b));
   $("goals").innerHTML = list.map(g => {
@@ -1412,9 +1416,64 @@ function openTrophies() {
       <div class="gm"><b>${g.name}</b><div class="bar"><i style="width:${Math.round(100 * have / g.goal)}%"></i></div><small>${have} / ${g.goal}</small></div>
       <button data-goal="${g.id}">${done ? "✔ Got it" : "🪙 " + g.reward}</button></div>`;
   }).join("");
-  paintAlbum(); $("al-big").hidden = true; $("al-tip").hidden = true;
+  paintAlbum(); $("al-big").hidden = true; $("al-tip").hidden = true; $("bk").hidden = true; $("bk-tip").hidden = true;
   show("s-trophies");
   if (album.length && !tipSeen("album")) openAlbumTip();
+  else if (S.book.got.length && !tipSeen("book")) openBookTip();
+}
+/* 📖 v1.38 the sticker book (the rules in src/book.js): it sits on top of the trophy shelf with its newest stickers on
+   its cover and how many of all, and glows while it holds stickers found since it was last opened. A tap opens it: a
+   row for each kind of sticker, the found ones in color, the rest as gray shapes. The first time the room has a
+   sticker, a picture card says what it is. */
+const bookBtn = () => { const c = bookCount(S, shown); return `<button class="book-tile${S.book.fresh.length ? " glow" : ""}" id="book-btn" aria-label="Sticker book">${bookTile(S, shown, c.have, c.all)}</button>`; };
+function openBook() {
+  $("bk-rows").innerHTML = bookPages(S, shown); $("bk-name").textContent = "";
+  $("bk").hidden = false; $("bk-rows").scrollTop = 0;
+  if (S.book.fresh.length) { S.book.fresh = []; save(); }   // they pop on now, and the book stops glowing
+}
+function openBookTip() {
+  const rows = [["See new things, get stickers", "find"], ["Find them all!", "all"]];
+  $("bkt-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => { const cv = $("bkt-rows").children[i].querySelector("canvas"); drawBookTip(cv.getContext("2d"), cv.width, cv.height, kind); });
+  markTip("book"); sfx("chest"); $("bk-tip").hidden = false;
+}
+$("shelf").addEventListener("click", e => { if (!e.target.closest("#book-btn")) return; sfx("click"); openBook(); });
+$("bk-rows").addEventListener("click", e => {
+  const b = e.target.closest("[data-bk]"); if (!b) return;
+  sfx("click"); $("bk-name").textContent = sticker(b.dataset.bk)?.name || "";
+  b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle");
+});
+$("bk-close").onclick = () => { sfx("click"); $("bk").hidden = true; const top = $("shelf").scrollTop; $("shelf").innerHTML = bookBtn() + $("shelf").innerHTML.replace(/^<button class="book-tile[\s\S]*?<\/button>/, ""); $("shelf").scrollTop = top; };
+// after the first card the book it told about glows until it is opened (on a phone the card covered it)
+$("bkt-ok").onclick = () => { sfx("click"); $("bk-tip").hidden = true; $("book-btn")?.classList.add("glow"); };
+/* 📖 the stickers a race just found pop up beside the result card for a moment (never over it) */
+let popT = 0;
+function stickerPop(ids) {
+  const el = $("sticker-pop"); clearTimeout(popT);
+  if (!ids.length) { el.hidden = true; return; }
+  $("sp-row").innerHTML = ids.slice(0, 4).map(id => `<span class="sp-stick">${sticker(id).icon}</span>`).join("");
+  el.classList.toggle("many", ids.length > 1); el.hidden = false; placePop();
+  setTimeout(placePop, 60); setTimeout(() => sfx("chest"), 500);
+  popT = setTimeout(() => { el.hidden = true; }, 5000);
+}
+// where it goes: beside the open card, in the widest free space (left of it on a wide screen, below or above it on an
+// upright one); measured once when it shows, never in the frame loop. Both boxes are read as laid out (offset sizes,
+// which leave out transforms): the card pops in scaled down, and read mid-pop it looked narrow enough to sit beside
+// on an upright tablet, and the pop landed over it.
+const laidOut = el => { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight, width: el.offsetWidth, height: el.offsetHeight }; };
+function placePop() {
+  const el = $("sticker-pop"); if (el.hidden) return;
+  const card = [...document.querySelectorAll(".screen:not([hidden]) .card")].find(c => c.offsetWidth > 0);
+  const p = { width: el.offsetWidth, height: el.offsetHeight }, W = innerWidth, H = innerHeight;
+  let x = 12, y = (H - p.height) / 2;
+  if (card) {
+    const c = laidOut(card);
+    if (c.left >= p.width + 16) { x = (c.left - p.width) / 2; y = (H - p.height) / 2; }
+    else if (H - c.bottom >= p.height + 12) { x = (W - p.width) / 2; y = c.bottom + (H - c.bottom - p.height) / 2; }
+    else if (c.top >= p.height + 12) { x = (W - p.width) / 2; y = (c.top - p.height) / 2; }
+    else { x = Math.max(4, c.left - p.width * 0.4); y = Math.max(4, c.top - p.height * 0.4); }
+  }
+  el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
 }
 /* 📸 v1.37 the photo album (the rules in src/album.js): the last 12 pictures 📸 took hang on a wall in the Trophy Room,
    newest first, kept under turbodash.photos (never in the save). A tap opens one big, and ◀ ▶ step through them. The
@@ -1768,7 +1827,8 @@ function refreshHub() {
   const badge = (id, on, pri) => want.push({ id, on: !!on, pri });
   badge("tb-gift", giftReady(), 1); badge("tb-bank", S.bank.news > 0, 1);
   badge("tb-icecream", buildingOpen(S, "icecream") && S.daily.icecream !== today(), 1); badge("tb-park", buildingOpen(S, "park") && S.daily.park !== today(), 1);
-  badge("tb-trophy", claimable().length > 0, 2); badge("tb-fire", buildingOpen(S, "fire") && !S.owned.includes("firetruck"), 2);
+  badge("tb-trophy", claimable().length > 0 || S.book.fresh.length > 0, 2);   // 📖 v1.38: new stickers in the book too
+  badge("tb-fire", buildingOpen(S, "fire") && !S.owned.includes("firetruck"), 2);
   if (S.rank >= MISSIONS_RANK) todaysMissions(dayKey(new Date()), unlocked);
   badge("tb-missions", S.rank >= MISSIONS_RANK && missionsReady(), 2);
   badge("tb-lab", S.rank >= OPEN_RANK.lab && ls.done, 2);
@@ -2160,6 +2220,9 @@ if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews
   get photo() { return photoScr; }, pause: () => pause(),
   // 📸 v1.37 sweep: the album (its pictures, newest first), one picture put on it, and the Trophy Room opened
   album: { get list() { return album; }, keep: e => keepPhoto(e), clear: () => { album = []; storeAlbum(STORE, []); } }, openTrophies: () => openTrophies(),
+  // 📖 v1.38 sweep: the goals ready to claim and today, so a check can quiet Main Street's other "!" badges
+  goalsReady: () => claimable().map(g => g.id), today: () => dayKey(new Date()),
+  atTrack: id => { currentTrack = TRACKS.find(t => t.id === id); run = RACE(); mode = "race"; },   // a result shown by a check is a plain race's, on this track
   // 🔧 v1.34 sweep: a game opened from a shared track's link, then ▶ PLAY (the same two steps as a real start)
   arrive: hash => { arriveFrom(hash); goHub(); return openArrived(); }, get arrived() { return arrived; }, shareLink: p => shareLink(p),
   startBuilt: pieces => { buildPieces = pieces; run = { kind: "built" }; startRace(builtTrack(pieces)); },

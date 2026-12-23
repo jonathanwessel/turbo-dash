@@ -1847,6 +1847,32 @@ step that adds it.
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
   so the career run fills the book too. A save port and a fixture (the book is in the save).
+  Working on (2026-12-23): `src/book.js` (pure): the stickers in four rows, Worlds (the six world pictures), Weather
+  (☔ rain, 🌨️ snow, 🌠 shooting stars, 💨 wind, 🌈 rainbow), Bosses (each boss's own picture) and Friends (the
+  animals and other friends beside the road: 🐄 🦜 ⛄ 🛸 🦆 👻 🦇 🐠 🪼 🐢 🐧), each carrying its `world` so `shown()` hides
+  the 3D ones. `raceStickers(track, opts)` says what a race shows; both race engines put it on the finish as `seen`.
+  `addStickers(S, ids)` keeps the new ones (save v28, `book: { got, fresh }`); the port fills an old save's book
+  from what it already raced (worlds, tracks, bosses beaten), so nothing it saw is lost. Decided: no 🤖 robot friend
+  (Major Wind-Up wears 🤖) and ☔ for rain (Queen Nimbus wears 🌧️), so no two stickers share a picture. Measured
+  before tuning: in the career (v1.37.0, day by day) every Earth track is open by day 18 and Big Bruno falls on day
+  24, and nothing new opens until the Moon on day 105, so no sticker can come in days 25 to 104.
+  Stopped at (2026-12-23): step 1 built. `src/book.js` (29 stickers: 6 worlds, 5 weather, 6 bosses, 12 friends, with
+  🐦 the day birds every bright Earth sky draws, so the first race gives two) and `src/book-screen.js`; both engines put
+  `seen` on the finish; save v28 with two fixtures (an old save's book filled from what it raced, a v28 book with bad
+  ids repaired), seen red with a port that drops it and one that ignores a saved book; `scripts/test-book.mjs` (71
+  checks: each friend a track claims is beside its built road and none beside it goes uncounted, every sticker can be
+  found in its own world, both engines' finish), seen red with a missing cow, an engine that drops `seen` and one that
+  forgets the weather. The career run keeps the race code's stickers and gates the target (kid bot only); `npm run
+  bots` prints the kid seeds' book. Screens: the book on top of the trophy shelf (newest three on its cover, have /
+  all, lit while new ones wait), the book open (a row each, found ones on white round stickers, the rest gray shapes in
+  dashed rings, new ones popping on with a gold ring, a tap names one), its first card (two pictures), the "New
+  sticker!" pop beside the result card (placed from the laid-out boxes: read mid-pop, the card looked narrow and the
+  pop landed over it on an upright tablet), and the Trophy Room's "!" on Main Street lit by new stickers. Audit steps
+  `s-trophies:booktip`, `:booktile`, `:book`, `:bookname`, `:bookclosed` and `s-result:sticker`, each line seen red
+  (the card over the book upright, fresh marks kept, the glow kept, the "!" not lit, the pop over the card), green in
+  probes at 360x740 and 740x360 (fresh and late save), 800x1280, 1024x600 and 1920x1080. Not swept at every size yet.
+  Measured (career, the race code's own stickers): 29 of 29 by day 670 (Rank 45 day 766), no 3D 23 of 23 by day 319
+  (Rank 35 day 361); the longest wait while Earth opens 9 and 11 days unseeded, 7 to 17 (mean 10) on seeds 1 to 10.
 - [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
   real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
   check that the replay's frames match the race's, and the frame gate gets a replay case.

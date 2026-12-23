@@ -5,6 +5,7 @@ import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
+import { raceStickers } from "./book.js";
 import { cam2d, carSpot2d } from "./photo.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
@@ -345,6 +346,7 @@ export class Race {
     this.lastPad = null; this.beamT = 0; this.snowHit = null; this.driftT = 0;
     // 🌧️ weather (Earth only, picked by the game): rain brings puddles that splash and nudge you sideways
     this.weather = opts.weather || null; this.puddles = new Map(); this.puddleHit = null;
+    this.bookOpts = { weather: this.weather, boss: opts.boss || null };   // 📖 v1.38: what the finish tells the sticker book
     if (this.weather === "rain") {
       const segs = this.T.segs;
       for (let i = START + 40; i < segs.length - 20; i += 80 + Math.floor(this.rand() * 60)) {
@@ -660,7 +662,7 @@ export class Race {
       // everyone's place: finishers in order, then the rest by how far they got. 0 = player, 1-5 = rivals
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null });
+      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null, seen: raceStickers(this.track, this.bookOpts) });
     }
     this.inTunnel = !!this.segAt(p.dist).tunnel;
     h.engine(p.speed / BASE_MAX, fast, this.inTunnel);

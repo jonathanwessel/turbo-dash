@@ -5,6 +5,8 @@
 import { RESEARCH, CARS } from "../data.js";
 import { port } from "../save.js";
 import { BACK_BUTTON } from "../backkey.js";
+import { BOOK, bookCount, sticker } from "../book.js";
+import { shown } from "../data.js";
 // a save the career bot really reached (Rank 16, day 62: npm run career with CAREER_SNAP=16:src/dev/mid-save.json),
 // so the sweep's pictures show numbers a real player could have, not a made-up rank with 0 wins
 import MID from "./mid-save.json";
@@ -173,6 +175,29 @@ window.__albumFill = async () => {
     td.photo.end(); document.getElementById("btn-quit").click(); await wait(300);   // 🏠 Home on the pause card, as a child leaves (td.goHub left the race's tips and HUD dot over the room)
   }
   return td.album.list.length;
+};
+/* 📖 v1.38 the sticker book filled as a player at this save would have it: what the save had seen, with rain and a
+   duck as the last race's new ones (fresh), and the album's first card already seen so the book's card comes next */
+window.__bookFill = async () => {
+  const td = window.__td, got = td.S.book.got.filter(id => id !== "x:rain" && id !== "f:duck");
+  td.S.book = { got: [...got, "x:rain", "f:duck"], fresh: ["x:rain", "f:duck"] };
+  const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); t.album = 1; localStorage.setItem("turbodash.tips", JSON.stringify(t));
+};
+// the result card of a race that found two new stickers (rain and a duck), with the pop beside it
+window.__bookResult = async () => {
+  const td = window.__td; td.S.book.got = [...new Set(["w:earth", "f:bird", ...td.S.book.got])].filter(id => id !== "x:rain" && id !== "f:duck"); td.S.book.fresh = [];   // a player who raced before
+  td.atTrack("river");
+  td.showResult({ place: 2, coins: 96, time: 41, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [1, 0, 2, 3, 4, 5], seen: ["w:earth", "x:rain", "f:bird", "f:duck"] });
+  await new Promise(r => setTimeout(r, 900));
+  return !document.getElementById("sticker-pop").hidden;
+};
+window.__bookPic = async step => {
+  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+  if (step === "tip") { await window.__bookFill(); const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.book; localStorage.setItem("turbodash.tips", JSON.stringify(t)); td.goHub(); await wait(60); td.openTrophies(); await wait(400); return !$("bk-tip").hidden; }
+  if (step === "tile") { $("bkt-ok").click(); await wait(200); return $("bk-tip").hidden && $("book-btn").classList.contains("glow"); }
+  if (step === "book") { $("book-btn").click(); await wait(1000); return !$("bk").hidden; }
+  if (step === "result") return window.__bookResult();
+  return false;
 };
 window.__albumPic = async step => {
   const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -553,6 +578,63 @@ window.__sweep = async (only) => {
     if (!(r.width >= small.width * 2.5) || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) throw new Error(`the big picture is ${Math.round(r.width)} px wide (the small one ${Math.round(small.width)}) or off the screen`);
     if (!top(document.getElementById("al-close"))) throw new Error("OK is not on screen and on top"); }, "#al-big");
   await go("s-trophies:closed", async () => { press(document.getElementById("al-close"), "OK"); await wait(150); if (!document.getElementById("al-big").hidden) throw new Error("OK did not close the big picture"); }, "#s-trophies");
+  // 📖 v1.38 the sticker book: its first card the first time the room has a sticker (on an upright screen low, under the
+  // book it tells about), the book on the shelf lit after OK with the newest stickers on its cover and how many of all,
+  // and open: every sticker this device shows in its row, found ones in color (the fresh ones marked), the rest gray,
+  // each found one taking a tap that names it. Opening it ends the glow and the Main Street badge it lit. Each button
+  // is tapped only once it is on screen and on top.
+  await window.__bookFill();
+  await go("s-trophies:booktip", async () => { forgetTip("book"); await hub("trophy")(); await wait(300);
+    if (document.getElementById("bk-tip").hidden) throw new Error("the first card did not open with stickers in the book");
+    if (innerHeight > innerWidth) { const card = document.querySelector("#bk-tip .card").getBoundingClientRect(), b = document.getElementById("book-btn").getBoundingClientRect(); if (card.top < b.bottom - 1) throw new Error("on an upright screen the first card covers the book it tells about"); }
+    const cvs = [...document.querySelectorAll("#bkt-rows canvas")]; if (cvs.length !== 2) throw new Error("the first card does not have its two pictures");
+    for (const c of cvs) { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; if (n < c.width * c.height * 0.12) throw new Error("a picture on the first card is nearly empty"); }
+    if (!top(document.getElementById("bkt-ok"))) throw new Error("OK on the first card is not on screen and on top"); }, "#bk-tip");
+  await go("s-trophies:booktile", async () => { press(document.getElementById("bkt-ok"), "OK"); await wait(200);
+    const b = document.getElementById("book-btn"), c = bookCount(td.S, shown);
+    if (!b.classList.contains("glow")) throw new Error("the book does not glow after the first card's OK");
+    if (!top(b)) throw new Error("the book is not on screen and on top");
+    if (!b.textContent.includes(`${c.have} / ${c.all}`)) throw new Error(`the book says "${b.querySelector(".bt-n").textContent}", want ${c.have} / ${c.all}`);
+    const cover = [...b.querySelectorAll(".bt-cover i")].map(i => i.querySelector("img")?.alt || i.textContent), want = td.S.book.got.filter(id => shown(sticker(id))).slice(-3).reverse().map(id => sticker(id).icon);
+    if (cover.join() !== want.join()) throw new Error(`the book's cover shows ${cover.join(" ")}, want the newest ${want.join(" ")}`);
+    const sh = document.getElementById("shelf").getBoundingClientRect(), r = b.getBoundingClientRect(); if (r.top < sh.top - 1 || r.bottom > sh.bottom + 1) throw new Error("the book is not on the shelf");
+    const n = b.querySelector(".bt-n"), cell = n.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(n); if (rg.getBoundingClientRect().width > cell.width + 0.5) throw new Error("the count does not fit its place"); }, "#s-trophies");
+  await go("s-trophies:book", async () => { const fresh = [...td.S.book.fresh]; if (!fresh.length) throw new Error("the fill left no fresh stickers to show");
+    press(document.getElementById("book-btn"), "the book"); await wait(900);
+    if (document.getElementById("bk").hidden) throw new Error("a tap on the book did not open it");
+    const live = BOOK.filter(shown), got = new Set(td.S.book.got), slots = [...document.querySelectorAll("#bk-rows .bk-s")];
+    if (slots.length !== live.length) throw new Error(`the book has ${slots.length} spots, want ${live.length}`);
+    const ids = [...document.querySelectorAll("#bk-rows .bk-s.got")].map(e => e.dataset.bk);
+    if (ids.length !== live.filter(k => got.has(k.id)).length || ids.some(id => !got.has(id))) throw new Error(`the book shows ${ids.length} found stickers, the save has ${live.filter(k => got.has(k.id)).length}`);
+    if (document.querySelectorAll("#bk-rows .bk-s.empty").length !== live.length - ids.length) throw new Error("the stickers not found yet are not all gray shapes");
+    const marked = [...document.querySelectorAll("#bk-rows .bk-s.fresh")].map(e => e.dataset.bk); if (marked.sort().join() !== fresh.sort().join()) throw new Error(`the book marks ${marked.join(" ")} as new, want ${fresh.join(" ")}`);
+    const gray = document.querySelector("#bk-rows .bk-s.empty i"); if (gray && !/brightness\(0\)/.test(getComputedStyle(gray).filter)) throw new Error("a sticker not found yet shows in color");
+    if (td.S.book.fresh.length) throw new Error("opening the book left stickers marked new in the save");
+    if (!top(document.getElementById("bk-close"))) throw new Error("OK is not on screen and on top");
+    const rows = document.getElementById("bk-rows"); for (const sl of slots) { sl.scrollIntoView({ block: "nearest" }); await wait(10); const r = sl.getBoundingClientRect(), q = rows.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < 0 || r.right > innerWidth) throw new Error(`a spot (${sl.dataset.bk || "gray"}) cannot be scrolled into the book's page`); if (sl.matches(".got") && !top(sl)) throw new Error(`the ${sl.dataset.bk} sticker does not take a tap`); }
+    rows.scrollTop = 0; await wait(50); }, "#bk");
+  await go("s-trophies:bookname", async () => { const b = document.querySelector("#bk-rows .bk-s.got"); press(b, "a found sticker"); await wait(120);
+    if (document.getElementById("bk-name").textContent !== sticker(b.dataset.bk).name) throw new Error(`a tap on ${b.dataset.bk} says "${document.getElementById("bk-name").textContent}"`); }, "#bk");
+  await go("s-trophies:bookclosed", async () => { press(document.getElementById("bk-close"), "OK"); await wait(150);
+    if (!document.getElementById("bk").hidden) throw new Error("OK did not close the book");
+    if (document.getElementById("book-btn").classList.contains("glow")) throw new Error("the book still glows after it was opened");
+    // the Trophy Room's "!" on Main Street: lit by a new sticker alone (nothing else on the street to show), off once the
+    // book was opened (one state, the book's fresh list, behind both the glow and the "!")
+    const keep = { claimed: [...td.S.claimed], gift: td.S.lastGift, news: td.S.bank.news, daily: { ...td.S.daily } }, shows = () => getComputedStyle(document.getElementById("tb-trophy")).display !== "none";
+    td.S.claimed = [...new Set([...td.S.claimed, ...td.goalsReady()])]; td.S.lastGift = td.today(); td.S.bank.news = 0; td.S.daily = { ...td.S.daily, icecream: td.today(), park: td.today() };
+    td.S.book.fresh = [td.S.book.got[0]]; td.goHub(); await wait(150); const lit = shows();
+    td.S.book.fresh = []; td.goHub(); await wait(150); const off = !shows();
+    Object.assign(td.S, { claimed: keep.claimed, lastGift: keep.gift, daily: keep.daily }); td.S.bank.news = keep.news;
+    if (!lit) throw new Error("a new sticker does not light the Trophy Room's ! on Main Street");
+    if (!off) throw new Error("the Trophy Room's ! stays lit with no new sticker and no goal to claim"); }, "#s-hub");
+  // 📖 the stickers a race found pop up beside its result card: all of them shown, on the screen, never over the card
+  await go("s-result:sticker", async () => { if (!await window.__bookResult()) throw new Error("no sticker pop after a race that found new stickers");
+    const p = document.getElementById("sticker-pop"), r = p.getBoundingClientRect(), c = document.querySelector("#s-result .card").getBoundingClientRect();
+    if (p.querySelectorAll(".sp-stick").length !== 2) throw new Error(`the pop shows ${p.querySelectorAll(".sp-stick").length} stickers, want the 2 new ones`);
+    if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) throw new Error("the pop is off the screen");
+    if (r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1) throw new Error("the pop lies over the result card");
+    if (!td.S.book.got.includes("x:rain") || !td.S.book.fresh.includes("f:duck")) throw new Error("the race's new stickers did not go in the book");
+    td.goHub(); await wait(100); if (!p.hidden) throw new Error("the pop stays after the result is left"); }, "#s-hub");
   await go("s-rank", hub("rank"));
   await go("s-school", hub("school"));
   await go("s-math", async () => { await hub("school")(); await wait(60); document.getElementById("sch-math").click(); });

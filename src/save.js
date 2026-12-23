@@ -7,8 +7,9 @@ import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH,
 import { WEEK_RIVAL } from "./rival-week.js";
 import { isPieces, KEEP } from "./toy/build.js";
 import { portLook } from "./paint.js";
+import { fillBook, sticker } from "./book.js";
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -32,6 +33,7 @@ const DEFAULTS = () => ({
   stunts: {},          // 🎢 v25 (1.28): Toy trackId -> best Stunt Show points
   stuntMedals: {},     // 🎢 v25 (1.28): Toy trackId -> best Stunt Show medal (1 bronze, 2 silver, 3 gold)
   myTracks: [],        // 💾 v26 (1.32): tracks made in the builder, as their pieces ("SSSLSL..."), the one raced last first
+  book: { got: [], fresh: [] },   // 📖 v28 (1.38): the sticker book (src/book.js): every sticker found, in order, and the ones found since it was last opened
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -185,6 +187,12 @@ export function port(d) {
     word: (m => ({ right: Math.round(num(m.right, 0, 0)), wrong: Math.round(num(m.wrong, 0, 0)), laps: Math.round(num(m.laps, 0, 0)), lv: Math.round(num(m.lv, 1, 1, 4)), p: Math.round(num(m.p, 0, 0, 9)) }))(obj(sc.word)),
     wordMax: ["3", "4", "5"].includes(sc.wordMax) ? sc.wordMax : "5",
   };
+  // 📖 v28 (1.38): the sticker book. An older save starts with everything it had already seen (src/book.js fillBook)
+  if (d.book && typeof d.book === "object" && Array.isArray(d.book.got)) {
+    const ids = v => [...new Set(arr(v).filter(id => typeof id === "string" && sticker(id)))];
+    const got = ids(d.book.got);
+    s.book = { got, fresh: ids(d.book.fresh).filter(id => got.includes(id)) };
+  } else s.book = fillBook(s);
   s.v = SAVE_VERSION;
   return s;
 }

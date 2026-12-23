@@ -11,6 +11,7 @@ import { writeFileSync } from "node:fs";
 import { trackLen } from "../src/engine.js";
 import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
+import { addStickers, bookCount, sticker } from "../src/book.js";
 import { dayKey, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
 const LAPS_PER_DAY = +(process.argv[4] || 2), PERFECT = 0.6;   // Math/Word Laps a day, and how often one is perfect
 const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 nobank: leave the bank out
@@ -77,8 +78,11 @@ function claimGoals() {
   for (const c of earnCars(S, today())) gate("car:" + c.id, `Earned the ${c.name} (${c.earn.goal} ${c.earn.stat})`);   // 🌟 v1.19
   for (const g of GOALS) if (shown(g) && !S.claimed.includes(g.id) && g.have(S) >= g.goal) { S.claimed.push(g.id); S.coins += g.reward; } }
 
+// 📖 v1.38 the sticker book: what each race showed (the race code's own `seen`), and the day each sticker was found
+const stickerDay = [];
+function stickers(r) { for (const id of addStickers(S, r.seen, shown)) stickerDay.push([id, day]); }
 function reward(track, r, diff, opts = {}) {
-  raceNo++; clock += 75 + 35;
+  raceNo++; clock += 75 + 35; stickers(r);
   if (r.place === 1 && !opts.boss) gate("gold:" + track.id + ":" + diff, `First ${diffOf(diff).icon} win on ${track.name}`);
   raceReward(S, track, r, { diff, day: today(), now: clock * 1000, ...opts });   // clock: race seconds, so the 30-minute Good Student bonus covers the first races of the day
   const chests = chestValues(S, track, diff); S.coins += chests[Math.floor(Math.random() * 3)];   // he picks one of three
@@ -130,7 +134,7 @@ function playBoss(b) {
 function playTrial() {
   const t = [...TRACKS].reverse().find(x => trackOpen(S, x) && (S.trialMedals[x.id] || 0) < 3); if (!t) return false;
   const r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, null, true));
-  raceNo++; clock += 75 + 35;
+  raceNo++; clock += 75 + 35; stickers(r);
   const { medal } = trialReward(S, t, r, trackLen(t));
   if (medal === 3) gate("trialgold:" + t.id, `Gold Time Trial on ${t.name}`);
   return true;
@@ -303,7 +307,32 @@ const WORLD_DAYS = 7;
 const lasts = worlds.map((w, i) => [w, (i + 1 < worlds.length ? opened(worlds[i + 1]) : at("cap") ?? Infinity) - opened(w)]);
 for (const [w, d] of lasts) if (!(d >= WORLD_DAYS)) place.push(`${w} lasts ${d} days (at least ${WORLD_DAYS})`);
 // CAREER_JSON=<file> writes the run's numbers for scripts/bots.mjs
-const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), endTop, gates: gates.map(g => [g.key, g.day, g.race]) }) + "\n"); };
+const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null }) + "\n"); };
+
+// 📖 v1.38 the M6 target (PLAN.md), read here from the race code's own stickers: the first sticker on its first day;
+// while Earth opens (to the day Big Bruno is raced) a new one at least every BOOK_GAP days; each world past Earth gives
+// a sticker the day the bot first races there; the book full (every sticker this device shows) by the day of the rank
+// cap. Measured on v1.37.0's career before the lines were set: no new track, boss or world opens between Big Bruno
+// (day 25) and the Moon (day 104), so the guess of "one every 3 days in the first 60" could not be met by any sticker
+// for a thing seen; the longest wait while Earth opened was 9 to 11 days on unseeded runs, and 7 to 17 (mean 10) on
+// seeds 1 to 10, since Earth's tracks open in clumps (days 1, 3, 13 and 17 to 18). The line sits above that luck.
+const BOOK_GAP = 21;
+{
+  const bk = bookCount(S, shown), days = stickerDay.map(([, d]) => d), first = days[0] ?? null, dayOf = id => stickerDay.find(([k]) => k === id)?.[1];
+  const full = bk.have === bk.all ? days[days.length - 1] : null, earthEnd = dayOf("b:bruno") ?? Infinity;
+  let gap = 0, from = 1;
+  for (let i = 0, last = 1; i < days.length && days[i] <= earthEnd; i++) { if (days[i] - last > gap) { gap = days[i] - last; from = last; } last = days[i]; }
+  const late = worlds.filter(w => !(dayOf("w:" + w) <= opened(w) + 1)).map(w => `${w} (opened day ${opened(w)}, sticker day ${dayOf("w:" + w) ?? "never"})`);
+  console.log(`Sticker book: ${bk.have} of ${bk.all}, the first on day ${first ?? "never"} (day 1 at the latest), full on day ${full ?? "never"} (by the rank cap, day ${at("cap") ?? "never"}). Longest wait for a new sticker while Earth opens (to Big Bruno, day ${isFinite(earthEnd) ? earthEnd : "never"}): ${gap} days from day ${from} (${BOOK_GAP} at most). Each world's own sticker on the day it opens (a day later at most): ${late.length ? "late: " + late.join(", ") : "all " + worlds.length}.`);
+  globalThis.BOOK_READ = { first, full, gap, from, have: bk.have, all: bk.all, earthEnd: isFinite(earthEnd) ? earthEnd : null };
+  console.log("  Found: " + stickerDay.map(([id, d]) => `${sticker(id).icon} ${d}`).join(", "));
+  // the kid bot's career is the one the target reads (the strategy bots play for their own lines in scripts/bots.mjs)
+  const fail = BOT === "kid" ? place : [];
+  if (first !== 1) fail.push(`the first sticker came on day ${first} (day 1)`);
+  if (!isFinite(earthEnd) || gap > BOOK_GAP) fail.push(`a wait of ${gap} days for a new sticker while Earth opens, from day ${from} (${BOOK_GAP} at most)${isFinite(earthEnd) ? "" : ", and Big Bruno's sticker never came"}`);
+  if (late.length) fail.push(`a world's sticker came late: ${late.join(", ")}`);
+  if (full == null || (at("cap") != null && full > at("cap"))) fail.push(`the sticker book was ${full == null ? `not full (${bk.have} of ${bk.all})` : `full only on day ${full}`} by the rank cap (day ${at("cap") ?? "never"})`);
+}
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank
 // cap not reached within the days played. A short run (npm run career -- 12 100) fails on purpose: the cap is

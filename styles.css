@@ -1589,6 +1589,50 @@ body.on-pause #controls { visibility: hidden; }
 .al-arrow.gone { visibility: hidden; }
 .al-tip { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: var(--s4, 16px); background: rgba(10,4,30,.65); }
 .al-tip .tr-rows { grid-template-columns: repeat(2, 1fr); }
+/* 📖 v1.38 the sticker book: a red book on top of the trophy shelf (its newest stickers on the cover, how many of all),
+   and open, a cream page with a row for each kind of sticker. A found sticker is its picture on a white round sticker;
+   one still to find is its gray shape in a dashed ring. */
+.book-tile { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 6px 12px; border: 3px solid #ffe2a8; border-radius: 12px 16px 16px 12px; background: linear-gradient(90deg, #8f1f17 0 10px, #d8402f 10px); box-shadow: 0 4px 0 rgba(0,0,0,.35); color: #fff; }
+.book-tile.glow { box-shadow: 0 0 0 4px #ffd400, 0 0 24px 8px rgba(255,212,0,.8); }
+.book-tile .bt-book { font-size: clamp(30px, 7vmin, 42px); line-height: 1; }
+.book-tile .bt-cover { display: flex; gap: 4px; }
+.book-tile .bt-cover i { display: grid; place-items: center; width: clamp(30px, 7vmin, 40px); aspect-ratio: 1; border-radius: 50%; background: #fff; font-style: normal; font-size: clamp(18px, 4.6vmin, 26px); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.book-tile .bt-cover i:nth-child(even) { transform: rotate(6deg); } .book-tile .bt-cover i:nth-child(odd) { transform: rotate(-5deg); }
+.book-tile .bt-n { font-weight: 900; font-size: clamp(15px, 4vmin, 20px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; background: rgba(13,17,26,.88); }
+.bk[hidden] { display: none; }
+.bk-book { min-height: 0; max-width: 100%; background: #fff7e6; border: 5px solid #a8743f; border-radius: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.4); display: flex; }
+.bk-rows { min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 4px 12px; }
+.bk-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 2px dashed rgba(168,116,63,.4); }
+.bk-row:last-child { border-bottom: 0; }
+.bk-row > b { flex: 0 0 auto; width: 4.6em; color: #7a4a22; font-weight: 900; font-size: clamp(13px, 3.4vmin, 17px); }
+.bk-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-s { display: grid; place-items: center; width: clamp(40px, 9.5vmin, 56px); aspect-ratio: 1; padding: 0; border-radius: 50%; font-size: clamp(24px, 5.6vmin, 34px); line-height: 1; }
+.bk-s i { font-style: normal; display: grid; place-items: center; }
+.bk-s.got { background: #fff; border: 0; box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 2px #e6d6b8; transform: rotate(-4deg); }
+.bk-s.got:nth-child(even) { transform: rotate(4deg); }
+.bk-s.empty { background: rgba(122,74,34,.08); border: 2.5px dashed rgba(122,74,34,.45); }
+.bk-s.empty i { filter: brightness(0) opacity(.22); }
+.bk-s.fresh { box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 4px #ffd400; animation: bkpop .7s ease-out both; }
+.bk-s.wiggle { animation: bkwig .45s ease-in-out; }
+@keyframes bkpop { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(-4deg); } }
+@keyframes bkwig { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
+.bk-foot { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
+.bk-name { min-width: 7em; text-align: center; color: #fff; font-weight: 900; font-size: clamp(16px, 4.2vmin, 22px); }
+@media (orientation: portrait) {
+  .bk-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .bk-row > b { width: auto; }
+  .bk-foot { flex-direction: column; gap: 6px; }
+}
+/* 📖 the stickers a race found, beside the result card for a moment (placed by the game, never over the card) */
+.sticker-pop { position: fixed; z-index: 40; left: 12px; top: 40%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; animation: sppop .55s ease-out both; }
+.sticker-pop[hidden] { display: none; }
+.sp-row { display: flex; gap: 6px; }
+.sp-stick { display: grid; place-items: center; width: clamp(64px, 15vmin, 92px); aspect-ratio: 1; border-radius: 50%; background: #fff; font-size: clamp(38px, 9vmin, 56px); line-height: 1; box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 0 4px #ffd400; transform: rotate(-8deg); }
+.sticker-pop.many .sp-stick { width: clamp(46px, 11vmin, 66px); font-size: clamp(28px, 6.5vmin, 40px); }
+.sp-stick:nth-child(even) { transform: rotate(7deg); }
+.sticker-pop b { font-family: var(--race); font-weight: 400; font-size: clamp(18px, 4.6vmin, 26px); color: var(--sign, #ffd400); text-shadow: 2px 2px 0 var(--ink, #1a1a2e); white-space: nowrap; }
+@keyframes sppop { 0% { opacity: 0; transform: scale(.3) rotate(-20deg); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
 @media (orientation: portrait) {
   .tr-side { display: contents; }
   .album-wrap { order: -1; }
@@ -1597,4 +1641,11 @@ body.on-pause #controls { visibility: hidden; }
   .al-view img { grid-column: 1 / -1; grid-row: 1; max-width: calc(100vw - 24px); max-height: calc(100dvh - 226px); }
   #s-trophies .al-tip .tr-rows { grid-template-columns: 1fr; }
   #s-trophies .al-tip .tr-row { flex-direction: column; text-align: center; gap: 2px; } #s-trophies .al-tip .tr-row canvas { width: 56%; max-width: 220px; }
+}
+/* 📖 v1.38 on an upright screen the book's first card is short (its two pictures side by side) and sits low, so the
+   book on the shelf it tells about shows above it */
+@media (orientation: portrait) {
+  #s-trophies .bk-tip .tr-rows { grid-template-columns: 1fr 1fr; gap: 8px; }
+  #s-trophies .bk-tip .tr-row canvas { width: 100%; }
+  #s-trophies .bk-tip .tr-row b { font-size: clamp(16px, 4.4vmin, 24px); }
 }

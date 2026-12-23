@@ -65,7 +65,10 @@ for (const bot of ALL) {
 }
 
 const fails = [], spread = [];
-for (const r of RUNS) if (!r.ok) fails.push(`${r.bot} seed ${r.seed} did not reach the cap or has a car on more than a third of the tracks at the end${r.err ? " (" + r.err + ")" : ""}`);
+for (const r of RUNS) if (!r.ok) fails.push(`${r.bot} seed ${r.seed}: ${r.why?.length ? r.why.join("; ") : "did not reach the cap or has a car on more than a third of the tracks at the end"}${r.err ? " (" + r.err + ")" : ""}`);
+// 📖 v1.38 the sticker book on the seeded kid runs (the career run gates each one): the longest wait while Earth opens
+// against its line, and the day the book is full against the day of the cap
+console.log(`\nSticker book, kid seeds: longest wait while Earth opens ${by("kid").map(r => r.book?.gap ?? "?").join(", ")} days (21 at most), full on day ${by("kid").map(r => `${r.book?.full ?? "never"} (cap ${r.cap ?? "never"})`).join(", ")}`);
 // 🏆 the M2 target's first line, on the seeded kid runs (they repeat exactly): every car is the best pick of the bot's
 // garage on an open track at some point. v1.21 held a floor of 22 while it climbed (15 of 29 before the track kinds,
 // 22 to 24 with them); v1.22's home tracks for Earth's prize cars reach 29 of 29 on six seeds, so the floor is all cars
