@@ -1888,6 +1888,14 @@ step that adds it.
   that the counter covers neither, seen red with the old layout). Decided to leave: the gold ring on a new sticker
   (it is the book's own "new" mark, not a selection; the book has no selection). The goals' coin pills reading as buy
   buttons and the tiny goal counters were there before this release (leftovers below).
+  Helper, second read (the book at 4 sizes, the result at 4): the pop is quieter than the gifts and the counter clears
+  the book and OK! at every size. Not yet: gray spots still read as blank (a square star, the flat UFO, the moon too
+  faint at 360x740), and the Bosses' cloud still looked like the snow sticker. Two reads, the same finding, fixed: the
+  gray is stronger (62%), and a boss's sticker is a rounded square, so the row of bosses has its own shape. Audit
+  lines for both (the gray never fainter than half, the bosses' spots not round and the others round), seen red with
+  the step 2 styles. Its other notes were there before this release: green "?" boxes behind the card at 1000x448 are
+  the road's item boxes at the start line behind the check's result (a real result shows the finish), and the
+  confetti over the gifts and the result card's scrollbar at 1000x448 go to the leftovers.
 - [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
   real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
   check that the replay's frames match the race's, and the frame gate gets a replay case.
@@ -1975,7 +1983,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   scroller, and the audit's overlap check is green at 8 sizes).
 - [ ] **v1.38.0 picture review leftovers** (older than v1.38.0, seen in its Trophy Room shots). The goals' coin
   prizes sit in round pills that read as buy buttons. One goal reads "Auto Steer level", a grown-up's line the child
-  cannot act on from the room. The goals' small "15 / 51" counters are the smallest text in the room.
+  cannot act on from the room. The goals' small "15 / 51" counters are the smallest text in the room. On the result
+  card, confetti falls over the gifts and the prize on an upright screen, and at 1000x448 the card shows a scrollbar
+  with the gifts at its bottom edge when it has an unlock line.
 - [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
   sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
   over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠

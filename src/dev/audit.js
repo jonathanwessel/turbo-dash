@@ -612,6 +612,7 @@ window.__sweep = async (only) => {
     const marked = [...document.querySelectorAll("#bk-rows .bk-s.fresh")].map(e => e.dataset.bk); if (marked.sort().join() !== fresh.sort().join()) throw new Error(`the book marks ${marked.join(" ")} as new, want ${fresh.join(" ")}`);
     const gray = document.querySelector("#bk-rows .bk-s.empty i"); if (gray && !/grayscale\(1\)/.test(getComputedStyle(gray).filter)) throw new Error("a sticker not found yet shows in color");
     const fade = gray && +(getComputedStyle(gray).filter.match(/opacity\(([\d.]+)\)/)?.[1] ?? 1); if (gray && fade < 0.5) throw new Error(`the gray stickers are faded to ${fade}, too faint to tell apart`);
+    if (gray && !/drop-shadow/.test(getComputedStyle(gray).filter)) throw new Error("the gray stickers have no dark edge (pale ones, the moon or a cloud, vanish on the page)");
     // a boss's spot has its own shape (a rounded square), so a boss never reads as a weather or a friend
     const round = el => getComputedStyle(el).borderRadius === "50%", boss = document.querySelector("#bk-rows .bk-row.bosses .bk-s"), other = document.querySelector("#bk-rows .bk-row:not(.bosses) .bk-s");
     if (!boss || !other || round(boss) || !round(other)) throw new Error("the bosses' stickers are the same shape as the rest");

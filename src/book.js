@@ -29,8 +29,8 @@ const FRIENDS = [
    pictures are ones no other sticker wears: ☔ for rain, since Queen Nimbus wears 🌧️. */
 const WEATHER = [
   { id: "rain", icon: "☔", name: "Rain", when: (t, o) => o.weather === "rain" },
-  { id: "snow", icon: "🌨️", name: "Snow", when: (t, o) => o.weather === "snow" || !!THEMES[t.theme]?.storm },
-  { id: "stars", icon: "🌠", name: "Shooting stars", when: t => !!t.stars, world: "moon" },
+  { id: "snow", icon: "❄️", name: "Snow", when: (t, o) => o.weather === "snow" || !!THEMES[t.theme]?.storm },
+  { id: "stars", icon: "💫", name: "Shooting stars", when: t => !!t.stars, world: "moon" },
   { id: "wind", icon: "💨", name: "Wind", when: t => !!t.wind, world: "cloud" },
   { id: "rainbow", icon: "🌈", name: "Rainbow", when: t => !!t.rainbow, world: "cloud" },
 ];
