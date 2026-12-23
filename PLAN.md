@@ -1133,6 +1133,8 @@ Each new track adds one new thing to see. Each release re-checks the career run.
      the frames in the step's `Stopped at:` line.
   4. **The screens and the release.** The world button and preview, a first-time picture card for the wind, cup and
      boss cards, What's new, the sweep's full world bar (`s-tracks:allworlds`) at every size, then the release.
+  Since v1.36.1 the browser starts with its frame limit off and the lines are median 16.7 ms and 90% 25 ms (the
+  notes under M5's target say why); the numbers below are the first lines, under an 18 ms frame clock.
   Notes (2026-12-08), step 1: `npm run frames` (`scripts/frames.mjs`), a step of `npm run check` after the picture
   guard. Headless Edge at 740x360 with the processor slowed 4x, the game's own frame loop held, a seeded Toy race on
   Bedroom Loop with the Toy Racer and the kid bot, stepped 1/60 s of game time per browser frame from a held clock,
@@ -1765,6 +1767,16 @@ Each new track adds one new thing to see. Each release re-checks the career run.
   as v1.36.1.
   Notes: done in v1.36.1, with the race's ⏸ kept on screen as its polish (the v1.36.0 leftovers below). The target
   passes in `npm run check` on the release commit. No save change, no speed, prize or price change.
+  The run of 2026-12-14 committed the release and swept it clean at all 8 sizes, then stopped before the check on the
+  release commit. The run of 2026-12-23 ran it: the 3D frame gate was red on every case at exactly 31.2 ms with 2 to 4
+  ms of script. The machine was on Remote Desktop, whose screen runs at 32 Hz (a blank page's frames came every 31.2
+  ms too), so the gate now starts the browser with its frame limit off, prints a blank page's frame clock first and
+  stops with "the machine" past 20 ms (seen red with the old start), and its frame lines are tighter to match (median
+  16.7 ms, 90% 25 ms; readings 3.3-6.3 and 4.7-8.6 over 3 runs, `--heavy` red on both). The game itself already judges
+  slow frames against the screen's own frame time (src/quality.js), so a 30 Hz phone is not taken for a slow one.
+  Released 2026-12-23 and live (Pages, version.json and the live install test ok, the GitHub release made from the
+  tag). Check on the release commit: 664 s, Rank 45 on day 771 (worlds: moon 107, ocean 186, glacier 277, toy 400,
+  cloud 581), no 3D Rank 35 on day 360, strategy bots within 25% (Rank 10 +13%).
 
 ### M6. Things to find and keep (v1.37 on, one box per release)
 Planned 2026-12-14, after M5's target: every milestone before this one is done, and the Small delights list held the
@@ -1776,6 +1788,14 @@ step that adds it.
   kept under its own `turbodash.photos` key, never in the save, so a full album never stops the save from writing; the
   oldest falls off when a 13th is taken. Node checks for the list rules (keep 12, newest first, a broken entry
   skipped), an audit that takes a picture and finds it on the wall, and a sweep frame of a full wall.
+  Working on (2026-12-23): `src/album.js` (pure: keep 12 newest first, skip broken entries, a 640 px JPEG copy, store
+  under `turbodash.photos` dropping the oldest when the device is full, never the save). 📸 hands each picture's small
+  copy to it. The Trophy Room gets a wooden wall above the goals (above the shelf in portrait) that scrolls sideways;
+  a tap opens one big over the room with ◀ ▶ and OK (the Android back closes it). The first time the wall has a
+  picture, a picture card drawn with the player's newest picture ("Your pictures hang here", "Tap one to see it big").
+  The audit fills the wall with 12 of the game's own pictures, checks the card, the wall, the big view and each tap;
+  the photo check finds its two new pictures first on the wall and none in the save. Sweep frames: the card, the full
+  wall, one big.
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
