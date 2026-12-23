@@ -4,6 +4,7 @@
 // __audit("#s-result") checks one. Besides layout it flags broken words (null, undefined, NaN) anywhere on screen. Run it at a few sizes (e.g. 1000x448, 1024x600, 1280x800) before a release.
 import { RESEARCH, CARS } from "../data.js";
 import { port } from "../save.js";
+import { BACK_BUTTON } from "../backkey.js";
 // a save the career bot really reached (Rank 16, day 62: npm run career with CAREER_SNAP=16:src/dev/mid-save.json),
 // so the sweep's pictures show numbers a real player could have, not a made-up rank with 0 wins
 import MID from "./mid-save.json";
@@ -169,7 +170,7 @@ window.__albumFill = async () => {
     td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id)); await wait(id === "bedroom" ? 7000 : 5000); td.pause(); await wait(200);
     const kind = id === "bedroom" ? "3d" : "2d";
     for (const [turn, up, far] of SHOTS[kind]) { td.photo.set({ kind, turn, up, far }); await wait(150); td.album.keep(td.photo.albumCopy()); await wait(5); }
-    td.photo.end(); td.goHub(); await wait(100);
+    td.photo.end(); document.getElementById("btn-quit").click(); await wait(300);   // 🏠 Home on the pause card, as a child leaves (td.goHub left the race's tips and HUD dot over the room)
   }
   return td.album.list.length;
 };
@@ -273,7 +274,12 @@ window.__photoCheck = async () => {
     press($("ph-out"), "➖"); await wait(100); await snapOk(); }, "#s-photo");
   try { press($("ph-back"), "◀"); await wait(200); press($("btn-quit"), "🏠 Home"); await wait(300); } catch (e) { out["photo home"] = ["ERR " + e.message]; td.goHub(); }
   // 📸 v1.37 the two pictures this check took hang first on the wall, newest first (the 3D one), and the save holds none
-  await step("s-trophies:photos", async () => { td.goHub(); await wait(60); const tb = document.querySelector('[data-go="trophy"]'); tb.scrollIntoView({ inline: "center", block: "nearest" }); await wait(300); if (!top(tb)) throw new Error("the Trophy Room on Main Street is not on screen and on top"); tb.dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(300);
+  await step("s-trophies:photos", async () => { td.goHub();
+    // a card Main Street opens by itself (the daily gift, a new car) is closed as a child closes it, with its own button
+    // on top (the full sweep's save had a gift waiting, and the Trophy Room sat under it)
+    for (let k = 0; k < 4; k++) { await wait(700); const up = [...document.querySelectorAll("section.screen")].find(e => !e.hidden); if (!up || up.id === "s-hub") break;
+      const b = [BACK_BUTTON[up.id] || []].flat().map($).find(e => e && top(e)); if (!b) throw new Error(`#${up.id} covers Main Street with no button on top to close it`); b.click(); }
+    const tb = document.querySelector('[data-go="trophy"]'); tb.scrollIntoView({ inline: "center", block: "nearest" }); await wait(300); if (!top(tb)) throw new Error("the Trophy Room on Main Street is not on screen and on top"); tb.dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(300);
     if (!$("al-tip").hidden) { press($("alt-ok"), "OK"); await wait(150); }
     const imgs = [...document.querySelectorAll("#album .al-frame img")].map(i => i.getAttribute("src")), l = td.album.list;
     if (imgs.length < 2 || imgs[0] !== l[0].src || imgs[1] !== l[1].src || !(l[0].t > l[1].t) || !(l[1].t >= t0)) throw new Error("the two pictures this check took are not first on the wall, newest first");

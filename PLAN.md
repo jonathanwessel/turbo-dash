@@ -1803,6 +1803,12 @@ step that adds it.
   root, as the Lab sheet is) and `s-trophies:photos` in the photo check, green in probes at 740x360, 360x740 and
   1280x800; seen red with 📸 keeping no copy (both photo lines) and with the wall drawn oldest first. Not swept at
   every size yet; the full sweep, the helper's read of the three new frames and the release are next.
+  Full sweep at 8 sizes (4073 s): every screen clean but one line at every size, the photo check's new Trophy Room
+  step: the sweep's save had today's gift waiting, and its card covered Main Street (the probes' fresh saves had none).
+  The check now closes a card Main Street opens by itself with that card's own button on top (`BACK_BUTTON`), as a
+  child would; green in a probe with a gift waiting. The album's fill left its races with the dev `goHub`, which left
+  the race's steer tip and its HUD dot over the room in the frames; it now leaves with 🏠 Home on the pause card, as a
+  child does (probe: no tip, no HUD over the room).
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
