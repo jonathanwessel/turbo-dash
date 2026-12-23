@@ -925,7 +925,9 @@ function showStuntResult(r) {
   show("s-result"); refreshCoins();
   sfx(medal > oldMedal || record ? "win" : "lose");
   if (medal > oldMedal) confetti(140); else if (record) confetti(60);
-  if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, 900);
+  // 📖 a race that found stickers keeps their pop up a moment before a new car's card covers the result (at 0.9 s the
+  // card hid the pop before it was seen)
+  if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);
 }
 
 /* ---------- 👑 bosses ---------- */
@@ -1355,7 +1357,9 @@ function showResult(r) {
   show("s-result"); refreshCoins();
   sfx(r.place <= 3 ? "win" : "lose");
   if (r.place <= 3) confetti(r.place === 1 ? 160 : 80);
-  if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, 900);
+  // 📖 a race that found stickers keeps their pop up a moment before a new car's card covers the result (at 0.9 s the
+  // card hid the pop before it was seen)
+  if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);
 }
 document.querySelectorAll(".chest").forEach(c => c.addEventListener("click", () => {
   if (chestDone) return; chestDone = true;

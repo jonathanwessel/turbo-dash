@@ -1612,13 +1612,21 @@ body.on-pause #controls { visibility: hidden; }
 .bk-s.got { background: #fff; border: 0; box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 2px #e6d6b8; transform: rotate(-4deg); }
 .bk-s.got:nth-child(even) { transform: rotate(4deg); }
 .bk-s.empty { background: rgba(122,74,34,.08); border: 2.5px dashed rgba(122,74,34,.45); }
-.bk-s.empty i { filter: brightness(0) opacity(.22); }
+.bk-s.empty i { filter: grayscale(1) opacity(.38); }   /* gray, its shape still readable (black shapes of square pictures read as blank boxes) */
 .bk-s.fresh { box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 4px #ffd400; animation: bkpop .7s ease-out both; }
 .bk-s.wiggle { animation: bkwig .45s ease-in-out; }
 @keyframes bkpop { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(-4deg); } }
 @keyframes bkwig { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
 .bk-foot { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
 .bk-name { min-width: 7em; text-align: center; color: #fff; font-weight: 900; font-size: clamp(16px, 4.2vmin, 22px); }
+/* on a short wide screen the book sits left and its name and OK right, so the coin counter at the top corner lies
+   over neither the book nor OK */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bk { flex-direction: row; justify-content: center; gap: 12px; padding: 8px 12px; }
+  .bk-book { max-height: 100%; max-width: calc(100% - 170px); }
+  .bk-foot { flex-direction: column; gap: 10px; width: 150px; flex: 0 0 auto; padding-top: 48px; }
+  .bk-name { min-width: 0; width: 100%; }
+}
 @media (orientation: portrait) {
   .bk-row { flex-direction: column; align-items: flex-start; gap: 4px; }
   .bk-row > b { width: auto; }
@@ -1628,10 +1636,11 @@ body.on-pause #controls { visibility: hidden; }
 .sticker-pop { position: fixed; z-index: 40; left: 12px; top: 40%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; animation: sppop .55s ease-out both; }
 .sticker-pop[hidden] { display: none; }
 .sp-row { display: flex; gap: 6px; }
-.sp-stick { display: grid; place-items: center; width: clamp(64px, 15vmin, 92px); aspect-ratio: 1; border-radius: 50%; background: #fff; font-size: clamp(38px, 9vmin, 56px); line-height: 1; box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 0 4px #ffd400; transform: rotate(-8deg); }
-.sticker-pop.many .sp-stick { width: clamp(46px, 11vmin, 66px); font-size: clamp(28px, 6.5vmin, 40px); }
+/* quieter than the gifts the player taps next: no gold ring, smaller, a white word */
+.sp-stick { display: grid; place-items: center; width: clamp(52px, 12vmin, 72px); aspect-ratio: 1; border-radius: 50%; background: #fff; font-size: clamp(30px, 7vmin, 44px); line-height: 1; box-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 0 2px #e6d6b8; transform: rotate(-8deg); }
+.sticker-pop.many .sp-stick { width: clamp(40px, 9vmin, 54px); font-size: clamp(24px, 5.4vmin, 32px); }
 .sp-stick:nth-child(even) { transform: rotate(7deg); }
-.sticker-pop b { font-family: var(--race); font-weight: 400; font-size: clamp(18px, 4.6vmin, 26px); color: var(--sign, #ffd400); text-shadow: 2px 2px 0 var(--ink, #1a1a2e); white-space: nowrap; }
+.sticker-pop b { font-family: var(--race); font-weight: 400; font-size: clamp(15px, 3.8vmin, 22px); color: #fff; text-shadow: 2px 2px 0 var(--ink, #1a1a2e); white-space: nowrap; }
 @keyframes sppop { 0% { opacity: 0; transform: scale(.3) rotate(-20deg); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
 @media (orientation: portrait) {
   .tr-side { display: contents; }

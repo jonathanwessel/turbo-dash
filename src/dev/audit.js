@@ -538,7 +538,9 @@ window.__sweep = async (only) => {
     td.S.myTracks = [];
     Object.assign(td.S, JSON.parse(keep)); td.openTracks(); await wait(60); document.querySelector('[data-rtab="races"]').click();
   }
-  await go("s-trophies", hub("trophy"));
+  // the room as a player sees it after the book's first card (that card has its own shot below: a race earlier in the
+  // sweep found stickers, so the first visit here opens it)
+  await go("s-trophies", async () => { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); t.book = 1; localStorage.setItem("turbodash.tips", JSON.stringify(t)); await hub("trophy")(); });
   // 📸 v1.37 the photo album: its first card the first time the wall has a picture, the full wall of 12 (newest first,
   // above the goals, or above the shelf in portrait), and a tap on a picture opening it big with ◀ ▶ and OK. Every
   // button is tapped only once it is on screen and on top. The pictures are the game's own (window.__albumFill).
@@ -608,7 +610,9 @@ window.__sweep = async (only) => {
     if (ids.length !== live.filter(k => got.has(k.id)).length || ids.some(id => !got.has(id))) throw new Error(`the book shows ${ids.length} found stickers, the save has ${live.filter(k => got.has(k.id)).length}`);
     if (document.querySelectorAll("#bk-rows .bk-s.empty").length !== live.length - ids.length) throw new Error("the stickers not found yet are not all gray shapes");
     const marked = [...document.querySelectorAll("#bk-rows .bk-s.fresh")].map(e => e.dataset.bk); if (marked.sort().join() !== fresh.sort().join()) throw new Error(`the book marks ${marked.join(" ")} as new, want ${fresh.join(" ")}`);
-    const gray = document.querySelector("#bk-rows .bk-s.empty i"); if (gray && !/brightness\(0\)/.test(getComputedStyle(gray).filter)) throw new Error("a sticker not found yet shows in color");
+    const gray = document.querySelector("#bk-rows .bk-s.empty i"); if (gray && !/grayscale\(1\)/.test(getComputedStyle(gray).filter)) throw new Error("a sticker not found yet shows in color");
+    // the coin counter at the top corner lies over neither the book nor its OK (at 740x360 it covered the book's corner)
+    const cb = document.getElementById("coinbar"); if (cb && !cb.hidden && cb.offsetWidth) { const q = cb.getBoundingClientRect(); for (const el of [document.querySelector("#bk .bk-book"), document.getElementById("bk-close")]) { const r = el.getBoundingClientRect(); if (q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1) throw new Error(`the coin counter lies over the book's ${el.id ? "OK" : "page"}`); } }
     if (td.S.book.fresh.length) throw new Error("opening the book left stickers marked new in the save");
     if (!top(document.getElementById("bk-close"))) throw new Error("OK is not on screen and on top");
     const rows = document.getElementById("bk-rows"); for (const sl of slots) { sl.scrollIntoView({ block: "nearest" }); await wait(10); const r = sl.getBoundingClientRect(), q = rows.getBoundingClientRect(); if (r.top < q.top - 1 || r.bottom > q.bottom + 1 || r.left < 0 || r.right > innerWidth) throw new Error(`a spot (${sl.dataset.bk || "gray"}) cannot be scrolled into the book's page`); if (sl.matches(".got") && !top(sl)) throw new Error(`the ${sl.dataset.bk} sticker does not take a tap`); }
@@ -634,6 +638,8 @@ window.__sweep = async (only) => {
     if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) throw new Error("the pop is off the screen");
     if (r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1) throw new Error("the pop lies over the result card");
     if (!td.S.book.got.includes("x:rain") || !td.S.book.fresh.includes("f:duck")) throw new Error("the race's new stickers did not go in the book");
+    // a new car the race earned waits its turn: its card covered the result (and hid the pop) at 0.9 s
+    await new Promise(r => setTimeout(r, 900)); const now = document.querySelector(".screen:not([hidden])")?.id; if (p.hidden || now !== "s-result") throw new Error(`the pop was gone 1.8 s after the result (now on ${now})`);
     td.goHub(); await wait(100); if (!p.hidden) throw new Error("the pop stays after the result is left"); }, "#s-hub");
   await go("s-rank", hub("rank"));
   await go("s-school", hub("school"));

@@ -33,7 +33,7 @@ export function drawBookTip(cx, W, H, kind) {
     if (empty) { cx.setLineDash([5, 4]); cx.strokeStyle = "rgba(255,255,255,.7)"; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.stroke(); cx.setLineDash([]); }
     else { cx.fillStyle = "rgba(0,0,0,.3)"; cx.beginPath(); cx.arc(2, 3, r, 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fill(); }
     cx.font = `${Math.round(r * 1.25)}px sans-serif`;
-    if (empty) cx.filter = "brightness(0) opacity(0.35)";
+    if (empty) cx.filter = "grayscale(1) opacity(0.45)";
     drawEmojiText(cx, emoji, 0, 2); cx.filter = "none"; cx.restore();
   };
   if (kind === "find") {   // a race: a road through the grass with a cow beside it, an arrow, the cow as a sticker
