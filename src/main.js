@@ -30,6 +30,7 @@ import { confetti, coinBurst } from "./fx.js";
 import { carKnown, drawCarOrMystery, createGarage, lookOf, worldOf } from "./garage.js";
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
 import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js";
+import { createReplayScreen } from "./replay-screen.js";
 import { loadAlbum, storeAlbum, addPhoto } from "./album.js";
 import { addStickers, bookCount, sticker } from "./book.js";
 import { bookPages, bookTile, drawBookTip } from "./book-screen.js";
@@ -194,12 +195,13 @@ function frame(now) {
   let draw = seen && !paused;
   if (!seen || paused) { resetClock(clock); if (paused && seen && !pauseDrawn) { pauseDrawn = draw = true; } }
   else if (panelUp) { panelT += dt; if (panelT >= 1 / 15) { advance(demoClock, Math.min(0.1, panelT), race); panelT = 0; } else draw = false; }
+  else if (replayScr?.on) { resetClock(clock); replayScr.tick(dt); }   // 📺 the race stands still while its last seconds play
   else {
     const n = advance(clock, dt, race);
     if (steps && mode === "race" && race.state === "race" && !race.player.finished && !document.hidden && raw < 120) steps.frame(raw, n);
   }
   if (!paused) pauseDrawn = false;
-  if (race === toyRace && toyRace?.view?.lost) { lostT += dt; if (lostT > 0.6) recoverToy(); } else lostT = 0;
+  if (race === toyRace && toyRace?.view?.lost) { lostT += dt; if (lostT > 0.6) { if (replayScr?.on) $("rp-stop").click(); recoverToy(); } } else lostT = 0;
   if (draw) race.render();
   paintTint(seen);
   if (mode === "race") updateHud(dt);
@@ -250,20 +252,22 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-painttip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
+let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
 function show(id) {
   if (id !== "s-photo" && id !== "s-phototip") photoScr?.end();
   document.body.classList.toggle("photo", id === "s-photo" || id === "s-phototip");   // the race's buttons and tips hide (they lay over the first card)
   if (!navBack) { if (!id || id === "s-hub" || id === "s-title") nav.length = 0; else if (screen && screen !== id && screen !== "s-hub" && !NO_RETURN.has(screen)) nav.push(screen); }
   stopSay();   // 🔊 leaving a card (or painting it again, as the preview's ◀ ▶ do) stops its voice
+  if (id !== "s-replay") replayScr?.end();
   document.body.classList.toggle("on-pause", id === "s-pause");
   if (id !== "s-result" && id !== "s-bdend") { const sp = $("sticker-pop"); if (sp) sp.hidden = true; }   // 📖 the new-sticker pop stays with its result only   // the race's tips hide on the pause card (the horn tip lay over "Paused")
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share", "s-painttip"].includes(id);
+  const bars = id && !["s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share", "s-painttip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -1294,6 +1298,7 @@ function chipToast(got) { if (!got) return; save(); refreshChips(); setTimeout((
 let chestValues = [], chestDone = false, nextTrack = null;
 function showResult(r) {
   if (isPreview()) { showPreviewResult(r); return; }
+  replayScr.paint();   // 📺 v1.39
   stickerPop(addStickers(S, r.seen, shown)); save();   // 📖 v1.38: what the race showed goes in the sticker book
   if (run.kind === "built") { showBuiltResult(r); return; }
   if (run.kind === "trial") { showTrialResult(r); return; }
@@ -2029,6 +2034,11 @@ $("btn-resume").onclick = () => { sfx("click"); paused = false; show(null); };
    with ◀, ➕ ➖ and 📸 on it. The first time, a picture card first: drag, come closer, snap. */
 photoScr = createPhotoScreen({ $, sfx, buzz, race: () => race, toy: () => race === toyRace, canvas, gl: () => glCanvas,
   redraw: () => { pauseDrawn = false; }, tint: () => race === classic ? classic.tint || "" : "", keep: e => keepPhoto(e) });
+/* 📺 v1.39 the Replay (src/replay-screen.js, the rules in src/replay.js): the button in the corner of the result card (a
+   race, a cup, a boss, a Time Trial, a Stunt Show) and of a built track's card */
+replayScr = createReplayScreen({ $, sfx, engine, engineOff, race: () => race, screen: () => screen, show,
+  seen: () => tipSeen("replay"), markSeen: () => markTip("replay"), buttons: { "s-result": "r-replay", "s-bdend": "be-replay" },
+  done: at => { if (at === "s-result" && newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, 900); } });   // a new car's card waited for the replay
 function openPhoto() {
   if (mode !== "race" || !paused) return;
   photoScr.start();

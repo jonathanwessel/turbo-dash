@@ -81,6 +81,7 @@
 
   <section id="s-result" class="screen dim" hidden>
     <div class="card result">
+      <button id="r-replay" class="replay-btn" hidden>📺<b>Replay</b></button>
       <div class="trophy" id="r-trophy">🏆</div>
       <h1 id="r-title">1st place!</h1>
       <div class="r-sub" id="r-sub"></div>
@@ -456,6 +457,7 @@
 
   <section id="s-bdend" class="screen dim" hidden>
     <div class="card boss-card preview-card">
+      <button id="be-replay" class="replay-btn" hidden>📺<b>Replay</b></button>
       <div class="boss-face" id="be-medal">🏁</div>
       <h1 id="be-title" data-say>Race done!</h1>
       <canvas id="be-board" class="be-board" width="320" height="240"></canvas>
@@ -617,6 +619,24 @@
       <h1 data-say>Take a picture!</h1>
       <div class="tr-rows" id="pht-rows"></div>
       <div class="row"><button id="pht-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
+  <!-- 📺 v1.39 the Replay: the race's last seconds again, with a tag, a bar and ◀ on it -->
+  <section id="s-replay" class="screen" hidden>
+    <button id="rp-stop" class="back rp-stop" aria-label="Back">◀</button>
+    <div class="rp-tag"><i></i>Replay</div>
+    <div class="rp-bar"><i id="rp-fill"></i></div>
+  </section>
+
+  <section id="s-replaytip" class="screen dim" hidden>
+    <div class="card boss-card traits-card build-tip">
+      <h1 data-say>Replay!</h1>
+      <div class="tr-rows two" id="rpt-rows">
+        <div class="tr-row"><canvas data-kind="tv" width="160" height="110"></canvas><div><b data-say>See your finish again</b></div></div>
+        <div class="tr-row"><canvas data-kind="back" width="160" height="110"></canvas><div><b data-say>Tap ◀ to stop</b></div></div>
+      </div>
+      <div class="row"><button id="rpt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
     </div>
   </section>
 

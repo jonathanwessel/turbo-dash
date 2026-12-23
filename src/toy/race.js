@@ -14,6 +14,7 @@ import { honk, tickHonks } from "../horn.js";
 import { weekBase } from "../rival-week.js";
 import { STUNT, landing } from "../stunt.js";
 import { raceStickers } from "../book.js";
+import { Tape } from "../replay.js";
 
 export const V0 = 26;            // toy-world speed of a starter car (track units per second)
 const G = 30;                    // gravity
@@ -22,7 +23,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 export class ToyRace {
   constructor(canvas, hooks) {
-    this.canvas = canvas; this.hooks = hooks; this.view = null;
+    this.canvas = canvas; this.view = null;
+    this.tape = new Tape("toy");   // 📺 v1.39 the race's last seconds, for the replay (src/replay.js)
+    this.hooks = Object.assign(Object.create(hooks), { sfx: n => { this.tape.sound(this, n); hooks.sfx(n); } });
     this.input = { left: false, right: false }; this.t = 0; this.popups = []; this.fx = []; this.shake = 0;
   }
 
@@ -68,6 +71,7 @@ export class ToyRace {
     if (mode === "demo") this.player.dist = 2;
     this.prevIdx = sampleAt(T, this.player.dist);
     this.lastPad = null;
+    this.tape.start(this);
     this.view?.reset?.(this);
   }
 
@@ -114,7 +118,8 @@ export class ToyRace {
     return clamp((target - p.x) * (0.6 + L / 60) + T.k[i] * p.speed * 0.6 * (L / 100), -1, 1);
   }
 
-  update(dt) {
+  update(dt) { this.step(dt); this.tape.add(this); }
+  step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks, T = this.T, N = T.N;
     tickHonks(this, dt);
@@ -283,7 +288,7 @@ export class ToyRace {
   }
   /* ☁️ v1.29 a bouncy cloud throws the car up (a ceiling on the launch: never above CLOUD.vy[1]) */
   bounce(cl) {
-    const p = this.player; this.bounceAt = { id: cl.id, t: this.t };   // which cloud, and when (the picture squashes it)
+    const p = this.player; this.tape.mark(this, this, "bounceAt", { id: cl.id, t: this.t });   // which cloud, and when (the picture squashes it)
     p.fly = true; p.air = 0.01; p.airT = 0; p.cloud = true; p.bigJump = false;
     p.vy = Math.min(clamp(CLOUD.base + p.speed * CLOUD.kick, CLOUD.vy[0], CLOUD.vy[1]), CLOUD.reach * G / (2 * Math.max(1, p.speed)));
     this.runStats.bounces++; this.hooks.sfx("jump"); this.popup("BOING!", "#ffffff");
@@ -311,7 +316,7 @@ export class ToyRace {
       if (c.taken) continue;
       const reachH = c.air ? Math.abs(p.air - c.h) < 2.6 + (this.magnetT > 0 ? 3 : 0) : p.air < 1.6;
       if (reachH && Math.abs(c.x - p.x) < 1.25 + S.magnet * 4 + (this.magnetT > 0 ? 5 : 0)) {
-        c.taken = true; this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); h.sfx("coin");
+        this.tape.mark(this, c, "taken", true); this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); h.sfx("coin");
         // v1.28: no coin count popup in a Stunt Show, where "+15" read as stunt points beside a points counter at 0
         if (this.coins % 5 === 0 && !this.stunt) this.popup("+" + this.coins, "#ffd400");
       }
@@ -319,7 +324,7 @@ export class ToyRace {
     const b = T.boxAt.get(k);
     if (b && p.air < 1.6) b.xs.forEach((bx, n) => {
       if (b.until[n] > this.t || Math.abs(bx - p.x) > 1.5) return;
-      b.until[n] = this.t + 6;
+      this.tape.mark(this, b.until, n, this.t + 6);
       if (!this.power) {
         const r = this.luck();
         this.power = r < 0.3 ? "shield" : r < 0.55 ? "coins" : r < 0.8 ? "magnet" : "turbo";
@@ -393,5 +398,6 @@ export class ToyRace {
   }
 
   render() { this.view?.draw(this); }
+  cut() { this.view?.cut(this); }   // 📺 the race jumped to another moment: the 3D camera goes with it at once
   photo(shot) { if (this.view) this.view.shot = shot; }   // 📷 v1.36 a shot moves the 3D view's camera (null: the race camera)
 }

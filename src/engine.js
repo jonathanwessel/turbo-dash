@@ -7,6 +7,7 @@ import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
 import { raceStickers } from "./book.js";
 import { cam2d, carSpot2d } from "./photo.js";
+import { Tape } from "./replay.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
@@ -290,7 +291,9 @@ function quad(ctx, x1, y1, x2, y2, x3, y3, x4, y4) { ctx.beginPath(); ctx.moveTo
  * hooks: sfx(name), onFinish({place, coins, time}), engine(speedRatio, boosting) */
 export class Race {
   constructor(canvas, hooks) {
-    this.canvas = canvas; this.ctx = canvas.getContext("2d"); this.hooks = hooks;
+    this.canvas = canvas; this.ctx = canvas.getContext("2d");
+    this.tape = new Tape("classic");   // 📺 v1.39 the race's last seconds, for the replay (src/replay.js)
+    this.hooks = Object.assign(Object.create(hooks), { sfx: n => { this.tape.sound(this, n); hooks.sfx(n); } });
     this.input = { left: false, right: false }; this.t = 0; this.popups = []; this.shake = 0;
   }
 
@@ -355,6 +358,7 @@ export class Race {
       }
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
+    this.tape.start(this);
   }
 
   /* where the ghost was at this moment of its run (samples every 0.1 s), or null once it has finished */
@@ -422,7 +426,8 @@ export class Race {
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
 
-  update(dt) {
+  update(dt) { this.step(dt); this.tape.add(this); }
+  step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks;
     tickHonks(this, dt);
@@ -686,7 +691,7 @@ export class Race {
     if (s.star != null && p.air < 150 && Math.abs(p.offset - s.star) < 0.36) {
       const lap = Math.floor(p.dist / this.T.length);
       if (s.starLap !== lap) {
-        s.starLap = lap; this.boostT = Math.max(this.boostT, STAR_BOOST); this.runStats.stars = (this.runStats.stars || 0) + 1;
+        this.tape.mark(this, s, "starLap", lap); this.boostT = Math.max(this.boostT, STAR_BOOST); this.runStats.stars = (this.runStats.stars || 0) + 1;
         this.hooks.sfx("boost"); this.popup("STAR BOOST!", "#ffe14d"); this.sparks(0.5, 0.86, 16, "#ffe14d");
       }
     }
@@ -715,26 +720,26 @@ export class Race {
     for (const c of s.coins) {
       if (c.pearl) {
         if (!c.taken && p.air > 120 && Math.abs(c.offset - p.offset) < CAR_W * 0.5 + 0.15 + S.magnet + (S.pearlReach || 0) + (this.magnetT > 0 ? 1.4 : 0)) {
-          c.taken = true; this.coins += 5; this.runStats.pearls = (this.runStats.pearls || 0) + 1; this.hooks.sfx("coin"); this.popup("PEARL! +5", "#ffc8f0");
+          this.tape.mark(this, c, "taken", true); this.coins += 5; this.runStats.pearls = (this.runStats.pearls || 0) + 1; this.hooks.sfx("coin"); this.popup("PEARL! +5", "#ffc8f0");
         }
         continue;
       }
       if (c.ring) {
         if (!c.taken && p.air > 300 && Math.abs(c.offset - p.offset) < 0.5 + (S.ringReach || 0)) {
-          c.taken = true; this.boostT = Math.max(this.boostT, 1.4); this.runStats.rings = (this.runStats.rings || 0) + 1;
+          this.tape.mark(this, c, "taken", true); this.boostT = Math.max(this.boostT, 1.4); this.runStats.rings = (this.runStats.rings || 0) + 1;
           this.popup("RING BOOST!", "#3cf2ff"); this.hooks.sfx("boost");
         }
         continue;
       }
       const reach = c.h ? p.air > 120 : p.air < 200;
       if (!c.taken && reach && Math.abs(c.offset - p.offset) < CAR_W * 0.5 + 0.1 + S.magnet + (this.magnetT > 0 ? 1.4 : 0)) {
-        c.taken = true; this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); this.hooks.sfx("coin");
+        this.tape.mark(this, c, "taken", true); this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); this.hooks.sfx("coin");
         if (this.coins % 5 === 0) this.popup("+" + this.coins, "#ffd400");
       }
     }
     if (s.boxes && p.air < 200) for (const b of s.boxes) {
       if (b.until > this.t || Math.abs(b.offset - p.offset) > CAR_W * 0.5 + 0.12) continue;
-      b.until = this.t + 6;
+      this.tape.mark(this, b, "until", this.t + 6);
       if (!this.power) {
         const r = this.luck();
         this.power = r < 0.3 ? "shield" : r < 0.55 ? "coins" : r < 0.8 ? "magnet" : "turbo";
@@ -859,7 +864,7 @@ export class Race {
       if (s.p1.camera.z <= this.camDepth) continue;
       const sc = s.p1.screen.scale, sy = s.p1.screen.y;
       ctx.globalAlpha = n > DRAW_DIST * 0.65 ? Math.max(0, (DRAW_DIST - n) / (DRAW_DIST * 0.35)) : 1;
-      if (s.rampStart) this.drawRamp(ctx, s, segs[(s.index + RAMP_LEN - 1) % N], F);
+      if (s.rampStart && n + RAMP_LEN <= DRAW_DIST) this.drawRamp(ctx, s, segs[(s.index + RAMP_LEN - 1) % N], F);
       if (s.index === START) this.drawArch(ctx, s, F);
       if (s.rail) this.drawRails(ctx, s, F);
       if (s.tunnel) { const a = ctx.globalAlpha; ctx.globalAlpha = Math.min(1, a * 2.5); this.drawTunnel(ctx, s, F, th); ctx.globalAlpha = a; }   // tunnels turn solid quickly (v1.11: no see-through rock in the distance)
@@ -1494,7 +1499,7 @@ export class Race {
         for (let k = -4; k < 4; k++) { const u1 = (k + 0.15) / 4, u2 = (k + 0.65) / 4; quad(ctx, x1 + w1 * u1, y1, x1 + w1 * u2, y1, x2 + w2 * u2, y2, x2 + w2 * u1, y2); }
       }
       const sk = this.skids?.get(s.index);
-      if (sk && w1 > 3) {
+      if (sk && w1 > 3 && sk.t <= this.t) {   // 📺 a replay goes back to before the mark was made
         const age = this.t - sk.t; ctx.fillStyle = `rgba(20,20,24,${Math.max(0, 0.45 - age * 0.02).toFixed(3)})`;
         for (const side of [-1, 1]) { const u = sk.x + side * CAR_W * 0.38, m1 = w1 * 0.035, m2 = w2 * 0.035; quad(ctx, x1 + w1 * u - m1, y1, x1 + w1 * u + m1, y1, x2 + w2 * u + m2, y2, x2 + w2 * u - m2, y2); }
       }

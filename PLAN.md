@@ -1915,6 +1915,24 @@ step that adds it.
 - [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
   real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
   check that the replay's frames match the race's, and the frame gate gets a replay case.
+  Working on (2026-12-23): `src/replay.js` (pure): a tape both race engines write at the end of every step, a fixed ring
+  of rows (the numbers the drawing reads: the player, each rival, the timers, the camera), an undo log for the things a
+  race changes once (a coin taken, a ? box, a fallen star, a cloud's bounce), and the birth of each popup and flying bit.
+  The race runs at 3/4 speed after GO (PACE), so 5 seconds on the clock are 3.75 of race time, and 0.75 more shows the
+  car over the line. The replay puts a moment of the tape back on the race itself and calls the race's own `render()`,
+  so there is one drawing, in 2D and in 3D, and puts the finished race back after. Between two rows it blends, so
+  nothing hops on a screen faster than the tape. Screens: a small Replay button in the result card's top corner (a race,
+  a cup, a boss, a Time Trial, a Stunt Show and a built track), a picture card the first time, then the race with a
+  Replay tag, a bar and ◀. Checks: each engine's drawing calls from the tape equal the race's own.
+  Stopped at (2026-12-23): step 1 built. `scripts/test-replay.mjs` compares every drawing call of the last seconds on the
+  classic road (sunny in rain, snow, crater, meteor, kelp, icecave, fair, a Time Trial) and every number the 3D view
+  reads (four 3D tracks), and reads the view's own source for a number the tape does not keep; seen red with a coin not
+  kept, the camera's number left out, a flip left out and the wrong speed. The frame gate has a replay case (median
+  6.1 ms, line 16.7). `__replayCheck` plays it as a child would, in 2D and 3D, green at 740x360, 360x740, 1000x448 and
+  1280x800; its first run read the button over a long title (now one line beside the medal). Found on the way: a ramp at
+  the very end of the view was drawn from last frame's places (now not drawn until all of it is in view), and a replay
+  with nobody listening to its sounds never came back (a test now). The full sweep and the helper's read are next.
+  Tools: the sweep runs in three browsers side by side, `npm test` and the check's computing steps in six.
 - [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
   cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
   bought with coins at a price the career run measures.

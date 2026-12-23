@@ -7,6 +7,7 @@
 //   npm run sweep -- --out <folder>     -> pictures somewhere else
 //   npm run sweep -- --no-race          -> skip the race frames
 //   npm run sweep -- --race toy-train,toy-night -> only these race frames, no screens (for fixing a picture, v1.27)
+//   npm run sweep -- --lanes 1          -> one browser only (v1.39: three share the sizes and the race frames)
 // Never point this at the play server (port 5183): it serves the family's real game and save.
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
@@ -20,6 +21,7 @@ const sizes = args.filter(a => /^\d+x\d+$/.test(a)).length ? args.filter(a => /^
 const outArg = args.indexOf("--out"), out = resolve(root, outArg >= 0 ? args[outArg + 1] : ".sweep");
 const RACES = !args.includes("--no-race");
 const raceArg = args.indexOf("--race"), ONLY = raceArg >= 0 ? args[raceArg + 1].split(",") : null;   // v1.27: only these race frames, and no screens
+const laneArg = args.indexOf("--lanes"), LANES = laneArg >= 0 ? Math.max(1, +args[laneArg + 1]) : 3;
 const DEV = 5184, CDP = 9334, URL0 = `http://127.0.0.1:${DEV}/`;
 const EDGE = process.env.EDGE || "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const SHOTS = ["s-title", "s-hub", "s-traits", "s-garage", "s-rival", "s-tracks", "s-rank", "s-school", "s-lab", "s-trophies"];
@@ -109,6 +111,9 @@ const EXTRA = {
   // 📖 v1.38 the sticker book: its first card, the book lit on the shelf, the book open (two new ones popping on), and a
   // result with the new-sticker pop beside the card
   "s-trophies-booktip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("tip"))`, "s-trophies-booktile": `__bookPic("tile")`, "s-trophies-book": `__bookPic("book")`,
+  // 📺 v1.39: a real race's result card with the Replay button lit, its first card, the replay on the road and in 3D, and
+  // the card after a gift (its other buttons showing)
+  "s-result-replay": `(__td.no3d(false), Object.assign(__td.S, __mid()), __replayPic("result"))`, "s-replaytip": `__replayPic("tip")`, "s-replay": `__replayPic("play")`, "s-replay-toy": `__replayPic("toy")`, "s-result-gift": `__replayPic("gift")`,
   "s-result-sticker": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("result"))`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
@@ -132,13 +137,14 @@ const EXTRA = {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const kids = [];
-let profile = null;
+const profiles = [];
 // Edge hands its work to child processes, so killing the one we started is not enough: close the browser over CDP,
 // kill each started process tree and wait for it, then stop anything still using the throwaway profile.
 async function cleanup() {
-  try { const v = await (await fetch(`http://127.0.0.1:${CDP}/json/version`)).json(); const b = cdp(v.webSocketDebuggerUrl); await b.ready; b.send("Browser.close").catch(() => {}); await wait(1500); } catch {}
+  for (let k = 0; k < profiles.length; k++) try { const v = await (await fetch(`http://127.0.0.1:${CDP + k}/json/version`)).json(); const b = cdp(v.webSocketDebuggerUrl); await b.ready; b.send("Browser.close").catch(() => {}); } catch {}
+  if (profiles.length) await wait(1500);
   for (const k of kids) { try { process.platform === "win32" ? spawnSync("taskkill", ["/pid", String(k.pid), "/T", "/F"], { stdio: "ignore" }) : k.kill("SIGKILL"); } catch {} }
-  if (process.platform === "win32" && profile) spawnSync("powershell", ["-NoProfile", "-Command",
+  if (process.platform === "win32") for (const profile of profiles) spawnSync("powershell", ["-NoProfile", "-Command",
     `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*${profile.replace(/'/g, "''")}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: "ignore" });
 }
 process.on("SIGINT", async () => { await cleanup(); process.exit(130); });
@@ -164,7 +170,7 @@ function cdp(wsUrl) {
 function otherHeadless() {
   if (process.platform !== "win32") return 0;
   const r = spawnSync("powershell", ["-NoProfile", "-Command",
-    `(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*--headless*' -and $_.CommandLine -notlike '*--type=*' }).Count`], { encoding: "utf8" });
+    `(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*--headless*' -and $_.CommandLine -notlike '*--type=*' -and $_.CommandLine -notlike '*turbodash-sweep-*' }).Count`], { encoding: "utf8" });
   return parseInt(r.stdout, 10) || 0;
 }
 async function waitForQuiet() {
@@ -196,21 +202,22 @@ function stopLeftovers() {
 async function main() {
   mkdirSync(out, { recursive: true });
   stopLeftovers();
-  if (args.indexOf("--probe") < 0) await waitForQuiet();
+  if (args.indexOf("--probe") < 0 && args.indexOf("--pics") < 0) await waitForQuiet();
   // 1. the dev server, on 127.0.0.1 only
   const vite = spawn(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", String(DEV), "--strictPort"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
   kids.push(vite);
   let viteLog = ""; vite.stdout.on("data", d => viteLog += d); vite.stderr.on("data", d => viteLog += d);
   await until("the dev server", async () => (await fetch(URL0)).ok, 60000).catch(e => { throw new Error(e.message + "\n" + viteLog); });
-  // 2. headless Edge with a throwaway profile
-  profile = mkdtempSync(join(tmpdir(), "turbodash-sweep-"));
-  const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--mute-audio", "about:blank"], { stdio: "ignore" });
+  // 2. headless Edge with a throwaway profile, one for each lane (each has its own save, port and folder of pictures)
+  const openLane = async k => {
+  const profile = mkdtempSync(join(tmpdir(), "turbodash-sweep-")); profiles.push(profile);
+  const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${CDP + k}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--mute-audio", "about:blank"], { stdio: "ignore" });
   kids.push(edge);
-  const page = await until("headless Edge", async () => (await (await fetch(`http://127.0.0.1:${CDP}/json/list`)).json()).find(t => t.type === "page"));
+  const page = await until("headless Edge", async () => (await (await fetch(`http://127.0.0.1:${CDP + k}/json/list`)).json()).find(t => t.type === "page"));
   const c = cdp(page.webSocketDebuggerUrl); await c.ready;
   await c.send("Page.enable"); await c.send("Runtime.enable");
   // 📷 v1.36: a picture 📸 saves lands in the sweep's own folder (never the machine's Downloads), and is counted at the end
-  const saved = join(out, "downloads"); rmSync(saved, { recursive: true, force: true }); mkdirSync(saved, { recursive: true });
+  const saved = join(out, "downloads", String(k)); mkdirSync(saved, { recursive: true });
   await c.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: resolve(saved) });
   const js = async (expr, ms = 600000) => {
     const r = await Promise.race([c.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }), wait(ms).then(() => { throw new Error("timed out: " + expr.slice(0, 60)); })]);
@@ -222,14 +229,34 @@ async function main() {
     // v1.18: a machine with no local voice still shows the 🔊 speaker in the pictures (this one has local voices)
     await js("(window.__td.canSay() || window.__td.fakeVoice(), true)"); };
 
+  return { c, js, shot, load, saved };
+  };
+  rmSync(join(out, "downloads"), { recursive: true, force: true });
   const probe = args.indexOf("--probe");
-  if (probe >= 0) {
-    const [w, h] = sizes[0].split("x").map(Number);
-    await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-    await load(); console.log(JSON.stringify(await js(args[probe + 1]), null, 1)); await shot("probe"); c.close(); return 0;
+  // probes run at every size named, side by side. --pics a,b also takes those pictures (names from EXTRA above). Both can
+  // be given more than once: each one is a job of its own, on its own fresh page
+  const all = flag => args.flatMap((a, i) => a === flag ? [args[i + 1]] : []), pics = all("--pics").map(p => p.split(","));
+  if (probe >= 0 || pics.length) {
+    // 5 lanes: each one mostly waits for a race to run
+    const list = sizes.flatMap(s => [...all("--probe").map((e, n) => [s, e, n]), ...pics.map(p => [s, null, 0, p])]), many = sizes.length > 1 || pics.length; let bad = 0;
+    await Promise.all(Array.from({ length: Math.min(laneArg >= 0 ? LANES : 5, list.length) }, async (_, k) => {
+      const { c, js, shot, load } = await openLane(k);
+      for (let job; (job = list.shift());) {
+        const [size, expr, n, names] = job;
+        const [w, h] = size.split("x").map(Number);
+        await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+        await load();
+        if (expr) { const v = await js(expr); console.log((many ? size + " " : "") + JSON.stringify(v, null, 1)); await shot(many ? `probe-${size}-${n}` : "probe"); }
+        else for (const name of names) { if ((await js(EXTRA[name])) === false) { bad++; console.log(`✖ ${size} ${name}: the screen did not open`); } await wait(700); await shot(`${size}-${name}`); }
+      }
+      c.close();
+    }));
+    return bad;
   }
   const report = {}, t0 = Date.now();
-  for (const size of ONLY ? [] : sizes) {
+  const lanes = []; for (let k = 0; k < Math.min(LANES, ONLY ? ONLY.length : RACES ? LANES : sizes.length); k++) lanes.push(await openLane(k));
+  const queue = ONLY ? [] : [...sizes];
+  await Promise.all(lanes.map(async ({ c, js, shot, load }) => { for (let size; (size = queue.shift());) {
     const [w, h] = size.split("x").map(Number), t = Date.now();
     await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
     await load();
@@ -265,13 +292,12 @@ async function main() {
     const n = Object.keys(issues).length;
     console.log(`${size.padEnd(10)} ${n ? "✖ " + n + " screens with problems" : "✔ every screen fits"}  (${((Date.now() - t) / 1000).toFixed(0)}s)`);
     for (const [k, v] of Object.entries(issues)) console.log(`   ${k}: ${[].concat(v).slice(0, 4).join(" | ")}`);
-  }
+  } }));
   // one race frame per world, at tablet size. v1.15: from the Rank 16 save with the horn tip seen, so the pictures
   // show what a playing child sees (the horn, no first-race lesson). One brand-new frame stays, for the lesson, and
   // one Toy Track World frame mid-race on the first sharp curve (scripts/probes/toy-curve.js), which a start-line
   // frame can never show.
   if (RACES) {
-    await c.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
     const played = "Object.assign(__td.S, __mid()); localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1 })); __td.S.rank = 40;";
     // v1.24: a frame of each new Moon track where its new thing is in view (a start-line frame would not show it):
     // a star landing ahead, a rocket lifting off, the car in the air over a big crater, the dark side's headlights
@@ -322,8 +348,12 @@ async function main() {
       // 🎨 v1.35 a painted car (a roof, wheels and stickers) as the race shows it, in 2D and in 3D
       ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
-    if (ONLY) await load();   // no screens ran first, so the page is still about:blank, where localStorage is refused
-    for (const [name, world, prep, trackId, post, after = 250] of FRAMES.filter(f => !ONLY || ONLY.includes(f[0]))) {
+    const shots = FRAMES.filter(f => !ONLY || ONLY.includes(f[0]));
+    await Promise.all(lanes.map(async ({ c, js, shot, load }) => {
+    await c.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await load();   // a lane that swept no size is still on about:blank, where localStorage is refused
+    for (let next; (next = shots.shift());) {
+      const [name, world, prep, trackId, post, after = 250] = next;
       await js("(localStorage.clear(), true)"); await load();
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }
       else {
@@ -342,11 +372,12 @@ async function main() {
       console.log(`race ${name.padEnd(10)} ${bad ? "✖ " + bad : "✔ picture saved"}`);
       if (bad) report["race " + name] = { start: [bad] };
     }
+    }));
   }
-  c.close();
+  for (const l of lanes) l.c.close();
   // 📷 every size's 📸 taps saved a picture file (the audit's two and the pictures' one): a real PNG on disk
   if (!ONLY) {
-    const pngs = readdirSync(saved).filter(f => /^turbo-dash-.*\.png$/.test(f) && readFileSync(join(saved, f)).subarray(1, 4).toString() === "PNG");
+    const pngs = lanes.flatMap(({ saved }) => readdirSync(saved).filter(f => /^turbo-dash-.*\.png$/.test(f) && readFileSync(join(saved, f)).subarray(1, 4).toString() === "PNG"));
     if (pngs.length < sizes.length) report["photo files"] = { saved: [`📸 saved ${pngs.length} picture files at ${sizes.length} sizes`] };
     console.log(`photo files: ${pngs.length} pictures saved by 📸`);
   }
@@ -361,6 +392,6 @@ try { code = await main(); }
 catch (e) { console.error("✖ sweep failed: " + e.message + (/navigated|closed/.test(e.message) ? "\n  (the page reloaded: was a source file saved while the sweep ran? The dev server reloads on every save.)" : "")); }
 finally {
   await cleanup(); await wait(1000);
-  if (profile && existsSync(profile)) try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch {}
+  for (const profile of profiles) if (existsSync(profile)) try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch {}
 }
 process.exit(code);

@@ -1661,3 +1661,25 @@ body.on-pause #controls { visibility: hidden; }
   #s-trophies .bk-tip .tr-row canvas { width: 100%; }
   #s-trophies .bk-tip .tr-row b { font-size: clamp(16px, 4.4vmin, 24px); }
 }
+
+/* 📺 v1.39 the Replay: a small button in the result card's top corner (beside the medal, so no line of the card moves),
+   and the race with a tag, a bar under it (never over the car) and ◀ on it. The bar only scales and the dot only fades: no layout while it plays. */
+.card.result, #s-bdend .card { position: relative; }
+.replay-btn { position: absolute; z-index: 2; right: 8px; top: 34px; display: flex; align-items: center; gap: 4px; min-height: 42px; padding: 2px 9px 4px 7px; border-radius: 14px; font-size: 26px; line-height: 1;
+  background: #eaf4ff; border: 3px solid var(--ink); box-shadow: inset 0 -4px 0 #a9c4de, 0 4px 0 var(--ink); }   /* a light ground: the TV is dark. As tall as the medal's row, so a long title never meets it */
+.replay-btn[hidden] { display: none; }
+.replay-btn b { font-family: var(--round); font-weight: 900; font-size: 15px; color: var(--ink); line-height: 1.1; }
+.replay-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.replay-btn.fresh { outline: 3px solid #ffd400; animation: freshglow .7s ease-in-out infinite alternate; }
+@media (max-height: 430px) and (orientation: landscape) { .replay-btn { top: 23px; } }
+#s-bdend .replay-btn { top: 12px; }   /* no flag strip on this card */
+#s-replay { display: block; padding: 0; background: none; }
+#s-replay[hidden] { display: none; }
+.rp-stop { left: max(14px, env(safe-area-inset-left)); right: auto; top: max(14px, env(safe-area-inset-top)); }
+.rp-tag { position: absolute; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: .4em; padding: 6px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-family: var(--race); font-size: clamp(22px, 6vmin, 36px); }
+.rp-tag i { width: .55em; height: .55em; border-radius: 50%; background: #ff3b3b; animation: rpdot 1s steps(2, jump-none) infinite; }
+@keyframes rpdot { to { opacity: .25; } }
+.rp-bar { position: absolute; left: 50%; width: clamp(150px, 34vmin, 300px); transform: translateX(-50%); top: calc(max(14px, env(safe-area-inset-top)) + clamp(52px, 11vmin, 72px)); height: 14px; border-radius: 8px; background: rgba(16,20,42,.75); border: 3px solid #fff; overflow: hidden; }
+.rp-bar i { display: block; height: 100%; background: #ffd400; transform-origin: 0 50%; will-change: transform; }
+#s-replaytip .tr-rows { grid-template-columns: 1fr 1fr; }
+@media (orientation: portrait) { #s-replaytip .tr-rows { grid-template-columns: 1fr; } #s-replaytip .tr-row { flex-direction: column; text-align: center; gap: 2px; } #s-replaytip .tr-row canvas { width: 56%; max-width: 220px; } }

@@ -3,6 +3,7 @@
 //   npm run frames              -> every case, fails when a case's frame or script time is over its line
 //   npm run frames -- --heavy   -> the same with a heavy scene added on purpose (2000 extra meshes), to see it red
 //   npm run frames -- --runs 5  -> each case 5 times, to see how much one run differs from the next by luck alone
+//   npm run frames -- --case replay -> only the cases with this in their name (for working on one)
 // How a case is measured: the dev server on 127.0.0.1:5184 (never the play server on 5183), headless Edge with a
 // throwaway profile (scripts/cdp.mjs), 740x360 (a landscape phone), the processor slowed 4x. The game's own frame
 // loop is held, so only the case draws. In the page, a ToyRace (src/toy/race.js, the same module the game uses) with
@@ -46,6 +47,8 @@ const CASES = [
   { name: "toy low (min, Simple)", world: "toy", car: "toyRacer", tier: "min", lite: true, line: { median: 16.7, p90: 25, script: 13 } },
   { name: "cloud default (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, sky: true, line: { median: 16.7, p90: 25, script: 16 } },
   { name: "cloud low (min, Simple)", world: "cloud", track: "storm", car: "glider", tier: "min", lite: true, sky: true, line: { median: 16.7, p90: 25, script: 13 } },
+  // 📺 v1.39 the Replay: the race's own 3D draw with a moment of the tape put back on it each frame
+  { name: "replay, toy default", world: "toy", car: "toyRacer", tier: "light", lite: false, replay: true, line: { median: 16.7, p90: 25, script: 16 } },
 ];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -80,26 +83,35 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
   // a Cloud case's fight starts 30 before the track's first new thing (after the held start frames), so its frames
   // drive through the sky's new things
   if (c.sky) { const T = race.T, first = Math.min(...[T.rainbows[0], T.clouds[0], T.winds[0]].filter(Boolean).map(x => x.s0)); race.player.dist = first - 30; race.prevIdx = Math.floor(race.player.dist / 0.5) % T.N; }
+  let play = null;
+  if (c.replay) {   // the race is moved up and run to its end, and its tape is what the frames play
+    const { Replay } = await import("/src/replay.js"), by = race.finishDist - race.player.dist - 26 * 5;
+    for (const k of [race.player, ...race.rivals]) k.dist += by;
+    race.prevIdx = Math.floor((race.player.dist % race.T.L) / 0.5) % race.T.N;
+    for (let i = 0; i < 3000 && !race.tape.ready; i++) step();
+    play = new Replay(race);
+  }
   view.snapCam = true; view.draw(race);
   // wait a little in real time with the race held: a race whose clock ran on its own would move here
   const mark = { raceTime: race.raceTime, dist: race.player.dist };
   await new Promise(r => setTimeout(r, 500));
   const moved = race.raceTime !== mark.raceTime || race.player.dist !== mark.dist;
   const TT = race.T, at0 = race.player.dist % TT.L, seen = { rainbow: TT.rainbows.some(r => r.s1 > at0 && r.s0 < at0 + 160), clouds: TT.clouds.filter(q => q.s0 >= at0 && q.s0 < at0 + 160).length, wind: TT.winds.some(w => w.s0 < at0 + 160 && w.s1 > at0) };
-  const start = { track: track.id, ahead: c.sky ? `ahead: ${seen.rainbow ? "rainbow, " : ""}${seen.clouds} clouds${seen.wind ? ", wind" : ""}, ` : "", raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: +((WARM) / 60).toFixed(3) };
+  const start = { track: track.id, ahead: c.sky ? `ahead: ${seen.rainbow ? "rainbow, " : ""}${seen.clouds} clouds${seen.wind ? ", wind" : ""}, ` : "", raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: c.replay ? +race.raceTime.toFixed(3) : +((WARM) / 60).toFixed(3) };
   const raf = window.__raf;
   const frames = [], scripts = [];
-  await new Promise(done => {
+  await new Promise((done, fail) => {   // an error in a frame fails the case (it hung the gate without a word)
     let last = 0, n = 0;
-    const tick = now => {
+    const tick = now => { try {
       if (last) frames.push(now - last);
       last = now;
-      if (n++ >= FRAMES || race.state !== "race") { done(); return; }
+      if (n++ >= FRAMES || (!play && race.state !== "race")) { done(); return; }
       const t0 = performance.now();
-      step(); view.draw(race);
+      if (play) play.tick(1 / 60); else step();
+      view.draw(race);
       scripts.push(performance.now() - t0);
       raf(tick);
-    };
+    } catch (e) { fail(e); } };
     raf(tick);
   });
   // the machine's own speed in this slowed page, to tell a busy machine from a slow game
@@ -139,9 +151,11 @@ async function main() {
   if (!(clock <= CLOCK_MAX)) throw new Error(`the machine's frame clock is ${clock.toFixed(1)} ms, over ${CLOCK_MAX} ms, before any case runs: its screen (Remote Desktop runs at 32 Hz) holds every frame, so no case can be judged. Run it again on the machine's own screen.`);
   let bad = 0;
   console.log(`3D frame gate: ${W}x${H}, processor slowed ${SLOW}x, ${FRAMES} frames per case after ${WARM} held start frames${HEAVY ? ", HEAVY scene on purpose" : ""}`);
-  for (const c of CASES) {
+  const only = args.indexOf("--case") >= 0 ? args[args.indexOf("--case") + 1] : "", cases = CASES.filter(c => c.name.includes(only));
+  if (!cases.length) throw new Error("no case named " + only);
+  for (const c of cases) {
     for (let run = 0; run < RUNS; run++) {
-      const r = await page.evaluate(inPage, { c, W, H, WARM, FRAMES, HEAVY });
+      const r = await Promise.race([page.evaluate(inPage, { c, W, H, WARM, FRAMES, HEAVY }), wait(45000).then(() => { throw new Error(`${c.name} did not end in 45 s`); })]);
       if (errors.length) throw new Error("the page threw: " + errors[0]);
       const m = { median: pct(r.frames, 0.5), p90: pct(r.frames, 0.9), script: mean(r.scripts) };
       const over = Object.keys(c.line).filter(k => !(m[k] <= c.line[k]));

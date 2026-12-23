@@ -726,6 +726,13 @@ export class ToyView {
   }
   carShadows(g) { const on = !this.lite; g.traverse(m => { if (m.isMesh && m !== g.userData.blob && !m.material?.transparent) m.castShadow = on; }); }
 
+  /* 📺 v1.39 the race jumped to another moment (a replay starts or ends): the camera snaps to the car instead of gliding
+     there, and the landing already counted on that moment's car is not a new bump */
+  cut(race) {
+    this.snapCam = true; this.lastT = race.t; this.landSeen = race.player.landN || 0;
+    race.rivals.forEach((c, k) => { const g = this.cars.get("r" + k); if (g) g.userData.wasAir = c.air || 0; });
+  }
+
   /* place a car on the track (s along, x sideways, h above) facing forward, tilted with the track */
   place(g, T, s, x, h, yaw = 0) {
     const L = T.L, ss = ((s % L) + L) % L, f = ss / DS, i = Math.floor(f) % T.N, j = (i + 1) % T.N, u = f - Math.floor(f);

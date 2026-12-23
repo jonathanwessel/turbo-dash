@@ -133,8 +133,72 @@ window.__sweepAll = async () => {
   await as("now", {});
   Object.assign(window.__td.S, JSON.parse(keep));
   for (const [k, v] of Object.entries(await window.__photoCheck())) out["photo " + k] = v;   // 📷 once per size: it races
+  Object.assign(window.__td.S, JSON.parse(keep));
+  for (const [k, v] of Object.entries(await window.__replayCheck())) out["replay " + k] = v;   // 📺 v1.39, the same
   Object.assign(window.__td.S, JSON.parse(keep)); window.__td.goHub();
   return out;
+};
+/* 📺 v1.39 a race that really ends, on the classic road ("sunny") or in 3D ("bedroom"): everyone is moved up to about 7
+   seconds before the line, the race runs on by itself, and its result card opens. Returns the player's place on the track. */
+window.__raceEnd = async id => {
+  const td = window.__td, wait = ms => new Promise(r => setTimeout(r, ms)), $ = i => document.getElementById(i), toy = id === "bedroom";
+  if (toy) await td.loadToy();
+  td.goHub(); await wait(60); td.startRace(td.TRACKS.find(t => t.id === id));
+  for (let k = 0; k < 100 && td.race.state !== "race"; k++) await wait(100);
+  if (td.race?.track?.id !== id || td.race.state !== "race") throw new Error("the race on " + id + " did not start");
+  await wait(1500);
+  const r = td.race, by = r.finishDist - r.player.dist - (toy ? 26 * 6 : r.stats.maxSpeed * 6);
+  for (const c of [r.player, ...r.rivals]) c.dist += by;
+  r.prevIdx = toy ? Math.floor((r.player.dist % r.T.L) / 0.5) % r.T.N : r.segAt(r.player.dist).index;
+  for (let k = 0; k < 250 && $("s-result").hidden; k++) await wait(100);
+  if ($("s-result").hidden) throw new Error("the race on " + id + " did not end on its result card");
+  document.querySelectorAll("body > pre").forEach(b => b.click());   // the step counter's box, which only the dev server shows
+  await wait(700);
+};
+/* 📺 v1.39 the Replay, the way a child gets there: a race that ends, 📺 on its result card, the first card, then the
+   race again with only ◀, the tag and the bar on it, back on the result card by itself at the end, and ◀ part way the
+   second time (no first card). Then in 3D, where the camera must sit behind the car from the first picture. */
+window.__replayCheck = async (which = "both") => {
+  const td = window.__td, $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+  const top = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return !el.hidden && r.width > 0 && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); };
+  const press = (el, what) => { if (!el || !top(el)) throw new Error(`${what} is not on screen and on top`); el.click(); };
+  const step = async (k, fn, sel) => { try { await fn(); const iss = window.__audit(sel); if (iss.length) out[k] = iss; } catch (e) { out[k] = ["ERR " + e.message]; } };
+  const seen = on => { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); if (on) t.replay = 1; else delete t.replay; localStorage.setItem("turbodash.tips", JSON.stringify(t)); };
+  // a card the result opens by itself (a new car) is closed with its own button first
+  const settle = async () => { for (let k = 0; k < 4; k++) { await wait(1000); const up = [...document.querySelectorAll("section.screen")].find(e => !e.hidden); if (!up || up.id === "s-result") return; const b = [BACK_BUTTON[up.id] || []].flat().map($).find(e => e && top(e)); if (!b) throw new Error(`#${up.id} covers the result`); b.click(); } };
+  const playing = async () => { const r = td.race, a = r.player.dist; await wait(500); const b = r.player.dist;
+    if ($("s-replay").hidden) throw new Error("the replay is not on screen"); if (!(a < r.finishDist && b > a)) throw new Error(`the replay does not drive toward the line (${Math.round(a)}, ${Math.round(b)}, the line at ${r.finishDist})`);
+    for (const id of ["hud", "controls", "coach-tips", "coinbar"]) if (!$(id).hidden && getComputedStyle($(id)).visibility !== "hidden") throw new Error(`#${id} shows on the replay`);
+    if (!top($("rp-stop"))) throw new Error("◀ is not on screen and on top"); };
+  if (which !== "toy") {
+  await step("s-result", async () => { seen(false); await window.__raceEnd("sunny"); await settle(); if (!top($("r-replay"))) throw new Error("the Replay button is not on the result card and on top"); if (!$("r-replay").classList.contains("fresh")) throw new Error("the new button is not lit"); }, "#s-result");
+  await step("s-replaytip", async () => { press($("r-replay"), "Replay"); await wait(400); if ($("s-replaytip").hidden) throw new Error("the first tap did not open the picture card"); }, "#s-replaytip");
+  let after = 0;
+  await step("s-replay", async () => { press($("rpt-ok"), "OK!"); await wait(100); await playing(); after = 1; }, "#s-replay");
+  await step("s-result:back", async () => { if (!after) throw new Error("no replay ran"); for (let k = 0; k < 90 && !$("s-replay").hidden; k++) await wait(100);
+    if ($("s-result").hidden) throw new Error("the replay did not go back to the result card at its end"); await wait(300);
+    if (td.race.player.dist < td.race.finishDist || !td.race.player.finished) throw new Error("the finished race was not put back");
+    if ($("r-replay").classList.contains("fresh")) throw new Error("the button is still lit after its first tap");
+    press($("r-replay"), "Replay"); await wait(200); await playing(); press($("rp-stop"), "◀"); await wait(200); if ($("s-result").hidden) throw new Error("◀ did not go back to the result card"); }, "#s-result");
+  }
+  if (which !== "road") {
+  await step("s-replay:toy", async () => { seen(true); await window.__raceEnd("bedroom"); await settle(); press($("r-replay"), "Replay"); await wait(60);
+    const v = td.toyView, far = v.camera.position.distanceTo(v.cars.get("p").position); if (!(far < 14)) throw new Error(`the 3D camera is ${far.toFixed(0)} from the car as the replay starts`);
+    await playing(); }, "#s-replay");
+  await step("s-result:home", async () => { press($("rp-stop"), "◀"); await wait(200); if ($("s-result").hidden) throw new Error("◀ did not go back to the result card in 3D"); }, "#s-result");
+  }
+  td.goHub(); return out;
+};
+/* the sweep's pictures of the Replay (scripts/sweep.mjs): the result card of a real race with the new button lit, the
+   first card, the replay on the classic road and in 3D */
+window.__replayPic = async step => {
+  const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+  if (step === "result") { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.replay; localStorage.setItem("turbodash.tips", JSON.stringify(t)); await window.__raceEnd("sunny"); return !$("s-result").hidden && !$("r-replay").hidden; }
+  if (step === "tip") { $("r-replay").click(); await wait(300); return !$("s-replaytip").hidden; }
+  if (step === "play") { $("rpt-ok").click(); await wait(2600); return !$("s-replay").hidden; }
+  if (step === "toy") { if (!$("s-replay").hidden) $("rp-stop").click(); localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), replay: 1 })); await window.__raceEnd("bedroom"); $("r-replay").click(); await wait(1800); return !$("s-replay").hidden; }
+  if (step === "gift") { $("rp-stop").click(); await wait(200); document.querySelector(".chest").click(); await wait(400); return !$("s-result").hidden; }
+  return false;
 };
 /* 📷 v1.36 Photo mode, the way a child gets there: a race, ⏸, 📷 on the pause card, the first card, then the race
    picture with ◀ ➕ ➖ 📸. Every button is tapped only once it is on screen and on top; a finger's drag on the picture
@@ -315,7 +379,9 @@ window.__sweep = async (only) => {
   const td = window.__td, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
   const go = async (k, fn, sel) => {
     if (only && !only.includes(k)) return;
-    try { await fn(); await wait(500); const root = sel || ("#" + k.split(":")[0]); const iss = window.__audit(root); if (iss.length) out[k] = iss; window.__collect?.(k, root); } catch (e) { out[k] = ["ERR " + e.message]; }
+    try { await fn(); await wait(500); const root = sel || ("#" + k.split(":")[0]);
+      // 📺 v1.39: every real result card has its Replay button (these cards are made with no race behind them)
+      for (const [card, id] of [["#s-result", "r-replay"], ["#s-bdend", "be-replay"]]) if (root === card) document.getElementById(id).hidden = false; const iss = window.__audit(root); if (iss.length) out[k] = iss; window.__collect?.(k, root); } catch (e) { out[k] = ["ERR " + e.message]; }
   };
   const hub = g => async () => { td.goHub(); await wait(60); document.querySelector(`[data-go="${g}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })); };
   await go("s-title", () => td.show("s-title"));

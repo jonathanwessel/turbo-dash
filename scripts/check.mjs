@@ -1,12 +1,14 @@
 // ✅ One command for the release checks (v1.11.2): npm test, npm run perf, npm run sim -- start, npm run career,
 // then the install test and the update test (headless browser, throwaway profile).
-// Each step must pass before the next one runs; the first failure stops the check with a non-zero exit.
+// v1.39: the steps that only compute (they measure no time) run side by side, all of them to their end. The steps that
+// drive a browser or measure frame time run after them, one at a time on a quiet machine, and the first failure stops.
 // A full pass on a clean, committed tree writes .check-pass (git-ignored) with the commit it passed on, and
 // `npm run release` refuses to build a new release unless that file names the commit being released.
 //   npm run check            -> every step below
 import { spawnSync, execSync } from "node:child_process";
 import { writeFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { pool } from "./pool.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const marker = join(root, ".check-pass");
@@ -31,8 +33,11 @@ const STEPS = [
   ["install test", "node scripts/install-test.mjs"],
   ["update test", "node scripts/update-test.mjs"],
 ];
+const ALONE = new Set(["picture guard", "3D frame gate", "read aloud", "install test", "update test"]);
 const t0 = Date.now(), times = [];
-for (const [name, cmd, env] of STEPS) {
+const failed = await pool(STEPS.filter(([n]) => !ALONE.has(n)).map(([name, cmd, env]) => ({ name, cmd, env })), 6, { times, head: j => `\n=== ${j.name}: ${j.cmd}` });
+if (failed.length) { console.error(`\n✖ CHECK FAILED at "${failed.join('", "')}". The browser steps did not run.`); process.exit(1); }
+for (const [name, cmd, env] of STEPS.filter(([n]) => ALONE.has(n))) {
   console.log(`\n=== ${name}: ${cmd}`);
   const t = Date.now();
   const r = spawnSync(cmd, { cwd: root, stdio: "inherit", shell: true, env: { ...process.env, ...env } });
