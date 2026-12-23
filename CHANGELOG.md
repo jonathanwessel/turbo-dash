@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.37.0 — Photo album 📸
+
+- **📸 Your pictures on the wall.** Every picture 📸 takes in a paused race also hangs on a wooden wall in the Trophy
+  Room, newest first, above the goals (above the trophy shelf on an upright phone). The wall keeps the last 12, and it
+  scrolls sideways.
+- **👆 Tap one to see it big.** A tap opens the picture big over the room. ◀ and ▶ step to the newer and older ones,
+  and OK! (or the phone's back) closes it.
+- The first time the wall has a picture, a picture card drawn with the player's own newest picture says what it is,
+  and the wall glows until a picture is tapped.
+- Polish: ◀ ▶ at the wall's two ends show when there are more pictures that way, and dots under the big picture show
+  which one is open.
+- **For the grown-ups:** a small copy of each picture (640 px at most, about 50 KB) is kept under its own
+  `turbodash.photos` key, never in the save. When the device is full, the oldest pictures go first, and the save is
+  never touched. No save change, no speed, prize or price change.
+
 ## v1.36.1 — Every track can be finished ⏸
 
 - **⏸ Pause on every screen.** On a phone held upright the race's pause button sat past the right edge, and on a

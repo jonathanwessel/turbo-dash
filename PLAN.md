@@ -108,6 +108,11 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   then pale again on a white dot, and read clearly on sky blue, `.ph-chip.sky`).
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
+- **A check reaches a place the way a child does** (v1.37.0, seen twice in one release: the photo check's new Trophy
+  Room step passed in probes from fresh saves and failed at every size in the full sweep, where today's gift card lay
+  over Main Street; the album's fill left its races with the dev `goHub`, which left the race's tip and HUD dot over
+  the room in the pictures). A check leaves a race with 🏠 Home on the pause card, closes a card that pops up with its
+  own button, and a new sweep step is probed on the sweep's late save (`__mid()`) as well as a fresh one.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -1783,7 +1788,7 @@ Planned 2026-12-14, after M5's target: every milestone before this one is done, 
 ideas nobody had picked up. Each box is one release that moves the game forward, built in steps with `Stopped at:`
 lines like M5's. Each new thing gets its picture card the first time, its sweep frames and the helper's verdict in the
 step that adds it.
-- [ ] **Photo album.** The last 12 pictures 📸 took hang on a wall in the Trophy room, newest first, and a tap opens
+- [x] **Photo album.** The last 12 pictures 📸 took hang on a wall in the Trophy room, newest first, and a tap opens
   one big (v1.36.0's picture read: a child cannot find a picture again in the game). A small copy of each picture is
   kept under its own `turbodash.photos` key, never in the save, so a full album never stops the save from writing; the
   oldest falls off when a 13th is taken. Node checks for the list rules (keep 12, newest first, a broken entry
@@ -1827,8 +1832,14 @@ step that adds it.
   a last picture under ▶; audit lines seen red). Measured, not argued: the portrait big view does not crop (at 360x740
   the picture is 360x378 and shows at 324x340, the same shape; it is a different picture from the landscape one, shot
   on an upright phone, where the race shows less to the sides).
-  Stopped at: those fixes green in probes at 360x740 and 740x360; a sweep of the sizes they touch and the helper's third
-  read next.
+  Swept clean at all 8 sizes after them (3776 s, no race frames: no race code changed since the full sweep before).
+  Helper, third read: both open findings fixed (the card sits under the wall on upright screens, the lit wall and its
+  ▶ show in every wall shot; it took back the crop finding given the measurement). At 740x360 the card still covers
+  the wall, and the wall lit after OK points the child to it (decided: no room for both on a landscape phone). Its new
+  notes went to the leftovers below (look only, nobody stuck).
+  Notes: done in v1.37.0. Not checked on a real tablet: where the wall's pictures come from is the same picture 📸
+  saves, but a tablet's storage room for the album (about 50 KB a picture, 12 at most) is not measured on a device.
+  No save change (the album is its own key, `turbodash.photos`), no speed, prize or price change.
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
@@ -1901,6 +1912,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   360x740. Not swept yet at every size: the full sweep, the helper's third read and the release are next.
   Done in v1.36.1: ⏸ on screen at every size with a full bar, the race's buttons hidden under the pause card, and the
   🏠 on its own dot. Left in this box: the spoiler bar from behind (the race's own drawing, a picture guard change).
+- [ ] **v1.37.0 picture review leftovers** (new in v1.37.0). While the album's first card is open on an upright screen,
+  the wall above it is dimmed like the rest of the room, so "here" points at a dark wall (lift the wall over the dim
+  layer and light it while the card is open, upright only). The wall keeps the hidden ◀'s place, an empty gap before the
+  first picture. A picture cut by the wall's scroll edge beside ▶ can read as under ▶ (measured: ▶ sits beside the
+  scroller, and the audit's overlap check is green at 8 sizes).
 - [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
   sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
   over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠
@@ -2467,3 +2483,12 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   most of this run's first sweep (its notification came six hours after the start), so the lock was nearly stale; a
   run refreshes the lock as soon as it wakes. Seven releases in a row moved the game forward or finished a target
   before this fix release, so the next release (M6's photo album) moves the game forward.
+- 2026-12-23 (v1.36.1, v1.37.0): v1.36.1 had sat committed for nine days, built and swept but never checked on its
+  release commit (the run of 2026-12-14 stopped there). This run's check found the 3D frame gate red on every case at
+  31.2 ms with almost no work: the machine was on Remote Desktop, whose screen runs at 32 Hz. The gate now runs with
+  the browser's frame limit off and reads the machine's frame clock first, with tighter lines; the game already judges
+  its frames against the screen's own. v1.36.1 shipped, then **Photo album** (v1.37.0), the first box of M6. What came
+  back: three picture reads, the third time in a row that a fix of a read's finding needed a second try (the glow faded
+  before any shot, as v1.36.1's 🏠 stayed pale), and a check that passed in probes but failed in the full sweep. A rule
+  under the owner's rules: a check reaches a place the way a child does, and a new sweep step is probed on the late
+  save too. Next is the **Sticker book**, whose first step measures the M6 target's numbers before tuning to them.

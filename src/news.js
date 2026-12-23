@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.37.0",
+    pics: [["📸", "Your pictures hang in the Trophy Room"], ["👆", "Tap one to see it big"]],
+    notes: [
+      "Every picture taken with the big camera button in a paused race now also hangs on a wall in the Trophy Room.",
+      "The wall keeps the last 12 pictures, newest first. A tap opens one big, and the arrows step through the rest.",
+      "The pictures are kept apart from the save, so a full wall never stops the game from saving.",
+      "Not checked on a real tablet yet. Please take two pictures in a race and find them in the Trophy Room.",
+    ],
+  },
+  {
     v: "1.36.1",
     pics: [["⏸", "Pause fits on every screen"], ["🏠", "Home is easy to see"]],
     notes: [

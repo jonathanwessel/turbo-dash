@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.37.0 📸 Photo album (shipped)
+Every picture 📸 takes hangs on a wooden wall in the Trophy Room, newest first, and a tap opens one big with ◀ ▶.
+First box of Things to find and keep (M6).
+- Lesson: a sweep step proved in probes on fresh saves failed at every size in the full sweep, whose late save had
+  today's gift card over Main Street. A new step is probed on the sweep's late save too, and a check reaches a place
+  the way a child does, closing what pops up with its own button.
+
 ### v1.36.1 ⏸ Every track can be finished (shipped)
 A bot builds 100 tracks in the builder and races every one it accepts (Make your own's target, M5), and the race's
 pause button stays on screen on an upright phone and with a full top bar.
