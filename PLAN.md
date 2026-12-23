@@ -140,7 +140,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes 10 to 27 minutes (v1.32.0 measured 635 s and 1636 s on the same machine: the Best
+   at the first failure. It takes about 14 minutes since v1.39.0 (824 s; the computing steps run side by side; the Best
    badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
@@ -148,7 +148,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side, `--lanes 4` on a quiet machine; it took 67 minutes one at a time; run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 4` on a quiet machine took 22 minutes, one at a time 67; run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`.
 3. Look at the sweep's pictures of every screen you changed, plus its race frame per world. Then a helper that sees
@@ -1916,7 +1916,7 @@ step that adds it.
   Done in v1.38.0 (2026-12-23): the full sweep clean at 8 sizes (4021 s) after the fourth read. Save v28. No change to
   speed, prizes, prices or tracks; the career numbers are the release check's (ROADMAP.md's shipped line). Not checked
   on a real tablet.
-- [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
+- [x] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
   real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
   check that the replay's frames match the race's, and the frame gate gets a replay case.
   Working on (2026-12-23): `src/replay.js` (pure): a tape both race engines write at the end of every step, a fixed ring
@@ -1948,6 +1948,10 @@ step that adds it.
   Third read: ◀ whole and the corners clean. Full sweep at 8 sizes in four lanes (1292 s, 4000 s before): six sizes
   clean, and at 740x360 and 915x412 the button met the medal on a card with a short title ("3rd place!"). The card has a
   least width there now, and both sizes were swept again in full.
+  Notes: done in v1.39.0, released 2026-12-23 and live (Pages, version.json and the live install test ok, the GitHub
+  release made from the tag). Check on the release commit in 824 s: Rank 45 on day 763 (worlds: moon 106, ocean 181,
+  glacier 271, toy 393, cloud 572), no 3D Rank 35 on day 359, strategy bots within 25% (Rank 10 +13%), replay frames
+  5.3 ms median. No save change, no speed, prize, price or track change. Not checked on a real tablet.
 - [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
   cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
   bought with coins at a price the career run measures.

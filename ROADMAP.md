@@ -386,6 +386,7 @@ the release check.
 ### v1.39.0 📺 Replay (shipped)
 The card after a race plays its last 5 seconds again, on the classic road and in 3D. Third box of Things to find and
 keep (M6).
+- Career (release check): Rank 45 on day 763, no 3D Rank 35 on day 359, strategy bots within 13% at Rank 10.
 - How it works: both engines write the numbers their drawing reads to a tape at the end of each step (`src/replay.js`),
   and the replay puts a moment back on the race and calls the race's own render. A new number a drawing reads goes in
   the tape's field list, and `scripts/test-replay.mjs` fails when it does not.
