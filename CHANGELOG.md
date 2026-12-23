@@ -14,6 +14,11 @@
   in the fastest full car and must finish at 60% or more of Bedroom Loop's speed with at most half a fall a lap, and
   every code it refuses names the first piece that breaks. This is Make your own's target (M5). No save change, no
   speed, prize or price change.
+- **For the grown-ups:** the 3D frame gate (`npm run frames`) no longer waits on the machine's screen. Over Remote
+  Desktop the screen runs at 32 Hz, and every case read 31.2 ms with 2 to 4 ms of work. The browser now starts with its
+  frame limit off, the gate prints a blank page's frame clock first and stops with "the machine" when that clock is over
+  20 ms, and the frame lines are tighter to match (median 16.7 ms, 90% 25 ms, from 25 and 34). Seen red with the
+  heavy scene and with the old browser start.
 
 ## v1.36.0 — Photo mode 📷
 

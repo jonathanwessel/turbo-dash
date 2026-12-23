@@ -29,12 +29,23 @@ const WARM = 120, FRAMES = 300;   // game frames before the fight starts, then t
    its line sits about twice over the higher reading, and each run prints "machine": the time a fixed loop takes in
    the same slowed page. A red run whose machine reading is far above the usual 13-16 ms is the machine, not the game:
    run it again when the machine is quiet, never "fix" the game blind. v1.29: Cloud Kingdom's cases race Whirlwind Way,
-   which has all three of its new things (rainbow, bouncy clouds, wind). */
+   which has all three of its new things (rainbow, bouncy clouds, wind).
+   v1.36.1: the browser's own frame clock follows the screen it runs on. Over Remote Desktop that screen runs at 32 Hz,
+   so a blank page's frames came every 31.2 ms and every case read 31.2 ms with 2 to 4 ms of script. The browser now
+   starts with its frame rate limit off (--disable-frame-rate-limit: a blank page's frames come every 17 ms there, as
+   they came every 18 ms on the screen the lines were written on), and each run measures and prints that clock on a
+   blank page first. A clock slower than CLOCK_MAX is the machine, not the game, and the gate says so and stops.
+   With no limit a frame comes as soon as the last one is drawn (a blank page's every 1.5 ms), so a frame's time is
+   its real work, not a wait for the screen. The frame lines moved with it, tighter, not looser: the old median line
+   (25 ms) let a frame take up to 18 ms of work under an 18 ms clock (one more ms and it waited a whole second frame,
+   36 ms), so the median line is now one 60 Hz frame (16.7 ms) and the 90% line the old median one (25 ms). Readings
+   over 3 runs: median 3.3-6.3 ms, 90% 4.7-8.6 ms; --heavy reads 24.7 / 34.0 ms on toy default, over both lines. */
+const CLOCK_MAX = 20;
 const CASES = [
-  { name: "toy default (light)", world: "toy", car: "toyRacer", tier: "light", lite: false, line: { median: 25, p90: 34, script: 16 } },
-  { name: "toy low (min, Simple)", world: "toy", car: "toyRacer", tier: "min", lite: true, line: { median: 25, p90: 34, script: 13 } },
-  { name: "cloud default (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, sky: true, line: { median: 25, p90: 34, script: 16 } },
-  { name: "cloud low (min, Simple)", world: "cloud", track: "storm", car: "glider", tier: "min", lite: true, sky: true, line: { median: 25, p90: 34, script: 13 } },
+  { name: "toy default (light)", world: "toy", car: "toyRacer", tier: "light", lite: false, line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "toy low (min, Simple)", world: "toy", car: "toyRacer", tier: "min", lite: true, line: { median: 16.7, p90: 25, script: 13 } },
+  { name: "cloud default (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, sky: true, line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "cloud low (min, Simple)", world: "cloud", track: "storm", car: "glider", tier: "min", lite: true, sky: true, line: { median: 16.7, p90: 25, script: 13 } },
 ];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -112,7 +123,7 @@ async function main() {
     try { if ((await fetch(URL0)).ok) break; } catch {}
     if (Date.now() - t > 60000) throw new Error("the dev server did not start\n" + log);
   }
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ["--disable-frame-rate-limit"] });
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   const errors = []; page.on("pageerror", e => errors.push(e.message));
   // hold the game's own frame loop (only the case draws); the case keeps the real one as __raf
@@ -122,6 +133,10 @@ async function main() {
   for (let t = Date.now(); !(await page.evaluate("!!(window.__td && document.readyState === 'complete')").catch(() => false)); await wait(250))
     if (Date.now() - t > 60000) throw new Error("the game did not load");
   await page.cdp("Emulation.setCPUThrottlingRate", { rate: SLOW });
+  // the browser's own frame clock, on a blank page in the same slowed tab: the fastest a case could read
+  const clock = await page.evaluate(() => new Promise(res => { const t = [], f = n => { t.push(n); if (t.length < 61) window.__raf(f); else { const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b); res(d[30]); } }; window.__raf(f); }));
+  console.log(`frame clock: ${clock.toFixed(1)} ms between frames on a blank page (the machine's, before any case; at most ${CLOCK_MAX})`);
+  if (!(clock <= CLOCK_MAX)) throw new Error(`the machine's frame clock is ${clock.toFixed(1)} ms, over ${CLOCK_MAX} ms, before any case runs: its screen (Remote Desktop runs at 32 Hz) holds every frame, so no case can be judged. Run it again on the machine's own screen.`);
   let bad = 0;
   console.log(`3D frame gate: ${W}x${H}, processor slowed ${SLOW}x, ${FRAMES} frames per case after ${WARM} held start frames${HEAVY ? ", HEAVY scene on purpose" : ""}`);
   for (const c of CASES) {
