@@ -1809,6 +1809,16 @@ step that adds it.
   child would; green in a probe with a gift waiting. The album's fill left its races with the dev `goHub`, which left
   the race's steer tip and its HUD dot over the room in the frames; it now leaves with 🏠 Home on the pause card, as a
   child does (probe: no tip, no HUD over the room).
+  Helper, first read (the first card, the wall and the big view at 5 sizes): the photos read as snapshots on a wall,
+  the big view as one of them, and the card's drawings explain it with no words. Fixed from it: on a phone the first
+  card covers the wall it points at (the wall now glows a moment after OK, an audit line seen red); the wall's yellow
+  scrollbar read as a goal's bar (hidden, the picture cut at the wall's edge says there are more); the big view said
+  nothing of which picture or how many (a row of dots under it, the open one white, an audit line seen red); the 📸 sign
+  before the pictures is the race's camera button and could read as one (gone); "OK" there, "OK!" on the card (now both
+  "OK!"). The black and gold ring over the wall was the HUD dot the old fill left (fixed above). Decided to leave: the
+  arrows sit under the picture in portrait (no room beside it on an upright phone); a portrait picture "cuts" cars at
+  its edge (it is the race as the phone showed it, a band across the middle, not the big view cropping it).
+  Stopped at: the fixes green in probes at 740x360 and 360x740; the full sweep and the helper's second read next.
 - [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,

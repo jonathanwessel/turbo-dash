@@ -1428,8 +1428,8 @@ function keepPhoto(e) {
 }
 function paintAlbum() {
   const el = $("album"); el.hidden = !album.length;
-  el.innerHTML = album.length ? `<span class="al-sign" aria-hidden="true">📸</span>` + album.map((p, i) => `<button class="al-frame" data-al="${i}" aria-label="Picture ${i + 1}"><img src="${p.src}" alt=""></button>`).join("") : "";
-  el.scrollLeft = 0;
+  el.innerHTML = album.map((p, i) => `<button class="al-frame" data-al="${i}" aria-label="Picture ${i + 1}"><img src="${p.src}" alt=""></button>`).join("");   // v1.37 read: no 📸 sign before them (it is the race's camera button, and read as one here)
+  el.scrollLeft = 0; el.classList.remove("glow");
 }
 function openAlbumTip() {
   const rows = [["Your pictures hang here", "wall"], ["Tap one to see it big", "big"]];
@@ -1443,13 +1443,15 @@ function openBig(i) {
   albumAt = Math.max(0, Math.min(album.length - 1, i));
   $("al-img").src = album[albumAt].src;
   $("al-prev").classList.toggle("gone", albumAt === 0); $("al-next").classList.toggle("gone", albumAt >= album.length - 1);
+  $("al-dots").innerHTML = album.map((p, i) => `<i class="${i === albumAt ? "on" : ""}"></i>`).join("");   // which picture, of how many
   $("al-big").hidden = false;
 }
 $("album").addEventListener("click", e => { const b = e.target.closest("[data-al]"); if (!b) return; sfx("click"); openBig(+b.dataset.al); });
 $("al-prev").onclick = () => { sfx("click"); openBig(albumAt - 1); };
 $("al-next").onclick = () => { sfx("click"); openBig(albumAt + 1); };
 $("al-close").onclick = () => { sfx("click"); $("al-big").hidden = true; };
-$("alt-ok").onclick = () => { sfx("click"); $("al-tip").hidden = true; };
+// after the first card, the wall it told about glows a moment (on a phone the card covered it)
+$("alt-ok").onclick = () => { sfx("click"); $("al-tip").hidden = true; const w = $("album"); w.classList.remove("glow"); void w.offsetWidth; w.classList.add("glow"); };
 $("goals").addEventListener("click", e => {
   const b = e.target.closest("[data-goal]"); if (!b) return;
   const g = GOALS.find(x => x.id === b.dataset.goal);

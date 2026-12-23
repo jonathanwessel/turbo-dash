@@ -524,6 +524,7 @@ window.__sweep = async (only) => {
     for (const c of cvs) { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; if (n < c.width * c.height * 0.15) throw new Error("a picture on the first card is nearly empty"); }
     if (!top(document.getElementById("alt-ok"))) throw new Error("OK on the first card is not on screen and on top"); }, "#al-tip");
   await go("s-trophies:wall", async () => { press(document.getElementById("alt-ok"), "OK"); await wait(200);
+    if (!document.getElementById("album").classList.contains("glow")) throw new Error("the wall does not glow after the first card's OK");
     const fr = [...document.querySelectorAll("#album .al-frame")], list = td.album.list;
     if (fr.length !== 12 || list.length !== 12) throw new Error(`the wall has ${fr.length} pictures and the album ${list.length}, want 12`);
     fr.forEach((f, i) => { if (f.querySelector("img").getAttribute("src") !== list[i].src) throw new Error(`picture ${i + 1} on the wall is not the album's ${i + 1}`); });
@@ -541,6 +542,7 @@ window.__sweep = async (only) => {
     press(document.getElementById("al-prev"), "◀"); await wait(100); press(document.getElementById("al-prev"), "◀"); await wait(100);
     if (img.getAttribute("src") !== list[0].src) throw new Error("◀ did not step back to the newest picture");
     if (getComputedStyle(document.getElementById("al-prev")).visibility !== "hidden") throw new Error("◀ shows on the newest picture, where there is none newer");
+    const dots = [...document.querySelectorAll("#al-dots i")]; if (dots.length !== list.length || !dots[0].classList.contains("on") || dots.filter(d => d.classList.contains("on")).length !== 1) throw new Error("the dots under the big picture do not say it is the first of " + list.length);
     const r = img.getBoundingClientRect(), small = fr[0].querySelector("img").getBoundingClientRect();
     if (!(r.width >= small.width * 2.5) || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) throw new Error(`the big picture is ${Math.round(r.width)} px wide (the small one ${Math.round(small.width)}) or off the screen`);
     if (!top(document.getElementById("al-close"))) throw new Error("OK is not on screen and on top"); }, "#al-big");
