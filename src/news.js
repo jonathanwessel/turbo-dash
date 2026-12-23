@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.38.0",
+    pics: [["📖", "A sticker book in the Trophy Room"], ["🐄", "New things in races give stickers"]],
+    notes: [
+      "A sticker book sits on the Trophy Room shelf. It fills as the player sees new things in races.",
+      "Each world, rain and snow, each boss and the animals beside the road give a sticker. The rest show in gray.",
+      "New stickers pop up beside the result card, and the Trophy Room glows until the book is opened.",
+      "An older save starts with the stickers for everything it already raced. Rain and snow wait to be found again.",
+      "Not checked on a real tablet yet. Please finish a race and open the book in the Trophy Room.",
+    ],
+  },
+  {
     v: "1.37.0",
     pics: [["📸", "Your pictures hang in the Trophy Room"], ["👆", "Tap one to see it big"]],
     notes: [

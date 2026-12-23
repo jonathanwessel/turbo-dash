@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.38.0 — Sticker book 📖
+
+- **📖 A sticker book.** A red book sits on top of the Trophy Room's shelf, with its newest stickers on the cover and
+  how many of all. A tap opens it: a row for the worlds, the weather (☔ rain, ❄️ snow, 💫 shooting stars, 💨 wind,
+  🌈 rainbows), the bosses (on square stickers) and twelve friends beside the road (🐦 🐄 🦜 ⛄ 🛸 🦆 👻 🦇 🐠 🪼 🐢 🐧).
+  Found ones are bright stickers, and the ones still to find show their picture in gray, so there is always one more
+  to find.
+- **🐄 See it, get it.** At a race's end the stickers it found pop up beside the result card ("New sticker!"), and the
+  Trophy Room's "!" on Main Street and the book glow until the book is opened. New ones pop onto the page with a gold
+  ring. A new car's card waits a moment, so it never hides the stickers.
+- The first time the room has a sticker, a picture card shows a cow beside the road becoming a sticker, and the book
+  with gray shapes still to find.
+- Polish: a tap on a found sticker wiggles it and says its name under the book.
+- **For the grown-ups:** the race code (both engines) says what each race showed when it finishes, so the career run
+  fills the book too. Save v28: the book is in the save, and an older save starts with what it had raced (each world,
+  each raced track's friends and weather, each boss beaten). On a device with no 3D the book leaves the 3D worlds'
+  stickers out. The M6 target's gap line moved in the open (PLAN.md): nothing new opens between Big Bruno and the
+  Moon, so the book has nothing to find for about 80 play days, and a rare-friends box is queued to fill them.
+
 ## v1.37.0 — Photo album 📸
 
 - **📸 Your pictures on the wall.** Every picture 📸 takes in a paused race also hangs on a wooden wall in the Trophy

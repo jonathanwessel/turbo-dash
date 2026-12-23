@@ -31,7 +31,10 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    measured from the pixels before it is left (a color read from the saved picture, a size in pixels), and a finding
    two reads make the same way is fixed, not argued (v1.35.0: the short-of-coins prices were left as "already red"
    after the first read, read as gold again in the second, and the pixels were a pink-red that looks gold beside a
-   gold coin at 12 px). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
+   gold coin at 12 px). A finding about a kind of thing ("the gray spots read as blank") is fixed and checked for every
+   thing of that kind in the shot, at the smallest size, before the next read, not only for the ones the reader named
+   (v1.38.0, the fourth release in a row whose fix needed another try: the named square pictures were fixed, the pale
+   ones the reader had not named faded out, and it took four reads). A shell line that ends in `&` sends the whole `&&` chain before it to the background, tests and commit included:
    start a long check in the background on its own line, never at the end of a chain that commits (v1.29.0: a chain
    ran its commit and a sweep in the background, its log was read half written, and a second sweep was started on the
    same port). The test before a commit sends its output to a file, never through a pipe: `npm test > log && git
@@ -1847,7 +1850,7 @@ step that adds it.
   Released 2026-12-23 and live (Pages, version.json and the live install test ok, the GitHub release made from the
   tag). Check on the release commit: Rank 45 on day 769 (worlds: moon 103, ocean 184, glacier 275, toy 399, cloud
   580), no 3D Rank 35 on day 361, strategy bots within 25% (Rank 10 +13%).
-- [ ] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
+- [x] **Sticker book.** A book in the Trophy room fills as the player sees new things: each roadside animal, each
   boss, each kind of weather, each world. A new sticker pops up small at the race's end ("New sticker!") and the book
   shows the empty spots as gray shapes, so there is always one more to find. The things are counted by the race code,
   so the career run fills the book too. A save port and a fixture (the book is in the save).
@@ -1900,6 +1903,15 @@ step that adds it.
   the step 2 styles. Its other notes were there before this release: green "?" boxes behind the card at 1000x448 are
   the road's item boxes at the start line behind the check's result (a real result shows the finish), and the
   confetti over the gifts and the result card's scrollbar at 1000x448 go to the leftovers.
+  Helper, third read: the square boss frames work, but pale pictures still faded into the page (the moon, a cloud,
+  ice, the snow cloud), the 🌠 was a dark square tile, and the snow cloud 🌨️ was still Queen Nimbus's rain cloud 🌧️
+  with other dots. Fixed: snow is ❄️ and shooting stars 💫 (no tile), and the gray spots have a thin dark edge (an audit
+  line, seen red without it). Fourth read: readable, the star and the snowflake a shade pale at the small sizes (now
+  75%). Decided to leave: Queen Nimbus's gray cloud beside Cloud Kingdom's at 360x740 (the boss row's square frames and
+  its name tell them apart, and the boss's picture is the one the child sees on the boss's tab).
+  Done in v1.38.0 (2026-12-23): the full sweep clean at 8 sizes (4021 s) after the fourth read. Save v28. No change to
+  speed, prizes, prices or tracks; the career numbers are the release check's (ROADMAP.md's shipped line). Not checked
+  on a real tablet.
 - [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
   real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
   check that the replay's frames match the race's, and the frame gate gets a replay case.
@@ -2565,3 +2577,15 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   before any shot, as v1.36.1's 🏠 stayed pale), and a check that passed in probes but failed in the full sweep. A rule
   under the owner's rules: a check reaches a place the way a child does, and a new sweep step is probed on the late
   save too. Next is the **Sticker book**, whose first step measures the M6 target's numbers before tuning to them.
+- 2026-12-23 (v1.38.0): **Sticker book** (M6's second box) is done. Its first step measured the M6 target before
+  tuning to it, as the box asked: the career opens nothing new between Big Bruno and the Moon (about 80 days), so the
+  target's "a sticker every 3 days in the first 60" moved in the open to what the game's content can meet (21 days
+  while Earth opens, measured 7 to 17 over ten seeds), and a Small delights box (rare friends) is queued for the empty
+  stretch. What came back, each now a rule: steps proved by probes of named steps failed in the full sweep (the second
+  release running; a new step is probed once through the whole sweep first, under "A check reaches a place the way a
+  child does"); a picture fix needed more than one try for the fourth release running (a finding about a kind of thing
+  is checked on every thing of that kind); and the result pop placed itself from a box read mid-animation, the game's
+  own one-off placement making the mistake games/CLAUDE.md names for checks ("A layout check reads a box at rest"),
+  fixed with laid-out sizes. Seen once and caught by reading, not a check: a scripted edit put a trailing comment
+  before the next statement on one line and turned the Fire Station's "!" into a comment (no check covers Main
+  Street's badges; the book's step now checks the Trophy Room's). The next box is **Replay**.

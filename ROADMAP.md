@@ -383,6 +383,17 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.38.0 📖 Sticker book (shipped)
+A sticker book on the Trophy Room's shelf fills as the player sees new things in races: worlds, weather, bosses and
+friends beside the road. Second box of Things to find and keep (M6).
+- Career (release check): the book full on day 675 of 773 to Rank 45, the first sticker on day 1, the longest wait
+  while Earth opens 11 days (21 at most), each world's sticker the day it opens. No 3D: 23 of 23 by day 315 (Rank 35
+  day 357). Kid seeds wait 8, 17 and 10 days. Strategy bots within 13% of the best at Rank 10.
+- Lesson: steps probed alone (`__sweep([steps])`) passed and failed at every size in the full sweep, because the steps
+  before them leave state behind (a new car waiting, whose card hid the pop). A new step is probed once through the
+  whole sweep at one size first. And a picture finding about a kind of thing ("gray spots read as blank") is fixed for
+  every one of that kind in the shot, not only the ones the reader named: it took four reads here.
+
 ### v1.37.0 📸 Photo album (shipped)
 Every picture 📸 takes hangs on a wooden wall in the Trophy Room, newest first, and a tap opens one big with ◀ ▶.
 First box of Things to find and keep (M6).
