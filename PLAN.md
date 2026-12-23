@@ -120,6 +120,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   sweep, since a probe of named steps skips the steps before them, and those left a new car waiting (its card hid the
   pop) and stickers that open the book's first card in the plain room shot. Before the first full sweep, a new step is
   probed once through the whole `__sweep()` at one size (about 8 minutes), not only alone.
+- **A thing the drawing reads goes on the tape** (v1.39.0). The Replay draws a race with the race's own drawing, from the
+  numbers in `FIELDS` in `src/replay.js`. A new number a drawing reads is added there, a thing a race changes once (a
+  coin taken) goes through `tape.mark`, and `scripts/test-replay.mjs` gets the track that shows it. The next box, the
+  pet, cheers at a pass and a jump: what it does comes from numbers the tape keeps.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -144,7 +148,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save, about 45 minutes (v1.30.0: 8 sizes at 260 s and the race frames; run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side, `--lanes 4` on a quiet machine; it took 67 minutes one at a time; run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`.
 3. Look at the sweep's pictures of every screen you changed, plus its race frame per world. Then a helper that sees
@@ -1933,6 +1937,17 @@ step that adds it.
   the very end of the view was drawn from last frame's places (now not drawn until all of it is in view), and a replay
   with nobody listening to its sounds never came back (a test now). The full sweep and the helper's read are next.
   Tools: the sweep runs in three browsers side by side, `npm test` and the check's computing steps in six.
+  Helper, first read (18 frames at 3 sizes): the lit Replay button outshone the gifts, the replay could pass for a live
+  race to steer, the "+5" words read as new coins, the card's "Tap ◀ to stop" read like a manual and ◀ beside a TV as
+  rewind, and the upright picture looked cut off. Fixed: the button is dim until a gift is picked and lit after it, the
+  race plays inside a TV's white frame with the button's own 📺 on its tag, coin words are left out, and the card is one
+  picture and one line. Second read: all five fixed; the new frame lay over the edges of ◀ on a tablet, and the game
+  showed outside its round corners. Fixed (◀ sits inside the frame and over it, the corners are dark), with an audit
+  line that the whole of ◀ is over the frame, seen red. Left: the frame trims the tires on the classic road (the car
+  stands at the picture's bottom edge in the race too), and no 🏠 on a built track's card (leftovers below).
+  Third read: ◀ whole and the corners clean. Full sweep at 8 sizes in four lanes (1292 s, 4000 s before): six sizes
+  clean, and at 740x360 and 915x412 the button met the medal on a card with a short title ("3rd place!"). The card has a
+  least width there now, and both sizes were swept again in full.
 - [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
   cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
   bought with coins at a price the career run measures.
@@ -2020,6 +2035,10 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   cannot act on from the room. The goals' small "15 / 51" counters are the smallest text in the room. On the result
   card, confetti falls over the gifts and the prize on an upright screen, and at 1000x448 the card shows a scrollbar
   with the gifts at its bottom edge when it has an unlock line.
+- [ ] **v1.39.0 picture review leftovers** (older than v1.39.0). A built track's result card has no 🏠, unlike the
+  other result card, so a child who wants to leave must guess Build. Its 🔁 Again is a blue square where the other card has
+  a plain arrow, and its wrench touches the word Build. On an upright phone "5th place. Good try!" breaks before "try!".
+  "Upgrade your car and try again, Racer!" is long for the player. The picked gift says its coins twice (the line and the tile).
 - [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
   sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
   over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠
@@ -2607,3 +2626,10 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   fixed with laid-out sizes. Seen once and caught by reading, not a check: a scripted edit put a trailing comment
   before the next statement on one line and turned the Fire Station's "!" into a comment (no check covers Main
   Street's badges; the book's step now checks the Trophy Room's). The next box is **Replay**.
+- 2026-12-23 (v1.39.0): **Replay** (M6's third box). The replay is the race's own drawing fed from a tape, so there is one
+  drawing to keep, and a test reads the 3D view's source for numbers the tape lacks. What came back: a picture fix that
+  made a new problem (the TV frame lay over ◀), the fifth release running whose fix needed another try; the "is it on top"
+  check looked only at a button's middle, so the new line looks at its edges. A gate that hung with no word (an error or a
+  loop in a frame case) now has a time limit and names the error. The slow tools were the bigger cost: the sweep took 67
+  minutes one size at a time, so it now shares its sizes among browsers, and the tests and the check's computing steps
+  run side by side, with the steps that measure time still alone. Next is **A pet that rides along**, then the M6 target.

@@ -103,12 +103,13 @@ export class Tape {
 
 /* Plays a finished tape on its race. The race must not be stepped until end(). */
 export class Replay {
-  constructor(race) {
+  /* coins: false leaves out the coin words ("+5"): in a replay nothing is won, and they read as new coins */
+  constructor(race, { coins = true } = {}) {
     const T = this.tape = race.tape; this.race = race;
     if (!T?.ready) throw new Error("no finished race to replay");
     this.objs = T.objects(race);
     this.kept = { nums: this.objs.map(([o, f]) => f.map(([n]) => o[n])), popups: race.popups, parts: race.parts, weather: race.weather, puddles: race.puddles };
-    this.pops = T.pops.map(q => ({ from: q.from, at: q.at, q: { text: q.text, color: q.color, x: q.x, age: 0 } }));
+    this.pops = T.pops.filter(q => coins || !/^\+\d/.test(q.text)).map(q => ({ from: q.from, at: q.at, q: { text: q.text, color: q.color, x: q.x, age: 0 } }));
     for (let i = T.marks.length - 1; i >= 0; i--) { const m = T.marks[i]; m.o[m.k] = m.was; }
     this.m = 0; this.i = 0; this.s = 0; this.from = T.from; this.to = T.to; this.t = this.from;
     race.weather = T.weather; race.puddles = T.puddles;

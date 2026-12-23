@@ -625,16 +625,16 @@
   <!-- 📺 v1.39 the Replay: the race's last seconds again, with a tag, a bar and ◀ on it -->
   <section id="s-replay" class="screen" hidden>
     <button id="rp-stop" class="back rp-stop" aria-label="Back">◀</button>
-    <div class="rp-tag"><i></i>Replay</div>
+    <div class="rp-frame" id="rp-frame"></div>
+    <div class="rp-tag">📺 Replay</div>
     <div class="rp-bar"><i id="rp-fill"></i></div>
   </section>
 
   <section id="s-replaytip" class="screen dim" hidden>
     <div class="card boss-card traits-card build-tip">
       <h1 data-say>Replay!</h1>
-      <div class="tr-rows two" id="rpt-rows">
+      <div class="tr-rows" id="rpt-rows">
         <div class="tr-row"><canvas data-kind="tv" width="160" height="110"></canvas><div><b data-say>See your finish again</b></div></div>
-        <div class="tr-row"><canvas data-kind="back" width="160" height="110"></canvas><div><b data-say>Tap ◀ to stop</b></div></div>
       </div>
       <div class="row"><button id="rpt-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
     </div>

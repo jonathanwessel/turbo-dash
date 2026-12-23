@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.39.0",
+    pics: [["📺", "Watch your finish again"]],
+    notes: [
+      "The card after a race has a Replay button. It plays the last 5 seconds of the race again, on every track.",
+      "The replay runs inside a TV frame with its sounds, then goes back to the card. The arrow stops it.",
+      "It works after races, cups, boss races, Time Trials, Stunt Shows and races on home-made tracks.",
+      "Not checked on a real tablet yet. Please finish a race on Earth and one in Toy Track World and tap Replay.",
+    ],
+  },
+  {
     v: "1.38.0",
     pics: [["📖", "A sticker book in the Trophy Room"], ["🐄", "New things in races give stickers"]],
     notes: [

@@ -130,8 +130,11 @@ for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm
   check(got.join() === heard.join() && got.length > 0, `the replay sounded ${got.length} of ${heard.length} sounds`);
   rp.end();
   check(h.log.length > 0, "the race's own sounds went missing");
-  const twice = new Replay(race); check(twice.from === rp.from, "a second replay starts somewhere else"); for (let i = 0; i < 400; i++) twice.tick(1 / 60);   // with nobody listening to its sounds (it once never came back)
-  check(twice.part === 1, "a silent replay does not reach its end"); twice.end();
+  const twice = new Replay(race); check(twice.from === rp.from, "a second replay starts somewhere else"); twice.end();
+  race.tape.pops.push({ from: 0, at: rp.from, text: "+5", color: "#fff", x: 0 }); const shows = o => { const r = new Replay(race, o), v = race.popups.some(q => q.text === "+5"); r.end(); return v; };
+  check(shows() && !shows({ coins: false }), "a replay that leaves out the coin words shows one, or they were never on the tape");
+  const third = new Replay(race); for (let i = 0; i < 400; i++) third.tick(1 / 60);   // with nobody listening to its sounds (it once never came back)
+  check(third.part === 1, "a silent replay does not reach its end"); third.end();
   race.setup(TRACKS[0], "demo", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {})); for (let i = 0; i < 50; i++) race.update(STEP);
   check(!race.tape.ready && race.tape.n === 0, "Main Street's demo drive keeps a tape");
   let threw = false; try { new Replay(race); } catch (e) { threw = true; } check(threw, "a race with no finish can be replayed");

@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.39.0 — Replay 📺
+
+- **📺 Watch your finish again.** The card after a race has a Replay button beside the medal. It plays the last 5
+  seconds of the race again, and one second past the line, at the race's own speed with its sounds, on the classic road
+  and in the 3D worlds. It works after a race, a cup race, a boss, a Time Trial, a Stunt Show and a home-made track.
+- The replay runs inside a white TV frame with a bar that fills, and goes back to the card by itself. ◀ stops it.
+- The first tap opens a picture card with the finish on a TV. The button is lit once a gift is picked, until its first
+  tap, so the gifts stay the brightest thing on the card.
+- Polish: a jump ramp at the very end of the view waits until all of it is in view (its far edge was drawn from the
+  picture before).
+- **For the grown-ups:** both engines keep a tape of the last seconds, and the replay puts each moment back on the race
+  and draws it with the race's own drawing. Tests compare every drawing call with the race's. No save change, and no
+  change to speed, prizes or tracks. The screen sweep, the tests and the release check now run side by side where they
+  measure no time.
+
 ## v1.38.0 — Sticker book 📖
 
 - **📖 A sticker book.** A red book sits on top of the Trophy Room's shelf, with its newest stickers on the cover and

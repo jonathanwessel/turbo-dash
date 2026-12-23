@@ -383,6 +383,15 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.39.0 📺 Replay (shipped)
+The card after a race plays its last 5 seconds again, on the classic road and in 3D. Third box of Things to find and
+keep (M6).
+- How it works: both engines write the numbers their drawing reads to a tape at the end of each step (`src/replay.js`),
+  and the replay puts a moment back on the race and calls the race's own render. A new number a drawing reads goes in
+  the tape's field list, and `scripts/test-replay.mjs` fails when it does not.
+- Lesson: a frame gate case that loops or throws hung the gate for minutes with no word. Each case now has a time limit
+  and reports an error in a frame.
+
 ### v1.38.0 📖 Sticker book (shipped)
 A sticker book on the Trophy Room's shelf fills as the player sees new things in races: worlds, weather, bosses and
 friends beside the road. Second box of Things to find and keep (M6).

@@ -2036,7 +2036,7 @@ photoScr = createPhotoScreen({ $, sfx, buzz, race: () => race, toy: () => race =
   redraw: () => { pauseDrawn = false; }, tint: () => race === classic ? classic.tint || "" : "", keep: e => keepPhoto(e) });
 /* 📺 v1.39 the Replay (src/replay-screen.js, the rules in src/replay.js): the button in the corner of the result card (a
    race, a cup, a boss, a Time Trial, a Stunt Show) and of a built track's card */
-replayScr = createReplayScreen({ $, sfx, engine, engineOff, race: () => race, screen: () => screen, show,
+replayScr = createReplayScreen({ $, canvas, sfx, engine, engineOff, race: () => race, screen: () => screen, show,
   seen: () => tipSeen("replay"), markSeen: () => markTip("replay"), buttons: { "s-result": "r-replay", "s-bdend": "be-replay" },
   done: at => { if (at === "s-result" && newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, 900); } });   // a new car's card waited for the replay
 function openPhoto() {

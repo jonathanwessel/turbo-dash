@@ -169,9 +169,16 @@ window.__replayCheck = async (which = "both") => {
   const playing = async () => { const r = td.race, a = r.player.dist; await wait(500); const b = r.player.dist;
     if ($("s-replay").hidden) throw new Error("the replay is not on screen"); if (!(a < r.finishDist && b > a)) throw new Error(`the replay does not drive toward the line (${Math.round(a)}, ${Math.round(b)}, the line at ${r.finishDist})`);
     for (const id of ["hud", "controls", "coach-tips", "coinbar"]) if (!$(id).hidden && getComputedStyle($(id)).visibility !== "hidden") throw new Error(`#${id} shows on the replay`);
-    if (!top($("rp-stop"))) throw new Error("◀ is not on screen and on top"); };
+    if (!top($("rp-stop"))) throw new Error("◀ is not on screen and on top");
+    // the whole of ◀ is over the frame, not only its middle (the frame lay over its edges on a tablet)
+    const s = $("rp-stop").getBoundingClientRect(), eat = $("rp-frame"); eat.style.pointerEvents = "auto"; const hid = [[s.left + 12, s.top + 2], [s.left + 2, s.top + 14], [s.right - 3, s.bottom - 14]].some(([x, y]) => document.elementFromPoint(x, y) === eat); eat.style.pointerEvents = "";
+    if (hid) throw new Error("the TV's frame covers a part of ◀");
+    const f = $("rp-frame").getBoundingClientRect(), c = $("game").getBoundingClientRect(); if (["left", "top", "right", "bottom"].some(k => Math.abs(f[k] - c[k]) > 2)) throw new Error("the TV's frame is not on the race picture");
+    if (r.popups.some(q => /^\+\d/.test(q.text))) throw new Error("the replay shows coins as if they were won again"); };
   if (which !== "toy") {
-  await step("s-result", async () => { seen(false); await window.__raceEnd("sunny"); await settle(); if (!top($("r-replay"))) throw new Error("the Replay button is not on the result card and on top"); if (!$("r-replay").classList.contains("fresh")) throw new Error("the new button is not lit"); }, "#s-result");
+  await step("s-result", async () => { seen(false); await window.__raceEnd("sunny"); await settle(); if (!top($("r-replay"))) throw new Error("the Replay button is not on the result card and on top"); if (!$("r-replay").classList.contains("fresh")) throw new Error("the new button is not lit");
+    const ring = () => getComputedStyle($("r-replay")).outlineStyle !== "none"; if (ring()) throw new Error("the button outshines the gifts still to pick");
+    press(document.querySelector(".chest"), "a gift"); await wait(900); if (!ring()) throw new Error("the button is not lit once a gift is picked"); }, "#s-result");
   await step("s-replaytip", async () => { press($("r-replay"), "Replay"); await wait(400); if ($("s-replaytip").hidden) throw new Error("the first tap did not open the picture card"); }, "#s-replaytip");
   let after = 0;
   await step("s-replay", async () => { press($("rpt-ok"), "OK!"); await wait(100); await playing(); after = 1; }, "#s-replay");

@@ -1,21 +1,23 @@
 // 📺 The Replay's screen (v1.39; the rules are in src/replay.js). The result card's Replay button plays the race's last
-// seconds again on the race itself, with nothing on it but a Replay tag, a bar and ◀. It goes back to the result card by
+// seconds again on the race itself, with nothing on it but a TV's frame, a Replay tag, a bar and ◀. It goes back to the result card by
 // itself at the end. The first time, a picture card first.
 import { Replay } from "./replay.js";
 import { MPH } from "./data.js";
 import { drawCar } from "./draw.js";
-import { drawEmojiText } from "./emoji.js";
 
-// deps: { $, sfx, engine, engineOff, race() (the race on screen), screen() (the screen shown), show(id), seen() and
+// deps: { $, sfx, engine, engineOff, canvas (the race picture), race() (the race on screen), screen() (the screen shown), show(id), seen() and
 // markSeen() (the first card), done(from) (back on the result card), buttons: { screen id: its Replay button's id } }
 export function createReplayScreen(d) {
   const { $ } = d, bar = $("rp-fill");
   let play = null, from = null;
   const can = () => d.race().tape?.finishT != null;
   const begin = () => {
-    d.race().tape.close(); play = new Replay(d.race());
-    bar.style.transform = "scaleX(0)"; d.show("s-replay");
+    d.race().tape.close(); play = new Replay(d.race(), { coins: false });
+    bar.style.transform = "scaleX(0)"; d.show("s-replay"); frame();
   };
+  // the TV's frame lies on the race picture (a band on an upright screen); read when it opens and when the screen turns
+  const frame = () => { const r = d.canvas.getBoundingClientRect(); Object.assign($("rp-frame").style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); };
+  addEventListener("resize", () => { if (play) frame(); });
   const back = () => { const to = from; d.show(to); d.done(to); };   // leaving the screen ends the replay (show calls end)
   function open(at) {
     d.sfx("click");
@@ -42,7 +44,7 @@ export function createReplayScreen(d) {
   };
 }
 
-/* the first card's pictures: the finish on a TV, and a finger on ◀ */
+/* the first card's picture: the finish on a TV */
 export function drawReplayTip(cx, W, H, kind, car) {
   cx.clearRect(0, 0, W, H); cx.textAlign = "center"; cx.textBaseline = "alphabetic";
   if (kind === "tv") {
@@ -56,10 +58,5 @@ export function drawReplayTip(cx, W, H, kind, car) {
     cx.fillStyle = "#e8262b"; cx.fillRect(34, 28, 5, 50); cx.fillRect(121, 28, 5, 50);
     drawCar(cx, 80, 96, 46, { ...car, dirt: 0 }, { t: 0.4, noShadow: true });
     cx.restore();
-  }
-  if (kind === "back") {
-    cx.fillStyle = "#2a3040"; cx.strokeStyle = "#fff"; cx.lineWidth = 6; cx.beginPath(); cx.roundRect(46, 14, 64, 64, 18); cx.fill(); cx.stroke();
-    cx.fillStyle = "#fff"; cx.beginPath(); cx.moveTo(64, 46); cx.lineTo(90, 30); cx.lineTo(90, 62); cx.closePath(); cx.fill();   // ◀ as on its button
-    cx.font = "40px sans-serif"; drawEmojiText(cx, "👆", 96, 106);
   }
 }
