@@ -113,6 +113,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   over Main Street; the album's fill left its races with the dev `goHub`, which left the race's tip and HUD dot over
   the room in the pictures). A check leaves a race with 🏠 Home on the pause card, closes a card that pops up with its
   own button, and a new sweep step is probed on the sweep's late save (`__mid()`) as well as a fresh one.
+  v1.38.0, the same again: the book's steps passed in `__sweep([steps])` probes and failed at every size in the full
+  sweep, since a probe of named steps skips the steps before them, and those left a new car waiting (its card hid the
+  pop) and stickers that open the book's first card in the plain room shot. Before the first full sweep, a new step is
+  probed once through the whole `__sweep()` at one size (about 8 minutes), not only alone.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
