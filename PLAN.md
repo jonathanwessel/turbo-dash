@@ -1873,18 +1873,45 @@ step that adds it.
   probes at 360x740 and 740x360 (fresh and late save), 800x1280, 1024x600 and 1920x1080. Not swept at every size yet.
   Measured (career, the race code's own stickers): 29 of 29 by day 670 (Rank 45 day 766), no 3D 23 of 23 by day 319
   (Rank 35 day 361); the longest wait while Earth opens 9 and 11 days unseeded, 7 to 17 (mean 10) on seeds 1 to 10.
+  Full sweep at 8 sizes (3967 s): two new lines at every size. The plain Trophy Room shot met the book's first card (a
+  race earlier in the sweep had found stickers; the step now marks that card seen, and it keeps its own shot). The
+  result pop was gone at every size: the sweep's save had earned a car, and the "New car!" card opened 0.9 s after the
+  result and hid the pop (a probe that logged each hide found it; a real player who earns a car and a sticker in one
+  race would see the pop for under a second). The car's card now waits 2.6 s when stickers popped, and the step checks
+  the pop is still up at 1.8 s (seen red with the old 0.9 s).
+  Helper, first read (the first card, the shelf, the open book at 3 sizes, the result): the card and the book read with
+  no words, and "9 / 29" matches the book. Fixed from it: the pop's white stickers with gold rings outshone the gifts
+  the child taps next (smaller now, no gold ring, a white word); black shapes of square pictures (🧊, 🌠) read as blank
+  boxes and some shapes looked alike across rows (Queen Nimbus's 🌧️ and the weather, Captain Luna and the ghost), so the
+  spots still to find are the picture in gray, faded (the audit's gray line follows); at 740x360 the coin counter lay
+  over the book's top corner (on a short wide screen the book now sits left with its name and OK! right; an audit line
+  that the counter covers neither, seen red with the old layout). Decided to leave: the gold ring on a new sticker
+  (it is the book's own "new" mark, not a selection; the book has no selection). The goals' coin pills reading as buy
+  buttons and the tiny goal counters were there before this release (leftovers below).
 - [ ] **Replay.** The result screen's ▶ Replay plays the last 5 seconds of the race again from the chase camera, at
   real speed, on the classic road and in 3D. The race keeps the car and rival places of those seconds in a ring, a node
   check that the replay's frames match the race's, and the frame gate gets a replay case.
 - [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
   cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
   bought with coins at a price the career run measures.
-- [ ] **Target:** the career run finds a new sticker at least every 3 play days in its first 60 days and fills the
-  book by the day of Rank 45, with its first sticker on its first day. Every clause is read by `npm run career` (it
-  prints the longest gap between stickers and the day the book fills beside their lines, and fails past them).
+- [ ] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
+  Earth's tracks open (to Big Bruno's race), each world's own sticker by the day after it opens, and the book full by
+  the day of Rank 45 (Rank 35 with no 3D). Every clause is read by `npm run career` (it prints each line beside its
+  number and fails past it, for the kid bot), and `npm run bots` prints the kid seeds' book.
+  Notes: moved in the open on 2026-12-23 with the Sticker book's first step, once measured. The first guess was "a new
+  sticker every 3 play days in the first 60 days". Measured on the career: every Earth track opens by day 18 in clumps
+  (days 1, 3, 13, 17 to 18), Big Bruno falls around day 25, and no track, boss or world opens again until the Moon
+  around day 105, so no sticker for a thing seen can come in days 25 to 104, and while Earth opens the longest wait is 7
+  to 17 days (mean 10, seeds 1 to 10). 21 sits above that luck. The empty stretch after Bruno is a content gap, not a
+  tuning one: a Small delights box below (rare friends) is the way to fill it. Passing since v1.38.0. Ticked when the
+  boxes above it are done.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
+- [ ] Rare friends on Earth's tracks (a hot-air balloon, a deer, a rainbow after rain), each in about one race in
+  twenty, each a sticker. The career opens nothing new between Big Bruno (about day 25) and the Moon (about day 105), so
+  today the book has nothing to find in those 80 days (measured with the Sticker book, 2026-12-23). The career prints
+  the longest wait after Bruno once they are in, and the M6 target can then add a line for it.
 - [x] Holiday decorations on Main Street by the calendar.
   Notes: v1.22.0's polish. `src/holiday.js` picks the holiday from the date, any year: fall (pumpkins, orange trees and
   a scarecrow, 1 October to 30 November), winter (snow, string lights, snowmen and a big tree with a star, 1 December to
@@ -1946,6 +1973,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   layer and light it while the card is open, upright only). The wall keeps the hidden ◀'s place, an empty gap before the
   first picture. A picture cut by the wall's scroll edge beside ▶ can read as under ▶ (measured: ▶ sits beside the
   scroller, and the audit's overlap check is green at 8 sizes).
+- [ ] **v1.38.0 picture review leftovers** (older than v1.38.0, seen in its Trophy Room shots). The goals' coin
+  prizes sit in round pills that read as buy buttons. One goal reads "Auto Steer level", a grown-up's line the child
+  cannot act on from the room. The goals' small "15 / 51" counters are the smallest text in the room.
 - [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
   sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
   over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠

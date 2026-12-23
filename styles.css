@@ -1612,7 +1612,10 @@ body.on-pause #controls { visibility: hidden; }
 .bk-s.got { background: #fff; border: 0; box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 2px #e6d6b8; transform: rotate(-4deg); }
 .bk-s.got:nth-child(even) { transform: rotate(4deg); }
 .bk-s.empty { background: rgba(122,74,34,.08); border: 2.5px dashed rgba(122,74,34,.45); }
-.bk-s.empty i { filter: grayscale(1) opacity(.38); }   /* gray, its shape still readable (black shapes of square pictures read as blank boxes) */
+.bk-s.empty i { filter: grayscale(1) opacity(.62); }   /* gray, its picture still readable (black shapes of square pictures read as blank boxes, and a faint gray moon as empty) */
+/* a boss's sticker is a rounded square, so a boss never passes for a weather or a friend (Queen Nimbus's cloud read as
+   the snow sticker) */
+.bk-row.bosses .bk-s { border-radius: 26%; }
 .bk-s.fresh { box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 4px #ffd400; animation: bkpop .7s ease-out both; }
 .bk-s.wiggle { animation: bkwig .45s ease-in-out; }
 @keyframes bkpop { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(-4deg); } }

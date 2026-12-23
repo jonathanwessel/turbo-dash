@@ -10,7 +10,7 @@ export function bookPages(S, shown) {
   return BOOK_ROWS.map(r => {
     const live = r.stickers.filter(shown);
     if (!live.length) return "";
-    return `<div class="bk-row"><b>${r.name}</b><div class="bk-slots">` + live.map(k => got.has(k.id)
+    return `<div class="bk-row ${r.id}"><b>${r.name}</b><div class="bk-slots">` + live.map(k => got.has(k.id)
       ? `<button class="bk-s got${fresh.has(k.id) ? " fresh" : ""}" data-bk="${k.id}" aria-label="${k.name}"><i>${k.icon}</i></button>`
       : `<span class="bk-s empty" aria-label="Not found yet"><i>${k.icon}</i></span>`).join("") + `</div></div>`;
   }).join("");

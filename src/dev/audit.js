@@ -611,6 +611,10 @@ window.__sweep = async (only) => {
     if (document.querySelectorAll("#bk-rows .bk-s.empty").length !== live.length - ids.length) throw new Error("the stickers not found yet are not all gray shapes");
     const marked = [...document.querySelectorAll("#bk-rows .bk-s.fresh")].map(e => e.dataset.bk); if (marked.sort().join() !== fresh.sort().join()) throw new Error(`the book marks ${marked.join(" ")} as new, want ${fresh.join(" ")}`);
     const gray = document.querySelector("#bk-rows .bk-s.empty i"); if (gray && !/grayscale\(1\)/.test(getComputedStyle(gray).filter)) throw new Error("a sticker not found yet shows in color");
+    const fade = gray && +(getComputedStyle(gray).filter.match(/opacity\(([\d.]+)\)/)?.[1] ?? 1); if (gray && fade < 0.5) throw new Error(`the gray stickers are faded to ${fade}, too faint to tell apart`);
+    // a boss's spot has its own shape (a rounded square), so a boss never reads as a weather or a friend
+    const round = el => getComputedStyle(el).borderRadius === "50%", boss = document.querySelector("#bk-rows .bk-row.bosses .bk-s"), other = document.querySelector("#bk-rows .bk-row:not(.bosses) .bk-s");
+    if (!boss || !other || round(boss) || !round(other)) throw new Error("the bosses' stickers are the same shape as the rest");
     // the coin counter at the top corner lies over neither the book nor its OK (at 740x360 it covered the book's corner)
     const cb = document.getElementById("coinbar"); if (cb && !cb.hidden && cb.offsetWidth) { const q = cb.getBoundingClientRect(); for (const el of [document.querySelector("#bk .bk-book"), document.getElementById("bk-close")]) { const r = el.getBoundingClientRect(); if (q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1) throw new Error(`the coin counter lies over the book's ${el.id ? "OK" : "page"}`); } }
     if (td.S.book.fresh.length) throw new Error("opening the book left stickers marked new in the save");
