@@ -2080,8 +2080,8 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
   The first full sweep found what the probes had not: the book's sixth row under the coin counter at 1024x600, and the Garage's
   button under the edge for a special car with cars from three worlds (2 to 13 px, at 1000x448 and 1024x600 too). Both
   fixed, and the audit now opens that fullest page (seen red on the old rule).
-  Stopped at (2026-12-24): built, tests green, the changed steps green at 8 sizes by probe. The full sweep again, the check
-  on the release commit and the release are next.
+  Swept clean at 8 sizes in five lanes (1393 s). The picture guard's track list accepted (the Best chip on Beach Boardwalk
+  is the Shark Fin's now).
   Not checked on a real tablet.
 - [x] **Target:** the career finds something new (a sticker, a pet, a car, a track or a boss) at least every N play days
   from day 1 to the Moon, N set in the open from the career's own reading once the rare friends are in. Read by

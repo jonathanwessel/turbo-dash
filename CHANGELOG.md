@@ -10,9 +10,10 @@
 - **🦈 The Shark Fin has a home track,** Beach Boardwalk, where it is 5% faster. The **Comet** is a little faster everywhere.
   Before, one career in 24 never had a track where the Shark Fin was the best pick, and one never had one for the Comet.
 - Polish: on a phone the Garage's four bars stand two by two, so the car is about half as big again sideways, and upright the
-  pets and the whole car fit on the screen.
+  pets and the whole car fit on the screen. A special car's page keeps its button on the screen on low screens.
 - **For the grown-ups:** the release check now plays six kid careers (three before) to prove that every car is the best pick
   somewhere. The pets' stickers are made from the game's own drawing. No save change (the stickers join the book).
+  The picture guard's track list was accepted: the Best chip on Beach Boardwalk shows the Shark Fin.
 
 ## v1.41.0 — Rare friends 🦌
 
