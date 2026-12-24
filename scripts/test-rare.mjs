@@ -83,6 +83,18 @@ const NEAR = 0.07, SECONDS = 1.5;   // at least this wide (share of the screen's
 }
 check(rareAhead(-1) > GAP && rareAhead(0) === GAP && rareAhead(RUN) === null, "the run along the road is broken");
 
+// 3b. a coin word never lies on a friend that is near: it steps to the other side of the road
+{
+  const at = [], ctx = new Proxy({}, { get: (_, k) => k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : k === "measureText" ? () => ({ width: 10 }) : k === "font" ? "10px x" : k === "fillText" ? (s, x) => at.push([s, x]) : () => {}, set: () => true });
+  const car = CARS[0], W = 740, race = new Race({ width: W, height: 360, getContext: () => ctx }, { sfx() {}, engine() {}, onFinish() {} });
+  for (const id of ["deer", "elephant", "hotair"]) for (const near of [true, false]) {
+    race.setup(TRACKS.find(t => t.id === "farm"), "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { rare: id }); race.state = "race";
+    race.player.dist = (race.rare.from + (near ? 240 : 0) - 15) * 200; race.popups = [{ text: "+5", color: "#fff", age: 0.1, x: 0 }]; at.length = 0; race.render();
+    const x = at.find(q => q[0] === "+5")?.[1];
+    check(near ? (x - W / 2) * race.rare.side < -W * 0.15 : x === W / 2, `${id}: a coin word sits at ${x} of ${W} with the friend ${near ? "near on side " + race.rare.side : "still far"}`);
+  }
+}
+
 // 4. only a picture: the race itself does not change
 {
   const car = CARS.find(c => c.id === "thunder"), ups = { engine: 2, turbo: 2, tires: 2, magnet: 1 };

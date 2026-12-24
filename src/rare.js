@@ -32,7 +32,7 @@ export function rareFor(track, S) {
 
 /* How it runs along: it stands GAP road pieces past `from` until the car reaches `from`. Then the car drives RUN pieces
    while the space between them shrinks from GAP to nothing, so it stays in view about five times as long as a tree. */
-export const GAP = 70, RUN = 350, TELL = 48, TOLD = 22;   // its name shows over it from TELL to TOLD pieces ahead
+export const GAP = 70, RUN = 350, TELL = 48, TOLD = 17;   // its name shows over it from TELL to TOLD pieces ahead
 /* how many road pieces ahead of the car it is, `u` pieces after `from` (negative: before it); null once it is passed */
 export const rareAhead = u => u < 0 ? GAP - u : u < RUN ? GAP * (1 - u / RUN) : null;
 

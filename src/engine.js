@@ -1053,7 +1053,9 @@ export class Race {
       ctx.globalAlpha = 1 - q.age;
       ctx.font = `900 ${Math.round(H * 0.08 * s)}px system-ui,sans-serif`;
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
-      const qx = W / 2 + q.x * W, qy = H * 0.5 - q.age * H * 0.15;
+      // coin words step to the other side of the road while a rare friend is near: a "+5" lay over the elephant
+      const aside = rq && /^\+\d/.test(q.text) ? -this.rare.side * W * 0.22 * clamp((TELL + 14 - rq.ahead) / 10, 0, 1) : 0;   // it slides there, never hops
+      const qx = W / 2 + q.x * W + aside, qy = H * 0.5 - q.age * H * 0.15;
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     }
     ctx.globalAlpha = 1;
@@ -1072,7 +1074,7 @@ export class Race {
     const x = lerp(s.p1.screen.x, s.p2.screen.x, pct) + sc * side * f.x * ROAD_W * F, y = gy - sc * f.up * F;
     if (x + w < 0 || x - w > this.canvas.width || y - w * f.top * 1.1 >= s.clip) return;
     // its name over its head as it comes near, drawn last (a tree in front would cover it)
-    if (rare.ahead < TELL && rare.ahead > TOLD) this.friendTag = { x, y: y - w * f.top * 1.1, a: Math.min(1, (TELL - rare.ahead) / 3, (rare.ahead - TOLD) / 4), text: f.word };
+    if (rare.ahead < TELL && rare.ahead > TOLD && x > -w * 0.4 && x < this.canvas.width + w * 0.4) this.friendTag = { x, y: y - w * f.top * 1.1, a: Math.min(1, (TELL - rare.ahead) / 3, (rare.ahead - TOLD) / 4), text: f.word };
     this.drawn.friend = { x, y, w, clip: s.clip };   // for scripts/test-rare.mjs and the sweep
     this.clipped(ctx, s, gy, () => {
       ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(x, gy, w * 0.4, w * 0.06, 0, 0, 7); ctx.fill();
