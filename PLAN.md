@@ -2223,6 +2223,10 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   rematches working: King Chomp beaten on day 890 to 904, his paint 1 to 2 days later, Round 4 by day 897 to 913, Rank 50 on day 971 to 982.
   The first check went red on the picture guard, after the sweep: moving the DRAFT! word shifted the seeded race's random numbers. Proven by
   putting that one line back (0.00% on all four), then accepted. A change to `src/engine.js` runs `npm run guard` (20 s) in its own step.
+  The second check went red on the boss gate: Round 4 had no car that won 3 of 6. The Chomper went from 1.3 to 1.27 after that gate had
+  passed at 1.3, and only the bots were run again. **Final speed 3.9,** in 80 races: Round 1 a full Raptor 43 to 48 and a full Jeep 80, Round 4
+  a full Chomper 55, a full Jeep 37 to 52. The gate now seeds each boss and round by itself and races a close round 60 more times.
+  Green on 4 seeds, seen red with the boss at 4.3. Any change to a car's number runs `npm run sim -- boss` again (15 s), not only the bots.
 - [ ] **Something new inside the last ranks.** The career now prints the longest waits for something new from Rank 45 to 50 (3 seeds):
   46 to 47 days before the last rank, 43 to 44 before King Chomp, 30 to 33 around Ranks 47 and 49. First idea: rare friends for the jungle,
   like Earth's (v1.41.0), one from each of Ranks 46, 47, 48 and 49, each a sticker. They fill waits by luck, as they did on Earth (47 days to

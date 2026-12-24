@@ -178,7 +178,7 @@ export const BOSSES = [
   { id: "kraken", world: "ocean", name: "Captain Kraken", icon: "🐙", track: "trench", rank: 28, car: "kraken", speed: 2.4, says: "Eight arms on the wheel. You can't win!", again: "I'm back with a bigger engine. Blub blub!" },
   { id: "windup", world: "toy", name: "Major Wind-Up", icon: "🤖", track: "grandprix", rank: 38, car: "windup", speed: 3.55, says: "Tick-tock! I'm wound up and ready to WIN!", again: "I wound my key extra tight this time!" },
   { id: "nimbus", world: "cloud", name: "Queen Nimbus", icon: "🌧️", track: "storm", rank: 43, car: "stormCrown", speed: 3.85, says: "My sky, my rules! Hold on to your wheels!", again: "I told the wind to blow harder. Race me again!" },
-  { id: "chomp", world: "jungle", name: "King Chomp", icon: "🦖", track: "volcano", rank: 48, car: "chomper", speed: 4, says: "ROAR! This is MY volcano! Can you catch me?", again: "I ate a big lunch. Now I am even faster!" },
+  { id: "chomp", world: "jungle", name: "King Chomp", icon: "🦖", track: "volcano", rank: 48, car: "chomper", speed: 3.9, says: "ROAR! This is MY volcano! Can you catch me?", again: "I ate a big lunch. Now I am even faster!" },
   { id: "fang", world: "glacier", name: "Fang the Ice Wolf", icon: "🐺", track: "summit", rank: 33, car: "blizzard", speed: 2.9, says: "Ice is slippery... for YOU! Awooo!", again: "I sharpened my skis. Race me again!" },
   { id: "luna", world: "moon", name: "Captain Luna", icon: "👩‍🚀", track: "earthrise", rank: 23, car: "starfire", speed: 2.22, says: "The Moon is MY racetrack, kid!", again: "New rockets! Catch me if you can!" },
 ];

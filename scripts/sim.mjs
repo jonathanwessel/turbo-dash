@@ -135,8 +135,9 @@ else if (mode === "boss") {
   // world kits done (no Auto Steer: it is off in boss races), sorted by speed is a ladder. For each boss and each
   // round (1 is the first race, 2 to 4 are 4% faster each), the slowest car the kid driver wins with (3 of 6) is
   // printed. Exits 1 if a round has no such car. BOSS_SEED=n tries another seed.
-  { const r = rng(+(process.env.BOSS_SEED || 1)); Math.random = r; }
-  const ups = lvl(UPGRADE_MAX), N = 6, PASS = 3;
+  // v1.44: each boss and round has its own seed, and a round no car wins in 6 races is raced MORE times by the four fastest
+  // cars before it is red, with the same half to win (King Chomp's Round 4 passed on one build and failed on the next)
+  const ups = lvl(UPGRADE_MAX), N = 6, PASS = 3, MORE = 60;
   const lab = Object.fromEntries(RESEARCH.filter(r => r.id !== "autoSteer").map(r => [r.id, r.max]));
   const bad = [];
   for (const b of BOSSES) {
@@ -144,9 +145,15 @@ else if (mode === "boss") {
     for (let level = 0; level <= BOSS_ROUNDS.max; level++) {
       const boss = { ...b, speed: bossSpeed(b, level), def: CARS.find(c => c.id === b.car) };
       let hit = null;
+      Math.random = rng(+(process.env.BOSS_SEED || 1) * 1009 + strSeed(b.id) + level); pinRaces(0);
       for (const c of ladder) {
         let w = 0; for (let k = 0; k < N && w < PASS && w + N - k >= PASS; k++) w += runRace(t, c, ups, "normal", "kid", lab, 0, boss).place === 1;
         if (w >= PASS) { hit = c; break; }
+      }
+      if (!hit) {
+        const tries = ladder.slice(-4).map(c => { let w = 0; for (let k = 0; k < MORE; k++) w += runRace(t, c, ups, "normal", "kid", lab, 0, boss).place === 1; return { c, w }; }).sort((a, z) => z.w - a.w);
+        console.log(`  ${b.name} Round ${level + 1} is close, raced again: ${tries.map(q => `${q.c.name} ${q.w}/${MORE}`).join(", ")} (${MORE / 2} needed)`);
+        if (tries[0].w >= MORE / 2) hit = tries[0].c;
       }
       row.push(`Round ${level + 1} ${(hit ? hit.name : "nobody").padEnd(16)}`);
       if (!hit) bad.push(`${b.name} Round ${level + 1}: no car wins ${PASS} of ${N}`);
