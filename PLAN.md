@@ -2174,6 +2174,12 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   Helper, first read of the frames: all four things named. Fixed: the bar read as a barrier with no coins to lead to it (a row
   of coins leads in), the vine's small picture (bolder), the logs' ends (they read as pipes), the tip's "Grab" (now "Drive into").
   Left: GO! and DRAFT! over each other at the start (older).
+  Swept at 3 sizes: a seventh world broke the track list again (sideways scroll at 360x740, cards run together at 740x360 and
+  1024x600), so from seven buttons on the world bar is one 🗺️ button that opens a Worlds screen, a card per world with the
+  tracks won there. Clean at 4 sizes by a probe; the full sweep is running.
+  Careers on 3 seeds: Rank 45 on day 769 to 774 (766 before), the jungle opens the day after, Rank 46 to 50 in 31 to 53 days each,
+  Rank 50 on day 983 to 990, no stuck rank, 36 of 36 cars. The first prices gave ranks of 60 to 80 days. Lab: a kit of 300,000 and
+  five projects from 135,000, two of them held back to Ranks 48 and 49, where only Auto Steer was left to fill the gauge.
 - [ ] **Its boss,** a dinosaur racer with a car and a paint to win.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to

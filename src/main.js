@@ -254,7 +254,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -991,6 +991,12 @@ function paintWorlds() {
   // the open worlds, then a "More worlds" button for every world still to come (it opens a preview card)
   const open = WORLDS.filter(w => !w.soon && worldOpen(S, w.id)), later = lockedWorlds();
   $("world-bar").hidden = open.length + (later.length ? 1 : 0) < 2;
+  // 🗺️ v1.43: seven buttons do not fit a phone, and more worlds will come. From there the bar is one button, and every world is
+  // on a screen of its own (openWorlds)
+  if (open.length + (later.length ? 1 : 0) >= 7) {
+    const w = WORLDS.find(x => x.id === S.world);
+    $("world-bar").classList.remove("many"); $("world-bar").innerHTML = `<button data-worlds class="worlds" aria-label="Worlds, now ${w.name}">🗺️ ${w.icon}</button>`; return;
+  }
   // v1.28.1: with four worlds or more, a short screen shows each world as its picture only (styles.css), so the buttons,
   // the tabs and the difficulties keep to two rows and the track cards keep their room
   $("world-bar").classList.toggle("many", open.length + (later.length ? 1 : 0) >= 4);
@@ -1000,13 +1006,25 @@ function paintWorlds() {
 }
 $("world-bar").addEventListener("click", e => {
   if (e.target.closest("[data-peek]")) { sfx("click"); openPreview(lockedWorlds()[0].id); return; }
-  const b = e.target.closest("[data-world]"); if (!b) return;
-  const w = WORLDS.find(x => x.id === b.dataset.world);
+  if (e.target.closest("[data-worlds]")) { sfx("click"); openWorlds(); return; }
+  const b = e.target.closest("[data-world]"); if (b) goWorld(WORLDS.find(x => x.id === b.dataset.world));
+});
+/* 🗺️ v1.43 every world as a card: its picture, its name, and the tracks won there (a world still to come has a 🔒 and opens
+   its preview card) */
+function openWorlds() {
+  $("world-list").innerHTML = WORLDS.filter(worldShown).map(w => {
+    const L = TRACKS.filter(t => t.world === w.id && !t.season), th = THEMES[L[0].theme], open = worldOpen(S, w.id);
+    return `<button class="world-card ${open ? "" : "locked"} ${S.world === w.id ? "on" : ""}" data-world="${w.id}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 60%,${th.grass[0]} 61%)"><span class="wc-icon">${w.icon}</span><b>${w.name}</b><small>${open ? `🏆 ${L.filter(t => S.best[t.id] === 1).length} / ${L.length}` : S.rank < w.rank ? `🔒 Rank ${w.rank}` : "🔒 🔬"}</small></button>`;
+  }).join("");
+  show("s-worlds");
+}
+$("world-list").addEventListener("click", e => { const b = e.target.closest("[data-world]"); if (b) goWorld(WORLDS.find(x => x.id === b.dataset.world)); });
+function goWorld(w) {
   if (w.soon) { sfx("nope"); toast(`${w.icon} ${w.name} is coming soon!`); return; }
   if (!worldOpen(S, w.id)) { sfx("click"); openPreview(w.id); return; }
   sfx("click"); S.world = w.id; save(); openTracks();
   if (w.nextGen) { loadToy(); if (!S.seen.toy) { S.seen.toy = true; save(); levelUpCard(); } }
-});
+}
 /* ---------- 👀 world previews: one lap of a world that isn't open yet, in that world's own car. No prizes,
    nothing saved: the result card says how to open the world for real. ---------- */
 const UPS3 = { engine: 3, turbo: 3, tires: 3, magnet: 0 };

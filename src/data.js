@@ -283,7 +283,7 @@ export const TRACKS = [
   // Volcano Night has all of it in the dark, under a volcano that throws lava
   { id: "stampede",  name: "Dino Stampede",       icon: "👣", diff: 16, laps: 2, seed: 367, theme: "jungle", world: "jungle", after: "vines", pal: ["#e2703a", "#f08a55"], mud: true, mudN: 5, vines: true, vineN: 1, herd: true },
   { id: "logs",      name: "Log Bridge",          icon: "🪵", diff: 17, laps: 2, seed: 373, theme: "jungle", world: "jungle", after: "stampede", pal: ["#d9b26a", "#e6c587"], mud: true, mudN: 3, vines: true, vineN: 1, logs: 3 },
-  { id: "volcano",   name: "Volcano Night",       icon: "🗻", diff: 17.6, laps: 2, seed: 379, theme: "jungle", world: "jungle", after: "logs", pal: ["#b04a8a", "#cc6aa6"], mud: true, mudN: 3, vines: true, vineN: 2, logs: 1, herd: true, night: true, volcano: true },
+  { id: "volcano",   name: "Volcano Night",       icon: "🗻", diff: 17.6, laps: 2, seed: 379, theme: "junglenight", world: "jungle", after: "logs", pal: ["#b04a8a", "#cc6aa6"], mud: true, mudN: 3, vines: true, vineN: 2, logs: 1, herd: true, night: true, volcano: true },
   { id: "summit",     name: "Glacier Summit", icon: "🏔️", diff: 11.8, laps: 2, seed: 197, theme: "glacier", world: "glacier", after: "aurora" },
   { id: "snowstorm",  name: "Snowstorm Run",  icon: "🌨️", diff: 11.95, laps: 2, seed: 269, theme: "glacierstorm", world: "glacier", after: "summit" },
 ];
@@ -415,6 +415,8 @@ export const THEMES = {
   // grass lavender, not white: the track card's lower half is grass, and a white one hid the white track name
   cloud:  { sky: ["#8fd0ff", "#fdf0ff"], hills: ["#ffffff", "#f3f0ff"], grass: ["#b9a6f2", "#b09cec"], rumble: ["#ff5fa8", "#ffffff"], road: ["#b8a6ff", "#b8a6ff"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: true },
   jungle: { sky: ["#7fd8f0", "#d8f8e8"], hills: ["#2f9e44", "#24803a"], grass: ["#6cc94f", "#5fbb45"], rumble: ["#ffd400", "#ffffff"], road: ["#e0a63c", "#e0a63c"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: true },
+  // 🗻 v1.43 Volcano Night's card (its race picture is src/toy/jungle-view.js)
+  junglenight: { sky: ["#2a2358", "#6a3a7a"], hills: ["#1b4a2c", "#153a22"], grass: ["#1f5a30", "#1a4d29"], rumble: ["#ffd400", "#ffffff"], road: ["#b04a8a", "#b04a8a"], lane: "#ffffff", sun: "#ffb52e", sprites: ["bush"], clouds: false, stars: true },
   toy:    { sky: ["#bfe4ff", "#e8f6ff"], hills: ["#ffffff", "#ffffff"], grass: ["#d9a066", "#cf9459"], rumble: ["#ff7a1a", "#ffffff"], road: ["#ff7a1a", "#ff7a1a"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: false },
   farm:   { sky: ["#5ec2ff", "#d6f0ff"], hills: ["#7bc95a", "#5aa846"], grass: ["#8fd35f", "#80c552"], rumble: ["#ffffff", "#c0392b"], road: ["#727680", "#6b6f78"], lane: "#ffffff", sun: "#fff59a", sprites: ["barn", "hay", "cow", "windmill", "corn", "corn", "cow", "tree"], clouds: true },
   pirate: { sky: ["#ff9a5a", "#ffe0a8"], hills: ["#2f9fd8", "#1f7fb8"], grass: ["#f2d98a", "#e8cd7a"], rumble: ["#ffffff", "#2b2b33"], road: ["#9c7a55", "#92704b"], lane: "#fff4d6", sun: "#fff1b0", sprites: ["palm", "pirateship", "barrel", "parrot", "cannon", "treasure", "palm", "barrel"], clouds: true },
@@ -504,9 +506,9 @@ export const GOALS = [
   { id: "loops25", world: "toy", icon: "🎢", name: "Drive through 25 loop-the-loops", goal: 25, reward: 10000, have: S => S.stats.loops || 0 },
   { id: "cloud1", world: "cloud", icon: "☁️", name: "Win a race in Cloud Kingdom", goal: 1, reward: 40000, have: S => TRACKS.filter(t => t.world === "cloud" && S.best[t.id] === 1).length },
   { id: "cloudAll", world: "cloud", icon: "🌟", name: "Win on every Cloud Kingdom track", goal: 4, reward: 30000, have: S => TRACKS.filter(t => t.world === "cloud" && S.best[t.id] === 1).length },
-  { id: "jungle1", world: "jungle", icon: "🌴", name: "Win a race in Dino Jungle", goal: 1, reward: 60000, have: S => TRACKS.filter(t => t.world === "jungle" && S.best[t.id] === 1).length },
-  { id: "swings25", world: "jungle", icon: "🪢", name: "Swing on 25 vines", goal: 25, reward: 25000, have: S => S.stats.swings || 0 },
-  { id: "jungleAll", world: "jungle", icon: "🗻", name: "Win on every Dino Jungle track", goal: 4, reward: 45000, have: S => TRACKS.filter(t => t.world === "jungle" && S.best[t.id] === 1).length },
+  { id: "jungle1", world: "jungle", icon: "🌴", name: "Win a race in Dino Jungle", goal: 1, reward: 150000, have: S => TRACKS.filter(t => t.world === "jungle" && S.best[t.id] === 1).length },
+  { id: "swings25", world: "jungle", icon: "🪢", name: "Swing on 25 vines", goal: 25, reward: 60000, have: S => S.stats.swings || 0 },
+  { id: "jungleAll", world: "jungle", icon: "🗻", name: "Win on every Dino Jungle track", goal: 4, reward: 90000, have: S => TRACKS.filter(t => t.world === "jungle" && S.best[t.id] === 1).length },
   { id: "pearls50", icon: "🦪", name: "Collect 50 pearls", goal: 50, reward: 5000, have: S => S.stats.pearls || 0 },
   { id: "trial1", icon: "⏱️", name: "Earn a Time Trial medal", goal: 1, reward: 300, have: S => Object.values(S.trialMedals || {}).filter(m => m > 0).length },
   { id: "trialGold5", icon: "⏱️", name: "Gold Time Trial medal on 5 tracks", goal: 5, reward: 2500, have: S => Object.values(S.trialMedals || {}).filter(m => m >= 3).length },
@@ -774,11 +776,11 @@ export const RESEARCH = [
   { id: "skyEngine", world: "cloud", tier: 8, rank: 43, max: 5, icon: "✈️", name: "Sky Engine", desc: "Speed up faster in the sky", tag: "Sky speed", c0: 215000, t0: 21600, needs: ["skyBalloon"] },
   // tier 9: the Mud Tires open Dino Jungle (Rank 45), then jungle tech
   { id: "mudTires", world: "jungle", tier: 9, rank: 45, max: 1, icon: "🌴", name: "Mud Tires", desc: "Drive into the jungle!", tag: "Mud driving", c0: 300000, t0: 50400 },
-  { id: "mudFlaps", world: "jungle", tier: 9, rank: 45, max: 5, icon: "🐷", name: "Mud Flaps", desc: "Mud slows you less", tag: "Beat mud", c0: 150000, t0: 21600, needs: ["mudTires"] },
-  { id: "vineCatcher", world: "jungle", tier: 9, rank: 46, max: 5, icon: "🐵", name: "Monkey Grip", desc: "Catch vines from farther away", tag: "Easy vines", c0: 153000, t0: 21600, needs: ["mudTires"] },
-  { id: "logRollers", world: "jungle", tier: 9, rank: 47, max: 5, icon: "🪵", name: "Log Rollers", desc: "Logs slow you less", tag: "Soft logs", c0: 155000, t0: 21600, needs: ["mudTires"] },
-  { id: "vineSprings", world: "jungle", tier: 9, rank: 47, max: 5, icon: "🪢", name: "Vine Springs", desc: "Longer boosts after a swing", tag: "Vine boost", c0: 156000, t0: 21600, needs: ["mudTires"] },
-  { id: "jungleEngine", world: "jungle", tier: 9, rank: 48, max: 5, icon: "🦁", name: "Jungle Engine", desc: "Speed up faster in the jungle", tag: "Jungle speed", c0: 160000, t0: 21600, needs: ["mudTires"] },
+  { id: "mudFlaps", world: "jungle", tier: 9, rank: 45, max: 5, icon: "🐷", name: "Mud Flaps", desc: "Mud slows you less", tag: "Beat mud", c0: 135000, t0: 21600, needs: ["mudTires"] },
+  { id: "vineCatcher", world: "jungle", tier: 9, rank: 46, max: 5, icon: "🐵", name: "Monkey Grip", desc: "Catch vines from farther away", tag: "Easy vines", c0: 138000, t0: 21600, needs: ["mudTires"] },
+  { id: "logRollers", world: "jungle", tier: 9, rank: 48, max: 5, icon: "🪵", name: "Log Rollers", desc: "Logs slow you less", tag: "Soft logs", c0: 144000, t0: 21600, needs: ["mudTires"] },
+  { id: "vineSprings", world: "jungle", tier: 9, rank: 47, max: 5, icon: "🪢", name: "Vine Springs", desc: "Longer boosts after a swing", tag: "Vine boost", c0: 141000, t0: 21600, needs: ["mudTires"] },
+  { id: "jungleEngine", world: "jungle", tier: 9, rank: 49, max: 5, icon: "🦁", name: "Jungle Engine", desc: "Speed up faster in the jungle", tag: "Jungle speed", c0: 147000, t0: 21600, needs: ["mudTires"] },
   { id: "warmEngine", tier: 6, rank: 33, max: 5, icon: "♨️", name: "Warm Engine", desc: "Speed up faster on ice", tag: "Ice speed", c0: 92000, t0: 14400, needs: ["iceStuds"] },
 ];
 export const researchCost = (r, lvl) => r.cost ? r.cost(lvl) : Math.round(r.c0 * Math.pow(1.45, lvl) / 10) * 10;   // lvl = current level (0-based next)

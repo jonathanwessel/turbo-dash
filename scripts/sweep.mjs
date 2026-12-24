@@ -92,7 +92,9 @@ const EXTRA = {
   // kit): the world bar with no Toy Track World, the Garage's car list ending at the Glacier cars, and Racer Rank 35 at
   // the top (the next picture turns 3D back on)
   // v1.29: Cloud Kingdom's track list with all six worlds on the bar, and Earth at Rank 40 with five worlds and More worlds
-  "s-tracks-sky": `(Object.assign(__td.S, __mid(), { rank: 50, world: "cloud" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }, __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden && document.querySelectorAll("#world-bar [data-world]").length === 7)`,
+  "s-tracks-sky": `(Object.assign(__td.S, __mid(), { rank: 50, world: "cloud" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }, __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden && !!document.querySelector("#world-bar [data-worlds]"))`,
+  "s-worlds": `(document.querySelector("#world-bar [data-worlds]").click(), document.querySelectorAll("#world-list .world-card").length === 7)`,
+  "s-worlds-locked": `(__td.S.research = { ...__td.S.research, mudTires: 0 }, __td.S.rank = 44, __td.openTracks(), document.querySelector("#world-bar [data-worlds]").click(), __td.S.rank = 50, __td.S.research = { ...__td.S.research, mudTires: 1 }, !!document.querySelector("#world-list .locked"))`,
   // 🌴 v1.43 Dino Jungle's track list (its special car's counter part way), its Lab projects, its preview card while locked,
   // and its cars' "New car!" cards
   "s-tracks-jungle": `(__td.S.stats.swings = 23, __td.S.world = "jungle", __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden)`,
