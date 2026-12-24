@@ -153,7 +153,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes about 14 minutes (870 s at v1.41.0; the browser steps run first, then the computing steps side by side; the Best
+   at the first failure. It takes about 14 minutes (858 s at v1.42.0; the browser steps run first, then the computing steps side by side; the Best
    badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
@@ -2082,6 +2082,9 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
   fixed, and the audit now opens that fullest page (seen red on the old rule).
   Swept clean at 8 sizes in five lanes (1393 s). The picture guard's track list accepted (the Best chip on Beach Boardwalk
   is the Shark Fin's now).
+  Released 2026-12-24 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag).
+  Check on the release commit in 858 s: Rank 45 on day 765, Moon 112 (Moonbase Loop), Ocean 184, Glacier 277, no 3D Rank 35
+  on day 366, the longest wait for something new 19 days in both, 33 of 33 cars on each of 6 kid seeds.
   Not checked on a real tablet.
 - [x] **Target:** the career finds something new (a sticker, a pet, a car, a track or a boss) at least every N play days
   from day 1 to the Moon, N set in the open from the career's own reading once the rare friends are in. Read by
@@ -2798,3 +2801,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   The first read found two pictures of one thing (the book's puppy was not the pet on the car), the same finding as the
   rare friends', so the rule under the owner's rules now covers every sticker. Planned M8 (Dino Jungle) around the empty
   end past Rank 45, with a first box that measures before it builds.
+  Also: the first full sweep failed a new check that had passed alone. It compared two pictures pixel by pixel, and the
+  browser draws a canvas with other soft edges once it has been read a few times. It now measures the pet's size. A check
+  that compares pictures in the page allows for soft edges, or counts a color.
