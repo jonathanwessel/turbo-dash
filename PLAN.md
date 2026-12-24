@@ -145,7 +145,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes about 14 minutes since v1.39.0 (824 s; the computing steps run side by side; the Best
+   at the first failure. It takes about 14 minutes (849 s at v1.40.0; the browser steps run first, then the computing steps side by side; the Best
    badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
@@ -153,7 +153,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 4` on a quiet machine took 22 minutes, one at a time 67; run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 5` on a quiet machine took 22 minutes, one at a time 67; run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`.
 3. Look at the sweep's pictures of every screen you changed, plus its race frame per world. Then a helper that sees
@@ -1997,7 +1997,11 @@ step that adds it.
   wins of 8); now each track has its own seed, and a close call is raced 40 more times, today's car and the next one up
   alike. All 7 seeds pass with both speeds, and it is red on all 4 seeds tried with the bug it was built for (a boost with no limit).
   Notes: done in v1.40.0. Save v29. No change to prizes or tracks, one car's speed. Not checked on a real tablet.
-- [ ] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
+  Released 2026-12-23 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag).
+  Check on the release commit in 849 s: Rank 45 on day 771 (worlds: moon 111, ocean 188, glacier 278, toy 400, cloud 581),
+  no 3D Rank 35 on day 364, pets on days 1, 41 and 63, strategy bots within 25% (Rank 10 +15%), 33 of 33 cars on each
+  kid seed, toy frames with a pet 6.1 ms median.
+- [x] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
   Earth's tracks open (to Big Bruno's race), each world's own sticker by the day after it opens, and the book full by
   the day of Rank 45 (Rank 35 with no 3D). Every clause is read by `npm run career` (it prints each line beside its
   number and fails past it, for the kid bot), and `npm run bots` prints the kid seeds' book.
@@ -2006,15 +2010,31 @@ step that adds it.
   (days 1, 3, 13, 17 to 18), Big Bruno falls around day 25, and no track, boss or world opens again until the Moon
   around day 105, so no sticker for a thing seen can come in days 25 to 104, and while Earth opens the longest wait is 7
   to 17 days (mean 10, seeds 1 to 10). 21 sits above that luck. The empty stretch after Bruno is a content gap, not a
-  tuning one: a Small delights box below (rare friends) is the way to fill it. Passing since v1.38.0. Ticked when the
-  boxes above it are done.
+  tuning one: a Small delights box below (rare friends) is the way to fill it. Passing since v1.38.0, ticked with
+  v1.40.0 (the first on day 1, full before Rank 45 on every kid seed).
+
+### M7. Always something to look for (v1.41 on, one box per release)
+Planned 2026-12-23, after M6's target. The career still opens no new track, boss, world or sticker between Big Bruno
+(about day 25) and the Moon (about day 105). Two pets fall in that stretch now (about days 35 and 61). These boxes give
+its races something new, in steps with `Stopped at:` lines like M5's and M6's.
+- [ ] **Rare friends.** On Earth's tracks now and then a rare friend shows beside or above the road (a hot-air balloon, a
+  deer, a rainbow after rain), each in about one race in twenty, each a sticker in the book. The race code picks it from
+  the race's own seed and puts it on the finish as `seen`, so the career run fills the book too. It is near enough and big
+  enough to read from the car (the rule above), and the replay shows it. The career prints the longest wait for a new
+  sticker after Bruno, and the target below gets its number from that reading.
+- [ ] **Every car's place, without luck** (found with v1.40.0). On 12 career seeds to day 300 the Comet once (1.3% short
+  on Sunny Hills behind the Moon Hopper) and the Shark Fin once (2.1% short on Beach behind Champion X) were never the best
+  pick, with and without pets for the Comet. The gate reads seeds 1 to 3, where all 33 pass. Give each a place that does
+  not hang on which car comes first, as the Manta Ray got, and widen the gate to 6 seeds.
+- [ ] **The pets' small things.** A pet in the Car Wash and on the result card beside its car, a pet's own sticker in the
+  book, and a bigger car on the Garage's stage at 740x360 (the pet on it is about 20 px there).
+- [ ] **Target:** the career finds something new (a sticker, a pet, a car, a track or a boss) at least every N play days
+  from day 1 to the Moon, N set in the open from the career's own reading once the rare friends are in. Read by
+  `npm run career` and gated for the kid bot.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
-- [ ] Rare friends on Earth's tracks (a hot-air balloon, a deer, a rainbow after rain), each in about one race in
-  twenty, each a sticker. The career opens nothing new between Big Bruno (about day 25) and the Moon (about day 105), so
-  today the book has nothing to find in those 80 days (measured with the Sticker book, 2026-12-23). The career prints
-  the longest wait after Bruno once they are in, and the M6 target can then add a line for it.
+- Rare friends on Earth's tracks moved to M7 as a box of its own (2026-12-23).
 - [x] Holiday decorations on Main Street by the calendar.
   Notes: v1.22.0's polish. `src/holiday.js` picks the holiday from the date, any year: fall (pumpkins, orange trees and
   a scarecrow, 1 October to 30 November), winter (snow, string lights, snowmen and a big tree with a star, 1 December to
@@ -2679,3 +2699,11 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   loop in a frame case) now has a time limit and names the error. The slow tools were the bigger cost: the sweep took 67
   minutes one size at a time, so it now shares its sizes among browsers, and the tests and the check's computing steps
   run side by side, with the steps that measure time still alone. Next is **A pet that rides along**, then the M6 target.
+- 2026-12-23 (v1.40.0): **A pet that rides along** (M6's last box), and M6's target ticked, so M6 is done. The pictures
+  took two reads, not four: the drawings were looked at in race frames before the first read. The release check went red
+  three times, each for its own cause: the pets' coins moved which ocean car comes first (a real gap, fixed in the
+  game), the rival gate shared one stream of luck between all tracks (fixed in the gate, same line), and the picture
+  guard's Garage had the new tab. The last one should have been run in the step that changed the screen, so
+  the check now runs its short browser steps first. The full sweep's own picture found a fault its audit could not (buttons
+  under the edge that the audit scrolled to). Added two rules (a check that scrolls looks first, each case in a gate has
+  its own seed) and planned M7 around the empty stretch between Big Bruno and the Moon. Next is **Rare friends**.
