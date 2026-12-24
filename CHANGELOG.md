@@ -11,7 +11,9 @@
 - Polish: the word DRAFT! waits until GO! is gone, and a boss's card says "Win a mystery car" without a colon.
 - **For the grown-ups:** the career run now prints the longest waits for something new from Rank 45 to the last rank. Its bot
   also races the bosses of the last three worlds again, which it never did, since it took Glacier Rink for the newest world.
-  A new check reads the car pictures' edges, so no car is cut off on a card. No save change (a beaten boss, a car and a
+  A new check reads the car pictures' edges, so no car is cut off on a card. The picture guard's four race pictures were
+  accepted: the later DRAFT! word uses its random number later, so the same seeded race runs a little differently (with that one
+  line put back, all four matched to the pixel). No save change (a beaten boss, a car and a
   paint are kept like the others).
 
 ## v1.43.0 — Dino Jungle 🌴

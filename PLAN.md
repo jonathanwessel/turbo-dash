@@ -38,7 +38,7 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    start a long check in the background on its own line, never at the end of a chain that commits (v1.29.0: a chain
    ran its commit and a sweep in the background, its log was read half written, and a second sweep was started on the
    same port). The test before a commit sends its output to a file, never through a pipe: `npm test > log && git
-   commit`, or `set -o pipefail` first (v1.34.0, seen twice: v1.33.0's step commit followed a separate test, and
+   commit`, or `set -o pipefail` first (a background `npm run check; echo` also reports success for a red check, v1.44.0) (v1.34.0, seen twice: v1.33.0's step commit followed a separate test, and
    v1.34.0's followed `npm test | tail`, whose exit code hid a red emoji check). A box's notes say "Released" only after the push
    (v1.27.0's notes said it while the release was still uncommitted).
    A step writes a `Working on:` line in its box's Notes before its first source edit (what it is building and how), so a
@@ -2221,6 +2221,8 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   on the old code). Left, look only: a mystery Chomper's shape reads as an animal and its ❓ is dim, 🧠 Brain Chip explains nothing.
   Strategy bots +16%, +4%, +1%, +0%, 37 of 37 cars on 6 kid seeds, the fewest days Green Machine 8. Careers on 3 seeds, with the bot's
   rematches working: King Chomp beaten on day 890 to 904, his paint 1 to 2 days later, Round 4 by day 897 to 913, Rank 50 on day 971 to 982.
+  The first check went red on the picture guard, after the sweep: moving the DRAFT! word shifted the seeded race's random numbers. Proven by
+  putting that one line back (0.00% on all four), then accepted. A change to `src/engine.js` runs `npm run guard` (20 s) in its own step.
 - [ ] **Something new inside the last ranks.** The career now prints the longest waits for something new from Rank 45 to 50 (3 seeds):
   46 to 47 days before the last rank, 43 to 44 before King Chomp, 30 to 33 around Ranks 47 and 49. First idea: rare friends for the jungle,
   like Earth's (v1.41.0), one from each of Ranks 46, 47, 48 and 49, each a sticker. They fill waits by luck, as they did on Earth (47 days to
