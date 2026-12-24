@@ -468,6 +468,7 @@ window.__sweep = async (only) => {
     if (document.getElementById("s-pettip").hidden || (await wait(300), !top(document.getElementById("pett-ok")))) throw new Error("the Pets tab did not open its first card with OK on top"); }, "#s-pettip");
   await go("s-garage:pets", async () => { press(document.getElementById("pett-ok"), "OK"); await wait(200);
     if (document.getElementById("g-pets").hidden || petTab().classList.contains("fresh")) throw new Error("OK did not go back to the pets, or the tab still glows");
+    for (const b of document.querySelectorAll("#g-pets .up-buy")) { const r = b.getBoundingClientRect(); if (!top(b) || r.bottom > innerHeight - 2) throw new Error("the pets' prices are under the screen's edge when the tab opens"); }
     if (document.querySelectorAll("#g-pets .up-buy:not(.poor)").length !== 3) throw new Error("a pet the coins cover is not in the price's gold");
     await pressPet("kitten", "the kitten's price");
     if (td.S.pet !== "kitten" || td.S.coins !== 25000 || petBtn("kitten").textContent !== "✔ Riding" && !petBtn("kitten").classList.contains("max")) throw new Error(`after buying the kitten ${td.S.pet || "nothing"} rides and ${td.S.coins} coins are left`); }, "#s-garage");

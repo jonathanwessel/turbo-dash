@@ -124,6 +124,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   numbers in `FIELDS` in `src/replay.js`. A new number a drawing reads is added there, a thing a race changes once (a
   coin taken) goes through `tape.mark`, and `scripts/test-replay.mjs` gets the track that shows it. The next box, the
   pet, cheers at a pass and a jump: what it does comes from numbers the tape keeps.
+- **A check that scrolls looks first** (v1.40.0). An audit step that scrolls a button into view before it taps it first
+  checks, with nothing scrolled, that the buttons a tab or card is for are on the screen when it opens, on the sweep's
+  late save (`__mid()`), whose screens are the fullest.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -1952,7 +1955,7 @@ step that adds it.
   release made from the tag). Check on the release commit in 824 s: Rank 45 on day 763 (worlds: moon 106, ocean 181,
   glacier 271, toy 393, cloud 572), no 3D Rank 35 on day 359, strategy bots within 25% (Rank 10 +13%), replay frames
   5.3 ms median. No save change, no speed, prize, price or track change. Not checked on a real tablet.
-- [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
+- [x] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
   cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
   bought with coins at a price the career run measures.
   Working on (2026-12-23): `src/pet.js` (pure: the three pets, the price, when a pet cheers, and its drawing). A puppy,
@@ -1974,7 +1977,13 @@ step that adds it.
   puppy with raised paws over its ears read as a teddy (darker, wider ears, an eye patch, an open mouth, paws out), and
   the shots' purse showed 0 beside gold prices (the shot set the coins behind the counter's back, not the game).
   Second read: all three fixed; the paws a little too flat for a cheer (raised a little since). The paw 🐾 is drawn for
-  this game. The full sweep and the release check are next.
+  this game. Full sweep clean at 8 sizes in five lanes (1328 s). Its own picture of a late save at 360x740 showed the
+  pets' buttons half under the screen's edge: the audit scrolled to each button before it tapped it, so it could not
+  see that. Fixed (the tab brings the buttons onto the screen), with an audit line that measures them before any scroll,
+  seen red on the old build; then the pet steps green at 8 sizes.
+  Left as it is: at 740x360 the car on the Garage's stage is small, so the pet on it is too (the pets' own cards are
+  big), and on the classic road a tall pet covers a little of the road's far end.
+  Notes: done in v1.40.0. Save v29. No change to speed, prizes or tracks. Not checked on a real tablet.
 - [ ] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
   Earth's tracks open (to Big Bruno's race), each world's own sticker by the day after it opens, and the book full by
   the day of Rank 45 (Rank 35 with no 3D). Every clause is read by `npm run career` (it prints each line beside its

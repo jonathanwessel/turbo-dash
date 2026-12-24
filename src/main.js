@@ -1775,7 +1775,7 @@ function openPetTip(car) {
   rows.forEach(([, kind], i) => { const cv = $("pett-rows").children[i].querySelector("canvas"); drawPetTip(cv.getContext("2d"), cv.width, cv.height, kind, def, drawCar); });
   markTip("pets"); sfx("chest"); show("s-pettip");
 }
-$("pett-ok").onclick = () => { sfx("click"); show("s-garage"); garage.render(); };
+$("pett-ok").onclick = () => { sfx("click"); show("s-garage"); garage.render(); garage.seePets(); };
 /* 🎨 v1.35 the car painter (src/painter.js), from the Garage's Paint on a car the player owns. The first time, a picture
    card first: a part to pick, a color to tap, a sticker dragged onto the car. */
 const painter = createPainter({ $, sfx, spend, celebrate: () => confetti(100) });

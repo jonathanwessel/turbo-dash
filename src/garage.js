@@ -140,6 +140,9 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     if (tab === "up") renderUps(car, owned); else if (tab === "pets") renderPets(); else renderPaint(car, owned);
   }
 
+  // on an upright phone the pets sit below the car: the tab brings their buttons up onto the screen
+  const seePets = () => $("g-pets").scrollIntoView({ block: "nearest" });
+
   /* 🐾 the pets (v1.40): a card each, sold for coins (the same price for every pet left), then a tap to let it ride */
   function renderPets() {
     const price = petPrice(S);
@@ -204,7 +207,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     sfx("click");
     if (b.dataset.gtab === "paint" && onPaint && S.owned.includes(CARS[idx].id)) { tab = "up"; render(); onPaint(CARS[idx]); return; }
     tab = b.dataset.gtab; render();
-    if (tab === "pets") onPets?.(CARS[idx]);
+    if (tab === "pets") { seePets(); onPets?.(CARS[idx]); }
   });
   $("g-action").onclick = () => {
     const car = CARS[idx];
@@ -264,5 +267,5 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   const affordable = () => CARS.some(c => shown(c) && c.price != null && !S.owned.includes(c.id) && S.coins >= c.price) || S.owned.some(id => UPGRADES.some(u => upsOf(id)[u.id] < UPGRADE_MAX && S.coins >= upgradeCost(id, upsOf(id)[u.id], S.research.pitCrew || 0)));
   // the picture guard (scripts/guard.mjs) holds the car still: one fixed pose, no bounce left over from the clock
   const pose = at => { t = at; zoom = 0; draw(0); };
-  return { open, render, draw, affordable, pose, carId: () => CARS[idx].id };
+  return { open, render, seePets, draw, affordable, pose, carId: () => CARS[idx].id };
 }
