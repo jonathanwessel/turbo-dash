@@ -12,6 +12,7 @@ import { trackLen } from "../src/engine.js";
 import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, sticker } from "../src/book.js";
+import { RARE, rareFor } from "../src/rare.js";
 import { PETS, petPrice, petsOpen, adoptPet } from "../src/pet.js";
 import { dayKey, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
 const LAPS_PER_DAY = +(process.argv[4] || 2), PERFECT = 0.6;   // Math/Word Laps a day, and how often one is perfect
@@ -119,7 +120,7 @@ let weekBonus = 0, weekBeats = 0, rematchWins = 0;
 const carWorld = () => [...TRACKS].reverse().find(t => trackOpen(S, t))?.world;
 const race = (track, diff) => {
   const week = weekRivalRace(S, "race", date());
-  const r = drive(track, car => runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week));
+  const r = drive(track, car => runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rareFor(track, S)));
   if (week && r.standings) { const w = weekRivalResult(S, track, r.standings, diff, date()); weekBonus += w.bonus; weekBeats += w.up; }
   return r;
 };
@@ -342,6 +343,21 @@ const BOOK_GAP = 21;
 const PET_FIRST = 3, petDay = [1, 2, 3].map(n => at("pet:" + n) ?? Infinity), moonDay = opened("moon");
 console.log(`Pets: bought on days ${petDay.map(d => isFinite(d) ? d : "never").join(", ")} (the first by day ${PET_FIRST}, the last before the Moon opens on day ${isFinite(moonDay) ? moonDay : "never"}).`);
 if (BOT === "kid" && (petDay[0] > PET_FIRST || !(petDay[2] < moonDay))) place.push(`the pets came on days ${petDay.join(", ")} (the first by day ${PET_FIRST}, the last before the Moon opens, day ${moonDay})`);
+
+// 🦌 v1.41 the M7 reading: the longest wait for something new (a sticker, a pet, a car, a track or a boss beaten for the
+// first time) from day 1 to the day the Moon opens, and the wait for a new sticker after Big Bruno
+const NEW_GAP = 28;
+{
+  const isNew = k => /^(open|car|pet):/.test(k) || /^boss:[a-z]+$/.test(k);
+  const things = [...stickerDay.map(([id, d]) => [sticker(id).icon, d]), ...gates.filter(g => isNew(g.key)).map(g => [g.key, g.day])].filter(([, d]) => d <= moonDay).sort((a, b) => a[1] - b[1]);
+  const widest = (list, from, to) => { let last = from, best = { gap: 0, from, to: from }; for (const d of [...list, to]) { if (d - last > best.gap) best = { gap: d - last, from: last, to: d }; last = d; } return best; };
+  const all = widest(things.map(q => q[1]), 1, isFinite(moonDay) ? moonDay : day), icons = RARE.map(f => f.icon), bare = widest(things.filter(q => !icons.includes(q[0])).map(q => q[1]), 1, isFinite(moonDay) ? moonDay : day), b0 = at("boss:bruno") ?? 1;
+  const st = widest(stickerDay.map(q => q[1]).filter(d => d > b0 && d <= moonDay), b0, isFinite(moonDay) ? moonDay : day);
+  const rare = RARE.map(f => `${f.icon} ${stickerDay.find(([id]) => id === "f:" + f.id)?.[1] ?? "never"} (Rank ${f.from} on day ${at("rank" + f.from) ?? "never"})`);
+  console.log(`Something new: the longest wait from day 1 to the Moon is ${all.gap} days (day ${all.from} to ${all.to}; ${NEW_GAP} at most, ${bare.gap} without the rare friends). A new sticker after Big Bruno (day ${b0}): ${st.gap} days at most (day ${st.from} to ${st.to}). Rare friends found: ${rare.join(", ")}.`);
+  if (BOT === "kid" && all.gap > NEW_GAP) place.push(`a wait of ${all.gap} days for something new, day ${all.from} to ${all.to} (${NEW_GAP} at most before the Moon opens)`);
+  globalThis.NEW_READ = { gap: all.gap, from: all.from, to: all.to, sticker: st.gap };
+}
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank
 // cap not reached within the days played. A short run (npm run career -- 12 100) fails on purpose: the cap is

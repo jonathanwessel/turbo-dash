@@ -5,6 +5,7 @@
 // career run keep them with addStickers(), and the save's port fills an old save's book with fillBook().
 // scripts/test-book.mjs checks the rules, and that each friend a track claims is really drawn there.
 import { WORLDS, BOSSES, TRACKS, THEMES } from "./data.js";
+import { RARE } from "./rare.js";
 
 /* Friends: what a race must hold for each. `sprites`: a roadside thing of that kind (src/draw.js SPRITES); `flag`: a
    track flag (the turtles of Turtle Cove, the sliding penguins of Penguin Slide); `sky`: a theme the background draws
@@ -42,6 +43,8 @@ export const BOOK_ROWS = [
   { id: "weather", name: "Weather", stickers: WEATHER.map(w => ({ id: "x:" + w.id, icon: w.icon, name: w.name, world: w.world || "earth" })) },
   { id: "bosses", name: "Bosses", stickers: BOSSES.map(b => ({ id: "b:" + b.id, icon: b.icon, name: b.name, world: b.world })) },
   { id: "friends", name: "Friends", stickers: FRIENDS.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: f.world || "earth" })) },
+  // 🦌 v1.41: a race shows one now and then (src/rare.js), and tells the finish
+  { id: "rare", name: "Rare", stickers: RARE.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: "earth" })) },
 ];
 export const BOOK = BOOK_ROWS.flatMap(r => r.stickers);
 const BY_ID = new Map(BOOK.map(s => [s.id, s]));
@@ -55,13 +58,14 @@ export function trackFriends(track) {
 }
 
 /* What a finished race showed the player: its world, its weather, its boss and the friends beside its road.
-   opts: { weather, boss } as the race was set up. */
+   opts: { weather, boss, rare } as the race was set up. */
 export function raceStickers(track, opts = {}) {
   const out = [];
   if (track.world) out.push("w:" + track.world);
   for (const w of WEATHER) if (w.when(track, opts)) out.push("x:" + w.id);
   if (opts.boss?.id && BY_ID.has("b:" + opts.boss.id)) out.push("b:" + opts.boss.id);
   out.push(...trackFriends(track));
+  if (opts.rare) out.push("f:" + opts.rare);
   return out.filter(id => BY_ID.has(id));
 }
 

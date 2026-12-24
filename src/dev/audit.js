@@ -6,6 +6,7 @@ import { RESEARCH, CARS } from "../data.js";
 import { port } from "../save.js";
 import { BACK_BUTTON } from "../backkey.js";
 import { BOOK, bookCount, sticker } from "../book.js";
+import { rareFor } from "../rare.js";
 import { shown } from "../data.js";
 // a save the career bot really reached (Rank 16, day 62: npm run career with CAREER_SNAP=16:src/dev/mid-save.json),
 // so the sweep's pictures show numbers a real player could have, not a made-up rank with 0 wins
@@ -733,6 +734,14 @@ window.__sweep = async (only) => {
     Object.assign(td.S, { claimed: keep.claimed, lastGift: keep.gift, daily: keep.daily }); td.S.bank.news = keep.news;
     if (!lit) throw new Error("a new sticker does not light the Trophy Room's ! on Main Street");
     if (!off) throw new Error("the Trophy Room's ! stays lit with no new sticker and no goal to claim"); }, "#s-hub");
+  // 🦌 v1.41 a race the save's own numbers say has a rare friend really has it, started as the game starts any race (the
+  // friend is drawn by the race, picked by the game: this proves the two are connected), and left with 🏠 Home
+  await go("s-hub:rare", async () => { const t = td.TRACKS.find(x => x.id === "farm"), keep = { races: td.S.races, rank: td.S.rank }; let want = null;
+    td.S.rank = Math.max(keep.rank, 16); for (let k = 50; k < 400 && !want; k++) { td.S.races = k; want = rareFor(t, td.S); }
+    try { td.goHub(); await wait(60); td.startRace(t); await wait(300); const got = td.race?.rare?.f.id || null;
+      press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
+      if (!want || got !== want) throw new Error(`the race should show ${want}, it has ${got}`);
+    } finally { Object.assign(td.S, keep); } }, "#s-hub");
   // 📖 the stickers a race found pop up beside its result card: all of them shown, on the screen, never over the card
   await go("s-result:sticker", async () => { if (!await window.__bookResult()) throw new Error("no sticker pop after a race that found new stickers");
     const p = document.getElementById("sticker-pop"), r = p.getBoundingClientRect(), c = document.querySelector("#s-result .card").getBoundingClientRect();

@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.41.0 🦌 Rare friends (shipped)
+Six friends now and then run beside the road on Earth, each a sticker. First box of Always something to look for (M7).
+- How it works: `src/rare.js` picks the friend from the track and the number of races raced, finds the stretch of road
+  where it is best seen, and draws it. `scripts/rare-pics.mjs` makes the book's pictures from the same drawing.
+- Lesson: a thing beside the road is in view for about a second. One that runs along with the car, placed from the car's
+  own distance, is seen for 2 seconds or more at every size, and the replay needs nothing new on its tape.
+
 ### v1.40.0 🐾 Pets (shipped)
 A puppy, a kitten or a bunny rides on the car and cheers. Fourth box of Things to find and keep (M6).
 - How it works: `src/pet.js` holds the prices, when a pet cheers and the 2D drawing; `src/toy/view.js` has the 3D toy. It

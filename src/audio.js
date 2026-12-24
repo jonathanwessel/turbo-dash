@@ -94,6 +94,7 @@ export function sfx(name) {
     case "pet-puppy": [0, 0.14].forEach(d => tone(620, 0.09, "sawtooth", 0.07, d, 1.5)); break;
     case "pet-kitten": tone(760, 0.14, "triangle", 0.12, 0, 1.4); tone(1050, 0.22, "triangle", 0.1, 0.13, 0.65); break;
     case "pet-bunny": [0, 0.1, 0.2].forEach((d, i) => tone(1250 + i * 160, 0.07, "sine", 0.11, d, 1.25)); break;
+    case "friend": [880, 1175, 1480, 1760].forEach((f, i) => tone(f, 0.16, "sine", 0.13, i * 0.07)); break;   // 🦌 a rare friend comes near (v1.41)
     case "horn": tone(392, 0.32, "square", 0.11); tone(494, 0.32, "square", 0.09); break;   // 📯 the player's horn: two notes at once
     default: if (name.startsWith("horn")) {                                                  // horn1..horn6: each rival's own voice
       const v = HORNS[(+name.slice(4) - 1) % HORNS.length] || HORNS[0];

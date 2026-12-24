@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.41.0",
+    pics: [["🦌", "Look for rare friends by the road"], ["📖", "Each one is a new sticker"]],
+    notes: [
+      "Six rare friends now and then run beside the road on Earth, and each one is a new sticker.",
+      "They are a deer, a hot-air balloon, an owl, an elephant, a dinosaur and a unicorn.",
+      "They arrive one at a time from Rank 10 to Rank 20, the stretch where few new things opened before.",
+      "A friend is only to see. It never changes the race, and the Replay and photos show it too.",
+      "Not checked on a real tablet yet. Please look for one on Farm Fields from Rank 10.",
+    ],
+  },
+  {
     v: "1.40.0",
     pics: [["🐾", "Get a pet in the Garage"], ["🏁", "It rides on your car and cheers"]],
     notes: [

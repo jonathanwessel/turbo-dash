@@ -2022,6 +2022,15 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
   the race's own seed and puts it on the finish as `seen`, so the career run fills the book too. It is near enough and big
   enough to read from the car (the rule above), and the replay shows it. The career prints the longest wait for a new
   sticker after Bruno, and the target below gets its number from that reading.
+  Working on (2026-12-24): `src/rare.js` (pure: six friends, the rank each arrives at, which race shows one, how it runs
+  along, its drawing). At one race in twenty from day 1 the career would find them all in its first weeks, before Bruno,
+  so each friend arrives at its own rank from 10 to 20 (days 31 to 94 on the career), at home on some of Earth's tracks.
+  A friend waits beside the road, then runs along with the car for a few seconds, so it is seen near and long enough.
+  No rainbow: that sticker is the Cloud Kingdom's.
+  Stopped at (2026-12-24): built, release texts in (v1.41.0), `npm test` green. `scripts/test-rare.mjs` measures from the
+  race's own render how long each friend is seen on every home track at 3 sizes (1.9 s at the least). The career's
+  longest wait for something new before the Moon: 42 to 47 days without the friends, 15 to 21 with them, over seeds
+  1 to 12; gated at 28. Not swept at every size yet, no helper verdict yet.
 - [ ] **Every car's place, without luck** (found with v1.40.0). On 12 career seeds to day 300 the Comet once (1.3% short
   on Sunny Hills behind the Moon Hopper) and the Shark Fin once (2.1% short on Beach behind Champion X) were never the best
   pick, with and without pets for the Comet. The gate reads seeds 1 to 3, where all 33 pass. Give each a place that does

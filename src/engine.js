@@ -7,6 +7,7 @@ import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
 import { raceStickers } from "./book.js";
+import { rareOf, rareRun, rareAhead, drawRare, TELL, TOLD } from "./rare.js";
 import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
@@ -350,7 +351,9 @@ export class Race {
     this.lastPad = null; this.beamT = 0; this.snowHit = null; this.driftT = 0;
     // 🌧️ weather (Earth only, picked by the game): rain brings puddles that splash and nudge you sideways
     this.weather = opts.weather || null; this.puddles = new Map(); this.puddleHit = null;
-    this.bookOpts = { weather: this.weather, boss: opts.boss || null };   // 📖 v1.38: what the finish tells the sticker book
+    // 🦌 v1.41 the rare friend of this race (src/rare.js picks it): where it runs along beside the road, once a lap
+    this.bringFriend(mode === "race" ? opts.rare : null);
+    this.bookOpts = { weather: this.weather, boss: opts.boss || null, rare: opts.rare || null };   // 📖 v1.38: what the finish tells the sticker book
     if (this.weather === "rain") {
       const segs = this.T.segs;
       for (let i = START + 40; i < segs.length - 20; i += 80 + Math.floor(this.rand() * 60)) {
@@ -369,6 +372,16 @@ export class Race {
     const f = Math.max(0, time / 0.1 - 1), i = Math.floor(f), k = f - i;
     if (i >= g.d.length - 1) return null;
     return { dist: lerp(g.d[i], g.d[i + 1], k), offset: lerp(g.o[i], g.o[i + 1], k), air: lerp(g.a?.[i] || 0, g.a?.[i + 1] || 0, k) };
+  }
+  bringFriend(id) {
+    const f = rareOf(id); this.rareTold = false;
+    this.rare = f && { f, ...rareRun(this.T.segs, f, seededRng(strSeed(this.track.id + f.id) + this.raceSeq)(), { depth: CAM_DEPTH, camH: CAM_H, roadW: ROAD_W, seg: SEG }) };
+  }
+  /* 🦌 the rare friend now: how many road pieces ahead of the car it is and its spot on the lap, or null once passed */
+  rareNow() {
+    const R = this.rare; if (!R) return null;
+    const L = this.T.length, z = mod(this.startZ + this.player.dist, L), ahead = rareAhead(z / SEG - R.from);
+    return ahead === null || ahead > 260 ? null : { ahead, z: mod(z + ahead * SEG, L), runs: z / SEG > R.from };
   }
   segAt(dist) { const s = this.T.segs; return s[Math.floor(mod(this.startZ + dist, this.T.length) / SEG) % s.length]; }
   popup(text, color = "#fff") { this.popups.push({ text, color, age: 0, x: (Math.random() - 0.5) * 0.2 }); }
@@ -448,6 +461,9 @@ export class Race {
     }
     const racing = this.state === "race";
     if (racing) this.raceTime += dt;
+
+    // 🦌 a rare friend comes near: a little tune once a race (its name shows over it, drawFriend)
+    if (this.rare && racing && !this.rareTold) { const q = this.rareNow(); if (q && q.ahead < TELL) { this.rareTold = true; h.sfx("friend"); } }
 
     // player
     const auto = this.state === "demo" || p.finished;
@@ -826,7 +842,7 @@ export class Race {
     const camOff = this.camOff ?? p.offset, camX = ph ? (camOff + ph.side) * ROAD_W : camOff * ROAD_W, camY = playerY + (ph ? CAM_H * ph.height : CAM_H) + p.air * 0.55;
     const carShift = (p.offset - camOff) * H;   // how far the car sits from the screen center (road half-width at the car is H px)
     const shown = this.shown || (this.shown = []); shown.length = 0;
-    const drawn = this.drawn || (this.drawn = { sprites: 0, pics: 0, skipped: 0 }); drawn.sprites = drawn.pics = drawn.skipped = 0;   // for scripts/perf.mjs
+    const drawn = this.drawn || (this.drawn = { sprites: 0, pics: 0, skipped: 0 }); drawn.friend = null; drawn.sprites = drawn.pics = drawn.skipped = 0;   // for scripts/perf.mjs
     for (let n = 0; n < DRAW_DIST; n++) {
       const s = segs[(base.index + n) % N], cz = camZ - (s.index < base.index ? L : 0);
       s.clip = maxy;
@@ -853,6 +869,9 @@ export class Race {
       if (c.dist < p.dist && c.dist > p.dist - playerZ * 0.95) behind.push(item);
       else { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).push(item); }
     }
+
+    const rq = this.rareNow(); this.friendTag = null;   // 🦌 v1.41
+    if (rq) { const idx = Math.floor(rq.z / SEG) % N; if (!segs[idx].tunnel) { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).unshift({ rare: rq, pct: (rq.z % SEG) / SEG, s: segs[idx] }); } }
 
     const gp = this.trial && this.state !== "countdown" ? this.ghostAt(this.raceTime) : null;
     if (gp) {
@@ -906,7 +925,7 @@ export class Race {
       }
       if (clipped) ctx.restore();
       const list = bySeg.get(s.index);
-      if (list) for (const it of list) this.drawRival(ctx, it, F);
+      if (list) for (const it of list) if (it.rare) this.drawFriend(ctx, it, F); else this.drawRival(ctx, it, F);
     }
 
     ctx.globalAlpha = 1;
@@ -1024,6 +1043,11 @@ export class Race {
       }
     }
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (this.friendTag && !this.shot) {   // 📷 a photo has no words
+      const q = this.friendTag, px = Math.round(Math.min(H * 0.07, W * 0.06)), half = q.text.length * px * 0.36;
+      ctx.globalAlpha = q.a; ctx.font = `900 ${px}px system-ui,sans-serif`; ctx.lineWidth = px * 0.18; ctx.strokeStyle = "rgba(0,0,0,0.75)";
+      drawEmojiText(ctx, q.text, clamp(q.x, half + 4, W - half - 4), Math.max(H * 0.2, q.y - px * 0.7), true, "#ffffff");
+    }
     for (const q of this.popups) {
       const s = 1 + Math.min(0.3, q.age * 2);
       ctx.globalAlpha = 1 - q.age;
@@ -1039,6 +1063,21 @@ export class Race {
   clipped(ctx, s, y, fn) {
     if (y <= s.clip) { fn(); return; }
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, this.canvas.width, s.clip); ctx.clip(); fn(); ctx.restore();
+  }
+
+  /* 🦌 the rare friend beside the road: it stands until the car is near, then runs along (its legs move only then) */
+  drawFriend(ctx, { rare, pct, s }, F) {
+    if (s.p1.camera.z <= this.camDepth) return;
+    const { f, side } = this.rare, sc = lerp(s.p1.screen.scale, s.p2.screen.scale, pct), w = sc * f.w * F, gy = lerp(s.p1.screen.y, s.p2.screen.y, pct);
+    const x = lerp(s.p1.screen.x, s.p2.screen.x, pct) + sc * side * f.x * ROAD_W * F, y = gy - sc * f.up * F;
+    if (x + w < 0 || x - w > this.canvas.width || y - w * f.top * 1.1 >= s.clip) return;
+    // its name over its head as it comes near, drawn last (a tree in front would cover it)
+    if (rare.ahead < TELL && rare.ahead > TOLD) this.friendTag = { x, y: y - w * f.top * 1.1, a: Math.min(1, (TELL - rare.ahead) / 3, (rare.ahead - TOLD) / 4), text: f.word };
+    this.drawn.friend = { x, y, w, clip: s.clip };   // for scripts/test-rare.mjs and the sweep
+    this.clipped(ctx, s, gy, () => {
+      ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(x, gy, w * 0.4, w * 0.06, 0, 0, 7); ctx.fill();
+      drawRare(ctx, f.id, x, y, w, rare.runs || f.up ? this.t : 0, -side);
+    });
   }
 
   drawRival(ctx, { c, pct, s, ghost }, F) {

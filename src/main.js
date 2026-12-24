@@ -34,6 +34,7 @@ import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js
 import { createReplayScreen } from "./replay-screen.js";
 import { loadAlbum, storeAlbum, addPhoto } from "./album.js";
 import { addStickers, bookCount, sticker } from "./book.js";
+import { rareFor } from "./rare.js";
 import { bookPages, bookTile, drawBookTip } from "./book-screen.js";
 import { backAction, BACK_FREE, BACK_OVERLAYS } from "./backkey.js";
 
@@ -449,7 +450,8 @@ function startRace(track) {
     ? (track.theme === "snow" ? "snow" : RAINY.includes(track.theme) ? "rain" : null) : null;
   raceWeek = isPreview() ? null : weekRivalRace(S, run.kind);   // 🎯 the rival of the week (races and cups)
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, diff: S.diff, helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races and cup races
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, diff: S.diff, helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -1327,7 +1329,7 @@ function showResult(r) {
   $("r-title").textContent = r.place <= 3 ? `${r.place}${suffix(r.place)} place!` : `${r.place}${suffix(r.place)} place. Good try!`;
   let total = prize + r.coins;   // one coin total: the prize, the coins grabbed on the road, and a boss's prize (v1.15.1)
   const cheers = r.place === 1 ? ["Way to go, " + who() + "!", "You're the champ, " + who() + "!", "Super fast, " + who() + "!"]
-    : r.place <= 3 ? ["Great driving, " + who() + "!", "So close, " + who() + "!"] : ["Upgrade your car and try again, " + who() + "!", "Keep going, " + who() + "!"];
+    : r.place <= 3 ? ["Great driving, " + who() + "!", "So close, " + who() + "!"] : ["Make your car faster, " + who() + "!", "Keep going, " + who() + "!"];
   $("r-sub").textContent = cheers[Math.floor(Math.random() * cheers.length)];
   $("r-goal").hidden = claimable().length <= goalsBefore;
   const fresh = TRACKS.filter(t => trackOpen(S, t) && !openBefore.includes(t));
@@ -1353,7 +1355,7 @@ function showResult(r) {
       const msg = first ? `🚗 ${car.name}!` : paint ? `🎨 ${paint.name} paint!` : "";
       $("r-unlock").textContent = msg; $("r-unlock").hidden = !msg;
       $("r-title").textContent = first ? "BOSS BEATEN!" : `ROUND ${round} WON!`;
-    } else { $("r-title").textContent = `${b.name} wins!`; $("r-sub").textContent = "Upgrade your car and try again, " + who() + "!"; }
+    } else { $("r-title").textContent = `${b.name} wins!`; $("r-sub").textContent = "Make your car faster, " + who() + "!"; }
     lastRun = { kind: "boss", boss: b }; run = RACE();
   } else lastRun = run.kind === "cup" ? null : RACE();
   countUp($("r-prize"), total);

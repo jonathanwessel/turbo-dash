@@ -323,6 +323,8 @@ async function main() {
     const puff = sky + " if (!__td.S.owned.includes('puff')) __td.S.owned.push('puff'); __td.S.ups.puff = { engine: 2, turbo: 2, tires: 2, magnet: 0 }; __td.S.car = 'puff';";
     const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
     const painted = id => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.paints = [...new Set([...__td.S.paints, "blue", "gold", "neonGreen"])]; __td.S.stickers = ["none", "flames", "stars", "one"]; __td.S.look["${id}"] = { paint: "blue", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: 0, y: 0.32 }, { k: "one", x: 0, y: 0.72 }] };`;
+    // v1.41: brings a rare friend to the race and puts the car `u` road pieces into the friend's run, at full speed
+    const friend = (id, u = 250) => `(() => { const r = __td.race; r.bringFriend(${JSON.stringify(id)}); if (!r.rare) return false; r.player.dist = (r.rare.from + ${u} - 15) * 200; r.player.offset = 0; r.player.speed = r.stats.maxSpeed; r.prevIdx = r.segAt(r.player.dist).index; return true; })()`;
     const riding = (pet, id) => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.pets = ["${pet}"]; __td.S.pet = "${pet}";`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
@@ -358,14 +360,19 @@ async function main() {
       // 🐾 v1.40 a pet on the car: sitting on the start straight and cheering in the air, in 2D and in 3D, and on the tallest car
       ["earth-pet", "earth", played + riding("puppy", "zippy"), "sunny"], ["earth-pet-air", "earth", played + riding("kitten", "bolt"), "sunny", near("s.ramp", 4, true), 420],
       ["earth-pet-tall", "earth", played + riding("bunny", "monster"), "snow"],
-      ["toy-pet", "toy", played + riding("bunny", "toyRacer"), "bedroom"], ["toy-pet-air", "toy", played + riding("puppy", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750]];
+      ["toy-pet", "toy", played + riding("bunny", "toyRacer"), "bedroom"], ["toy-pet-air", "toy", played + riding("puppy", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
+      // 🦌 v1.41 each rare friend running along with the car, and its name popping up as it comes near, on two phone sizes too
+      ["rare-deer", "earth", played, "farm", friend("deer")], ["rare-hotair", "earth", played, "river", friend("hotair")], ["rare-owl", "earth", played, "autumn", friend("owl")],
+      ["rare-elephant", "earth", played, "desert", friend("elephant")], ["rare-dino", "earth", played, "caves", friend("dino")], ["rare-unicorn", "earth", played, "candy", friend("unicorn")],
+      ["rare-word", "earth", played, "sunny", friend("deer", 145), 500], ["rare-word-phone", "earth", played, "beach", friend("elephant", 145), 500, [740, 360]], ["rare-upright", "earth", played, "farm", friend("hotair", 170), 250, [360, 740]]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     const shots = FRAMES.filter(f => !ONLY || ONLY.includes(f[0]));
     await Promise.all(lanes.map(async ({ c, js, shot, load }) => {
     await c.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
     await load();   // a lane that swept no size is still on about:blank, where localStorage is refused
     for (let next; (next = shots.shift());) {
-      const [name, world, prep, trackId, post, after = 250] = next;
+      const [name, world, prep, trackId, post, after = 250, size = [1280, 800]] = next;
+      await c.send("Emulation.setDeviceMetricsOverride", { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: false });
       await js("(localStorage.clear(), true)"); await load();
       if (name === "toy-curve") { await js(`(() => { ${prep} return true; })()`); await js(readFileSync(join(root, "scripts", "probes", "toy-curve.js"), "utf8").split(/\r?\n/).filter(l => !l.startsWith("//")).join("\n"), 30000); }
       else {

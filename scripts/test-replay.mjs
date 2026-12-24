@@ -46,6 +46,7 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   Math.random = luck;
   race.setup(track, "race", car, statsFor(car, { engine: 1, turbo: 1, tires: 1, magnet: 1 }, {}), { diff: "normal", ...opts });
   while (race.state === "countdown") race.update(1 / 60);
+  if (race.rare) race.rare.from = race.T.segs.length - 330;   // its run is in the last seconds
   for (let i = 0; i < 200; i++) race.update(step);
   const jump = race.finishDist - race.player.dist - unit;   // everyone moves up together, about 9 seconds before the line
   for (const c of [race.player, ...race.rivals]) c.dist += jump;
@@ -67,7 +68,7 @@ const everything = race => JSON.stringify([race, race.player, race.rivals].flat(
 
 // 1. the classic road, drawing call by drawing call
 const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
-  ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }]];   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
+  ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }], ["farm", { rare: "deer" }], ["beach", { rare: "hotair" }]];   // 🦌 v1.41 a rare friend running along at the end   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
 for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const car = { ...CARS[0], pet };
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
@@ -78,14 +79,16 @@ for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const before = everything(race), marks = race.tape.marks.length;
   const rp = new Replay(race);
   check(Math.abs(rp.to - rp.from - (REPLAY.before + REPLAY.after)) < 2 * STEP, `${id}: the replay is ${((rp.to - rp.from) / PACE).toFixed(2)} real seconds long, not 6`);
-  let n = 0, bad = null;
+  let n = 0, bad = null, friends = 0;
   for (const f of frames) {
     if (f.t < rp.from || f.t > rp.to) continue;
     rp.t = f.t; rp.seek(); n++;
+    if (race.rare && race.drawn.friend) friends++;
     const d = differ(f.shot, draw(() => shoot(race))); if (d) { bad = `${(f.t - race.tape.finishT).toFixed(2)} s from the line, ${d}`; break; }
   }
   check(!bad, `${id}: the replay draws another picture at ${bad}`);
   check(n > 150, `${id}: only ${n} frames were compared`);
+  if (opts.rare) check(friends > 60, `${id}: the ${opts.rare} was drawn in only ${friends} of the replay's frames`);
   rp.end();
   check(everything(race) === before, `${id}: the finished race was not put back as it was`);
   if (id === "sunny" && !opts.trial) check(marks > 0, "sunny: no coin or box in the last seconds, so the check says nothing about them");

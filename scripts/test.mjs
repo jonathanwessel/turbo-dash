@@ -17,6 +17,7 @@ const TESTS = [
   "test-paint.mjs",
   "test-photo.mjs",
   "test-book.mjs",
+  "test-rare.mjs",
   "test-pet.mjs",
   "test-replay.mjs",
   "test-cloud.mjs",

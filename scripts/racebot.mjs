@@ -19,11 +19,11 @@ export function pinRaces(k) { classicRace.raceSeq = k; toyRace.raceSeq = k; }
 export let STEP = PACE / 60;
 export const setStep = s => { STEP = s; };
 // week: the rival of the week in this race ({ i, boost } from src/rival-week.js), or null
-export function runRace(track, car, ups, diff = "normal", bot = "kid", lab = {}, autoSteer = 0, boss = null, trial = false, weather = null, week = null) {
+export function runRace(track, car, ups, diff = "normal", bot = "kid", lab = {}, autoSteer = 0, boss = null, trial = false, weather = null, week = null, rare = null) {
   let res = null, boosts = 0;
   const race = is3d(track) ? toyRace : classicRace;
   race.hooks = { sfx(n) { if (n === "boost") boosts++; }, engine() {}, onFinish: r => { res = r; } };
-  race.setup(track, "race", car, statsFor(car, ups, lab), { diff, autoSteer, boss, trial, weather, weekRival: week });
+  race.setup(track, "race", car, statsFor(car, ups, lab), { diff, autoSteer, boss, trial, weather, weekRival: week, rare });
   for (let t = 0; !res && t < 400; t += STEP) {
     const p = race.player, edge = bot === "good" ? 0.25 : 0.7;
     if (bot === "hands") { race.update(STEP); continue; }

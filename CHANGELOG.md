@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.41.0 — Rare friends 🦌
+
+- **🦌 Rare friends by the road.** Now and then an Earth race has a special friend beside the road: a deer, a hot-air
+  balloon, an owl, an elephant, a dinosaur or a unicorn. It waits by the road, then runs along with the car for a few
+  seconds with its name over its head and a little tune. Each one is a new sticker, in a new Rare row of the book.
+- They arrive one at a time, from Rank 10 to Rank 20. Each lives on some of Earth's tracks. A friend not in the book yet
+  shows in about one race in ten there, one already found in about one in thirty.
+- Polish: after a race that went badly, the card says "Make your car faster" in place of a line twice as long.
+- **For the grown-ups:** a friend is only a picture, and a test runs whole races with and without one and compares them.
+  No save change (the stickers join the book). On the career the longest wait for something new before the Moon was 42 to
+  47 days without them and is 15 to 21 with them (12 seeds), and the career run now fails past 28. The book's pictures
+  are made from the race's own drawings, so a sticker is what the player saw.
+
 ## v1.40.0 — Pets 🐾
 
 - **🐾 A pet that rides along.** The Garage has a third tab, Pets, from Rank 2: a puppy, a kitten and a bunny. The one

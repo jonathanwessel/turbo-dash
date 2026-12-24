@@ -5,6 +5,7 @@ import { BOOK, BOOK_ROWS, sticker, raceStickers, trackFriends, addStickers, book
 import { TRACKS, THEMES, BOSSES, WORLDS, DEVICE, shown, is3d } from "../src/data.js";
 import { buildTrack } from "../src/engine.js";
 import { runRace } from "./racebot.mjs";
+import { RARE } from "../src/rare.js";
 import { CARS } from "../src/data.js";
 
 let failed = 0, n = 0;
@@ -17,7 +18,7 @@ const T = id => TRACKS.find(t => t.id === id);
   check("every sticker id once", new Set(ids).size === ids.length, ids.join(" "));
   check("no two stickers share a picture", new Set(icons).size === icons.length, icons.filter((c, i) => icons.indexOf(c) !== i).join(" "));
   check("every sticker has a world and a name", BOOK.every(k => WORLDS.some(w => w.id === k.world) && k.name));
-  check("four rows: worlds, weather, bosses, friends", BOOK_ROWS.map(r => r.id).join() === "worlds,weather,bosses,friends");
+  check("five rows: worlds, weather, bosses, friends, rare", BOOK_ROWS.map(r => r.id).join() === "worlds,weather,bosses,friends,rare");
   check("every world and every boss has a sticker", WORLDS.every(w => sticker("w:" + w.id)) && BOSSES.every(b => sticker("b:" + b.id)));
   // and no sticker wears a world's, a boss's or the race's own pictures for another thing (🤖 is Major Wind-Up's)
   check("no robot friend beside Major Wind-Up", !BOOK.some(k => k.id.startsWith("f:") && k.icon === "🤖"));
@@ -64,13 +65,14 @@ const T = id => TRACKS.find(t => t.id === id);
   const can = new Set();
   for (const t of TRACKS) {
     for (const id of raceStickers(t)) can.add(id);
+    for (const f of RARE) if (t.world === "earth" && f.home.includes(t.theme)) for (const id of raceStickers(t, { rare: f.id })) can.add(id);
     if (t.world === "earth" && RAINY.includes(t.theme)) for (const id of raceStickers(t, { weather: "rain" })) can.add(id);
     if (t.world === "earth" && t.theme === "snow") for (const id of raceStickers(t, { weather: "snow" })) can.add(id);
   }
   for (const b of BOSSES) for (const id of raceStickers(T(b.track), { boss: b })) can.add(id);
   const never = BOOK.filter(k => !can.has(k.id));
   check("every sticker can be found in a race", !never.length, never.map(k => k.icon + " " + k.id).join(", "));
-  check("every sticker is found in its own world", BOOK.every(k => TRACKS.some(t => t.world === k.world && (raceStickers(t, { weather: "rain" }).includes(k.id) || raceStickers(t, { weather: "snow" }).includes(k.id) || BOSSES.some(b => b.track === t.id && raceStickers(t, { boss: b }).includes(k.id))))));
+  check("every sticker is found in its own world", BOOK.every(k => TRACKS.some(t => t.world === k.world && (raceStickers(t, { weather: "rain" }).includes(k.id) || raceStickers(t, { weather: "snow" }).includes(k.id) || RARE.some(f => f.home.includes(t.theme) && raceStickers(t, { rare: f.id }).includes(k.id)) || BOSSES.some(b => b.track === t.id && raceStickers(t, { boss: b }).includes(k.id))))));
 }
 
 // 5. keeping them: new ones once, in order, the fresh list, and a hidden world's sticker never counts
