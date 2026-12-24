@@ -9,9 +9,10 @@ export const PERK_PACE = {
   studs: { icecave: [1.033, 1.034], icebridge: [1.046, 1.048], frozenlake: [1.032, 1.024], snowball: [1.046, 1.035], aurora: [1.036, 1.035], penguins: [1.029, 1.03], summit: [1.047, 1.028], snowstorm: [1.021, 1.022] },
   boost: { bedroom: [1.007, 1.033], double: [1.004, 1.034], blocks: [1.007, 1.031], toybox: [1.008, 1.049], kitchen: [1.006, 1.034], choochoo: [1.007, 1.044], grandprix: [1.009, 1.032], bedtime: [1.006, 1.046] },
   zoom: { rainbow: [1.026, 1.027], bounce: [1.047, 1.03], windy: [1.027, 1.024], storm: [1.035, 1.028] },
-  mudder: { vines: [1.025, 1.014], stampede: [1.033, 1.021], logs: [1.014, 1.001], volcano: [1.023, 1.009] },
+  mudder: { vines: [1.024, 1.013], stampede: [1.032, 1.024], logs: [1.013, 1.001], volcano: [1.022, 1.008] },
 };
-// How much faster a Tough car is on each Glacier track than the rest of the rule says: it feels half of each snowbank.
+// How much faster a Tough car is on each Glacier and Dino Jungle track than the rest of the rule says: it feels half of
+// each snowbank, and half of the mud.
 export const TOUGH_ICE = {
-  icecave: 1.023, icebridge: 1.017, frozenlake: 1.007, snowball: 1.008, aurora: 1.033, penguins: 1.013, summit: 1.017, snowstorm: 1.006,
+  icecave: 1.023, icebridge: 1.017, frozenlake: 1.007, snowball: 1.008, aurora: 1.033, penguins: 1.013, vines: 1.009, stampede: 1.026, logs: 1.021, volcano: 1.009, summit: 1.017, snowstorm: 1.006,
 };

@@ -2186,6 +2186,10 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:
   measured and moved in the open once the tracks are in.
 
+### Found on the way
+- [ ] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best` (the gate reads seeds 1 to 3): garage 21 names
+  Storm Crown, and a car there is 4.5% faster (4% allowed). Not from v1.43.0's cars. Find the car, and give the rule what it misses.
+
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
 - Rare friends on Earth's tracks moved to M7 as a box of its own (2026-12-23).

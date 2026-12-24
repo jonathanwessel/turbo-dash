@@ -1964,7 +1964,8 @@ $("town-wrap").addEventListener("click", e => {
 });
 const lab = createLab({ $, sfx, spend, celebrate: () => confetti(90), onChange: () => { refreshChips(); if (screen === "s-hub") refreshHub(); } });
 const PROF = () => ["Hi " + who() + "! What should we invent?", "Beep boop! Science time!", "Bubbles! Fizz! Pop!", "Let's make you super fast, " + who() + "!"];
-function openLab() { { const L = PROF(); $("prof-say").textContent = L[Math.floor(Math.random() * L.length)]; } lab.open(); show("s-lab"); }
+function openLab() { { const L = PROF(); $("prof-say").textContent = L[Math.floor(Math.random() * L.length)]; } lab.open(); show("s-lab");
+  for (const e of [$("s-lab"), $("lab-list"), $("lab-list").parentElement]) e.scrollTop = 0; }   // v1.43: it opened where it was last scrolled, with its benches under the ◀
 function goHub() {
   const season = seasonUnlock(S); keepOpens(S); if (season.length) save();
   show("s-hub");

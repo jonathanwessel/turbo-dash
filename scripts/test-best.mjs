@@ -31,15 +31,15 @@ ok(bestCar(track("sunny"), [car("zippy"), car("bolt")], id => id === "zippy" ? U
   ok(bestCar(fastT, [car("rocket"), car("galaxy")], () => U(5)) === car("rocket"), "a Fast car wins a Fast track");
   ok(bestCar(gripT, [car("rocket"), car("galaxy")], () => U(5)) === car("galaxy"), "a Grippy car wins a Grippy track"); }
 // 🌟💪 the measured table (2026-11-26, scripts/probes/best-table.mjs): every track of a special car's world has its
-// power's numbers and every Glacier track its Tough number, so a new track cannot ship on the world average
+// power's numbers and every Glacier and jungle track its Tough number, so a new track cannot ship on the world average
 { const { PERK_PACE, TOUGH_ICE } = await import("../src/best-table.js"), { PERKS } = await import("../src/data.js"), { worldOf } = await import("../src/physics-common.js");
   const { perkPace, labShare } = await import("../src/best.js");
   for (const c of CARS.filter(x => PERKS[x.perk])) for (const t of TRACKS.filter(x => x.world === worldOf(c))) {
     const v = PERK_PACE[c.perk]?.[t.id];
     ok(Array.isArray(v) && v.length === 2 && v.every(x => x > 0.95 && x < 1.15), `${c.name} on ${t.name}: no measured power number (run node scripts/probes/best-table.mjs)`);
   }
-  for (const t of TRACKS.filter(x => x.world === "glacier")) ok(TOUGH_ICE[t.id] > 0.97 && TOUGH_ICE[t.id] < 1.08, `${t.name}: no measured Tough number (run node scripts/probes/best-table.mjs)`);
-  ok(Object.keys(TOUGH_ICE).every(id => TRACKS.find(t => t.id === id)?.world === "glacier"), "Tough numbers only for Glacier tracks");
+  for (const t of TRACKS.filter(x => ["glacier", "jungle"].includes(x.world))) ok(TOUGH_ICE[t.id] > 0.97 && TOUGH_ICE[t.id] < 1.08, `${t.name}: no measured Tough number (run node scripts/probes/best-table.mjs)`);
+  ok(Object.keys(TOUGH_ICE).every(id => ["glacier", "jungle"].includes(TRACKS.find(t => t.id === id)?.world)), "Tough numbers only for Glacier and jungle tracks");
   // the power moves from the early number to the full one as the Lab fills, and never counts away from home
   const hop = car("hopper"), big = track("bigcrater"), [e, f] = PERK_PACE.hop.bigcrater, full = Object.fromEntries((await import("../src/data.js")).RESEARCH.map(r => [r.id, r.max]));
   ok(labShare({}) === 0 && labShare(full) === 1, "no Lab is 0, every Lab project is 1");

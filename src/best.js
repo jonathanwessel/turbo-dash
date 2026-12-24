@@ -28,7 +28,8 @@ export function perkPace(car, track, lab = {}) {
 
 /* 💪 a Tough car on a Glacier track (2026-11-26): it feels half of each snowbank, which the kind bonus never counted.
    Snow Cat and Frost Runner each raced as Tough and as Grippy were 1% to 3% faster as Tough than the rest of the rule
-   says, by track (TOUGH_ICE in src/best-table.js). Without it Snow Cat lost its badge on Aurora Pass to cars 4% slower. */
+   says, by track (TOUGH_ICE in src/best-table.js). v1.43: the same for mud in Dino Jungle, where the badge named a car 4.8%
+   slower than a Tough one on Dino Stampede. Without it Snow Cat lost its badge on Aurora Pass to cars 4% slower. */
 export const toughIce = (car, track) => car.trait === "tough" && track ? TOUGH_ICE[track.id] || 1 : 1;
 
 /* the rule without the Glacier Tough number (scripts/probes/best-table.mjs measures that number against this) */
