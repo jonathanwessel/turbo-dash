@@ -7,7 +7,7 @@ import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH,
 import { WEEK_RIVAL } from "./rival-week.js";
 import { isPieces, KEEP } from "./toy/build.js";
 import { portLook } from "./paint.js";
-import { fillBook, sticker } from "./book.js";
+import { fillBook, petStickers, sticker } from "./book.js";
 import { petOf } from "./pet.js";
 
 export const SAVE_VERSION = 29;
@@ -198,6 +198,7 @@ export function port(d) {
   // 🐾 v29 (1.40): pets. An older save has none; the one that rides is always one the player has
   s.pets = [...new Set(arr(d.pets).filter(id => typeof id === "string" && petOf(id)))];
   s.pet = s.pets.includes(d.pet) ? d.pet : "";
+  petStickers(s);   // 📖 v1.42: a pet from before it had a sticker
   s.v = SAVE_VERSION;
   return s;
 }

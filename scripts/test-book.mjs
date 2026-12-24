@@ -1,11 +1,12 @@
 // 📖 The sticker book's rules (src/book.js) and the race code that fills it. In `npm test`.
 //   node scripts/test-book.mjs
 import { readFileSync } from "node:fs";
-import { BOOK, BOOK_ROWS, sticker, raceStickers, trackFriends, addStickers, bookCount, fillBook } from "../src/book.js";
+import { BOOK, BOOK_ROWS, sticker, raceStickers, trackFriends, addStickers, bookCount, fillBook, petSticker, petStickers } from "../src/book.js";
 import { TRACKS, THEMES, BOSSES, WORLDS, DEVICE, shown, is3d } from "../src/data.js";
 import { buildTrack } from "../src/engine.js";
 import { runRace } from "./racebot.mjs";
 import { RARE } from "../src/rare.js";
+import { PETS } from "../src/pet.js";
 import { CARS } from "../src/data.js";
 
 let failed = 0, n = 0;
@@ -18,7 +19,8 @@ const T = id => TRACKS.find(t => t.id === id);
   check("every sticker id once", new Set(ids).size === ids.length, ids.join(" "));
   check("no two stickers share a picture", new Set(icons).size === icons.length, icons.filter((c, i) => icons.indexOf(c) !== i).join(" "));
   check("every sticker has a world and a name", BOOK.every(k => WORLDS.some(w => w.id === k.world) && k.name));
-  check("five rows: worlds, weather, bosses, friends, rare", BOOK_ROWS.map(r => r.id).join() === "worlds,weather,bosses,friends,rare");
+  check("six rows: worlds, weather, bosses, friends, rare, pets", BOOK_ROWS.map(r => r.id).join() === "worlds,weather,bosses,friends,rare,pets");
+  check("every pet has a sticker", PETS.length > 0 && PETS.every(p => sticker(petSticker(p.id))?.name === p.name));
   check("every world and every boss has a sticker", WORLDS.every(w => sticker("w:" + w.id)) && BOSSES.every(b => sticker("b:" + b.id)));
   // and no sticker wears a world's, a boss's or the race's own pictures for another thing (🤖 is Major Wind-Up's)
   check("no robot friend beside Major Wind-Up", !BOOK.some(k => k.id.startsWith("f:") && k.icon === "🤖"));
@@ -62,7 +64,7 @@ const T = id => TRACKS.find(t => t.id === id);
   const RAINY = ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"];   // src/main.js startRace
   const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
   check("the game's rainy themes are the ones this test uses", main.includes(`const RAINY = ${JSON.stringify(RAINY).replace(/,/g, ", ")};`));
-  const can = new Set();
+  const can = new Set(PETS.map(p => petSticker(p.id)));   // 🐾 v1.42: these come with a pet (the audit buys one and looks in the book)
   for (const t of TRACKS) {
     for (const id of raceStickers(t)) can.add(id);
     for (const f of RARE) if (t.world === "earth" && f.home.includes(t.theme)) for (const id of raceStickers(t, { rare: f.id })) can.add(id);
@@ -71,8 +73,8 @@ const T = id => TRACKS.find(t => t.id === id);
   }
   for (const b of BOSSES) for (const id of raceStickers(T(b.track), { boss: b })) can.add(id);
   const never = BOOK.filter(k => !can.has(k.id));
-  check("every sticker can be found in a race", !never.length, never.map(k => k.icon + " " + k.id).join(", "));
-  check("every sticker is found in its own world", BOOK.every(k => TRACKS.some(t => t.world === k.world && (raceStickers(t, { weather: "rain" }).includes(k.id) || raceStickers(t, { weather: "snow" }).includes(k.id) || RARE.some(f => f.home.includes(t.theme) && raceStickers(t, { rare: f.id }).includes(k.id)) || BOSSES.some(b => b.track === t.id && raceStickers(t, { boss: b }).includes(k.id))))));
+  check("every sticker can be found in a race or comes with a pet", !never.length, never.map(k => k.icon + " " + k.id).join(", "));
+  check("every sticker is found in its own world", BOOK.filter(k => !k.id.startsWith("p:")).every(k => TRACKS.some(t => t.world === k.world && (raceStickers(t, { weather: "rain" }).includes(k.id) || raceStickers(t, { weather: "snow" }).includes(k.id) || RARE.some(f => f.home.includes(t.theme) && raceStickers(t, { rare: f.id }).includes(k.id)) || BOSSES.some(b => b.track === t.id && raceStickers(t, { boss: b }).includes(k.id))))));
 }
 
 // 5. keeping them: new ones once, in order, the fresh list, and a hidden world's sticker never counts
@@ -88,6 +90,13 @@ const T = id => TRACKS.find(t => t.id === id);
   check("a world this device cannot show gives no sticker", c.join() === "w:moon", c.join());
   check("the count on a device with no 3D leaves the 3D stickers out", cnt.all === BOOK.filter(k => !["toy", "cloud"].includes(k.world)).length && cnt.have === 4, JSON.stringify(cnt));
   check("the full count", bookCount(S).all === BOOK.length);
+}
+
+// 5b. a save from before v1.42 with pets: their stickers join once, as new ones
+{
+  const S = { pets: ["bunny", "puppy"], book: { got: ["w:earth"], fresh: [] } };
+  petStickers(S); const once = JSON.stringify(S.book); petStickers(S);
+  check("the pets a player has join the book once, as new", once === JSON.stringify({ got: ["w:earth", "p:bunny", "p:puppy"], fresh: ["p:bunny", "p:puppy"] }) && JSON.stringify(S.book) === once, JSON.stringify(S.book));
 }
 
 // 6. an old save's book holds what it had already seen

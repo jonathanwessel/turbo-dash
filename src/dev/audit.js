@@ -7,6 +7,7 @@ import { port } from "../save.js";
 import { BACK_BUTTON } from "../backkey.js";
 import { BOOK, bookCount, sticker } from "../book.js";
 import { rareFor } from "../rare.js";
+import { worldOf } from "../physics-common.js";
 import { shown } from "../data.js";
 // a save the career bot really reached (Rank 16, day 62: npm run career with CAREER_SNAP=16:src/dev/mid-save.json),
 // so the sweep's pictures show numbers a real player could have, not a made-up rank with 0 wins
@@ -269,6 +270,11 @@ window.__bookPic = async step => {
   if (step === "tile") { $("bkt-ok").click(); await wait(200); return $("bk-tip").hidden && $("book-btn").classList.contains("glow"); }
   if (step === "book") { $("book-btn").click(); await wait(1000); return !$("bk").hidden; }
   if (step === "result") return window.__bookResult();
+  // 🐾 v1.42 the book's Pets row with two of the three, the pet on a muddy car in the Car Wash, and beside the car on a result card
+  if (step === "pets") { Object.assign(td.S, { pets: ["puppy", "kitten"], pet: "puppy" }); td.S.book.got = [...new Set([...td.S.book.got, "p:puppy", "p:kitten"])]; td.goHub(); await wait(60); td.openTrophies(); await wait(200); $("book-btn").click(); await wait(300); $("bk-rows").scrollTop = 9999; await wait(500); return !$("bk").hidden; }
+  if (step === "wash") { $("bk-close").click(); td.S.dirt = { [td.S.car]: 3 }; td.goHub(); await wait(60); document.querySelector('[data-go="carwash"]').dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(300); return !$("s-wash").hidden; }
+  if (step === "petresult") { td.atTrack("river"); td.showResult({ place: 2, coins: 96, time: 41, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [1, 0, 2, 3, 4, 5] }); await wait(400); return !$("s-result").hidden; }
+  if (step === "nopet") { Object.assign(td.S, { pets: [], pet: "" }); td.S.dirt = {}; td.goHub(); await wait(60); return true; }
   return false;
 };
 window.__albumPic = async step => {
@@ -472,6 +478,7 @@ window.__sweep = async (only) => {
     for (const b of document.querySelectorAll("#g-pets .up-buy")) { const r = b.getBoundingClientRect(); if (!top(b) || r.bottom > innerHeight - 2) throw new Error("the pets' prices are under the screen's edge when the tab opens"); }
     if (document.querySelectorAll("#g-pets .up-buy:not(.poor)").length !== 3) throw new Error("a pet the coins cover is not in the price's gold");
     await pressPet("kitten", "the kitten's price");
+    if (!td.S.book.got.includes("p:kitten") || !td.S.book.fresh.includes("p:kitten")) throw new Error("the kitten bought did not put its sticker in the book");
     if (td.S.pet !== "kitten" || td.S.coins !== 25000 || petBtn("kitten").textContent !== "✔ Riding" && !petBtn("kitten").classList.contains("max")) throw new Error(`after buying the kitten ${td.S.pet || "nothing"} rides and ${td.S.coins} coins are left`); }, "#s-garage");
   await go("s-garage:petride", async () => { await pressPet("puppy", "the puppy's price"); await pressPet("kitten", "Ride!");
     if (td.S.pet !== "kitten" || td.S.pets.length !== 2 || td.S.coins !== 0) throw new Error("Ride! did not swap the pets"); if (!petBtn("bunny").classList.contains("poor")) throw new Error("a pet the coins do not cover is not marked");
@@ -777,6 +784,30 @@ window.__sweep = async (only) => {
   document.getElementById("ls-close").click();
   await go("s-gift", hub("gift"));
   await go("s-wash", hub("carwash"));
+  // 🐾 v1.42 the pet in the Car Wash: drawn on the car (the kitten's own orange is in the picture), and a cheering pet on
+  // the tallest car stays inside it once the last mud is rubbed off by a finger
+  const petWas = JSON.stringify({ rank: td.S.rank, pets: td.S.pets, pet: td.S.pet, car: td.S.car, owned: td.S.owned, dirt: td.S.dirt, sparkle: td.S.sparkle, daily: td.S.daily, ups: td.S.ups });
+  const orange = cv => { const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 157 && d[i + 2] === 60 && d[i + 3] === 255) n++; return n; };
+  await go("s-wash:pet", async () => { const cv = document.getElementById("wash-car");
+    Object.assign(td.S, { pets: ["kitten"], pet: "", car: "monster", owned: [...new Set([...td.S.owned, "monster"])], dirt: { monster: 1 } }); td.S.ups.monster ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 };
+    await hub("carwash")(); await wait(200); const none = orange(cv); td.S.pet = "kitten"; await wait(200); const some = orange(cv);
+    if (some < none + 1000) throw new Error(`no kitten on the car in the Car Wash (${none} orange points without it, ${some} with it)`);
+    const r = cv.getBoundingClientRect(), at = (type, k) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", buttons: 1, clientX: r.left + r.width * (0.3 + 0.4 * (k % 2)), clientY: r.top + r.height * 0.8 }));
+    try { at("pointerdown", 0); } catch {} for (let k = 1; k < 8; k++) at("pointermove", k); at("pointerup", 0);
+    if (td.S.dirt.monster) throw new Error("rubbing the car did not take the mud off");
+    await wait(1600); for (let k = 0; k < 16; k++) { await wait(50); const row = cv.getContext("2d").getImageData(0, 0, cv.width, 1).data; if (row.some((v, i) => i % 4 === 3 && v > 40)) throw new Error("the cheering pet is cut off at the top of the Car Wash's picture"); } }, "#s-wash");
+  // 🐾 v1.42 and beside the player's car on the result card: drawn there, inside the card, and a tap makes it hop
+  await go("s-result:pet", async () => { td.showResult({ place: 2, coins: 96, time: 41, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [1, 0, 2, 3, 4, 5] }); await wait(300);
+    const cv = document.getElementById("r-faces"), r = cv.getBoundingClientRect(), c = document.querySelector("#s-result .card").getBoundingClientRect();
+    if (orange(cv) < 300) throw new Error("no kitten beside the car on the result card"); if (r.left < c.left || r.right > c.right) throw new Error("the row of faces with the pet is wider than the card");
+    // the hop is read from the size of the kitten, not from equal pixels: after a few reads the browser draws the same
+    // picture with other soft edges
+    const was = orange(cv), x = r.left + r.width * 1.8 / 6.6, y = r.top + r.height / 2; if (document.elementFromPoint(x, y) !== cv) throw new Error("the pet on the result card is under something");
+    cv.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x, clientY: y })); const big = orange(cv); if (big < was * 1.15) throw new Error(`a tap on the pet did nothing (${was} orange points, then ${big})`); await wait(400); const now = orange(cv); if (Math.abs(now / was - 1) > 0.1) throw new Error(`the pet did not settle after its hop (${was} orange points, then ${now})`); }, "#s-result");
+  // v1.42 the Garage's fullest page (a special car, cars from three worlds) with nothing scrolled: its button is on the screen
+  await go("s-garage:three", async () => { Object.assign(td.S, { car: "puff", rank: 45, owned: [...new Set([...td.S.owned.filter(id => !["moon", "ocean", "glacier", "toy", "cloud"].includes(worldOf(CARS.find(c => c.id === id)))), "comet", "puff"])] }); td.S.ups.puff ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 }; td.S.ups.comet ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 };
+    td.garage.open("puff"); td.show("s-garage"); await wait(200); if (innerWidth > innerHeight) { const r = document.getElementById("g-action").getBoundingClientRect(); if (r.bottom > innerHeight + 1) throw new Error(`the Garage's button ends ${Math.round(r.bottom - innerHeight)} px under the screen's edge`); } }, "#s-garage");
+  Object.assign(td.S, JSON.parse(petWas));
   await go("s-museum", hub("museum"));
   await go("s-progress", () => { td.show("s-title"); for (let i = 0; i < 5; i++) document.getElementById("ver").click(); document.getElementById("p-progress").click(); });
   await go("s-guide", () => { td.show("s-parent"); document.getElementById("p-guide").click(); });

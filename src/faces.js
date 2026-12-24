@@ -28,6 +28,14 @@ export function faceRow(standings, n) {
   const m = raceMoods(standings, n);
   return standings.map(k => ({ k, mood: k === 0 ? "me" : m[k - 1] }));
 }
+/* where each racer stands in the result card's row, in face widths: { x, w }. The player's place is wider when a pet
+   rides along (v1.42), since it sits beside the car there. */
+export function faceSlots(row, pet) {
+  let x = 0;
+  return row.map(({ k }) => { const w = k === 0 && pet ? 1.6 : 1, s = { x, w }; x += w; return s; });
+}
+/* the place under a tap, share of the row's width from 0 to 1 (-1 with no row) */
+export function slotAt(slots, share) { const end = slots.at(-1); return end ? slots.findIndex(s => share * (end.x + end.w) < s.x + s.w) : -1; }
 /* how much of the start grid faces shows: all of it in the countdown and a moment past GO!, then fading, then none */
 export function faceShow(race) {
   if (race.mode === "demo") return 0;

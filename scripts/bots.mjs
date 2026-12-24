@@ -1,7 +1,8 @@
-// 🤖 Strategy bots (v1.20): the whole career run (scripts/career.mjs) once per strategy and seed, all at the same
+// 🤖 Strategy bots (v1.20): the whole career run (scripts/career.mjs) once per strategy and seed, LANES at the same
 // time, then one table: the average day each strategy reaches Rank 10, 20, 30 and the cap, the world openings, the
 // cars that did the racing and what each bot bought.
-//   npm run bots                 -> speed, grip, coins and auto, 3 seeds each, plus the kid bot for comparison
+//   npm run bots                 -> speed, grip, coins and auto, 3 seeds each, plus the kid bot on 6 seeds (v1.42: the
+//                                   gate for every car's place reads the kid seeds)
 //   npm run bots -- 5            -> 5 seeds each
 //   npm run bots -- 3 speed grip -> only those strategies
 // It fails (exit 1) when any run gets stuck, or when a strategy's average day for a pacing milestone is more than
@@ -16,7 +17,8 @@ const root = resolve(import.meta.dirname, "..");
 const SEEDS = +(process.argv[2] || 3);
 const STRATS = process.argv.slice(3).length ? process.argv.slice(3) : ["speed", "grip", "coins", "auto"];
 const ALL = [...STRATS, "kid"];
-const RUNS = ALL.flatMap(bot => Array.from({ length: SEEDS }, (_, i) => ({ bot, seed: i + 1 })));
+const KID_SEEDS = Math.max(6, SEEDS), LANES = 14;   // v1.42: 3 kid seeds let a car keep its place by luck
+const RUNS = ["kid", ...STRATS].flatMap(bot => Array.from({ length: bot === "kid" ? KID_SEEDS : SEEDS }, (_, i) => ({ bot, seed: i + 1 })));
 const CLOSE = 1.25;   // a strategy may take at most 25% longer than the best one
 // the pacing milestones the strategies are compared on, as the career run's gate keys
 const MILESTONES = [["rank10", "Rank 10"], ["rank20", "Rank 20"], ["rank30", "Rank 30"], ["cap", "Rank 40"]];
@@ -33,8 +35,9 @@ const runOne = r => new Promise(done => {
     r.code = code; done();
   });
 });
-console.log(`Playing ${RUNS.length} whole careers (${STRATS.join(", ")} and kid, ${SEEDS} seeds each)...`);
-await Promise.all(RUNS.map(runOne));
+console.log(`Playing ${RUNS.length} whole careers (${STRATS.join(", ")} and kid, ${SEEDS} seeds each, the kid ${KID_SEEDS})...`);
+const queue = [...RUNS];
+await Promise.all(Array.from({ length: LANES }, async () => { for (let r; (r = queue.shift());) await runOne(r); }));
 rmSync(dir, { recursive: true, force: true });
 
 const name = id => CARS.find(c => c.id === id)?.name || id;
@@ -44,11 +47,11 @@ const mean = (rs, key) => rs.reduce((a, r) => a + dayOf(r, key), 0) / rs.length;
 const avgWorld = (rs, w) => Math.round(rs.reduce((a, r) => a + r.worlds[w], 0) / rs.length);
 
 console.log("\nAverage day each bot reaches a rank, the cap per seed, and the average day each world opens:");
-console.log("  " + "bot".padEnd(7) + MILESTONES.map(([, n]) => n.padStart(9)).join("") + "   per seed".padEnd(20) + "worlds");
+console.log("  " + "bot".padEnd(7) + MILESTONES.map(([, n]) => n.padStart(9)).join("") + "   per seed".padEnd(28) + "worlds");
 for (const bot of ALL) {
   const rs = by(bot);
   console.log("  " + bot.padEnd(7) + MILESTONES.map(([k]) => mean(rs, k).toFixed(0).padStart(9)).join("") + "   " +
-    rs.map(r => r.ok ? String(r.cap) : "STUCK").join(" ").padEnd(17) +
+    rs.map(r => r.ok ? String(r.cap) : "STUCK").join(" ").padEnd(25) +
     (rs.every(r => r.ok) ? Object.keys(rs[0].worlds).map(w => `${w} ${avgWorld(rs, w)}`).join(", ") : ""));
 }
 console.log("\nWhat did the work (all seeds together):");
@@ -71,7 +74,7 @@ for (const r of RUNS) if (!r.ok) fails.push(`${r.bot} seed ${r.seed}: ${r.why?.l
 console.log(`\nSticker book, kid seeds: longest wait while Earth opens ${by("kid").map(r => r.book?.gap ?? "?").join(", ")} days (21 at most), full on day ${by("kid").map(r => `${r.book?.full ?? "never"} (cap ${r.cap ?? "never"})`).join(", ")}`);
 // 🏆 the M2 target's first line, on the seeded kid runs (they repeat exactly): every car is the best pick of the bot's
 // garage on an open track at some point. v1.21 held a floor of 22 while it climbed (15 of 29 before the track kinds,
-// 22 to 24 with them); v1.22's home tracks for Earth's prize cars reach 29 of 29 on six seeds, so the floor is all cars
+// 22 to 24 with them); v1.22's home tracks for Earth's prize cars reach 29 of 29 on six seeds, so the floor is all cars. v1.42 reads six kid seeds; scripts/probes/places.mjs reads more
 const PLACE_FLOOR = CARS.length;
 for (const r of by("kid")) if (r.ok && r.everBest < PLACE_FLOOR) fails.push(`kid seed ${r.seed}: only ${r.everBest} of ${CARS.length} cars are ever the best pick (at least ${PLACE_FLOOR}; never: ${r.never.map(name).join(", ")})`);
 console.log(`\nCars that are ever the best pick, kid seeds: ${by("kid").map(r => r.everBest).join(", ")} of ${CARS.length}. Never on any seed: ${CARS.filter(c => by("kid").every(r => r.never?.includes(c.id))).map(c => c.name).join(", ") || "none"}`);

@@ -14,7 +14,7 @@ export const CARS = [
   // earned at the School: finish 20 Math or Word Laps
   // 🌙 Moon Base cars
   { id: "rover", name: "Lunar Rover", price: 60000, world: "moon", body: "#e9edf3", accent: "#ff8a00", type: "rover", speed: 0.36, accel: 0.32, grip: 0.32 },
-  { id: "comet", name: "Comet", price: null, cup: "moon", body: "#9fe8ff", accent: "#ffffff", type: "rocket", speed: 0.42, accel: 0.36, grip: 0.35 },
+  { id: "comet", name: "Comet", price: null, cup: "moon", body: "#9fe8ff", accent: "#ffffff", type: "rocket", speed: 0.45, accel: 0.38, grip: 0.36 },
   // boss prize cars and the Fire Station's truck
   { id: "thunder", name: "Thunder King", price: null, boss: "bruno", body: "#2a2a33", accent: "#ffd400", type: "monster", speed: 0.30, accel: 0.32, grip: 0.28 },
   { id: "starfire", name: "Starfire", price: null, boss: "luna", world: "moon", body: "#ff3fe5", accent: "#3cf2ff", type: "galaxy", speed: 0.48, accel: 0.4, grip: 0.4 },
@@ -117,7 +117,7 @@ export const traitOf = car => TRAITS[car?.trait] || null;
    bonus a world's cars get in their world (homeBonus in physics-common.js). They arrive with no upgrades after the
    garage's main car has many, so without it they were never the best pick anywhere (PLAN.md, M2 "Side cars have a
    place"). Each home fits the car's story and, where it can, its kind. */
-const HOME_OF = { greenMachine: "desert", barnstormer: "autumn", goldRush: "pirate", firetruck: "factory", patrol: "night", rocket: "fair" };
+const HOME_OF = { shark: "beach", greenMachine: "desert", barnstormer: "autumn", goldRush: "pirate", firetruck: "factory", patrol: "night", rocket: "fair" };
 for (const c of CARS) if (HOME_OF[c.id]) c.home = HOME_OF[c.id];
 
 // Opponent looks (they race with their own speeds, set by the track). says: what they shout as the rival of the

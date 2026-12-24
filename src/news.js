@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.42.0",
+    pics: [["🐶", "Your pet is a sticker too"], ["🏁", "Tap your pet after a race"]],
+    notes: [
+      "The pet sits beside the car on the card after a race. A tap makes it hop and call.",
+      "It rides along in the Car Wash too, and each pet is a new sticker in the book.",
+      "The Shark Fin is faster on Beach Boardwalk now, and the Comet is a little faster everywhere.",
+      "On a phone the car in the Garage is bigger. The Car Wash shows a hand that rubs the mud.",
+      "Not checked on a real tablet yet. Please try a tap on the pet after a race, and one Car Wash.",
+    ],
+  },
+  {
     v: "1.41.0",
     pics: [["🦌", "Look for rare friends by the road"], ["📖", "Each one is a new sticker"]],
     notes: [

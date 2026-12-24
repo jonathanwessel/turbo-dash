@@ -4,11 +4,11 @@
 // Pure rules and one drawing: both race engines, the Garage and the 3D view use these. What the pet does in a race comes
 // only from numbers the replay's tape keeps (src/replay.js), so a replay shows it cheering at the same moments.
 
-/* fur: the coat, pale: the tummy and muzzle, dark: the ears' inside or patches */
+/* icon: its sticker in the book (v1.42), fur: the coat, pale: the tummy and muzzle, dark: the ears' inside or patches */
 export const PETS = [
-  { id: "puppy", name: "Puppy", fur: "#c98744", pale: "#fff0d8", dark: "#7a4620" },
-  { id: "kitten", name: "Kitten", fur: "#ff9d3c", pale: "#fff3e0", dark: "#d86a10" },
-  { id: "bunny", name: "Bunny", fur: "#eceaf4", pale: "#ffffff", dark: "#ff9dbb" },
+  { id: "puppy", name: "Puppy", icon: "🐶", fur: "#c98744", pale: "#fff0d8", dark: "#7a4620" },
+  { id: "kitten", name: "Kitten", icon: "🐱", fur: "#ff9d3c", pale: "#fff3e0", dark: "#d86a10" },
+  { id: "bunny", name: "Bunny", icon: "🐰", fur: "#eceaf4", pale: "#ffffff", dark: "#ff9dbb" },
 ];
 export const petOf = id => PETS.find(p => p.id === id) || null;
 
@@ -111,6 +111,12 @@ export function drawPet(ctx, x, yb, h, id, { t = 0, cheer = 0 } = {}) {
 }
 /* how big a pet is beside its car: its height as a share of the car's width. drawCar seats it on the ledge. */
 export const PET_H = 0.42;
+/* how wide a car stands in a picture W by H so that a cheering pet on it, also on a tall car, stays inside the picture
+   (the Garage and the Car Wash) */
+export function petCarW(car, W, H, pet) {
+  const tall = car.type === "monster" || car.type === "rover" ? 0.61 : 0.4;
+  return pet ? Math.min(W * 0.62, H * 0.84 / (tall + PET_H * 1.32)) : W * 0.62;
+}
 
 /* the Pets tab's first card: a finger's ring on one of the three pets, and that pet on the car, cheering over a jump
    (with one pet on the car in both pictures, they read as two pets to choose from). car: the player's car as drawn;

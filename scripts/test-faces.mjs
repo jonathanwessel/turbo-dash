@@ -1,7 +1,7 @@
 // 😀 Faces and reactions (v1.14): who is happy or grumpy after a race, the start grid's moods, the result card's
 // row, when the start grid faces show, that every face draws inside its circle, and that faces never change a race
 // on either engine (and never show in the menu demo, a boss race or a Time Trial).
-import { raceMoods, gridMoods, faceRow, faceShow, drawFace, drawFaceBubble, MOODS, FACES } from "../src/faces.js";
+import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, faceShow, drawFace, drawFaceBubble, MOODS, FACES } from "../src/faces.js";
 import { RIVALS, TRACKS, CARS } from "../src/data.js";
 import { race, toyRace } from "./racebot.mjs";
 import { statsFor } from "../src/stats.js";
@@ -20,6 +20,15 @@ check("grid first", same(gridMoods(null, 5), Array(5).fill("ready")), "");
 check("grid after", same(gridMoods(["happy", "grumpy"], 3), ["happy", "grumpy", "ready"]), "");
 check("grid junk", same(gridMoods(["sad", 7, "happy"], 3), ["ready", "ready", "happy"]), "");
 // the result card's row keeps the finishing order, with the player in its place
+// 🐾 v1.42 the row's places: side by side with no gap, the player's wider with a pet, and a tap in the middle of each finds it
+for (const at of [0, 2, 5]) for (const pet of ["", "kitten"]) {
+  const order = [1, 2, 3, 4, 5]; order.splice(at, 0, 0);
+  const s = faceSlots(faceRow(order, 5), pet), all = s.at(-1).x + s.at(-1).w;
+  check("places touch", s.every((q, i) => Math.abs(q.x - (i ? s[i - 1].x + s[i - 1].w : 0)) < 1e-9), JSON.stringify(s));
+  check("the player's place", s.every((q, i) => q.w === (i === at && pet ? 1.6 : 1)), JSON.stringify(s));
+  check("a tap finds its place", s.every((q, i) => slotAt(s, (q.x + q.w / 2) / all) === i && slotAt(s, (q.x + 0.02) / all) === i), JSON.stringify(s));
+}
+check("no row, no place", slotAt([], 0.5) === -1, "");
 { const row = faceRow([3, 1, 0, 2, 4, 5], 5);
   check("row", same(row.map(o => o.k), [3, 1, 0, 2, 4, 5]) && same(row.map(o => o.mood), ["happy", "happy", "me", "grumpy", "grumpy", "grumpy"]), JSON.stringify(row)); }
 // the start grid faces show for the countdown and past GO! (whose big letters cover the middle faces), then fade, and

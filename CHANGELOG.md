@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.42.0 — Pets everywhere 🐶
+
+- **🐶 The pet beside your car.** On the card after a race the pet sits next to the player's car in the row of faces. A tap
+  makes it hop and call.
+- **📖 Each pet is a sticker.** The book has a new Pets row. A pet the player already has joins it as a new sticker.
+- **🧼 The pet comes to the Car Wash,** and cheers while the car is scrubbed. A hand shows how to rub the mud off, and the
+  words there are shorter.
+- **🦈 The Shark Fin has a home track,** Beach Boardwalk, where it is 5% faster. The **Comet** is a little faster everywhere.
+  Before, one career in 24 never had a track where the Shark Fin was the best pick, and one never had one for the Comet.
+- Polish: on a phone the Garage's four bars stand two by two, so the car is about half as big again sideways, and upright the
+  pets and the whole car fit on the screen.
+- **For the grown-ups:** the release check now plays six kid careers (three before) to prove that every car is the best pick
+  somewhere. The pets' stickers are made from the game's own drawing. No save change (the stickers join the book).
+
 ## v1.41.0 — Rare friends 🦌
 
 - **🦌 Rare friends by the road.** Now and then an Earth race has a special friend beside the road: a deer, a hot-air

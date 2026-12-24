@@ -6,7 +6,7 @@ import { drawEmojiText } from "./emoji.js";
 import { S, save, upsOf } from "./save.js";
 import { worldOf, homeNote } from "./physics-common.js";
 import { applyLook, addStamp } from "./paint.js";
-import { PETS, petPrice, petsOpen, adoptPet, ridePet, drawPet, PET_H } from "./pet.js";
+import { PETS, petPrice, petsOpen, adoptPet, ridePet, drawPet, petCarW } from "./pet.js";
 
 /* A car with its paints (body, roof, wheels) and stickers applied (src/paint.js). */
 export function lookOf(car) {
@@ -120,9 +120,10 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     const nextW = WORLDS.find(w => worldShown(w) && !worldOpen(S, w.id));
     const chips = WORLDS.filter(w => worldShown(w) && CARS.some(c => worldOf(c) === w.id) && (worldOpen(S, w.id) || (w === nextW && S.rank >= (w.rank || 0) - 5) || CARS.some(c => worldOf(c) === w.id && S.owned.includes(c.id))));
     $("g-worlds").hidden = chips.length < 2;
+    // v1.42: three long names took two lines each on a short phone and pushed Drive it! under the edge
     // v1.19: with cars from more than three worlds the names ran sideways into the upgrade cards (1024x600), so then
     // each chip shows its world's picture instead of its name
-    const many = chips.length > 3; $("g-worlds").classList.toggle("many", many);
+    const many = chips.length > (innerHeight <= 430 ? 2 : 3); $("g-worlds").classList.toggle("many", many);
     $("g-worlds").innerHTML = chips.map(w => {
       const list = CARS.filter(c => worldOf(c) === w.id), mine = list.filter(c => S.owned.includes(c.id)).length;
       return `<button data-gworld="${w.id}" class="${w.id === here ? "on" : ""}" aria-label="${w.name}"><span>${many ? w.icon : w.name}</span><small>🚗${mine}/${list.length}</small></button>`;
@@ -257,9 +258,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     g.addColorStop(0, "rgba(255,212,0,0.55)"); g.addColorStop(1, "rgba(255,212,0,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.88, W * 0.48, H * 0.14, 0, 0, 7); ctx.fill();
     const pet = !!S.pet && S.owned.includes(car.id);
-    // with a pet the car stands a little smaller, so a cheering pet on a tall car stays inside the picture
-    const tall = car.type === "monster" || car.type === "rover" ? 0.61 : 0.4;
-    const w = (pet ? Math.min(W * 0.62, H * 0.84 / (tall + PET_H * 1.32)) : W * 0.62) * (1 + zoom * (pet ? 0 : 0.08));
+    const w = petCarW(car, W, H, pet) * (1 + zoom * (pet ? 0 : 0.08));
     drawCarOrMystery(ctx, W / 2, H * 0.9 + Math.sin(t * 3) * 3, w, car, { t, steer: Math.sin(t * 1.3) * 0.5, nitro: Math.sin(t * 0.8) > 0.6, pet, petCheer: petT > 0 ? Math.min(1, petT / 0.25) : 0 });
     if (!S.owned.includes(car.id) && carKnown(car)) { ctx.font = `${Math.round(H * 0.16)}px system-ui`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; drawEmojiText(ctx, "🔒", W - 8, H * 0.2); }
   }

@@ -159,7 +159,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .g-home { font-size: clamp(12px, 2.6vmin, 16px); font-weight: 800; color: #ffd400; line-height: 1.1; }
 .g-home[hidden] { display: none; }
 .g-perk { color: #9fe8ff; }   /* 🌟 a special car's power (v1.19), beside the home line so it costs no row on a short screen */
-.g-notes { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; }
+.g-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 12px; }
 .g-worlds.many button span { font-size: 1.1em; }   /* more than three worlds: each chip shows its world's picture */
 /* v1.30: a car from each of six worlds made six picture chips 5 px wider than the screen at 740x360 */
 .g-worlds.many { gap: 5px; }
@@ -1399,7 +1399,8 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
   .g-stats { gap: 0 10px; font-size: 13px; }
   .g-bestrow i { font-size: 18px; }
   #g-action { padding-top: .25em; padding-bottom: .25em; }
-  #g-car { width: min(100%, 30vmin, 420px); }
+  /* v1.42: the four bars stand two by two (below), so the car (and the pet on it, about 20 px before) has room to be bigger */
+  #g-car { width: min(100%, 43vmin, 420px); }
 }
 /* upright, the card is one row: the badge sits in the row before the track's picture (both top corners are taken
    there, by the picture and the trophy) */
@@ -1589,6 +1590,8 @@ body.on-pause #controls { visibility: hidden; }
 .al-arrow.gone { visibility: hidden; }
 .al-tip { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: var(--s4, 16px); background: rgba(10,4,30,.65); }
 .al-tip .tr-rows { grid-template-columns: repeat(2, 1fr); }
+/* v1.42: on an upright phone the four bars stand two by two as well, so the pets and the whole car fit above and below */
+@media (max-width: 430px) and (orientation: portrait), (max-height: 620px) and (orientation: landscape) { .g-stats { grid-template-columns: auto 1fr auto 1fr; } }
 /* 📖 v1.38 the sticker book: a red book on top of the trophy shelf (its newest stickers on the cover, how many of all),
    and open, a cream page with a row for each kind of sticker. A found sticker is its picture on a white round sticker;
    one still to find is its gray shape in a dashed ring. */
@@ -1603,7 +1606,7 @@ body.on-pause #controls { visibility: hidden; }
 .bk[hidden] { display: none; }
 .bk-book { min-height: 0; max-width: 100%; background: #fff7e6; border: 5px solid #a8743f; border-radius: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.4); display: flex; }
 .bk-rows { min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 4px 12px; }
-.bk-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 2px dashed rgba(168,116,63,.4); }
+.bk-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 2px dashed rgba(168,116,63,.4); }
 .bk-row:last-child { border-bottom: 0; }
 .bk-row > b { flex: 0 0 auto; width: 4.6em; color: #7a4a22; font-weight: 900; font-size: clamp(13px, 3.4vmin, 17px); }
 .bk-slots { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1616,12 +1619,16 @@ body.on-pause #controls { visibility: hidden; }
 /* a boss's sticker is a rounded square, so a boss never passes for a weather or a friend (Queen Nimbus's cloud read as
    the snow sticker) */
 .bk-row.bosses .bk-s { border-radius: 26%; }
+.bk-row.pets .bk-s i { font-size: 1.28em; }   /* v1.42: a whole pet, not only a face, so it is drawn bigger */
+.bk-row.pets .bk-s.empty i { filter: grayscale(1) brightness(.8) drop-shadow(0 0 1px rgba(60,35,15,.9)) opacity(.85); }   /* the white bunny read as the palest of all */
 .bk-s.fresh { box-shadow: 0 3px 0 rgba(0,0,0,.3), 0 0 0 4px #ffd400; animation: bkpop .7s ease-out both; }
 .bk-s.wiggle { animation: bkwig .45s ease-in-out; }
 @keyframes bkpop { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(-4deg); } }
 @keyframes bkwig { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
 .bk-foot { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
 .bk-name { min-width: 7em; text-align: center; color: #fff; font-weight: 900; font-size: clamp(16px, 4.2vmin, 22px); }
+/* v1.42: with six rows the book reaches the coin counter on a low tablet (1024x600), so it starts under it there */
+@media (orientation: landscape) and (min-height: 521px) and (max-height: 700px) { .bk { padding-top: 76px; } }
 /* on a short wide screen the book sits left and its name and OK right, so the coin counter at the top corner lies
    over neither the book nor OK */
 @media (orientation: landscape) and (max-height: 520px) {

@@ -6,6 +6,7 @@
 // scripts/test-book.mjs checks the rules, and that each friend a track claims is really drawn there.
 import { WORLDS, BOSSES, TRACKS, THEMES } from "./data.js";
 import { RARE } from "./rare.js";
+import { PETS } from "./pet.js";
 
 /* Friends: what a race must hold for each. `sprites`: a roadside thing of that kind (src/draw.js SPRITES); `flag`: a
    track flag (the turtles of Turtle Cove, the sliding penguins of Penguin Slide); `sky`: a theme the background draws
@@ -36,6 +37,10 @@ const WEATHER = [
   { id: "rainbow", icon: "🌈", name: "Rainbow", when: t => !!t.rainbow, world: "cloud" },
 ];
 
+export function petSticker(id) { return "p:" + id; }
+/* A save from before v1.42 has pets with no sticker: they join the book as new ones, so it glows once. */
+export const petStickers = (S, shown) => addStickers(S, S.pets.map(petSticker), shown);
+
 /* The book, in the order it shows: one row per group. Every sticker carries its `world`, so shown() in src/data.js
    hides the 3D worlds' stickers on a device that cannot show them (no Robot Factory robot: Major Wind-Up wears 🤖). */
 export const BOOK_ROWS = [
@@ -45,6 +50,8 @@ export const BOOK_ROWS = [
   { id: "friends", name: "Friends", stickers: FRIENDS.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: f.world || "earth" })) },
   // 🦌 v1.41: a race shows one now and then (src/rare.js), and tells the finish
   { id: "rare", name: "Rare", stickers: RARE.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: "earth" })) },
+  // 🐾 v1.42: each pet the player has. It comes with the pet, not from a race
+  { id: "pets", name: "Pets", stickers: PETS.map(p => ({ id: petSticker(p.id), icon: p.icon, name: p.name, world: "earth" })) },
 ];
 export const BOOK = BOOK_ROWS.flatMap(r => r.stickers);
 const BY_ID = new Map(BOOK.map(s => [s.id, s]));

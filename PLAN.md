@@ -107,6 +107,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   v1.33.0's cloud piece wore the ramp's dashed flight arc, so a child saw two jump buttons). A new tray piece, button or
   chip is drawn with marks no other one on that screen uses, and a thing with height (a hill, a jump) is drawn from the
   side, since from above it read as a bush or a pond.
+- **A sticker is the thing's own drawing** (v1.42.0, seen twice: v1.41.0's rare friends, then the pets). A thing the game
+  draws itself gets its book picture from that same drawing, by a script with a test, never from a stock emoji.
 - **A card over a paused race hides the race's tips** (v1.36.0, seen twice in one release: the horn tip and its finger
   lay over the photo card, then over Paused on the pause card itself). A card that gains a button gets its own sweep
   picture in that step (the pause card had none, so the horn tip over it was never seen).
@@ -2052,17 +2054,61 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
   Check on the release commit in 870 s: Rank 45 on day 768 (worlds: moon 109, ocean 182, glacier 275, toy 400, cloud
   580), no 3D Rank 35 on day 364, the longest wait for something new 17 days in both, strategy bots within 25% (Rank 10
   +15%), 33 of 33 cars on each kid seed.
-- [ ] **Every car's place, without luck** (found with v1.40.0). On 12 career seeds to day 300 the Comet once (1.3% short
+- [x] **Every car's place, without luck** (found with v1.40.0). On 12 career seeds to day 300 the Comet once (1.3% short
   on Sunny Hills behind the Moon Hopper) and the Shark Fin once (2.1% short on Beach behind Champion X) were never the best
   pick, with and without pets for the Comet. The gate reads seeds 1 to 3, where all 33 pass. Give each a place that does
   not hang on which car comes first, as the Manta Ray got, and widen the gate to 6 seeds.
-- [ ] **The pets' small things.** A pet in the Car Wash and on the result card beside its car, a pet's own sticker in the
+  Measured first with a new probe (`scripts/probes/places.mjs`: how many days each car holds a track, on each seed). On 24
+  seeds to day 300 the Shark Fin held one for 0 to 15 days (never on seed 6) and the Comet for 0 to 4 (never on seed 9):
+  their places hung on luck on every seed, not only on the two that missed. The Shark Fin got a home track (Beach
+  Boardwalk, 5% like the other Earth cars'), and the Comet's speed went from 0.42 to 0.45 (accel 0.36 to 0.38, grip 0.35
+  to 0.36), just ahead of the Moon Hopper, which keeps the Moon with its spring. Now 93 days or more and 37 or more on 12 seeds. 0.46 gave the same
+  days, so the smaller change stayed. The Lunar Rover's fewest days went from 5 to 3, the next to watch.
+  The gate reads 6 kid seeds (seed 6 is the one the old game missed), 14 careers at a time in place of all at once.
+  Notes: done in v1.42.0. Strategy bots within 25% (Rank 10 +14%, 20 +4%, 30 +2%, 40 +1%), 33 of 33 cars on all 6 kid
+  seeds, Best badges 97.8% (96% needed), start, rival and boss gates green.
+- [x] **The pets' small things.** A pet in the Car Wash and on the result card beside its car, a pet's own sticker in the
   book, and a bigger car on the Garage's stage at 740x360 (the pet on it is about 20 px there).
-- [ ] **Target:** the career finds something new (a sticker, a pet, a car, a track or a boss) at least every N play days
+  Notes: done in v1.42.0. The pet's sticker comes with the pet, not from a race, and a pet from before joins the book as a
+  new sticker when the save loads (no save change, a check on every fixture). The sticker is the game's own drawing
+  (`scripts/pet-pics.mjs`), since the first read said the book's puppy was another dog. A tap on the pet on the result card
+  makes it hop and call. Short screens and upright phones have the four bars two by two, which gave the car the room.
+  Polish, from the read: the Car Wash has a hand that rubs the mud, and its two manual lines are one short one.
+  Seen red on broken copies: no pet in the Car Wash, no pet on the card, no sticker with a bought pet, a cheering pet cut
+  off at the picture's top, and a tap on the pet that does nothing.
+  Helper: first read found another dog in the book, nothing that shows rubbing and the cut ears on an upright phone. Second read: fixed, the book's pets small and the hand on the plate. Third read: both fixed.
+  The first full sweep found what the probes had not: the book's sixth row under the coin counter at 1024x600, and the Garage's
+  button under the edge for a special car with cars from three worlds (2 to 13 px, at 1000x448 and 1024x600 too). Both
+  fixed, and the audit now opens that fullest page (seen red on the old rule).
+  Stopped at (2026-12-24): built, tests green, the changed steps green at 8 sizes by probe. The full sweep again, the check
+  on the release commit and the release are next.
+  Not checked on a real tablet.
+- [x] **Target:** the career finds something new (a sticker, a pet, a car, a track or a boss) at least every N play days
   from day 1 to the Moon, N set in the open from the career's own reading once the rare friends are in. Read by
   `npm run career` and gated for the kid bot.
   Notes: N is 28, set on 2026-12-24 with the rare friends: 15 to 21 days read on seeds 1 to 12, 42 to 47 without them.
-  The career prints and gates it since v1.41.0. Ticked when the boxes above it are done.
+  The career prints and gates it since v1.41.0. Ticked with v1.42.0: 21 days at most on kid seed 2 (days 65 to 86), 47 without the friends.
+
+### M8. Dino Jungle (v1.43 on)
+Planned 2026-12-24, after M7's target. `ROADMAP.md` names Dino Jungle as the next world. The career reaches the Rank 45 cap
+around day 768 with nothing after it, and Cloud Kingdom was the last new world (v1.29). Work it like M4: hidden from players
+until the box that opens it, in steps with `Stopped at:` lines, each release with one thing the player can see and use.
+The rules for a 3D world, the world bar and new things near the car (above) all apply.
+- [ ] **Look before building.** Read how Cloud Kingdom was built (M4's notes) and write here: the list of files a world
+  touches, the world's own physics idea in one line (first guess: mud that slows and vines that swing the car over gaps),
+  classic road or 3D and why, its rank, and the track difficulties the sim says the best car at Rank 45 needs. The phone
+  frame gate decides 3D or not, by a measured frame of a first jungle scene, not by a guess.
+- [ ] **The Rover's place.** The Lunar Rover holds a track for only 3 days at the fewest (12 seeds, v1.42.0). Give it a place that is
+  not a gap between two purchases, and gate the fewest days in `npm run bots`, with the number set from the probe.
+- [ ] **One jungle track, hidden,** with the world's own physics idea in both the race and the bots, a node test for the
+  mechanic, and a frame case in the frame gate.
+- [ ] **The world opens:** four tracks or more, a shop car, a cup car and a special car, its Lab kit, its stickers, its
+  picture on the world bar, and the preview card. The rank cap goes to 50.
+- [ ] **Its boss,** a dinosaur racer with a car and a paint to win.
+- [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
+  can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
+  the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:
+  measured and moved in the open once the tracks are in.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
@@ -2746,3 +2792,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   and a word pop-up landed on the thing it was about. The first two-size sweep stopped with a browser "Internal error"
   whose exit code a pipe hid; the full sweep after it was clean, so it is noted, not chased (a second time opens a box).
   Two rules added under the owner's rules. Next is **Every car's place, without luck**.
+- 2026-12-24 (v1.42.0): **Every car's place, without luck** and **The pets' small things**, so M7 is done, its target ticked.
+  Two boxes in one release, since the first one shows the player little alone. What came back: a gate that asks "did it
+  ever happen" passes on luck, so the new probe counts the days, and it showed the two cars at a few days on every seed.
+  The first read found two pictures of one thing (the book's puppy was not the pet on the car), the same finding as the
+  rare friends', so the rule under the owner's rules now covers every sticker. Planned M8 (Dino Jungle) around the empty
+  end past Rank 45, with a first box that measures before it builds.

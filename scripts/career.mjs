@@ -11,7 +11,7 @@ import { writeFileSync } from "node:fs";
 import { trackLen } from "../src/engine.js";
 import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
-import { addStickers, bookCount, sticker } from "../src/book.js";
+import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { PETS, petPrice, petsOpen, adoptPet } from "../src/pet.js";
 import { dayKey, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
@@ -66,7 +66,7 @@ const S = {
 };
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
-const gates = [], bestDay = {}, closest = {};
+const gates = [], bestDay = {}, closest = {}, placeDays = {};
 const gate = (key, text) => { if (gates.some(g => g.key === key)) return; gates.push({ key, text, day, race: raceNo }); };
 const lv = id => S.research[id] || 0;
 
@@ -182,7 +182,7 @@ const KITS = ["skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moonTires"];
 const labOrder = [...LAB_ORDER.filter(id => KITS.includes(id)), ...STRAT.lab, ...LAB_ORDER.filter(id => !KITS.includes(id) && !STRAT.lab.includes(id))];
 function spend() {
   // 🐾 v1.40 a pet as soon as the coins cover it (a child wants the pet first)
-  while (petsOpen(S) && S.pets.length < PETS.length && S.coins >= petPrice(S)) { const p = PETS[S.pets.length]; S.coins -= petPrice(S); adoptPet(S, p.id); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
+  while (petsOpen(S) && S.pets.length < PETS.length && S.coins >= petPrice(S)) { const p = PETS[S.pets.length]; S.coins -= petPrice(S); adoptPet(S, p.id); stickers({ seen: [petSticker(p.id)] }); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
   // lab first when it's cheap compared with savings, then the next car, then the cheapest upgrade
   for (const b of benches()) {
     if (b.p) continue;
@@ -260,7 +260,9 @@ for (day = 1; day <= MAX_DAYS; day++) {
   if (S.rank >= RANK_CAP && !gates.some(g => g.key === "cap")) gate("cap", `Reached the rank cap (${RANK_CAP})`);
   // 🏆 v1.21 "Every car has a place": the first day each car is the Best pick (src/best.js) of the bot's own garage on
   // an open track
-  for (const t of TRACKS) if (trackOpen(S, t)) { const b = bestCar(t, mine(), upsOf, S.research); if (!(b.id in bestDay)) bestDay[b.id] = day; }
+  const held = new Set();
+  for (const t of TRACKS) if (trackOpen(S, t)) { const b = bestCar(t, mine(), upsOf, S.research); held.add(b.id); if (!(b.id in bestDay)) bestDay[b.id] = day; }
+  for (const id of held) placeDays[id] = (placeDays[id] || 0) + 1;   // v1.42: how long each car holds a track (scripts/probes/places.mjs)
   // how close a car that is not the best pick yet comes: the smallest gap to the best car on any open track (the
   // "never" line prints it, so a fix can aim at the car's real shortfall)
   for (const c of mine()) if (!(c.id in bestDay)) for (const t of TRACKS) if (trackOpen(S, t)) {
@@ -311,7 +313,7 @@ const WORLD_DAYS = 7;
 const lasts = worlds.map((w, i) => [w, (i + 1 < worlds.length ? opened(worlds[i + 1]) : at("cap") ?? Infinity) - opened(w)]);
 for (const [w, d] of lasts) if (!(d >= WORLD_DAYS)) place.push(`${w} lasts ${d} days (at least ${WORLD_DAYS})`);
 // CAREER_JSON=<file> writes the run's numbers for scripts/bots.mjs
-const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null }) + "\n"); };
+const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), placeDays, closest, endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null }) + "\n"); };
 
 // 📖 v1.38 the M6 target (PLAN.md), read here from the race code's own stickers: the first sticker on its first day;
 // while Earth opens (to the day Big Bruno is raced) a new one at least every BOOK_GAP days; each world past Earth gives

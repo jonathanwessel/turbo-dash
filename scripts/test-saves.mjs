@@ -133,6 +133,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   // 🐾 v29 (1.40): pets the player has, each once and known, and the one that rides is one of them (or none)
   { const want = name.startsWith("v1.40 (pets") ? [["bunny", "puppy"], "puppy"] : name.startsWith("v1.40 (a pet") ? [["bunny"], ""] : [[], ""];
     check(name, JSON.stringify([S.pets, S.pet]) === JSON.stringify(want), `pets ${JSON.stringify([S.pets, S.pet])}, not ${JSON.stringify(want)}`); }
+  // 📖 v1.42: every pet a save has is in its book, and one from before it had a sticker is new there
+  check(name, S.pets.every(id => S.book.got.includes("p:" + id) && (raw.book?.got?.includes("p:" + id) || S.book.fresh.includes("p:" + id))), `a pet with no sticker ${JSON.stringify([S.pets, S.book])}`);
   // 📖 v28 (1.38): every save has a book of known stickers, each once, and fresh ones are among those got. An older
   // save's book holds what it had seen: the worlds, each raced track's friends and weather, each boss it beat
   { const { sticker } = await import("../src/book.js"), b = S.book;

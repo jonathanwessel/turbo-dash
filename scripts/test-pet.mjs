@@ -6,7 +6,7 @@
 // 4. The drawing: the pet stays above the back panel (stickers, lights and plate) on every car, sitting and cheering.
 import { readFileSync } from "node:fs";
 globalThis.Image = class { constructor() { this.complete = true; this.naturalWidth = 72; this.naturalHeight = 72; } };
-const { PETS, PET_PRICES, petPrice, petsOpen, adoptPet, ridePet, tickPet, startPet, petCheer, petHop, drawPet, CHEER } = await import("../src/pet.js");
+const { PETS, PET_PRICES, petPrice, petsOpen, adoptPet, ridePet, tickPet, startPet, petCheer, petHop, drawPet, petCarW, CHEER } = await import("../src/pet.js");
 const { Race } = await import("../src/engine.js"), { ToyRace } = await import("../src/toy/race.js");
 const { CARS, TRACKS, PACE } = await import("../src/data.js"), { statsFor } = await import("../src/stats.js");
 const { drawCar, backPanel } = await import("../src/draw.js");
@@ -90,5 +90,13 @@ check(wide < 0.27, `a pet reaches ${(100 * wide).toFixed(0)}% of the car's width
 check(high < PET_H * 1.32, `a cheering pet is ${(high / PET_H).toFixed(2)} of its height tall, more than the Garage leaves room for (1.32)`);
 for (const car of CARS) { let n = 0, m = 0; const count = pet => { let k = 0; drawCar(new Proxy({}, { get: (_, key) => key === "ellipse" ? () => { k++; } : key.toString().includes("Gradient") ? () => ({ addColorStop() {} }) : () => {}, set: () => true }), 0, 0, 120, { ...car, pet }, {}); return k; }; n = count(""); m = count("puppy"); check(m > n + 8, `${car.name} drives without its pet`); check(backPanel(120, car).top < 0, "no back panel"); }
 check(petHop(1, 0) === 0, "a sitting pet hops"); { const r = { player: { def: {} }, t: 0 }; startPet(r); tickPet(r, 1); check(r.cheerT === 0 && r.petPlace === null, "a race with no pet keeps pet numbers"); }
+// 5. v1.42: a pet's sticker is the drawing, not another animal's picture
+const { svgOf, fileOf } = await import("./pet-pics.mjs");
+for (const p of PETS) check(readFileSync(fileOf(p), "utf8").replace(/\r\n/g, "\n") === svgOf(p), `the ${p.id}'s picture is not its drawing (node scripts/pet-pics.mjs)`);
+// 6. v1.42: a car with a pet stands smaller when a cheering pet would leave the picture, and only then
+for (const [W, H] of [[420, 250], [640, 380]]) for (const type of ["racer", "monster", "rover"]) {
+  const w = petCarW({ type }, W, H, "bunny"); check(w <= petCarW({ type }, W, H, "") && w * ((type === "racer" ? 0.4 : 0.61) + PET_H * 1.32) <= H * 0.85, `a ${type} with a pet is ${Math.round(w)} wide in a ${W}x${H} picture`);
+}
+
 console.log(fails ? `\n✖ ${fails} of ${checks} pet checks failed` : `All ${checks} pet checks passed (a cheering pet is ${(high / PET_H).toFixed(2)} tall, ${(100 * wide).toFixed(0)}% of the car to a side)`);
 process.exit(fails ? 1 : 0);

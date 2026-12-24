@@ -383,6 +383,14 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.42.0 🐶 Pets everywhere (shipped)
+The pet sits beside the car on the result card, rides in the Car Wash and has its own sticker. Last boxes of Always
+something to look for (M7).
+- How it works: `faceSlots` in `src/faces.js` gives the player's place more room when a pet rides, for the drawing and the
+  tap alike. `scripts/pet-pics.mjs` makes the stickers from `drawPet`.
+- Lesson: "was it ever the best pick" hides luck. Counting the days each car holds a track (`scripts/probes/places.mjs`)
+  showed two cars at 1 to 4 days, long before a seed missed them.
+
 ### v1.41.0 🦌 Rare friends (shipped)
 Six friends now and then run beside the road on Earth, each a sticker. First box of Always something to look for (M7).
 - How it works: `src/rare.js` picks the friend from the track and the number of races raced, finds the stretch of road

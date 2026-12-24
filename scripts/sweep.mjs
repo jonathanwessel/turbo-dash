@@ -122,6 +122,8 @@ const EXTRA = {
   // the card after a gift (its other buttons showing)
   "s-result-replay": `(__td.no3d(false), Object.assign(__td.S, __mid()), __replayPic("result"))`, "s-replaytip": `__replayPic("tip")`, "s-replay": `__replayPic("play")`, "s-replay-toy": `__replayPic("toy")`, "s-result-gift": `__replayPic("gift")`,
   "s-result-sticker": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("result"))`,
+  // 🐾 v1.42 the pets' small things: their row in the book, the Car Wash and the result card (then the pets are put away)
+  "s-trophies-pets": `(__td.no3d(false), Object.assign(__td.S, __mid()), __td.goHub(), localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), album: 1, book: 1 })), __bookPic("pets"))`, "s-wash-pet": `__bookPic("wash")`, "s-result-pet": `__bookPic("petresult")`, "s-nopet": `__bookPic("nopet")`,
   // v1.20: the Stop playing? card a back press on Main Street opens
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit

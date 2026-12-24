@@ -20,7 +20,7 @@ import { qrModules, drawQR } from "./share-qr.js";
 import { MISSIONS_RANK, todaysMissions, missionText, countRace, missionsReady } from "./missions.js";
 import { unseen, fullest } from "./news.js";
 import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
-import { raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
+import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
 import { HORN } from "./horn.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
 import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, setEngineVoice, setRain } from "./audio.js";
@@ -28,12 +28,12 @@ import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whe
 import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, cloudSaved, cloudWake, onCloudStatus, cloudStatus } from "./cloud.js";
 import { confetti, coinBurst } from "./fx.js";
 import { carKnown, drawCarOrMystery, createGarage, lookOf, rideOf, worldOf } from "./garage.js";
-import { drawPetTip } from "./pet.js";
+import { drawPet, drawPetTip, petCarW } from "./pet.js";
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
 import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js";
 import { createReplayScreen } from "./replay-screen.js";
 import { loadAlbum, storeAlbum, addPhoto } from "./album.js";
-import { addStickers, bookCount, sticker } from "./book.js";
+import { addStickers, bookCount, petSticker, sticker } from "./book.js";
 import { rareFor } from "./rare.js";
 import { bookPages, bookTile, drawBookTip } from "./book-screen.js";
 import { backAction, BACK_FREE, BACK_OVERLAYS } from "./backkey.js";
@@ -1177,11 +1177,16 @@ let faceRowNow = [], faceBigT = 0;
 function paintFaces(standings, big = -1) {
   const cv = $("r-faces");
   if (standings !== undefined) { const show = !!standings && standings.length === RIVALS.length + 1; cv.hidden = !show; faceRowNow = show ? faceRow(standings, RIVALS.length) : []; if (!show) return; }
-  const D = 120; cv.width = faceRowNow.length * D; cv.height = D;
+  const D = 120, slots = faceSlots(faceRowNow, S.pet), end = slots.at(-1); cv.width = Math.round((end.x + end.w) * D); cv.height = D;
   const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
   faceRowNow.forEach(({ k, mood }, n) => {
-    const x = n * D + D / 2, y = D / 2;
-    if (k === 0) {
+    const x = (slots[n].x + slots[n].w / 2) * D, y = D / 2;
+    if (k === 0 && S.pet) {   // 🐾 v1.42: the pet sits beside the car, still cheering
+      const w = slots[n].w * D / 2;
+      for (const [c, r] of [["#10142a", 52], ["#ffd400", 46], ["#fff7c2", 38]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - w + 60 - r, y - r, 2 * (w - 60 + r), 2 * r, r); ctx.fill(); }
+      drawCar(ctx, x - 34, y + 27, 76, lookOf(CARS.find(c => c.id === S.car) || CARS[0]), { t: 0 });
+      drawPet(ctx, x + 40, y + 36, n === big ? 84 : 74, S.pet, { t: 0, cheer: 1 });
+    } else if (k === 0) {
       ctx.fillStyle = "#10142a"; ctx.beginPath(); ctx.arc(x, y, 52, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(x, y, 46, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#fff7c2"; ctx.beginPath(); ctx.arc(x, y, 38, 0, Math.PI * 2); ctx.fill();
@@ -1189,12 +1194,12 @@ function paintFaces(standings, big = -1) {
     } else drawFace(ctx, x, y, n === big ? 58 : 48, mood, RIVALS[k - 1]);
   });
 }
-/* tap a rival's face: they honk in their own voice (the same voice as in a race) and their face pops up */
+/* tap the player's own place: the horn, or the pet beside the car calls and hops. Tap a rival's face: they honk in their own voice (the same voice as in a race) and their face pops up */
 $("r-faces").addEventListener("click", e => {
-  const r = $("r-faces").getBoundingClientRect(), n = Math.floor((e.clientX - r.left) / r.width * faceRowNow.length), f = faceRowNow[n];
+  const r = $("r-faces").getBoundingClientRect(), n = slotAt(faceSlots(faceRowNow, S.pet), (e.clientX - r.left) / r.width), f = faceRowNow[n];
   if (!f) return;
-  if (f.k === 0) { sfx("horn"); return; }
-  sfx("horn" + ((f.k - 1) % HORN.voices + 1)); buzz(10);
+  if (f.k === 0 && !S.pet) { sfx("horn"); return; }
+  sfx(f.k === 0 ? "pet-" + S.pet : "horn" + ((f.k - 1) % HORN.voices + 1)); buzz(10);
   paintFaces(undefined, n); clearTimeout(faceBigT); faceBigT = setTimeout(() => paintFaces(undefined), 260);
 });
 function paintRivalRow(wk) {
@@ -1244,13 +1249,15 @@ function drawPodium(order) {
 $("ce-ok").onclick = () => { sfx("click"); menuDemo(); openTracks(); };
 
 /* ---------- 🧼 Car Wash: scrub the mud off; a clean car's next race pays a little more (once a day) ---------- */
-let washRub = 0, washBubbles = [], washLast = null, washT = 0;
-function openWash() { washRub = 0; washBubbles = []; paintWashSay(); show("s-wash"); }
+let washHand = false, washCheer = 0, washRub = 0, washBubbles = [], washLast = null, washT = 0;
+function openWash() { washRub = washCheer = 0; washHand = true; washBubbles = []; paintWashSay(); show("s-wash"); }
 function paintWashSay() {
   const d = S.dirt[S.car] || 0;
-  $("wash-say").textContent = d ? `Scrub the mud off! (${d} splat${d > 1 ? "s" : ""} left) 🫧` : S.sparkle ? "✨ Sparkly! Your next race pays a bonus!" : "✨ Already clean! Race to get it muddy.";
+  $("wash-say").textContent = d ? "Scrub the mud off! 🫧" : S.sparkle ? "✨ Sparkly! More coins in your next race!" : "✨ All clean!";
+  $("wash-tip").hidden = !d || !!S.sparkle || S.daily.wash === today();   // the bonus comes once a day
 }
 function scrub(e) {
+  washHand = false; washCheer = 0.6;   // 🐾 v1.42: the pet on the car cheers while it is scrubbed, and when it is clean
   const r = $("wash-car").getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   if (washLast) washRub += Math.hypot(x - washLast.x, y - washLast.y);
   washLast = { x, y };
@@ -1274,9 +1281,13 @@ function drawWash(dt) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "rgba(127,216,255,0.25)"; ctx.fillRect(0, H * 0.86, W, H * 0.14);
   const car = CARS.find(c => c.id === S.car) || CARS[0];
-  drawCar(ctx, W / 2, H * 0.9, W * 0.62, lookOf(car), { t: washT });
+  washCheer = Math.max(0, washCheer - dt);
+  const clean = S.sparkle && !(S.dirt[S.car] || 0);
+  drawCar(ctx, W / 2, H * 0.9, petCarW(car, W, H, S.pet), rideOf(car), { t: washT, petCheer: clean ? 1 : Math.min(1, washCheer / 0.25) });
   if (!(S.dirt[S.car] || 0)) for (let k = 0; k < 4; k++) { const a = washT * 2 + k * 1.6; ctx.fillStyle = "#fff"; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(a * 2); ctx.font = `${Math.round(H * 0.08)}px system-ui`; drawEmojiText(ctx, "✨", W * (0.25 + 0.5 * ((k * 0.37) % 1)), H * (0.25 + 0.15 * (k % 2))); }
   ctx.globalAlpha = 1;
+  // 👆 v1.42 a hand rubs the last splat to go (on the left) until a finger does it (nothing in the picture showed what to do)
+  if (washHand && (S.dirt[S.car] || 0)) { ctx.font = `${Math.round(H * 0.2)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; drawEmojiText(ctx, "👆", W / 2 + petCarW(car, W, H, S.pet) * (-0.28 + 0.09 * Math.sin(washT * 3.2)), H * 0.8); }
   for (const b of washBubbles) { b.life -= dt * 0.8; b.y -= dt * 0.08; ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, b.life)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x * W, b.y * H, b.r * W, 0, 7); ctx.stroke(); }
   washBubbles = washBubbles.filter(b => b.life > 0).slice(-120);
 }
@@ -1768,7 +1779,7 @@ $("mis-list").addEventListener("click", e => {
 
 /* ---------- hub, garage, settings ---------- */
 const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car),
-  onPets: car => openPetTip(car), onPet: p => museumAdd("🐾", `Got a ${p.name}`), petsNew: () => !tipSeen("pets") });
+  onPets: car => openPetTip(car), onPet: p => { museumAdd("🐾", `Got a ${p.name}`); addStickers(S, [petSticker(p.id)], shown); }, petsNew: () => !tipSeen("pets") });
 /* 🐾 v1.40 the Pets tab's first card: the pet rides on the car, and it cheers */
 function openPetTip(car) {
   if (tipSeen("pets")) return;
