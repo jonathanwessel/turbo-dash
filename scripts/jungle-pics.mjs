@@ -2,7 +2,7 @@
 // from what the track shows (src/toy/jungle-view.js), in its colors. They wear codes nothing else in the game uses, so
 // they take the place of a Twemoji picture:
 //   🌴 the world (a long-necked dinosaur looks over the leaves), 🪢 a vine with its red bar, 👣 a dinosaur of the herd,
-//   🪵 the log bridge over its river, 🗻 the volcano at night
+//   🪵 the log bridge over its river, 🗻 the volcano at night, 🦖 King Chomp, its boss (v1.44)
 //   node scripts/jungle-pics.mjs   -> writes the pictures (then npm run emoji lists them)
 //   scripts/test-jungle.mjs checks each file is still this drawing
 import { readFileSync, writeFileSync } from "node:fs";
@@ -41,6 +41,14 @@ export const PICS = {
     ...[[31, 34], [27, 46], [23, 59], [19, 71]].map(([x, y]) => l(`${x},${y} ${100 - x},${y}`, 3, "#8a5a30", 0)),
     l("30,18 10,84", 13, "#8a5a30"), l("70,18 90,84", 13, "#8a5a30"),
     o(10, 86, 10, 9, "#f0cf98"), o(90, 86, 10, 9, "#f0cf98"), o(10, 86, 4.5, 4, "#c08a4e", 0, 0), o(90, 86, 4.5, 4, "#c08a4e", 0, 0),
+  ],
+  "🦖": () => [
+    ...[[22, 46, 4, 40, 18, 62], [28, 30, 9, 20, 20, 46], [40, 18, 27, 4, 27, 32], [56, 12, 48, -1, 40, 18]].map(q => p(`${q[0]},${q[1]} ${q[2]},${q[3]} ${q[4]},${q[5]}`, "#ff8a2a")),
+    p("20,98 18,52 26,26 48,12 70,14 94,30 97,48 66,56 60,62 92,66 90,80 66,86 60,98", "#4f9e3a"),
+    p("60,60 96,50 92,68 64,72", "#8a1c2c", 0),
+    ...[66, 75, 84].map(x => p(`${x - 4.5},${55.5 - (x - 66) * 0.25} ${x + 4.5},${53 - (x - 66) * 0.25} ${x + 1},${64 - (x - 66) * 0.2}`, "#ffffff", 0)), ...[70, 79, 87].map(x => p(`${x - 4},69 ${x + 4},68 ${x},60`, "#ffffff", 0)),
+    p("30,98 32,78 48,74 58,84 56,98", "#d9ec9a", 0),
+    o(58, 32, 9, 9, "#ffffff"), o(61, 33, 4.5, 5, INK, 0, 0), l("44,20 68,27", 6, "#2f6b22", 0), o(88, 33, 2.6, 2, INK, 0, 0),
   ],
   "🗻": () => [
     o(50, 50, 47, 47, "#2a2358"), ...[[22, 32], [80, 40], [70, 15]].map(([x, y]) => o(x, y, 2.4, 2.4, "#fff6a8", 0, 0)),

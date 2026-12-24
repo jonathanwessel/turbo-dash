@@ -98,6 +98,10 @@ const EXTRA = {
   // 🌴 v1.43 Dino Jungle's track list (its special car's counter part way), its Lab projects, its preview card while locked,
   // and its cars' "New car!" cards
   "s-tracks-jungle": `(__td.S.stats.swings = 23, __td.S.world = "jungle", __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden)`,
+  // 👑 v1.44 King Chomp's card on the boss tab, his intro (first, and Round 2 with the paint), and the card for his car won
+  "s-tracks-chomp": `(document.querySelector('[data-rtab="boss"]').click(), !!document.querySelector('#boss-list [data-boss="chomp"]'))`,
+  "s-boss-chomp": `(__td.bossIntro("chomp", 0), true)`, "s-boss-chomp-again": `(__td.bossIntro("chomp", 1), true)`, "s-result-chomp": `(delete __td.S.bosses.chomp, __td.S.owned = __td.S.owned.filter(c => c !== "chomper"), __td.bossResult("chomp", 1), true)`,
+  "s-newcar-chomper": `(document.querySelector('[data-rtab="races"]').click(), __td.goHub(), __td.newCar("chomper"), true)`,
   "s-lab-jungle": `(__td.goHub(), ${tap("lab")}, (() => { const p = document.querySelector('#lab-list [data-info="jungleEngine"]'); p?.scrollIntoView({ block: "end" }); return !!p; })())`,
   "s-newcar-digger": `(__td.goHub(), __td.newCar("digger"), true)`, "s-newcar-raptor": `(__td.goHub(), __td.newCar("raptor"), true)`, "s-newcar-jeep": `(__td.goHub(), __td.newCar("jeep"), true)`,
   "s-garage-jeep": `(document.getElementById("nc-drive").click(), __td.goHub(), ${tap("garage")}, true)`,
@@ -331,6 +335,8 @@ async function main() {
       return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /swing/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
     const jeepMud = `(() => { const r = __td.race, ok = ${toyNear("T.muds.find(m => !m.pool && m.s0 > 300).s0 - 6")}; if (ok) r.player.x = r.T.muds.find(m => !m.pool && m.s0 > 300).x; return ok; })()`;
     const jeep = wild + " if (!__td.S.owned.includes('jeep')) __td.S.owned.push('jeep'); __td.S.ups.jeep = { engine: 2, turbo: 2, tires: 2, magnet: 0 }; __td.S.car = 'jeep';";
+    // 👑 v1.44 starts the boss's race from his card, waits out the countdown, and puts him a few car lengths ahead
+    const bossRace = ahead => `(async () => { __td.bossIntro("chomp", 0); document.getElementById("bi-go").click(); await new Promise(ok => setTimeout(ok, 9000)); const ok = ${toyNear("150")}, r = __td.race, c = r.rivals[0]; if (!ok || !c?.boss) return false; c.dist = r.player.dist + ${ahead}; c.x = 1.4; c.lane = 1.4; r.player.x = -1.4; r.player.speed = c.speed; return true; })()`;
     const cloudBounce = `(() => { const ok = ${toyNear("T.clouds[0].s0 - 9")}; const r = __td.race; if (ok) r.player.x = r.T.clouds[0].x; return ok; })()`;
     const skyTipShot = id => `(() => { localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, rainbow: 1, clouds: 1 })); __td.startRace(__td.TRACKS.find(t => t.id === ${JSON.stringify(id)}));
       return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /Wind/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
@@ -383,6 +389,9 @@ async function main() {
       ["jungle-night", "jungle", sky, "volcano"], ["jungle-night-herd", "jungle", sky, "volcano", toyNear("T.herd.s0 + 30"), 300], ["jungle-lava", "jungle", sky, "volcano", toyNear("(() => { let best = 0, at = 1; const v = __td.toyView.room.userData.lava; for (let i = 80; i < T.N - 80; i += 4) { const dx = v.x - T.px[i], dz = v.z - T.pz[i], c = (dx * T.fx[i] + dz * T.fz[i]) / Math.hypot(dx, dz) - (T.flag[i] & 3 ? 9 : 0); if (c > best) { best = c; at = i / 2; } } return at; })()")], ["jungle-night-logs", "jungle", sky, "volcano", toyNear("T.bridges[0].s0 - 20")],
       ["jungle-tip", "jungle", wild, "vines", jungleTip, 700], ["jungle-tip-phone", "jungle", wild, "vines", jungleTip, 700, [740, 360]], ["jungle-zoom", "jungle", jeep, "vines", jeepMud, 450],
       ["jungle-night-vine", "jungle", sky, "volcano", inLane("vines", 16), 100],
+      // 👑 v1.44 King Chomp at the start of his race, his car ahead on the road, the player in it by day with a pet, and at a phone's size
+      ["jungle-boss", "jungle", wild, "volcano", bossRace(8)], ["jungle-boss-phone", "jungle", wild, "volcano", bossRace(12), 250, [740, 360]],
+      ["jungle-chomper", "jungle", wild + riding("puppy", "chomper"), "stampede"], ["earth-chomper", "earth", played + riding("", "chomper"), "sunny"],
       // 🎨 v1.35 a painted car (a roof, wheels and stickers) as the race shows it, in 2D and in 3D
       ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"],
       // 🐾 v1.40 a pet on the car: sitting on the start straight and cheering in the air, in 2D and in 3D, and on the tallest car

@@ -149,6 +149,24 @@ for (const who of [SLOW, FAST]) {
   const view = readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8");
   check(["logBridges(T)", "herdMeshes(T)", "placeHerd(this.herd", "vineMeshes(T)", "mudPatches(T)"].every(k => view.includes(k)), "the view builds the jungle's things");
 }
+// 👑 v1.44 King Chomp: the car a player has by Rank 48 wins a good share of the first round, the right car (the Tough Jungle
+// Jeep, on a Tough track) wins most, a new car with no upgrades wins none, and Round 4 is still winnable. Turned both ways: much
+// slower everyone wins, much faster no one does
+{
+  const { RESEARCH, BOSSES, BOSS_ROUNDS } = await import("../src/data.js"), { pinRaces } = await import("./racebot.mjs"), { bossSpeed } = await import("../src/rules.js"), real = Math.random;
+  const lab = Object.fromEntries(RESEARCH.filter(r => r.id !== "autoSteer").map(r => [r.id, r.max])), b = BOSSES.find(x => x.id === "chomp"), def = car(b.car);
+  const wins = (id, u, speed, n = 16) => { let w = 0; for (let k = 0; k < n; k++) { let s = k * 977 + 5; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; pinRaces(k * 13 + 1); if (runRace(tr(b.track), car(id), u, "normal", "kid", lab, 0, { ...b, speed, def }).place === 1) w++; } Math.random = real; return w; };
+  const r1 = bossSpeed(b, 0), r4 = bossSpeed(b, BOSS_ROUNDS.max), got = { raptor: wins("raptor", full, r1), jeep: wins("jeep", full, r1), stock: wins("raptor", none, r1), last: wins("chomper", full, r4), slow: wins("digger", full, r1 * 0.75), fast: wins("chomper", full, r1 * 1.4) };
+  check(got.raptor >= 3 && got.raptor <= 12 && got.jeep >= 14 && got.stock === 0 && got.last >= 5 && got.slow === 16 && got.fast === 0, `King Chomp, wins of 16: ${JSON.stringify(got)}`);
+  // his car is a dinosaur in both drawings: its own parts, on the one car that has them
+  const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {}, width: 5, data: [] }), set: (o, k, v) => (o[k] = v, true) });
+  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, addEventListener() {} }) };
+  const { carMesh } = await import("../src/toy/view.js"), { drawCar } = await import("../src/draw.js"), size = d => new THREE.Box3().setFromObject(carMesh(d).userData.body), bare = { ...def, dino: false };
+  check(size(def).max.y > size(bare).max.y + 0.3 && size(def).max.x > size(bare).max.x + 0.2, "3D: the Chomper's spikes stand over the roof and its tail beside the body");
+  const calls = d => { let n = 0; drawCar(new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { if (k === "fill") n++; return k.startsWith("create") ? { addColorStop() {} } : undefined; }, set: (o, k, v) => (o[k] = v, true) }), 0, 0, 100, d, {}); return n; };
+  check(calls(def) >= calls(bare) + 10 && CARS.filter(c => c.dino).map(c => c.id).join() === "chomper", `2D: the Chomper has its own parts (${calls(def)} shapes, ${calls(bare)} without)`);
+  check(Object.keys(PICS).includes(b.icon) && BOOK.filter(k => k.icon === b.icon).length === 1, "King Chomp wears his own picture, on one sticker");
+}
 // 5. the menu demo drives through it all with no swing and no mud
 { const r = new ToyRace(null, hooks()); r.setup(tr("vines"), "demo", car("zippy"), SLOW.s, {}); for (let t = 0; t < 40; t += 1 / 60) r.update(1 / 60);
   check(r.runStats.swings === 0 && r.runStats.muds === 0 && r.player.dist > 500, `the demo drives on (${r.player.dist.toFixed(0)}), ${r.runStats.swings} swings`); }

@@ -159,7 +159,7 @@ export class ToyRace {
     const behind = racing && !p.finished && !p.fly && this.rivals.some(c => { const g = c.dist - p.dist; return g > 3 && g < 18 && Math.abs(c.x - p.x) < 1.6 && !(c.air > 0.3); });
     p.draftT = behind ? (p.draftT || 0) + dt : 0;
     const was = this.drafting; this.drafting = p.draftT >= 0.4 && !fast && !auto;
-    if (this.drafting && !was) { h.sfx("draft"); if (!this.draftShown) { this.draftShown = true; this.popup("💨 DRAFT!", "#dff6ff"); } }
+    if (this.drafting && !was) { h.sfx("draft"); if (!this.draftShown && this.raceTime > 1.2) { this.draftShown = true; this.popup("💨 DRAFT!", "#dff6ff"); } }
 
     // ☁️ v1.29 on a rainbow: more top speed and a quicker pick-up while the car stays on the band (Rainbow Shine adds more)
     const rb = !auto && !p.fly && (T.flag[i] & 8) ? T.rainbows.find(r => { const s = p.dist % T.L; return s >= r.s0 && s <= r.s1; }) : null;

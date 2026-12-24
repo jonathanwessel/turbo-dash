@@ -594,7 +594,7 @@ function paintCups() {
       <div class="cc-cup" style="filter:drop-shadow(0 0 10px ${c.color})">🏆</div><div class="cc-name" style="color:${c.color}">${c.name}</div>
       <div class="cc-tracks">${c.tracks.map(id => TRACKS.find(t => t.id === id).icon).join("")}</div>
       <div class="cc-best">${best ? (MEDAL[best] || "🏁") : ""}</div>
-      <div class="cc-car">${S.owned.includes(car.id) ? "✔ " + car.name : "Win: 🎁 a mystery car"}</div>
+      <div class="cc-car">${S.owned.includes(car.id) ? "✔ " + car.name : "🎁 Win a mystery car"}</div>
       ${open ? "" : `<div class="tc-lock">🔒<small>${S.rank < need ? "Rank " + need : "Open all 3 tracks"}</small></div>`}</button>`;
   }).join("");
 }
@@ -947,7 +947,7 @@ function paintBosses() {
   $("boss-list").innerHTML = bosses.filter(b => bossOpen(b) || b === nextBoss).map(b => {
     const open = bossOpen(b), wins = S.bosses[b.id] || 0, car = CARS.find(c => c.id === b.car), t = TRACKS.find(x => x.id === b.track), paint = bossPaintNext(S, b);
     // 👑 one crown per round won (up to 4), then what the next win gives: the car, the boss's paint, or coins
-    const prize = !S.owned.includes(car.id) ? "Win: 🎁 a mystery car" : (paint ? "🎨 " : "") + `🪙 ${bossPrize(S, b)}`;
+    const prize = !S.owned.includes(car.id) ? "🎁 Win a mystery car" : (paint ? "🎨 " : "") + `🪙 ${bossPrize(S, b)}`;
     return `<button class="cup-card boss ${open ? "" : "locked"}" data-boss="${b.id}" style="border-color:#ffd400">
       <div class="cc-cup">${b.icon}</div><div class="cc-name" style="color:#ffd400">${b.name}</div>
       <div class="cc-tracks">${t.icon}</div><div class="cc-best">${"👑".repeat(Math.min(wins, BOSS_ROUNDS.max + 1))}</div>

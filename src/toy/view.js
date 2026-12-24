@@ -172,6 +172,15 @@ export function carMesh(def) {
   const extra = {};
   if (type === "rocket") for (const x of [-0.95, 0.95]) { add(new THREE.CylinderGeometry(0.2, 0.2, 1.8, 12), silver, x, ride + 0.4, 0.3, Math.PI / 2); add(new THREE.ConeGeometry(0.2, 0.4, 12), std("#e8262b"), x, ride + 0.4, -0.8, -Math.PI / 2); }
   if (type === "shark") add(new THREE.ConeGeometry(0.35, 0.8, 4), paint, 0, ride + 1.15, 0.8, 0, Math.PI / 4).scale.set(0.3, 1, 1);
+  if (def.dino) {   // 🦖 v1.44 King Chomp's car: spikes along the roof, teeth over the bumper, and a tail that curls up at the side
+    for (const [z, h] of [[-0.35, 0.34], [0.05, 0.46], [0.45, 0.5], [0.8, 0.38]]) add(new THREE.ConeGeometry(0.27, h, 4), accent, 0, ride + 1.0 + h / 2, z, 0, Math.PI / 4).scale.set(0.5, 1, 1);
+    for (const s of [-1, 1]) for (const [z, h] of [[-0.1, 0.24], [0.3, 0.3], [0.65, 0.24]]) add(new THREE.ConeGeometry(0.18, h, 4), accent, s * 0.42, ride + 0.96 + h / 2, z, 0, Math.PI / 4, -s * 0.35);
+    for (let k = 0; k < 6; k++) add(new THREE.ConeGeometry(0.09, 0.2, 4), accent, -0.55 + k * 0.22, ride + 0.2, 1.52, 0, Math.PI / 4);
+    const path = new THREE.CatmullRomCurve3([V(0.45, ride + 0.25, 1.2), V(0.8, ride + 0.28, 1.6), V(1.12, ride + 0.6, 1.8), V(1.2, ride + 1.05, 1.8), V(1.08, ride + 1.45, 1.75)]), n = 14, tube = new THREE.TubeGeometry(path, n, 0.25, 8), P = tube.attributes.position, c = V(0, 0, 0);
+    for (let i = 0; i <= n; i++) { path.getPointAt(i / n, c); const k = 1 - 0.94 * i / n; for (let j = 0; j <= 8; j++) { const q = i * 9 + j; P.setXYZ(q, c.x + (P.getX(q) - c.x) * k, c.y + (P.getY(q) - c.y) * k, c.z + (P.getZ(q) - c.z) * k); } }
+    tube.computeVertexNormals(); add(tube, paint, 0, 0, 0);
+    for (const u of [0.45, 0.62, 0.78]) { path.getPointAt(u, c); add(new THREE.ConeGeometry(0.1, 0.24, 4), accent, c.x + 0.17 * (1.25 - u), c.y, c.z, 0, 0, -Math.PI / 2); }
+  }
   if (type === "sub") { for (const x of [-0.95, 0.95]) add(new THREE.BoxGeometry(0.4, 0.06, 0.8), accent, x, ride + 0.4, 0.6); extra.prop = add(new THREE.BoxGeometry(0.9, 0.12, 0.05), silver, 0, ride + 0.32, 1.6); }
   if (type === "skis") { add(new THREE.BoxGeometry(1.0, 0.05, 0.08), dark, 0, ride + 1.03, 0.2); for (const [x, c] of [[-0.25, def.accent], [0.25, "#ff3fa4"]]) add(new RoundedBoxGeometry(0.14, 0.04, 2.0, 2, 0.02), std(c), x, ride + 1.07, 0.2); }
   if (type === "fire") { for (const x of [-0.4, 0.4]) add(new THREE.BoxGeometry(0.06, 0.06, 2.4), silver, x, ride + 1.05, 0.1); for (let k = 0; k < 6; k++) add(new THREE.BoxGeometry(0.8, 0.05, 0.05), silver, 0, ride + 1.05, -1 + k * 0.4); }

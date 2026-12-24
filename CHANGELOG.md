@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.44.0 — King Chomp 🦖
+
+- **🦖 A boss for Dino Jungle.** King Chomp races on Volcano Night from Rank 48. He is drawn for this game, and he is a new sticker.
+- **🚗 His car is a dinosaur.** The Chomper has spikes on its roof, teeth over the bumper and a tail that curls up at the side, on
+  the flat roads and in the 3D worlds. It is Tough. It is the first car with parts of its own since the Moon Hopper.
+- **🎨 Dino Skin,** a shiny green paint, for beating him in Round 2.
+- Polish: the word DRAFT! waits until GO! is gone, and a boss's card says "Win a mystery car" without a colon.
+- **For the grown-ups:** the career run now prints the longest waits for something new from Rank 45 to the last rank. Its bot
+  also races the bosses of the last three worlds again, which it never did, since it took Glacier Rink for the newest world.
+  A new check reads the car pictures' edges, so no car is cut off on a card. No save change (a beaten boss, a car and a
+  paint are kept like the others).
+
 ## v1.43.0 — Dino Jungle 🌴
 
 - **🌴 A new world.** Dino Jungle opens at Rank 45 with the Mud Tires from the Turbo Lab, and Racer Rank goes up to 50. Before

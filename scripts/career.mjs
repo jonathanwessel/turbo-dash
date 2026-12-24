@@ -116,8 +116,9 @@ const weatherFor = t => t.world === "earth" && S.rank >= 2 && Math.random() < 0.
 // 🎯 the rival of the week (v1.13) is in every race and cup race, on the career's own calendar
 const date = () => new Date(2027, 0, 1 + day, 12);
 let weekBonus = 0, weekBeats = 0, rematchWins = 0;
-// the world the bot is racing in today: the world of its newest open track
-const carWorld = () => [...TRACKS].reverse().find(t => trackOpen(S, t))?.world;
+// the world the bot is racing in today: the world of its hardest open track (v1.44: it read the last one in the list, which is
+// Glacier's, so no boss of a later world ever got a rematch)
+const carWorld = () => TRACKS.reduce((a, t) => trackOpen(S, t) && t.diff > (a?.diff ?? -1) ? t : a, null)?.world;
 const race = (track, diff) => {
   const week = weekRivalRace(S, "race", date());
   const r = drive(track, car => runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rareFor(track, S)));
@@ -152,7 +153,7 @@ function playCup(cup, diff) {
 /* What a kid would race next: the hardest open track without a win yet; after 3 losses in a row there, farm the best-paying win. */
 // v1.43: the newest world does not count while it is locked. Counting it, the bot raced no Hard before Rank 45 any more, and
 // reached that rank 46 days later than in v1.42.1 with nothing before it changed
-const LAST_WORLD = "jungle";
+const LAST_WORLD = "jungle", LAST_FROM = 45;
 let fails = {};
 function pickRace() {
   // v1.29: only the tracks the player can see (a world still coming soon has tracks no one can win yet)
@@ -362,6 +363,18 @@ const NEW_GAP = 28;
   console.log(`Something new: the longest wait from day 1 to the Moon is ${all.gap} days (day ${all.from} to ${all.to}; ${NEW_GAP} at most, ${bare.gap} without the rare friends). A new sticker after Big Bruno (day ${b0}): ${st.gap} days at most (day ${st.from} to ${st.to}). Rare friends found: ${rare.join(", ")}.`);
   if (BOT === "kid" && all.gap > NEW_GAP) place.push(`a wait of ${all.gap} days for something new, day ${all.from} to ${all.to} (${NEW_GAP} at most before the Moon opens)`);
   globalThis.NEW_READ = { gap: all.gap, from: all.from, to: all.to, sticker: st.gap };
+}
+
+// 🦖 v1.44 the M8 reading: the longest wait for something new from the day of LAST_FROM (the newest world's rank) to the cap.
+// New here: what counts above, a cup won, a boss's paint, and a Lab project the player can start for the first time. The
+// Racer Rank itself is not counted (it is the wait). Only printed until PLAN.md's M8 target sets its line.
+if (!DEVICE.no3d) {
+  const from = at("rank" + LAST_FROM) ?? day, end = at("cap") ?? day, isNew = k => /^(open|car|pet):/.test(k) || /^boss:[a-z]+(:2)?$/.test(k) || /^cup:/.test(k);
+  const labs = RESEARCH.filter(r => shown(r) && r.rank > LAST_FROM).map(r => ["lab:" + r.id, at("rank" + r.rank)]).filter(([, d]) => d != null), cups = new Set();
+  const things = [...stickerDay, ...gates.filter(g => isNew(g.key)).sort((a, b) => a.day - b.day).filter(g => { const c = g.key.startsWith("cup:") && g.key.split(":")[1]; return !c || (!cups.has(c) && cups.add(c)); }).map(g => [g.key, g.day]), ...labs].filter(([, d]) => d >= from && d <= end).sort((a, b) => a[1] - b[1]);
+  const waits = []; let last = from; for (const [k, d] of [...things, ["cap", end]]) { if (d > last) waits.push({ gap: d - last, from: last, to: d, k }); last = d; }
+  waits.sort((a, b) => b.gap - a.gap);
+  console.log(`From Rank ${LAST_FROM} (day ${from}) to the cap (day ${end}): the longest waits for something new are ${waits.slice(0, 4).map(w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`).join(", ")}. New there: ${things.map(([k, d]) => `${k} ${d}`).join(", ")}.`);
 }
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank

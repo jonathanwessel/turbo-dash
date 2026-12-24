@@ -833,6 +833,18 @@ window.__sweep = async (only) => {
     await go("s-worlds:locked", async () => { td.S.research = { ...td.S.research, mudTires: 0 }; td.openTracks(); await wait(60); document.querySelector("#world-bar [data-worlds]").click(); await wait(60); const j = document.querySelector('#world-list [data-world="jungle"]'); if (!j.classList.contains("locked")) throw new Error("Dino Jungle is not locked before its research"); j.click(); await wait(60); if (document.getElementById("s-preview").hidden) throw new Error("a locked world does not open its preview"); td.S.research = { ...td.S.research, mudTires: 1 }; }, "#s-preview");
     // 🌴 v1.43 Dino Jungle's own list, its cup, its Lab projects at the end of the Lab, and its preview card while it is locked
     await go("s-tracks:jungle", async () => { td.S.world = "jungle"; td.goHub(); await wait(60); td.openTracks(); await wait(60); if (document.querySelectorAll("#track-list .track-card").length < 2) throw new Error("the jungle shows no open track and next one"); }, "#s-tracks");
+    // 👑 v1.44 King Chomp: his card on the boss tab, and his intro the first time and in Round 2 (with the paint)
+    const chompKeep = JSON.stringify([td.S.bosses, td.S.owned, td.S.ups, td.S.car]);
+    await go("s-tracks:jungle-boss", async () => { document.querySelector('[data-rtab="boss"]').click(); await wait(60); const b = document.querySelector('#boss-list [data-boss="chomp"]'); if (!b || b.getBoundingClientRect().width < 60) throw new Error("no King Chomp on the jungle's boss tab"); }, "#s-tracks");
+    document.querySelector('[data-rtab="races"]').click();
+    // his car's spikes and tail stand out past every other car: nothing of it may touch the edge of its picture (they were cut off)
+    const whole = id => { const cv = document.getElementById(id), g = cv.getContext("2d"), W = cv.width, H = cv.height, hit = (x, y, w, h) => { const d = g.getImageData(x, y, w, h).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) return true; return false; };
+      if (!hit(0, 0, W, H)) throw new Error("no car in #" + id); if (hit(0, 0, W, 1) || hit(0, 0, 1, H) || hit(W - 1, 0, 1, H)) throw new Error("the car is cut off at the edge of #" + id); };
+    await go("s-boss:chomp", () => { td.bossIntro("chomp", 0); whole("bi-car"); }, "#s-boss");
+    await go("s-boss:chomp-again", () => { td.bossIntro("chomp", 1); whole("bi-car"); }, "#s-boss");
+    await go("s-newcar:chomper", async () => { td.goHub(); td.newCar("chomper"); await wait(60); whole("nc-car"); }, "#s-newcar");
+    await go("s-garage:chomper", async () => { document.getElementById("nc-drive").click(); td.goHub(); await hub("garage")(); await wait(200); whole("g-car"); }, "#s-garage");
+    [td.S.bosses, td.S.owned, td.S.ups, td.S.car] = JSON.parse(chompKeep); td.goHub();
     await go("s-lab:jungle", async () => { await hub("lab")(); await wait(60); const p = document.querySelector('#lab-list [data-info="jungleEngine"]'); if (!p) throw new Error("no jungle research in the Lab"); p.scrollIntoView({ block: "end" }); await wait(100); }, "#s-lab");
     await go("s-lab:top", async () => { await hub("lab")(); await wait(100); const h = document.querySelector("#lab-list .tier-head").getBoundingClientRect(), all = [document.getElementById("s-lab"), document.getElementById("lab-list"), document.getElementById("lab-list").parentElement]; if (all.some(e => e.scrollTop > 0)) throw new Error("the Lab opens scrolled down, its first row at " + Math.round(h.top)); }, "#s-lab");
     document.querySelector('#lab-list [data-info="jungleEngine"]')?.scrollIntoView({ block: "end" });

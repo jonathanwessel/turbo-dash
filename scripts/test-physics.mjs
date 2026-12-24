@@ -56,9 +56,14 @@ const run = (r, sec, each) => { for (let t = 0; t < sec; t += STEP) { r.update(S
   const alone = scene("sunny", { from: at }); run(alone, 1.2);
   const behind = scene("sunny", { from: at }), c = behind.rivals[0];
   Object.assign(c, { dist: at + 5 * SEG, offset: 0, lane: 0, speed: top, base: top * 1.08, laneT: 99 });
-  run(behind, 1.2);
+  behind.raceTime = 2; run(behind, 1.2);
   check("draft", behind.drafting && behind.player.speed > alone.player.speed * 1.02, `behind a rival ${Math.round(behind.player.speed)} vs alone ${Math.round(alone.player.speed)} (drafting ${behind.drafting})`);
   check("draft popup + sound", behind.sounds.includes("draft") && behind.popups.some(q => /DRAFT/.test(q.text)) || behind.draftShown, "no draft sound/popup");
+  // v1.44: not in the race's first moment, where the word lay over GO!
+  const early = scene("sunny", { from: at }), c0 = early.rivals[0];
+  Object.assign(c0, { dist: at + 5 * SEG, offset: 0, lane: 0, speed: top, base: top * 1.08, laneT: 99 });
+  early.raceTime = 0; run(early, 0.8);
+  check("no DRAFT word over GO!", early.drafting && !early.draftShown, `drafting ${early.drafting}, word shown ${early.draftShown}`);
   const side = scene("sunny", { from: at }), c2 = side.rivals[0];
   Object.assign(c2, { dist: at + 5 * SEG, offset: 0.6, lane: 0.6, speed: top, base: top * 1.08, laneT: 99 });
   run(side, 1.2);

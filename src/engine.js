@@ -616,7 +616,7 @@ export class Race {
     p.draftT = behindOne ? p.draftT + dt : 0;
     const wasDrafting = this.drafting;
     this.drafting = p.draftT >= 0.4;
-    if (this.drafting && !wasDrafting) { h.sfx("draft"); if (!this.draftShown) { this.draftShown = true; this.popup("💨 DRAFT!", "#dff6ff"); } }
+    if (this.drafting && !wasDrafting) { h.sfx("draft"); if (!this.draftShown && this.raceTime > 1.2) { this.draftShown = true; this.popup("💨 DRAFT!", "#dff6ff"); } }
     for (const c of this.rivals) {
       let target = c.base;
       if (this.state !== "demo" && this.rivals.some(o => o !== c && o.dist - c.dist > SEG && o.dist - c.dist < 8 * SEG && Math.abs(o.offset - c.offset) < CAR_W && !o.air && !c.air)) target *= 1.03;
@@ -961,7 +961,7 @@ export class Race {
     const squash = p.landT > 0 ? Math.sin((p.landT / 0.35) * Math.PI) * Math.min(1, p.landV / JUMP_VY) : 0;
     const spinA = this.spinT > 0 ? (1 - this.spinT / SPIN_T) * Math.PI * 2 : 0, carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
-    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
+    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
     if (spinA) ctx.restore();
     if (this.autoTarget !== null && !spot) {
       const segs2 = this.T.segs, pidx = pseg.index;
@@ -1095,7 +1095,7 @@ export class Race {
       if (this.T.theme.ice && c.air < 60 && w > 6 && this.nearTwo.includes(c)) {
         // shiny ice: a faint upside-down reflection under the car
         ctx.save(); const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.22; ctx.translate(x, lerp(s.p1.screen.y, s.p2.screen.y, pct)); ctx.scale(1, -0.45);
-        drawCar(ctx, 0, 0, w, c.def, { t: this.t, steer, spin: c.dist / 900, flat: this.lite }); ctx.restore();
+        drawCar(ctx, 0, 0, w, c.def, { road: true, t: this.t, steer, spin: c.dist / 900, flat: this.lite }); ctx.restore();
       }
       if (c.air > 30) { const gy = lerp(s.p1.screen.y, s.p2.screen.y, pct), k = Math.max(0.4, 1 - c.air / 2000); ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(x, gy, w * 0.55 * k, w * 0.07 * k, 0, 0, 7); ctx.fill(); }
       if ((this.T.theme.night || this.T.theme.cave || this.T.theme.lights || s.tunnel) && w > 4) {
@@ -1103,7 +1103,7 @@ export class Race {
         ctx.beginPath(); ctx.ellipse(x, y - w * 0.05 - w * 0.6, w * 0.7, w * 0.25, 0, 0, 7); ctx.fill(); ctx.restore();
       }
       if (c.air > 30 || ghost || !drawCarPic(ctx, x, y, w, c.def, steer, this.lite))
-        drawCar(ctx, x, y, w, c.def, { t: this.t, steer, spin: c.dist / 900, noShadow: c.air > 30, lean: clamp(steer, -1, 1) * 0.5, flat: this.lite });
+        drawCar(ctx, x, y, w, c.def, { road: true, t: this.t, steer, spin: c.dist / 900, noShadow: c.air > 30, lean: clamp(steer, -1, 1) * 0.5, flat: this.lite });
       // 📯 it honked back: a little horn in a bubble pops up over the car (only when the whole car is on screen)
       if (c.honkT > 0 && !ghost && w > 8 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
         const k = Math.min(1, (0.9 - c.honkT) * 8), r = Math.max(14, Math.min(40, w * 0.28)) * (0.6 + 0.4 * k);

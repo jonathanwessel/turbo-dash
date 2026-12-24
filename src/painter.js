@@ -3,7 +3,7 @@
 // puts one on the car, and a sticker is dragged anywhere on the car's back (dragged off the car, it comes off).
 // The rules are in src/paint.js; this file is the screen. The canvas is drawn only when something changes.
 import { PAINTS, STICKERS, BOSSES, shown } from "./data.js";
-import { drawCar, backPanel, shade, stamp } from "./draw.js";
+import { drawCar, carFit, backPanel, shade, stamp } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
 import { S, save } from "./save.js";
 import { lookOf } from "./garage.js";
@@ -16,7 +16,7 @@ export function drawPartPic(cx, W, H, car, part) {
   cx.clearRect(0, 0, W, H);
   const def = { ...car, body: GRAY.body, accent: GRAY.accent, roof: GRAY.roof, rims: GRAY.rims, rainbow: false, shiny: false, stamps: [], dirt: 0 };
   if (part === "paint") def.body = LIT; else if (part === "roof") def.roof = LIT; else def.rims = LIT;
-  const w = Math.min(W * 0.9, H * 1.2), yb = H * 0.97;
+  const yb = H * 0.97, w = carFit(cx, W / 2, yb, Math.min(W * 0.9, H * 1.2), car);
   drawCar(cx, W / 2, yb, w, def, { t: 0, noShadow: true, flat: true });
   if (part === "wheels") {   // the wheels are small from behind: a ring around each says which part this is
     const monster = car.type === "monster" || car.type === "rover", wh = monster ? w * 0.42 : w * 0.21, ww = monster ? w * 0.27 : w * 0.18;
@@ -32,7 +32,7 @@ export function drawPartPic(cx, W, H, car, part) {
 }
 /* where the car stands on the painter's canvas, and its back panel (the stickers' place) in canvas pixels */
 export function carSpot(W, H, car) {
-  const w = Math.min(W * 0.8, H * 1.08), x = W / 2, yb = H * 0.95, p = backPanel(w, car);
+  const x = W / 2, yb = H * 0.95, w = carFit({ canvas: { width: W } }, x, yb, Math.min(W * 0.8, H * 1.08), car), p = backPanel(w, car);
   return { x, yb, w, top: yb + p.top, bh: p.bh };
 }
 
@@ -140,7 +140,7 @@ export function drawPaintTip(cx, W, H, kind, car) {
     cx.font = "44px sans-serif"; cx.textAlign = "center"; cx.textBaseline = "alphabetic"; drawEmojiText(cx, "👆", 84, 106);
   }
   if (kind === "drag") {   // a star from the sticker buttons, a dashed trail onto the car's back, a finger on it there
-    const w = 104, x = 100, yb = 104, p = backPanel(w, car), sx = x + w * 0.22, sy = yb + p.top + p.bh * 0.55;
+    const x = 100, yb = 104, w = carFit(cx, x, yb, 104, car), p = backPanel(w, car), sx = x + w * 0.22, sy = yb + p.top + p.bh * 0.55;
     drawCar(cx, x, yb, w, { ...car, stamps: [], dirt: 0 }, { t: 0.4, noShadow: true });
     cx.fillStyle = "rgba(255,255,255,0.16)"; cx.fillRect(2, 6, 40, 40); stamp(cx, "stars", 22, 26, 14);
     cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.setLineDash([6, 5]); cx.beginPath(); cx.moveTo(30, 40); cx.quadraticCurveTo(70, 70, sx - 12, sy); cx.stroke(); cx.setLineDash([]);

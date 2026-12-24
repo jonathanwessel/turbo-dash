@@ -1,7 +1,7 @@
 // Garage: browse and buy cars, buy upgrades, buy paint and stickers. All prices are in coins earned by racing.
 import { CARS, CUPS, WORLDS, shown, worldShown, BOSSES, BUILDINGS, UPGRADES, UPGRADE_MAX, PAINTS, STICKERS, TRACKS, upgradeCost, worldOpen, trackOpen, traitOf, perkOf, earnLine } from "./data.js";
 import { bestTracks } from "./best.js";
-import { drawCar } from "./draw.js";
+import { drawCar, carFit } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
 import { S, save, upsOf } from "./save.js";
 import { worldOf, homeNote } from "./physics-common.js";
@@ -25,6 +25,7 @@ let off = null;
 const MYSTERY = "rgb(104,88,170)";   // the mystery-car shape: a soft purple that shows on light and dark cards
 /* draw a car; a mystery car is drawn as a dark silhouette with a ❓ (on its own layer, so nothing behind it darkens) */
 export function drawCarOrMystery(ctx, x, yb, w, car, o = {}) {
+  w = carFit(ctx, x, yb, w, car);
   if (carKnown(car)) { drawCar(ctx, x, yb, w, o.pet ? rideOf(car) : lookOf(car), o); return; }
   const W = ctx.canvas.width, H = ctx.canvas.height;
   off ||= document.createElement("canvas"); if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }

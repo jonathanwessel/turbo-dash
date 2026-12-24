@@ -2198,6 +2198,19 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
 - [ ] **Its boss,** a dinosaur racer with a car and a paint to win. On the career nothing new comes between Log Bridge (about day
   776) and the Dino Digger (about day 813), 37 days, so the boss opens at Rank 45 or 46 on a track open by then, and the
   wait is measured again with it. 🦖 is free for it: the world wears a long-neck.
+  Working on (2026-12-24, v1.44.0): King Chomp 🦖, on Volcano Night, with his car and the paint Dino Skin. Decided: **Rank 48, not
+  45 or 46.** Measured first on v1.43.0's career (3 seeds): the 37 days are gone, since the Jungle Jeep (day 779 to 786), Volcano Night
+  (779 to 792) and the Digger (800 to 807) now fill them. The long wait is after the Jungle Cup (day 816 to 826): no new car, track or
+  boss until the last rank (972 to 977). Rank 48 (day 891 to 897) is its middle, and three ranks after the world like every boss.
+  Steps: the data and the speed (turned both ways first), the car's own look in 2D and 3D, 🦖 drawn in `scripts/jungle-pics.mjs`,
+  the career's reader for the wait after Rank 45, sweep frames, release.
+  Stopped at (2026-12-24): all built, `npm test` green. **Speed 4.0,** turned both ways: at 3.1 every full car wins, at 5.8 none. In 40
+  races of Round 1 a full Raptor Racer wins 12 to 18, a full Jungle Jeep 36 to 40, a stock Raptor none. In Round 4 a full Chomper wins
+  22, a full Jeep 12 to 20. Bots beat him 0 to 5 days after Rank 48. **The Chomper's speed 1.27:** at 1.3 it took all 15 tracks the Jeep led
+  at the end of the career. At 1.27 it leads 14 of 56 tracks and the Jeep, the Boost Buggy and the Cloud Puff keep theirs.
+  Found on the way: the career bot took Glacier Rink for the newest world, so no Toy, Cloud or jungle boss got a rematch. The cards cut
+  the Chomper's spikes and tail off (`carFit`, and an audit step that reads the picture's edge, seen red without it). Both boss and cup
+  cards said "Win:" with a colon. DRAFT! waits for GO! to go. Left: the helper's read, the full sweep, the check, the release.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
   the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:

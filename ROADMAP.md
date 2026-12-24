@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.44.0 🦖 King Chomp (shipped)
+Dino Jungle's boss, on Volcano Night from Rank 48, with a dinosaur car (spikes, teeth, a tail) and the Dino Skin paint to win.
+- How it works: `dino` on a car draws its parts in `src/draw.js` and `src/toy/view.js`. `carFit` draws it smaller where a card has
+  no room for them. `scripts/probes/boss-speed.mjs` finds a boss's speed.
+- Lesson: a car with new parts is looked at on every card that shows a car, since each one sized its picture for the old shapes.
+
 ### v1.43.0 🌴 Dino Jungle (shipped)
 The third 3D world: mud, vines, log bridges, a herd beside the road and a volcano at night, with three cars, a cup and a Lab kit.
 - How it works: `LOGS` and `limitAt` (how far sideways a car can go), `HERD` and `herdAt` in `src/toy/track.js`. The herd is

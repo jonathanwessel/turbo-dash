@@ -1,6 +1,6 @@
 // Reward rules (src/rules.js): fixed inputs, fixed answers. The game and the career simulator both use these.
 //   node scripts/test-rules.mjs   (part of npm test)
-import { TRACKS, CUPS, BOSSES, BOSS_ROUNDS, PAINTS, REWARDS, GOALS, prizeFor, diffOf, trialTimes, trackOpen, inSeason, shown } from "../src/data.js";
+import { TRACKS, CUPS, BOSSES, BOSS_ROUNDS, PAINTS, REWARDS, GOALS, RANK_UNLOCKS, prizeFor, diffOf, trialTimes, trackOpen, inSeason, shown } from "../src/data.js";
 import { raceReward, chestValues, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, bossPaint, bossPaintNext, trialReward, cupOrder, cupEndReward, rankUp, claimGift, giftInfo, treat, claimMission, missionsBonus, lapBonus, bonusLeft, goodStudentPct, activeBoosts, grantCar, chip, keepOpens, seasonUnlock } from "../src/rules.js";
 
 let fails = 0, checks = 0;
@@ -32,6 +32,7 @@ const sunny = TRACKS[0], race = (place, extra = {}) => ({ place, coins: 12, time
   const S = fresh({ paints: ["stock"] }), b = BOSSES[0], paint = bossPaint(b);
   check(paint && paint.price == null && PAINTS.filter(p => p.boss === b.id).length === 1, "each boss has one paint that is never sold");
   check(BOSSES.every(x => bossPaint(x) && x.again), "every boss has a paint and a rematch line");
+  check(BOSSES.every(x => RANK_UNLOCKS[x.rank]?.icon === x.icon && RANK_UNLOCKS[x.rank].text.includes(x.name)), "Racer Rank promises every boss at its own rank, with its picture and name");
   check(bossRound(S, b) === 1 && bossLevel(S, b) === 0 && bossSpeed(b, 0) === b.speed && bossPrize(S, b) === 5000, "the first race is Round 1 at the boss's own speed");
   const first = bossReward(S, b);
   check(first.first && first.round === 1 && first.bonus === 5000 && first.car && S.owned.includes(b.car) && !first.paint && S.bosses[b.id] === 1, "first boss win");

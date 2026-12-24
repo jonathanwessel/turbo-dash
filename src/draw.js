@@ -38,8 +38,17 @@ export function backPanel(w, def) {
   return { top: by - bh, bh };
 }
 
+/* 🦖 how wide a car may be drawn at (x, yb) on this picture: the Chomper's spikes stand 1.06 of its width over the ground and
+   its tail reaches 0.73 to the right, past the room the cards leave for a car, so there it is drawn a little smaller (v1.44) */
+export function carFit(ctx, x, yb, w, def) {
+  if (!def.dino || !(ctx.canvas?.width > 0)) return w;
+  const m = ctx.getTransform?.() || { a: 1, d: 1, e: 0, f: 0 };
+  return Math.max(4, Math.min(w, (m.d * yb + m.f - 2) / (1.07 * m.d), (ctx.canvas.width - 2 - m.a * x - m.e) / (0.74 * m.a)));
+}
+
 /* A car seen from behind. (x, yb) = middle of the ground under it, w = width in pixels. */
 export function drawCar(ctx, x, yb, w, def, o = {}) {
+  if (!o.road) w = carFit(ctx, x, yb, w, def);   // on the road nothing is held back: a car may run off the screen
   if (w < 4) { ctx.fillStyle = def.body; ctx.fillRect(x - w / 2, yb - w * 0.5, w, w * 0.5); return; }
   const t = o.t || 0, steer = o.steer || 0, type = def.type;
   const monster = type === "monster" || type === "rover";
@@ -96,6 +105,14 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     const n = 5, y0 = -w * 0.02, y1 = by + 2;
     for (const sx of [-0.075, 0.075]) { ctx.beginPath(); ctx.moveTo(sx * w, y0); for (let k = 1; k <= n; k++) ctx.lineTo(sx * w + (k % 2 ? 1 : -1) * w * 0.045, y0 + (y1 - y0) * k / n); ctx.lineTo(sx * w, y1); ctx.stroke(); }
   }
+  // 🦖 v1.44 King Chomp's car: a tail that curls up beside the body and swings, behind it all, and spikes along the roof
+  if (def.dino) {
+    // one smooth curve out and up on each side, meeting in a point (made of straight pieces, it read as a fin on the wheel)
+    const sw = Math.sin(t * 5) * w * 0.02, y0 = top + bh * 0.66, at = (q, a, b, c) => (1 - q) * (1 - q) * a + 2 * q * (1 - q) * b + q * q * c;
+    if (w > 20) { ctx.fillStyle = def.accent; for (const q of [0.5, 0.66, 0.81]) { const a = at(q, 0.34, 0.9, 0.64) * w + sw * q, b = y0 + at(q, 0.11, 0.14, -0.6) * w, r = (1.35 - q) * w * 0.1; poly(ctx, [a - w * 0.03, b - r, a + r * 1.1, b - r * 0.5, a - w * 0.03, b + r * 0.6]); } }
+    ctx.fillStyle = shade(def.body, -0.12); ctx.beginPath(); ctx.moveTo(w * 0.34, y0 + w * 0.11); ctx.quadraticCurveTo(w * 0.9, y0 + w * 0.14, w * 0.64 + sw, y0 - w * 0.6); ctx.quadraticCurveTo(w * 0.68, y0 - w * 0.08, w * 0.34, y0 - w * 0.09); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = def.accent; for (const [sx, h] of [[-0.21, 0.13], [0.21, 0.13], [-0.11, 0.19], [0.11, 0.19], [0, 0.25]]) poly(ctx, [cx + (sx - 0.075) * w, top - w * 0.2, cx + sx * w, top - (0.21 + h) * w, cx + (sx + 0.075) * w, top - w * 0.2]);
+  }
   let g;
   if (def.rainbow) g = rainbowFill(ctx, w);
   else if (o.flat) g = def.body;   // Simple effects: no gradient per car per frame
@@ -136,7 +153,10 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     ctx.fillStyle = def.accent;
     for (const [sx, sy] of [[-0.35, 0.3], [0.3, 0.25], [-0.15, 0.6], [0.38, 0.65], [0.05, 0.4]]) ell(ctx, sx * w, top + sy * bh, w * 0.015, w * 0.015);
   }
-  if (type === "monster") {
+  if (def.dino) {   // 🦖 a row of teeth along the bottom of the back, in place of the monster's two flashes
+    ctx.fillStyle = def.accent;
+    for (let i = 0; i < 6; i++) poly(ctx, [(-0.36 + i * 0.12) * w, by - w * 0.05, (-0.3 + i * 0.12) * w, by - w * 0.12, (-0.24 + i * 0.12) * w, by - w * 0.05]);
+  } else if (type === "monster") {
     ctx.fillStyle = def.accent;
     poly(ctx, [-w * 0.5, top + bh * 0.55, -w * 0.3, top + bh * 0.25, -w * 0.25, top + bh * 0.55]);
     poly(ctx, [w * 0.5, top + bh * 0.55, w * 0.3, top + bh * 0.25, w * 0.25, top + bh * 0.55]);
@@ -365,7 +385,7 @@ export function drawCarPic(ctx, x, yb, w, def, steer, flat) {
   if (w > CAR_PIC_MAX || w < 4 || def.rainbow || !picMaker) return false;
   let id = carKeys.get(def); if (!id) carKeys.set(def, id = "car" + ++carN);
   const st = steer < -0.33 ? -1 : steer > 0.33 ? 1 : 0, B = w <= 16 ? 16 : w <= 28 ? 28 : 48;
-  const p = picture(id + B + "." + st + (flat ? "f" : ""), B, CAR_TOP, 0.8, (g, x0, y0) => drawCar(g, x0, y0, B, def, { t: 0, steer: st, lean: st * 0.5, flat }), 0.75);
+  const p = picture(id + B + "." + st + (flat ? "f" : ""), B, CAR_TOP, 0.8, (g, x0, y0) => drawCar(g, x0, y0, B, def, { road: true, t: 0, steer: st, lean: st * 0.5, flat }), 0.75);
   if (!p) return false;
   ctx.drawImage(p.c, x - p.ox * w, yb - p.oy * w, p.w * w, p.h * w);
   return true;

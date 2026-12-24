@@ -57,6 +57,10 @@ export const CARS = [
   { id: "digger", name: "Dino Digger", price: 700000, world: "jungle", toy: true, body: "#ff9a3d", accent: "#2f9e44", type: "monster", speed: 1.2, accel: 1.08, grip: 0.8 },
   { id: "raptor", name: "Raptor Racer", price: null, cup: "jungle", toy: true, body: "#28c4a0", accent: "#ffd400", type: "shark", speed: 1.25, accel: 1.12, grip: 0.82 },
   { id: "jeep", name: "Jungle Jeep", price: null, world: "jungle", toy: true, perk: "mudder", earn: { stat: "swings", goal: 60 }, tier: 33, body: "#2f9e44", accent: "#ffe14d", type: "rover", speed: 1.24, accel: 1.1, grip: 0.82 },
+  // 👑 King Chomp's car (v1.44): a dinosaur of its own, with spikes on the roof and a tail (dino, drawn in src/draw.js and
+  // src/toy/view.js on the monster's body and big wheels). 1.27, not a full step up: at 1.3 it took every track the Jungle
+  // Jeep was the best pick on, by the career's end
+  { id: "chomper", name: "Chomper", price: null, boss: "chomp", world: "jungle", toy: true, body: "#c92a2a", accent: "#fff0c9", type: "monster", dino: true, speed: 1.27, accel: 1.16, grip: 0.84 },
 ];
 
 /* 🌟 Special cars' powers (v1.19). The rules are in statsFor (src/stats.js), so the game, the sim and the career run
@@ -120,7 +124,7 @@ const TRAIT_OF = {
   toyRacer: "fast", loopLegend: "grippy", windup: "fast",
   hopper: "fast", diver: "grippy", snowcat: "tough", buggy: "tough",
   glider: "grippy", skyStreak: "fast", stormCrown: "tough", puff: "tough",
-  digger: "grippy", raptor: "fast", jeep: "tough",
+  digger: "grippy", raptor: "fast", jeep: "tough", chomper: "tough",
 };
 for (const c of CARS) c.trait = TRAIT_OF[c.id];
 export const traitOf = car => TRAITS[car?.trait] || null;
@@ -174,6 +178,7 @@ export const BOSSES = [
   { id: "kraken", world: "ocean", name: "Captain Kraken", icon: "🐙", track: "trench", rank: 28, car: "kraken", speed: 2.4, says: "Eight arms on the wheel. You can't win!", again: "I'm back with a bigger engine. Blub blub!" },
   { id: "windup", world: "toy", name: "Major Wind-Up", icon: "🤖", track: "grandprix", rank: 38, car: "windup", speed: 3.55, says: "Tick-tock! I'm wound up and ready to WIN!", again: "I wound my key extra tight this time!" },
   { id: "nimbus", world: "cloud", name: "Queen Nimbus", icon: "🌧️", track: "storm", rank: 43, car: "stormCrown", speed: 3.85, says: "My sky, my rules! Hold on to your wheels!", again: "I told the wind to blow harder. Race me again!" },
+  { id: "chomp", world: "jungle", name: "King Chomp", icon: "🦖", track: "volcano", rank: 48, car: "chomper", speed: 4, says: "ROAR! This is MY volcano! Can you catch me?", again: "I ate a big lunch. Now I am even faster!" },
   { id: "fang", world: "glacier", name: "Fang the Ice Wolf", icon: "🐺", track: "summit", rank: 33, car: "blizzard", speed: 2.9, says: "Ice is slippery... for YOU! Awooo!", again: "I sharpened my skis. Race me again!" },
   { id: "luna", world: "moon", name: "Captain Luna", icon: "👩‍🚀", track: "earthrise", rank: 23, car: "starfire", speed: 2.22, says: "The Moon is MY racetrack, kid!", again: "New rockets! Catch me if you can!" },
 ];
@@ -457,6 +462,7 @@ export const PAINTS = [
   { id: "icewolf", name: "Ice Wolf", color: "#a6ecff", price: null, shiny: true, boss: "fang" },
   { id: "gumball", name: "Gumball", color: "#ff4f7b", price: null, shiny: true, boss: "windup" },
   { id: "thundercloud", name: "Thundercloud", color: "#7d6bd6", price: null, shiny: true, boss: "nimbus" },
+  { id: "dinoskin", name: "Dino Skin", color: "#8aa82e", price: null, shiny: true, boss: "chomp" },
 ];
 export const STICKERS = [
   { id: "none", name: "None", icon: "✖", price: 0 },
@@ -562,6 +568,7 @@ export const RANK_UNLOCKS = {
   43: { world: "cloud", icon: "🌧️", text: "Boss: Queen Nimbus" },
   45: { world: "jungle", icon: "🌴", text: "DINO JUNGLE (research the Mud Tires)" },
   46: { world: "jungle", icon: "🏆", text: "Jungle Cup" },
+  48: { world: "jungle", icon: "🦖", text: "Boss: King Chomp" },
 };
 const MEDAL_PTS = [0, 3, 2, 1], CUP_PTS = [0, 8, 5, 3];
 /* Track Mastery: keep winning a track on a difficulty to earn up to 5 stars (each one is a trophy point). */
