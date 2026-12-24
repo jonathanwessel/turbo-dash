@@ -1030,7 +1030,7 @@ function goWorld(w) {
 const UPS3 = { engine: 3, turbo: 3, tires: 3, magnet: 0 };
 const worldCar = w => CARS.find(c => c.world === w.id && c.price != null) || CARS.find(c => c.world === w.id) || CARS[0];
 const lockedWorlds = () => WORLDS.filter(w => worldShown(w) && !worldOpen(S, w.id));
-const howToOpen = w => [S.rank < w.rank ? `Rank ${w.rank}` : "", w.kit && !S.research[w.kit] ? `the ${RESEARCH.find(r => r.id === w.kit)?.name || "World Kit"} research` : ""].filter(Boolean).join(" and ");
+const howToOpen = w => [S.rank < w.rank ? `Rank ${w.rank}` : "", w.kit && !S.research[w.kit] ? `the ${RESEARCH.find(r => r.id === w.kit)?.name || "World Kit"} from the Turbo Lab` : ""].filter(Boolean).join(" and ");
 function openPreview(worldId) {
   const w = WORLDS.find(x => x.id === worldId); if (!worldShown(w)) return;
   if (run.kind === "cup" && run.i > 0) { sfx("nope"); return; }   // never in the middle of a cup

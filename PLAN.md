@@ -110,6 +110,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A made layout is checked on many seeds** (v1.42.1). A check of what a random track must never do (a loop inside a vine's
   swing, a cloud too near a gap) runs on 40 other seeds too, since the one shipped track can be clear by luck: the vine check
   stayed green on a broken copy until it did.
+- **A number that sets how hard something is, is turned both ways first** (v1.43.0). Before a new track, boss or world is tuned, the
+  same race runs at a much lower and a much higher number, and the wins must move. Past difficulty 14 the 3D rivals never reached
+  the speed their number asked for, and every track from 15 to 19 played alike.
+- **A list that opens again opens at its top** (v1.43.0). A screen that scrolls sets its scroll to the top each time it opens.
 - **A sticker is the thing's own drawing** (v1.42.0, seen twice: v1.41.0's rare friends, then the pets). A thing the game
   draws itself gets its book picture from that same drawing, by a script with a test, never from a stock emoji.
 - **A card over a paused race hides the race's tips** (v1.36.0, seen twice in one release: the horn tip and its finger
@@ -2147,7 +2151,7 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   wait for something new 16 and 18 days. Not checked on a real tablet.
   Decided: 🥚 and 🌿 stand in as the world's and the track's pictures, since 🦖 and 🌴 have none in the game. The world needs
   its own, drawn by the game, before it opens.
-- [ ] **The world opens:** four tracks or more, a shop car, a cup car and a special car, its Lab kit, its stickers, its
+- [x] **The world opens:** four tracks or more, a shop car, a cup car and a special car, its Lab kit, its stickers, its
   picture on the world bar, and the preview card. The rank cap goes to 50. Split into steps (2026-12-24), each committed
   behind its checks with a `Stopped at:` line, all hidden until step 4:
   1. **The look, finished.** A puddle that does not look like the pool, a handle bar in place of the ring (it read as a coin or a
@@ -2174,13 +2178,24 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   Helper, first read of the frames: all four things named. Fixed: the bar read as a barrier with no coins to lead to it (a row
   of coins leads in), the vine's small picture (bolder), the logs' ends (they read as pipes), the tip's "Grab" (now "Drive into").
   Left: GO! and DRAFT! over each other at the start (older).
-  Swept at 3 sizes: a seventh world broke the track list again (sideways scroll at 360x740, cards run together at 740x360 and
+  A seventh world broke the track list again (sideways scroll at 360x740, cards run together at 740x360 and
   1024x600), so from seven buttons on the world bar is one 🗺️ button that opens a Worlds screen, a card per world with the
-  tracks won there. Clean at 4 sizes by a probe; the full sweep is running.
+  tracks won there.
+  Notes: done in v1.43.0. Swept clean at 8 sizes (1493 s in five lanes; the one red, the Lab under the ◀ at 800x1280, came from the
+  Lab opening where it was last scrolled, fixed, and that size and both phones swept again). Seen red on broken copies: logs
+  that stop no car, rivals through the logs, a herd that stands still, slow rivals, a Jeep with no power, bridges placed
+  anywhere, swings not counted, a save without them. Frames in the gate's four new cases: 4.1 to 5.3 ms (line 16.7).
+  The Best gate went red on Dino Stampede (4.8% off): a Tough car feels half of the mud, as it does of the snowbanks, so
+  `TOUGH_ICE` is measured on the jungle's tracks too. Strategy bots +14%, +4%, +1%, +1%, 36 of 36 cars on 6 kid seeds, the
+  fewest days Green Machine 8. Helper, screens: the one Worlds button was yellow like the picked tab (blue now), and a locked world
+  did not say where its kit is (now "from the Turbo Lab"). Left: the track list's 🎯 and special car chips explain nothing.
+  Not checked on a real tablet.
   Careers on 3 seeds: Rank 45 on day 769 to 774 (766 before), the jungle opens the day after, Rank 46 to 50 in 31 to 53 days each,
   Rank 50 on day 983 to 990, no stuck rank, 36 of 36 cars. The first prices gave ranks of 60 to 80 days. Lab: a kit of 300,000 and
   five projects from 135,000, two of them held back to Ranks 48 and 49, where only Auto Steer was left to fill the gauge.
-- [ ] **Its boss,** a dinosaur racer with a car and a paint to win.
+- [ ] **Its boss,** a dinosaur racer with a car and a paint to win. On the career nothing new comes between Log Bridge (about day
+  776) and the Dino Digger (about day 813), 37 days, so the boss opens at Rank 45 or 46 on a track open by then, and the
+  wait is measured again with it. 🦖 is free for it: the world wears a long-neck.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
   the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:
@@ -2888,3 +2903,8 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   now a rule. The "world opens" box is split into four steps. One release in a row of fixes: the next one is v1.43.0 and opens
   something for the player. From the card's read, for the polish list: Again and Replay can mean the same to a child, Build
   is dull gray and looks switched off, and the 🏠 is small in its button at 740x360 and 360x740.
+- 2026-12-24 (v1.43.0): **The world opens** (M8), all four steps in one release, the first new world since v1.29. What came back:
+  the world bar broke for the fifth time, so it is a screen of its own now and can hold any number of worlds. Two things that
+  looked fine were worth nothing until measured: the difficulty numbers past 14, and a car power on tracks without its thing
+  (each a rule or a lesson now). The career's prices took four tries at 5 minutes each. A box was added for a Best badge that is off on a
+  seed the gate does not read. Next is **Its boss**, which also fills the one long wait the jungle has.

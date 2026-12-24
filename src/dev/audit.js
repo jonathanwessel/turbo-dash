@@ -835,7 +835,7 @@ window.__sweep = async (only) => {
     await go("s-tracks:jungle", async () => { td.S.world = "jungle"; td.goHub(); await wait(60); td.openTracks(); await wait(60); if (document.querySelectorAll("#track-list .track-card").length < 2) throw new Error("the jungle shows no open track and next one"); }, "#s-tracks");
     await go("s-lab:jungle", async () => { await hub("lab")(); await wait(60); const p = document.querySelector('#lab-list [data-info="jungleEngine"]'); if (!p) throw new Error("no jungle research in the Lab"); p.scrollIntoView({ block: "end" }); await wait(100); }, "#s-lab");
     await go("s-lab:top", async () => { await hub("lab")(); await wait(100); const h = document.querySelector("#lab-list .tier-head").getBoundingClientRect(), all = [document.getElementById("s-lab"), document.getElementById("lab-list"), document.getElementById("lab-list").parentElement]; if (all.some(e => e.scrollTop > 0)) throw new Error("the Lab opens scrolled down, its first row at " + Math.round(h.top)); }, "#s-lab");
-    document.querySelector('#lab-list [data-info="jungleEngine"]').scrollIntoView({ block: "end" });
+    document.querySelector('#lab-list [data-info="jungleEngine"]')?.scrollIntoView({ block: "end" });
     await go("s-lab:sheet-jungle", async () => { document.querySelector('#lab-list [data-info="mudFlaps"] .pi').dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(60); }, "#lab-sheet");
     document.getElementById("ls-close").click();
     await go("s-preview:jungle", async () => { td.S.research = { ...td.S.research, mudTires: 0 }; td.S.world = "earth"; td.goHub(); td.show("s-tracks"); td.openPreview("jungle"); await wait(60); }, "#s-preview");
