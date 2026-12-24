@@ -127,6 +127,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A check that scrolls looks first** (v1.40.0). An audit step that scrolls a button into view before it taps it first
   checks, with nothing scrolled, that the buttons a tab or card is for are on the screen when it opens, on the sweep's
   late save (`__mid()`), whose screens are the fullest.
+- **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
+  own name, never from one stream they share, and races a close call at least 40 more times before it says red.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -1989,6 +1991,11 @@ step that adds it.
   everywhere (1.1% short on Beach, as v1.23.0's unseeded career once showed). Fixed in the game, not the gate: the Manta
   Ray's speed 0.60 to 0.63, ahead of the Deep Diver outside the ocean, where the Diver's power keeps it ahead. 0 of 12
   miss it now, Best badges 97.8% (96% needed).
+  That speed then turned the rival of the week's gate red on Earthrise (Turbo Sub, a car nobody touched) and Snowstorm.
+  Its luck came from one stream, so one car's change dealt every later track other races, and 8 races decided a track
+  whose real share sits near the line: on 7 seeds it failed 1 with the old speed and 2 with the new. The line stays (3
+  wins of 8); now each track has its own seed, and a close call is raced 40 more times, today's car and the next one up
+  alike. All 7 seeds pass with both speeds, and it is red on all 4 seeds tried with the bug it was built for (a boost with no limit).
   Notes: done in v1.40.0. Save v29. No change to prizes or tracks, one car's speed. Not checked on a real tablet.
 - [ ] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
   Earth's tracks open (to Big Bruno's race), each world's own sticker by the day after it opens, and the book full by

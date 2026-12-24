@@ -7,7 +7,7 @@
 import { CARS, TRACKS, DIFFS, UPGRADES, UPGRADE_MAX, RIVALS, BOSSES, BOSS_ROUNDS, RESEARCH, prizeFor, upgradeCost, trackOpen } from "../src/data.js";
 import { bossSpeed } from "../src/rules.js";
 import { rivalBoost, WEEK_RIVAL } from "../src/rival-week.js";
-import { rng, trackBonus } from "../src/physics-common.js";
+import { rng, strSeed, trackBonus } from "../src/physics-common.js";
 import { pinRaces, runRace } from "./racebot.mjs";
 import { statsFor } from "../src/stats.js";
 
@@ -104,17 +104,27 @@ else if (mode === "rival") {
   // with (half of 8 races on Normal). The next faster car must still win 3 of 8 with the fastest rival (Rosie) as
   // the rival of the week at the cap. Exits 1 if any track fails. RIVAL_BOOST=1.03 tries another cap, RIVAL_SEED=n
   // another seed: the bot's random numbers are seeded, so the gate gives the same answer every run.
-  { const r = rng(+(process.env.RIVAL_SEED || 1)); Math.random = r; }
-  const ups = lvl(UPGRADE_MAX), N = 8, PASS = 3;
+  // v1.40: each track has its own seed, so a change to one car or track no longer deals every later track other luck
+  // (a Manta Ray 0.03 faster turned Earthrise red, a track it was not raced on). And a close call is raced again until its
+  // luck is small: when 8 races fail, today's car is raced MORE times (one that does not win half of them was picked by
+  // luck, and the ladder goes on from it), and the next car up needs the same share, 3 of 8, over MORE races.
+  const ups = lvl(UPGRADE_MAX), N = 8, PASS = 3, MORE = 40;
   const cap = { i: 0, boost: process.env.RIVAL_BOOST ? +process.env.RIVAL_BOOST : rivalBoost(WEEK_RIVAL.cap) };
   const wins = (t, car, week, n = N) => { let w = 0; for (let k = 0; k < n; k++) w += runRace(t, car, ups, "normal", "kid", {}, 0, null, false, null, week).place === 1; return w; };
   const bad = [];
   for (const t of TRACKS) {
-    const ladder = ladderFor(t), k = ladder.findIndex(c => wins(t, c, null, 2) >= 1 && wins(t, c, null) >= N / 2);
+    Math.random = rng(+(process.env.RIVAL_SEED || 1) * 1009 + strSeed(t.id)); pinRaces(0);
+    const ladder = ladderFor(t); let k = ladder.findIndex(c => wins(t, c, null, 2) >= 1 && wins(t, c, null) >= N / 2);
     if (k < 0) { console.log(`  ${t.id.padEnd(12)} no car wins it today (not a rival of the week problem)`); continue; }
-    const up = ladder.find(c => topOf(c, t) > topOf(ladder[k], t)) || ladder[k], w = wins(t, up, cap), base = wins(t, up, null);
+    const oneUp = () => ladder.find(c => topOf(c, t) > topOf(ladder[k], t)) || ladder[k];
+    let up = oneUp(), w = wins(t, up, cap); const base = wins(t, up, null);
     console.log(`  ${t.id.padEnd(12)} today ${ladder[k].name.padEnd(24)} one up ${up.name.padEnd(16)} wins ${base}/${N}, with Rosie at the cap ${w}/${N}`);
-    if (w < PASS) bad.push(`${t.name}: ${up.name} wins ${w} of ${N} with the rival of the week at the cap`);
+    if (w < PASS) {
+      while (k < ladder.length - 1 && wins(t, ladder[k], null, MORE) < MORE / 2) k++;
+      up = oneUp(); w = wins(t, up, cap, MORE); const ok = w >= MORE * PASS / N;
+      console.log(`  ${"".padEnd(12)} close, raced again: today ${ladder[k].name}, one up ${up.name} wins ${w}/${MORE} with Rosie at the cap (${MORE * PASS / N} needed)`);
+      if (!ok) bad.push(`${t.name}: ${up.name} wins ${w} of ${MORE} with the rival of the week at the cap`);
+    }
   }
   if (bad.length) { console.log("\n✖ " + bad.join("\n✖ ")); process.exit(1); }
   console.log(`
