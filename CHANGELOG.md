@@ -16,7 +16,8 @@
   step. Save v29 (the pets and the one riding). The prices come from the career run: the pets arrive on day 1, around
   day 35 and around day 61, in the long stretch after Big Bruno when nothing else opens, and no car comes later. The
   drawing budget and the race pictures without a pet are unchanged, and the 3D frame gate now races with one.
-  The rival of the week's gate gives each track its own seed and races a close call 40 more times.
+  The rival of the week's gate gives each track its own seed and races a close call 40 more times. The picture guard's Garage was
+  accepted again (the third tab), and the release check runs its short browser steps first.
 
 ## v1.39.0 — Replay 📺
 
