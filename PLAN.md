@@ -151,7 +151,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes about 14 minutes (849 s at v1.40.0; the browser steps run first, then the computing steps side by side; the Best
+   at the first failure. It takes about 14 minutes (870 s at v1.41.0; the browser steps run first, then the computing steps side by side; the Best
    badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
@@ -2048,6 +2048,10 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
   it, the run's own look: the deer's long neck read as a giraffe. Second read: fixed, all gray shapes in the book told
   apart, only looks left (the car hides the deer's feet in a jump). Full sweep clean at 8 sizes in five lanes (1352 s).
   Notes: done in v1.41.0. No save change, no speed, prize, price or track change. Not checked on a real tablet.
+  Released 2026-12-24 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag).
+  Check on the release commit in 870 s: Rank 45 on day 768 (worlds: moon 109, ocean 182, glacier 275, toy 400, cloud
+  580), no 3D Rank 35 on day 364, the longest wait for something new 17 days in both, strategy bots within 25% (Rank 10
+  +15%), 33 of 33 cars on each kid seed.
 - [ ] **Every car's place, without luck** (found with v1.40.0). On 12 career seeds to day 300 the Comet once (1.3% short
   on Sunny Hills behind the Moon Hopper) and the Shark Fin once (2.1% short on Beach behind Champion X) were never the best
   pick, with and without pets for the Comet. The gate reads seeds 1 to 3, where all 33 pass. Give each a place that does
