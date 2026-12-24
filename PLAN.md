@@ -90,6 +90,12 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   v1.22.0's home line, v1.24.1's What's new card, and now four world buttons pushing the Earth cards into each other at
   740x360). The sweep fills it with every world the game can show (`s-tracks:allworlds`), on Earth, whose cards have
   the most rows, at every size. A new world, tab or chip on the track list is checked there in the release that adds it.
+- **A new thing beside the road is measured in seconds seen** (v1.41.0). Driving by, a thing the size of a tree is in view
+  for about a second. A new roadside thing the player should notice runs along with the car, placed from the car's own
+  distance (so the replay shows it too), and a node check counts from the race's own render how long it is big enough and
+  on the screen, on every track it can be on and at a phone's, an upright phone's and a tablet's size.
+- **Luck that must differ between visits hangs on the save** (v1.41.0). The race counter `raceSeq` starts over each time
+  the game opens, so a pick from it alone gives the same first races every day. Use a number the save keeps (`S.races`).
 - **Bots read the shown lists** (v1.29.0). A bot or a check that waits for "every track" (or car, goal, world) reads
   the things a player can see (`shown`), like the screens do. The career bot waited for a Normal win on every track
   before racing Hard, the hidden Cloud tracks never got one, and the Toy era ran 30 days slow on every seed.
@@ -2017,7 +2023,7 @@ step that adds it.
 Planned 2026-12-23, after M6's target. The career still opens no new track, boss, world or sticker between Big Bruno
 (about day 25) and the Moon (about day 105). Two pets fall in that stretch now (about days 35 and 61). These boxes give
 its races something new, in steps with `Stopped at:` lines like M5's and M6's.
-- [ ] **Rare friends.** On Earth's tracks now and then a rare friend shows beside or above the road (a hot-air balloon, a
+- [x] **Rare friends.** On Earth's tracks now and then a rare friend shows beside or above the road (a hot-air balloon, a
   deer, a rainbow after rain), each in about one race in twenty, each a sticker in the book. The race code picks it from
   the race's own seed and puts it on the finish as `seen`, so the career run fills the book too. It is near enough and big
   enough to read from the car (the rule above), and the replay shows it. The career prints the longest wait for a new
@@ -2030,7 +2036,18 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
   Stopped at (2026-12-24): built, release texts in (v1.41.0), `npm test` green. `scripts/test-rare.mjs` measures from the
   race's own render how long each friend is seen on every home track at 3 sizes (1.9 s at the least). The career's
   longest wait for something new before the Moon: 42 to 47 days without the friends, 15 to 21 with them, over seeds
-  1 to 12; gated at 28. Not swept at every size yet, no helper verdict yet.
+  1 to 12; gated at 28.
+  Seen red on broken copies: a friend never drawn, one before its rank, a finish that does not tell the book, a friend
+  that stands still like a tree (1.0 s in view), none in the career (a 48 day wait), and a game that does not pass the
+  friend to the race (`s-hub:rare` in the audit). Chances: 1 in 10 for a new friend, 1 in 30 for one in the book (1 in
+  20 for both left 20 day waits to luck). The pick hangs on the races raced, not the race counter, which starts over
+  with each visit and would have shown the same first races every day. Decided: no first-time card in a race (its name
+  is over it, and the sticker pops up after), one picture for the owl in Word Laps too, and balloon as 🪂's picture.
+  Helper, first read (9 frames): all six named at first glance. Fixed: a "+5" lay over the elephant as its name showed
+  (coin words slide to the other side of the road while a friend is near), and the name stays until it is closer. Before
+  it, the run's own look: the deer's long neck read as a giraffe. Second read: fixed, all gray shapes in the book told
+  apart, only looks left (the car hides the deer's feet in a jump). Full sweep clean at 8 sizes in five lanes (1352 s).
+  Notes: done in v1.41.0. No save change, no speed, prize, price or track change. Not checked on a real tablet.
 - [ ] **Every car's place, without luck** (found with v1.40.0). On 12 career seeds to day 300 the Comet once (1.3% short
   on Sunny Hills behind the Moon Hopper) and the Shark Fin once (2.1% short on Beach behind Champion X) were never the best
   pick, with and without pets for the Comet. The gate reads seeds 1 to 3, where all 33 pass. Give each a place that does
@@ -2040,6 +2057,8 @@ its races something new, in steps with `Stopped at:` lines like M5's and M6's.
 - [ ] **Target:** the career finds something new (a sticker, a pet, a car, a track or a boss) at least every N play days
   from day 1 to the Moon, N set in the open from the career's own reading once the rare friends are in. Read by
   `npm run career` and gated for the kid bot.
+  Notes: N is 28, set on 2026-12-24 with the rare friends: 15 to 21 days read on seeds 1 to 12, 42 to 47 without them.
+  The career prints and gates it since v1.41.0. Ticked when the boxes above it are done.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
@@ -2113,7 +2132,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
 - [ ] **v1.39.0 picture review leftovers** (older than v1.39.0). A built track's result card has no 🏠, unlike the
   other result card, so a child who wants to leave must guess Build. Its 🔁 Again is a blue square where the other card has
   a plain arrow, and its wrench touches the word Build. On an upright phone "5th place. Good try!" breaks before "try!".
-  "Upgrade your car and try again, Racer!" is long for the player. The picked gift says its coins twice (the line and the tile).
+  "Upgrade your car and try again, Racer!" is long for the player (done in v1.41.0, "Make your car faster, Racer!"). The picked gift says its coins twice (the line and the tile).
 - [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
   sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
   over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠
@@ -2716,3 +2735,10 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the check now runs its short browser steps first. The full sweep's own picture found a fault its audit could not (buttons
   under the edge that the audit scrolled to). Added two rules (a check that scrolls looks first, each case in a gate has
   its own seed) and planned M7 around the empty stretch between Big Bruno and the Moon. Next is **Rare friends**.
+- 2026-12-24 (v1.41.0): **Rare friends** (M7's first box). Measured first: at the box's one race in twenty from day 1 the
+  career would have met every friend before Big Bruno, so each arrives at its own rank instead, and the empty stretch
+  before the Moon went from 42 to 47 days down to 15 to 21. The M7 target got its number (28) and its reader in the same
+  release. What came back: the first look at a new drawing still finds a fault no check can (a deer read as a giraffe),
+  and a word pop-up landed on the thing it was about. The first two-size sweep stopped with a browser "Internal error"
+  whose exit code a pipe hid; the full sweep after it was clean, so it is noted, not chased (a second time opens a box).
+  Two rules added under the owner's rules. Next is **Every car's place, without luck**.
