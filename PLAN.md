@@ -107,6 +107,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   v1.33.0's cloud piece wore the ramp's dashed flight arc, so a child saw two jump buttons). A new tray piece, button or
   chip is drawn with marks no other one on that screen uses, and a thing with height (a hill, a jump) is drawn from the
   side, since from above it read as a bush or a pond.
+- **A made layout is checked on many seeds** (v1.42.1). A check of what a random track must never do (a loop inside a vine's
+  swing, a cloud too near a gap) runs on 40 other seeds too, since the one shipped track can be clear by luck: the vine check
+  stayed green on a broken copy until it did.
 - **A sticker is the thing's own drawing** (v1.42.0, seen twice: v1.41.0's rare friends, then the pets). A thing the game
   draws itself gets its book picture from that same drawing, by a script with a test, never from a stock emoji.
 - **A card over a paused race hides the race's tips** (v1.36.0, seen twice in one release: the horn tip and its finger
@@ -163,7 +166,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
 2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 5` on a quiet machine took 22 minutes, one at a time 67; run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
-   no "null". Pictures land in `.sweep/`.
+   no "null". Pictures land in `.sweep/`. After a change to a car or a track, `npm run sim -- start`, `rival`, `boss` and
+   `best` run side by side on a copy of `src` and `scripts` in the scratchpad while the sweep runs, so a red one shows before
+   the check (v1.42.1: four processes, the sweep's time did not change).
 3. Look at the sweep's pictures of every screen you changed, plus its race frame per world. Then a helper that sees
    only the pictures reads every visible line and flags anything a young player could not follow. Fixes made after
    the sweep are swept again at every size they can touch (`npm run sweep -- 740x360 ...`) before the commit.
@@ -2134,10 +2139,25 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   wavy vine with big leaves, a lighter wet mud, no word over the ring. Second read: the swing reads as hanging from the ring.
   Left for the look: the puddle and the pool look the same, the ring can read as a coin or hoop (try a handle bar), the pool
   looks flat, the vine is thin from far off, a trunk crowds the tilted view. The straps were made thinner after that read.
+  Third read (the release's sweep): the car is seen hanging from the vine by its ring. It still asks for a car shadow on the
+  mud and less trunk on the right.
+  Released 2026-12-24 with v1.42.1, hidden (Pages, version.json and the live install test ok, the GitHub release made from the
+  tag). Swept clean at 8 sizes in five lanes (1409 s), after the commit whose message says "not swept". Check on that commit
+  in 879 s: Rank 45 on day 766 (moon 105, ocean 184, glacier 274, toy 396, cloud 576), no 3D Rank 35 on day 361, the longest
+  wait for something new 16 and 18 days. Not checked on a real tablet.
   Decided: 🥚 and 🌿 stand in as the world's and the track's pictures, since 🦖 and 🌴 have none in the game. The world needs
   its own, drawn by the game, before it opens.
 - [ ] **The world opens:** four tracks or more, a shop car, a cup car and a special car, its Lab kit, its stickers, its
-  picture on the world bar, and the preview card. The rank cap goes to 50.
+  picture on the world bar, and the preview card. The rank cap goes to 50. Split into steps (2026-12-24), each committed
+  behind its checks with a `Stopped at:` line, all hidden until step 4:
+  1. **The look, finished.** A puddle that does not look like the pool, a handle bar in place of the ring (it read as a coin or a
+     hoop), a shadow on the mud under a swinging car, the trunks out of the tilted view. The world's and the tracks' own
+     pictures, drawn by the game with a script and a test (the sticker rule), in place of 🥚 and 🌿.
+  2. **The tracks.** Three more, from 15.2 to about 17, each with one new thing (a dinosaur stampede beside the road, a log
+     bridge, a volcano at night). Then `jungle-diff.mjs` again with the world's own cars.
+  3. **The cars and the Lab.** The shop, cup and special cars (a `swings` counter in the save, with a port and a fixture), the
+     kit `mudTires` and four projects, goals, rank unlocks 45 to 48. The career and the bots with the world on.
+  4. **The screens and the release.** `soon` goes, the first-race tips for mud and vines, What's new, the full world bar.
 - [ ] **Its boss,** a dinosaur racer with a car and a paint to win.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
@@ -2835,3 +2855,10 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   Also: the first full sweep failed a new check that had passed alone. It compared two pictures pixel by pixel, and the
   browser draws a canvas with other soft edges once it has been read a few times. It now measures the pet's size. A check
   that compares pictures in the page allows for soft edges, or counts a color.
+- 2026-12-24 (v1.42.1): **Look before building**, **The Rover's place** and **One jungle track, hidden** (M8's first three boxes). The
+  first box paid for itself: the jungle's difficulty was going to be a step above Whirlwind Way, and a full garage wins every
+  race there, so it starts at 15.2. The gate on "ever the best pick" now has a partner that counts the days. What came back:
+  the first read of a new thing again found what no check could (a swing that read as a jump), and a check passed by luck,
+  now a rule. The "world opens" box is split into four steps. One release in a row of fixes: the next one is v1.43.0 and opens
+  something for the player. From the card's read, for the polish list: Again and Replay can mean the same to a child, Build
+  is dull gray and looks switched off, and the 🏠 is small in its button at 740x360 and 360x740.
