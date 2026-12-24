@@ -2227,6 +2227,10 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   passed at 1.3, and only the bots were run again. **Final speed 3.9,** in 80 races: Round 1 a full Raptor 43 to 48 and a full Jeep 80, Round 4
   a full Chomper 55, a full Jeep 37 to 52. The gate now seeds each boss and round by itself and races a close round 60 more times.
   Green on 4 seeds, seen red with the boss at 4.3. Any change to a car's number runs `npm run sim -- boss` again (15 s), not only the bots.
+  Released 2026-12-24 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the
+  release commit in 989 s: Rank 50 on day 976 (moon 110, ocean 184, glacier 275, toy 397, cloud 578, jungle 769), no 3D Rank 35 on day 363.
+  The screens were swept with the boss at speed 4.0. After that only his speed, a gate, a test and the guard's pictures changed. Not
+  checked on a real tablet.
 - [ ] **Something new inside the last ranks.** The career now prints the longest waits for something new from Rank 45 to 50 (3 seeds):
   46 to 47 days before the last rank, 43 to 44 before King Chomp, 30 to 33 around Ranks 47 and 49. First idea: rare friends for the jungle,
   like Earth's (v1.41.0), one from each of Ranks 46, 47, 48 and 49, each a sticker. They fill waits by luck, as they did on Earth (47 days to
@@ -2951,4 +2955,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the last ranks" above the target, since the career's new reader still shows waits of 43 to 47 days. Rules added: a car with new parts is
   looked at on every card, and a prize is shown, not named (the picture helper found that no boss had ever shown the car he gives). The
   career bot had never raced a later world's boss again, though every run printed "windup 0, nimbus 0":
-  a printed zero is read as a question. Next: that box, then M8's target.
+  a printed zero is read as a question. The check was red twice, each time on a gate that takes under 30 seconds and that a change
+  had skipped (the picture guard after an engine line, the boss gate after a car's speed), at 14 minutes a try: the quick gates run in the
+  step that makes the change. Next: that box, then M8's target.
