@@ -160,7 +160,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 1. `npm run check` passes: `npm test`, the drawing budget (`npm run perf`), the picture guard
    (`npm run guard`), the 3D frame gate (`npm run frames`, v1.29), the sim gates (`npm run sim -- start`, `rival`, `boss`, `best`), the whole career run
    (`npm run career`), the strategy bots (`npm run bots`, v1.20.0), the install test and the update test, stopping
-   at the first failure. It takes about 14 minutes (858 s at v1.42.0; the browser steps run first, then the computing steps side by side; the Best
+   at the first failure. It takes about 17 minutes (991 s at v1.43.0; the browser steps run first, then the computing steps side by side; the Best
    badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
@@ -2189,7 +2189,9 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   `TOUGH_ICE` is measured on the jungle's tracks too. Strategy bots +14%, +4%, +1%, +1%, 36 of 36 cars on 6 kid seeds, the
   fewest days Green Machine 8. Helper, screens: the one Worlds button was yellow like the picked tab (blue now), and a locked world
   did not say where its kit is (now "from the Turbo Lab"). Left: the track list's 🎯 and special car chips explain nothing.
-  Not checked on a real tablet.
+  Released 2026-12-24 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on
+  the release commit in 991 s: Rank 50 on day 970 (moon 110, ocean 185, glacier 274, toy 397, cloud 577, jungle 767), no 3D Rank 35
+  on day 360, the longest wait for something new before the Moon 18 and 16 days. Not checked on a real tablet.
   Careers on 3 seeds: Rank 45 on day 769 to 774 (766 before), the jungle opens the day after, Rank 46 to 50 in 31 to 53 days each,
   Rank 50 on day 983 to 990, no stuck rank, 36 of 36 cars. The first prices gave ranks of 60 to 80 days. Lab: a kit of 300,000 and
   five projects from 135,000, two of them held back to Ranks 48 and 49, where only Auto Steer was left to fill the gauge.
