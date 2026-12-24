@@ -13,7 +13,9 @@ export const CARS = [
   { id: "champX", name: "Champion X", price: null, cup: "champ", body: "#1c1c24", accent: "#ffd400", type: "galaxy", speed: 0.32, accel: 0.3, grip: 0.3 },
   // earned at the School: finish 20 Math or Word Laps
   // 🌙 Moon Base cars
-  { id: "rover", name: "Lunar Rover", price: 60000, world: "moon", body: "#e9edf3", accent: "#ff8a00", type: "rover", speed: 0.36, accel: 0.32, grip: 0.32 },
+  // M8: 0.41 (it was 0.36), so it keeps the Moon's Tough tracks from the day it is bought. At 0.36 it held one for 3 to 5
+  // days on each of 24 career seeds, only until the Moon Cup's car came
+  { id: "rover", name: "Lunar Rover", price: 60000, world: "moon", body: "#e9edf3", accent: "#ff8a00", type: "rover", speed: 0.41, accel: 0.32, grip: 0.32 },
   { id: "comet", name: "Comet", price: null, cup: "moon", body: "#9fe8ff", accent: "#ffffff", type: "rocket", speed: 0.45, accel: 0.38, grip: 0.36 },
   // boss prize cars and the Fire Station's truck
   { id: "thunder", name: "Thunder King", price: null, boss: "bruno", body: "#2a2a33", accent: "#ffd400", type: "monster", speed: 0.30, accel: 0.32, grip: 0.28 },
@@ -265,6 +267,8 @@ export const TRACKS = [
   { id: "bounce",    name: "Cloud Bounce",        icon: "🎈", diff: 13.55, laps: 2, seed: 337, theme: "cloud", world: "cloud", after: "rainbow", pal: ["#ff7a59", "#ff9b80"], clouds: true },   // coral: a blue road read as the sky around it
   { id: "windy",     name: "Windy Heights",       icon: "💨", diff: 13.7, laps: 2, seed: 347, theme: "cloud", world: "cloud", after: "bounce", pal: ["#2fbf8a", "#5bd8a8"], wind: true },
   { id: "storm",     name: "Whirlwind Way",       icon: "🌀", diff: 13.85, laps: 2, seed: 353, theme: "cloud", world: "cloud", after: "windy", pal: ["#7a5cff", "#9d86ff"], rainbow: true, clouds: true, wind: true, gusts: true },
+  // 🦕 M8 Dino Jungle (3D, hidden while its world carries soon): puddles in one lane, and vines that swing a car over a pool
+  { id: "vines",     name: "Vine Swing",          icon: "🌿", diff: 15.2, laps: 2, seed: 359, theme: "jungle", world: "jungle", pal: ["#e0a63c", "#eab95a"], mud: true, vines: true },
   { id: "summit",     name: "Glacier Summit", icon: "🏔️", diff: 11.8, laps: 2, seed: 197, theme: "glacier", world: "glacier", after: "aurora" },
   { id: "snowstorm",  name: "Snowstorm Run",  icon: "🌨️", diff: 11.95, laps: 2, seed: 269, theme: "glacierstorm", world: "glacier", after: "summit" },
 ];
@@ -285,6 +289,7 @@ const KIND_OF = {
   grandprix: "fast", bedroom: "grippy", blocks: "tough", kitchen: "tough",
   double: "fast", toybox: "fast", choochoo: "fast", bedtime: "grippy",
   rainbow: "fast", bounce: "tough", windy: "grippy", storm: "tough",
+  vines: "tough",
 };
 for (const t of TRACKS) t.kind = KIND_OF[t.id];
 // A track opens when the one before it is WON (1st place) on Normal or Hard. Easy is for practice and coins,
@@ -333,6 +338,8 @@ export const WORLDS = [
   // ☁️ v1.29: Cloud Kingdom, the second 3D world (a world still being built carries soon: true, which hides it and stops
   // the rank cap at its rank)
   { id: "cloud", name: "Cloud Kingdom", icon: "☁️", rank: 40, kit: "skyBalloon", nextGen: true },
+  // 🦕 M8: being built, hidden until it opens. Its kit is not in the Lab yet, so the world cannot open by itself
+  { id: "jungle", name: "Dino Jungle", icon: "🥚", rank: 45, kit: "mudTires", nextGen: true, soon: true },
 ];
 // gravity: jump arc, top/accel: speed through the medium, grip: how well cars hold curves, air: steering in the air
 export const PHYSICS = {
@@ -348,6 +355,8 @@ export const PHYSICS = {
   // rival 1.1 (v1.29): a Cloud track has one loop and one jump (rivals never slow in loops, the player does), so at 1.0
   // hands-off driving placed 3rd and 4th on Cloud Bounce and Windy Heights; at 1.1 it is last on all four
   cloud: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.1, sky: true },
+  // 🦕 M8 Dino Jungle: the 3D engine with mud and vines (MUD and VINE in src/toy/track.js)
+  jungle: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.1, wild: true },
   glacier: { gravity: 0.9, top: 1, accel: 0.8, grip: 0.7, air: 0.7, ice: true, drift: true, snowbanks: true },
 };
 // Difficulty: Carter picks per race. Harder pays more and earns more trophy points.
@@ -388,6 +397,7 @@ export const THEMES = {
   glacierstorm: { sky: ["#5d6a7e", "#c3ccd8"], hills: ["#e6edf4", "#b9c6d4"], grass: ["#eef3f8", "#e4ebf2"], rumble: ["#2fa8ff", "#ffffff"], road: ["#9cc2da", "#97bcd4"], lane: "#3b7fc4", sun: "#e8fbff", noSun: true, haze: "#e9eef4", sprites: ["icepine", "snowfort", "icepine", "igloo", "icepine", "icecrystal"], clouds: false, ice: true, snow: true, storm: true, lights: true, detail: 4 },
   // grass lavender, not white: the track card's lower half is grass, and a white one hid the white track name
   cloud:  { sky: ["#8fd0ff", "#fdf0ff"], hills: ["#ffffff", "#f3f0ff"], grass: ["#b9a6f2", "#b09cec"], rumble: ["#ff5fa8", "#ffffff"], road: ["#b8a6ff", "#b8a6ff"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: true },
+  jungle: { sky: ["#7fd8f0", "#d8f8e8"], hills: ["#2f9e44", "#24803a"], grass: ["#6cc94f", "#5fbb45"], rumble: ["#ffd400", "#ffffff"], road: ["#e0a63c", "#e0a63c"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: true },
   toy:    { sky: ["#bfe4ff", "#e8f6ff"], hills: ["#ffffff", "#ffffff"], grass: ["#d9a066", "#cf9459"], rumble: ["#ff7a1a", "#ffffff"], road: ["#ff7a1a", "#ff7a1a"], lane: "#ffffff", sun: "#fffbe6", sprites: ["bush"], clouds: false },
   farm:   { sky: ["#5ec2ff", "#d6f0ff"], hills: ["#7bc95a", "#5aa846"], grass: ["#8fd35f", "#80c552"], rumble: ["#ffffff", "#c0392b"], road: ["#727680", "#6b6f78"], lane: "#ffffff", sun: "#fff59a", sprites: ["barn", "hay", "cow", "windmill", "corn", "corn", "cow", "tree"], clouds: true },
   pirate: { sky: ["#ff9a5a", "#ffe0a8"], hills: ["#2f9fd8", "#1f7fb8"], grass: ["#f2d98a", "#e8cd7a"], rumble: ["#ffffff", "#2b2b33"], road: ["#9c7a55", "#92704b"], lane: "#fff4d6", sun: "#fff1b0", sprites: ["palm", "pirateship", "barrel", "parrot", "cannon", "treasure", "palm", "barrel"], clouds: true },

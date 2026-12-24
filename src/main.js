@@ -884,6 +884,7 @@ function openArrived() {
   return true;
 }
 arriveFrom(location.hash);
+$("be-home").onclick = () => { sfx("click"); run = RACE(); menuDemo(); show("s-hub"); };   // 🏠 M8: like the other result card's
 $("be-build").onclick = () => { sfx("click"); run = RACE(); menuDemo(); show("s-build"); paintBuild(); };
 
 /* ---------- 🎢 Stunt Show (v1.28): a Toy track alone, scored on loops, air time and flips (src/stunt.js) ---------- */

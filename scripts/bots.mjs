@@ -78,6 +78,13 @@ console.log(`\nSticker book, kid seeds: longest wait while Earth opens ${by("kid
 const PLACE_FLOOR = CARS.length;
 for (const r of by("kid")) if (r.ok && r.everBest < PLACE_FLOOR) fails.push(`kid seed ${r.seed}: only ${r.everBest} of ${CARS.length} cars are ever the best pick (at least ${PLACE_FLOOR}; never: ${r.never.map(name).join(", ")})`);
 console.log(`\nCars that are ever the best pick, kid seeds: ${by("kid").map(r => r.everBest).join(", ")} of ${CARS.length}. Never on any seed: ${CARS.filter(c => by("kid").every(r => r.never?.includes(c.id))).map(c => c.name).join(", ") || "none"}`);
+// 🏆 M8: and it holds a track for more than a few days, so its place is not a gap between two purchases (the Lunar Rover
+// held one for 3 to 5 days on every seed and passed the line above). The first cars of the ladder (under 5,000 coins) are
+// replaced within days on purpose
+const PLACE_DAYS = +(process.env.PLACE_DAYS || 5), ladder = c => c.price != null && c.price < 5000;
+const held = CARS.map(c => ({ c, d: Math.min(...by("kid").map(r => r.placeDays?.[c.id] || 0)) })).sort((a, b) => a.d - b.d);
+console.log(`Fewest days a car holds a track, kid seeds (at least ${PLACE_DAYS}, the first cars left out): ${held.slice(0, 8).map(q => `${q.c.name} ${q.d}${ladder(q.c) ? " (first car)" : ""}`).join(", ")}`);
+for (const q of held) if (!ladder(q.c) && q.d < PLACE_DAYS) fails.push(`${q.c.name} holds a track for only ${q.d} days on some kid seed (at least ${PLACE_DAYS})`);
 for (const [key, label] of MILESTONES) {
   const days = STRATS.map(b => mean(by(b), key)), best = Math.min(...days), slow = Math.max(...days);
   spread.push(`${label} +${Math.round(100 * (slow / best - 1))}%`);

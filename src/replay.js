@@ -30,7 +30,7 @@ const FIELDS = {
   },
   toy: {
     race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["steerVis", "l"], ["nitroT", "d"], ["boostT", "d"], ["shieldT", "d"], ["cheerT", "d"], ["wind", "l"], ["autoTarget", "n"], ["state", "st"]],
-    player: [["dist", "l"], ["x", "l"], ["speed", "l"], ["air", "l"], ["fallT", "d"], ["flipA", "u"], ["landV", "s"], ["landN", "s"], ["cloud", "b"]],
+    player: [["dist", "l"], ["x", "l"], ["speed", "l"], ["air", "l"], ["fallT", "d"], ["flipA", "u"], ["landV", "s"], ["landN", "s"], ["cloud", "b"], ["vine", "s"], ["vineFrom", "s"]],
     rival: [["dist", "l"], ["x", "l"], ["air", "l"], ["speed", "l"], ["knockT", "d"], ["honkT", "d"]],
     hop: 4,
   },

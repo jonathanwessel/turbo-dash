@@ -2097,14 +2097,45 @@ Planned 2026-12-24, after M7's target. `ROADMAP.md` names Dino Jungle as the nex
 around day 768 with nothing after it, and Cloud Kingdom was the last new world (v1.29). Work it like M4: hidden from players
 until the box that opens it, in steps with `Stopped at:` lines, each release with one thing the player can see and use.
 The rules for a 3D world, the world bar and new things near the car (above) all apply.
-- [ ] **Look before building.** Read how Cloud Kingdom was built (M4's notes) and write here: the list of files a world
+- [x] **Look before building.** Read how Cloud Kingdom was built (M4's notes) and write here: the list of files a world
   touches, the world's own physics idea in one line (first guess: mud that slows and vines that swing the car over gaps),
   classic road or 3D and why, its rank, and the track difficulties the sim says the best car at Rank 45 needs. The phone
   frame gate decides 3D or not, by a measured frame of a first jungle scene, not by a guess.
-- [ ] **The Rover's place.** The Lunar Rover holds a track for only 3 days at the fewest (12 seeds, v1.42.0). Give it a place that is
+  Notes: done 2026-12-24 (v1.42.1).
+  **Physics in one line:** grab the vine to swing over the mud. A puddle in one lane slows a car, and a vine in one lane
+  swings it over a pool as wide as the road. A Tough car feels half the mud, and a shield keeps it off.
+  **3D,** on the engine Toy Track World and Cloud Kingdom use. The first scene (trees, a volcano, long-necked dinosaurs, a vine,
+  two muds) reads 4.5 ms a frame on the default look and 3.7 on the lowest, at 740x360 with the processor slowed 4x (line
+  16.7 ms), under Toy Track World's 6.0 and 4.9.
+  **Rank 45.** **Difficulty 15.2 to about 17**, not a step above Whirlwind Way's 13.85: with every upgrade and Lab project the Cloud
+  cars win 12 of 12 up to 15 (`scripts/probes/jungle-diff.mjs`), a full Sky Glider 10 of 12 at 16.5 and 17, and the same car
+  at +3 wins 7 at 15 and 1 at 17. The jungle's cars will be faster again, so its last track may need more than 17: measure it with them.
+  **What a world touches:** `src/data.js` (WORLDS, PHYSICS, TRACKS, KIND_OF, THEMES, CARS, TRAIT_OF, PERKS, CUPS, BOSSES, PAINTS,
+  GOALS, RANK_UNLOCKS, RANK_CAP, RESEARCH), `src/stats.js` (Lab projects and the power), `src/toy/track.js`, `src/toy/race.js`,
+  `src/toy/view.js` with the world's own `*-view.js`, `src/replay.js` (each number the drawing reads), `src/book.js` (friends,
+  weather), `src/save.js` (the special car's counter), `src/main.js` (SKY_TIPS), `src/best-table.js` (its probe).
+  Scripts: `career.mjs` (LAB_ORDER, KITS, the stats line), `sweep.mjs` (frames, `s-tracks:allworlds`), `audit.js`, `frames.mjs`,
+  `test-<world>.mjs`, `test-no3d.mjs`, `test-book.mjs`, `test-replay.mjs`, `test-earn.mjs`, `endgame.mjs`.
+- [x] **The Rover's place.** The Lunar Rover holds a track for only 3 days at the fewest (12 seeds, v1.42.0). Give it a place that is
   not a gap between two purchases, and gate the fewest days in `npm run bots`, with the number set from the probe.
-- [ ] **One jungle track, hidden,** with the world's own physics idea in both the race and the bots, a node test for the
+  Notes: done in v1.42.1. On 24 seeds to day 300 it held a track 3 to 5 days, until the Moon Cup's car came. It was only a little
+  short on the Moon's two Tough tracks, so its speed went from 0.36 to 0.41: 0.40 gave 24 to 27 days, 0.41 and 0.42 both
+  60 to 63 (every day from the purchase to the probe's end, day 170), so the smaller stayed. The Comet, Starfire and
+  Moon Hopper kept theirs. Whole careers on 6 kid seeds: 33 of 33 cars, the fewest days Green Machine 8, Frost Runner 12, Turbo Sub 28, the Rover
+  over 55. The gate asks 5 days of every car but the ladder's first three (under 5,000 coins, replaced within days on
+  purpose). Seen red on the old Rover: 3 days. Strategy bots +14%, +4%, +1%, +0%.
+- [x] **One jungle track, hidden,** with the world's own physics idea in both the race and the bots, a node test for the
   mechanic, and a frame case in the frame gate.
+  Stopped at (2026-12-24, v1.42.1): Vine Swing is built and hidden (`soon` on its world): the rules in the race code, the
+  bots' and rivals' races through it, `scripts/test-jungle.mjs` (37 checks), two frame gate cases, the replay's numbers, five sweep
+  frames. Seen red on broken copies: mud that does not slow, a vine that does not grab, a swing with no landing, a loop or gap
+  inside a swing (on 40 other layouts, since this one was clear by luck), a shield that does not help, a replay without the vine.
+  Helper, first read: the swing read as a jump, the vine as a pole, the mud as a hole. Fixed: two straps hold the car, a
+  wavy vine with big leaves, a lighter wet mud, no word over the ring. Second read: the swing reads as hanging from the ring.
+  Left for the look: the puddle and the pool look the same, the ring can read as a coin or hoop (try a handle bar), the pool
+  looks flat, the vine is thin from far off, a trunk crowds the tilted view. The straps were made thinner after that read.
+  Decided: 🥚 and 🌿 stand in as the world's and the track's pictures, since 🦖 and 🌴 have none in the game. The world needs
+  its own, drawn by the game, before it opens.
 - [ ] **The world opens:** four tracks or more, a shop car, a cup car and a special car, its Lab kit, its stickers, its
   picture on the world bar, and the preview card. The rank cap goes to 50.
 - [ ] **Its boss,** a dinosaur racer with a car and a paint to win.
@@ -2183,7 +2214,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   card, confetti falls over the gifts and the prize on an upright screen, and at 1000x448 the card shows a scrollbar
   with the gifts at its bottom edge when it has an unlock line.
 - [ ] **v1.39.0 picture review leftovers** (older than v1.39.0). A built track's result card has no 🏠, unlike the
-  other result card, so a child who wants to leave must guess Build. Its 🔁 Again is a blue square where the other card has
+  other result card, so a child who wants to leave must guess Build (done in v1.42.1, with one arrow on Again and one size for all three). Its 🔁 Again is a blue square where the other card has
   a plain arrow, and its wrench touches the word Build. On an upright phone "5th place. Good try!" breaks before "try!".
   "Upgrade your car and try again, Racer!" is long for the player (done in v1.41.0, "Make your car faster, Racer!"). The picked gift says its coins twice (the line and the tile).
 - [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up

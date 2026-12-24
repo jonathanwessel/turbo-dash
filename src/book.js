@@ -60,7 +60,7 @@ export const sticker = id => BY_ID.get(id) || null;
 /* The friends a classic track shows: from its theme's roadside things, its flags and its sky. A 3D track has none. */
 export function trackFriends(track) {
   const th = THEMES[track.theme];
-  if (!th || track.world === "toy" || track.world === "cloud" || track.built) return [];
+  if (!th || track.world === "toy" || track.world === "cloud" || track.world === "jungle" || track.built) return [];
   return FRIENDS.filter(f => (f.sprites || []).some(k => th.sprites.includes(k)) || (f.flag && track[f.flag]) || (f.sky && f.sky(th))).map(f => "f:" + f.id);
 }
 

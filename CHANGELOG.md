@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.42.1 — A place for the Rover 🌙
+
+- **🌙 The Lunar Rover is faster,** and stays the best pick on the Moon's Tough tracks from the day it is bought. Before, it
+  held a track for only 3 to 5 days, until the Moon Cup's car came.
+- **🏠 Home on the built track's card.** After a race on a track the player built, the card has a Home button beside Again
+  and Build, all three the same size.
+- **For the grown-ups:** the release check now fails when a car (after the first few) holds a track for fewer than 5 days on
+  any of six careers. The first track of the next world, Dino Jungle, is in the code with its own tests and its own cases in
+  the frame gate, and is hidden until the world opens. No save change. No track, prize or price changed.
+
 ## v1.42.0 — Pets everywhere 🐶
 
 - **🐶 The pet beside your car.** On the card after a race the pet sits next to the player's car in the row of faces. A tap

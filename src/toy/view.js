@@ -13,6 +13,7 @@ import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
+import { jungleland, mudPatches, vineMeshes, placeVines, jungleTick, JUNGLE_BG } from "./jungle-view.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -24,14 +25,14 @@ export function photoCamera(camera, pos, fr, shot) {
   camera.up.copy(fr.up); camera.lookAt(pos.clone().addScaledVector(fr.up, PHOTO_AIM));
 }
 export const PHOTO_AIM = 0.8;   // how far above the track the photo camera looks (the middle of a toy car)
-function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function canvasTex(w, h, paint, repeat) {
+export function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+export function canvasTex(w, h, paint, repeat) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
   return t;
 }
-const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, ...o });
+export const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, ...o });
 /* 🪙 a coin's face (v1.30), drawn like the counter's coin: a dark gold rim, a bright gold middle with a ring, a shine */
 function coinFace(c, w) {
   const r = w / 2, disc = (rr, fill) => { c.beginPath(); c.arc(r, r, rr, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); };
@@ -632,11 +633,14 @@ export class ToyView {
       this.world = new THREE.Group(); this.scene.add(this.world);
       const pal = T.track.pal || ["#ff7a1a", "#ff9b45"];
       const sky = T.track.world === "cloud";   // ☁️ v1.29: Cloud Kingdom races in the sky, not in the playroom
-      this.room = sky ? skyland(this.world, T) : playroom(this.world, T);
+      const wild = T.track.world === "jungle";   // 🦕 M8: the Dino Jungle, on the ground like the playroom
+      this.room = sky ? skyland(this.world, T) : wild ? jungleland(this.world, T) : playroom(this.world, T);
       this.tm = trackMeshes(T, pal, sky); this.world.add(this.tm.grp);
       this.rainbow = rainbowBands(T); if (this.rainbow) this.world.add(this.rainbow);
       this.pads = cloudPads(T); if (this.pads) this.world.add(this.pads.grp);
       this.flags = windFlags(T); if (this.flags) this.world.add(this.flags.grp);
+      this.mud = mudPatches(T); if (this.mud) this.world.add(this.mud);
+      this.vines = vineMeshes(T); if (this.vines) this.world.add(this.vines.grp);
       this.coins = new THREE.InstancedMesh(this.coinGeo, this.coinMat, T.coins.length); this.coins.castShadow = true; this.world.add(this.coins);
       const nb = T.boxes.length * 3;
       this.boxes = new THREE.InstancedMesh(new RoundedBoxGeometry(1.6, 1.6, 1.6, 2, 0.25), plastic("#ffffff", { map: this.boxTex, transparent: true, opacity: 0.95 }), Math.max(1, nb));
@@ -644,7 +648,7 @@ export class ToyView {
       // v1.27: the new Toy tracks' things (each null on a track without it), and the room's lights for this track
       this.box = toyBox(T); if (this.box) this.world.add(this.box);
       this.train = trainMeshes(T); if (this.train) this.world.add(this.train.grp);
-      this.mood(!!T.track.night, sky);
+      this.mood(!!T.track.night, sky, wild);
       this.trackId = T.track.id;
     }
     // free the old cars (and the old shield) so GPU memory doesn't grow race after race
@@ -663,10 +667,10 @@ export class ToyView {
 
   /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
      every material keeps the shader it was built with) */
-  mood(night, sky = false) {
-    const bg = night ? "#1b2352" : sky ? SKY_BG : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
+  mood(night, sky = false, wild = false) {
+    const bg = night ? "#1b2352" : sky ? SKY_BG : wild ? JUNGLE_BG : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
     this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 50 : 260; this.scene.fog.far = night ? 330 : sky ? 1100 : 900;   // at night the far floor sinks into the dark
-    this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : sky ? "#e4dcff" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
+    this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : sky ? "#e4dcff" : wild ? "#7fb35a" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
     this.sun.color.set(night ? "#9fb4ff" : "#fff1d0"); this.sun.intensity = night ? 0.35 : 2.4;
     this.rim.intensity = night ? 0.35 : 0.9; this.scene.environmentIntensity = night ? 0.09 : 0.8;   // the room reflection lights the floor most: at 0.35 the night floor looked like day
     this.night = night;
@@ -870,6 +874,8 @@ export class ToyView {
       const sq = k >= 0 && k < 1 ? Math.sin(Math.PI * k) * (1 - k * 0.4) : 0, idle = 0.04 * Math.sin(t * 3 + pd.id);
       pd.g.scale.set(1 + 0.25 * sq, 1 - 0.55 * sq + idle, 1 + 0.25 * sq);
     }
+    if (this.vines) placeVines(this.vines, T, race, t);   // 🦕
+    if (this.room?.userData.dinos) jungleTick(this.room, t);
     if (this.flags) this.flags.flags.forEach((fl, k) => { fl.rotation.y = 0.25 * Math.sin(t * 9 + k); });
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });
     // sun follows the player so the shadows are crisp nearby
@@ -880,7 +886,7 @@ export class ToyView {
       // the camera rides the track itself a few steps behind the car, so it stays on the inside of loops and curves
       // (v1.13: closer and a little lower than before, so the player's car is big and low in the picture)
       const back = this.place(this.camProbe ||= new THREE.Object3D(), T, p.dist - CAM_BACK, p.x * 0.6, 0);
-      const want = this.camProbe.position.clone().addScaledVector(back.up, 3.0 + Math.max(0, p.air) * (p.cloud ? 0.2 : 0.6));   // ☁️ a cloud bounce: the car climbs in the picture
+      const want = this.camProbe.position.clone().addScaledVector(back.up, 3.0 + Math.max(0, p.air) * (p.cloud || p.vine >= 0 ? 0.2 : 0.6));   // ☁️ a cloud bounce: the car climbs in the picture
       const k = this.snapCam ? 1 : 1 - Math.exp(-dt * 7);
       // smooth the camera's offset from the car, not its place in the room: smoothing the place made it trail
       // further behind the faster the car went (v1.13), so the car looked small at race speed

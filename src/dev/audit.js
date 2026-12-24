@@ -593,7 +593,9 @@ window.__sweep = async (only) => {
     await go("s-build:sky", async () => { td.build("SHJCBLWOCCLHCJWLRLSOSL"); await wait(200); marker(); if (!onTop(document.getElementById("bd-go"))) throw new Error("Race! is not on screen when the track is closed"); }, "#s-build");
     td.S.rank = 37;
     await go("s-bdend:win", async () => { td.builtResult(1); await wait(300); }, "#s-bdend");
-    await go("s-bdend:fourth", async () => { td.builtResult(4); await wait(300); }, "#s-bdend");
+    await go("s-bdend:fourth", async () => { td.builtResult(4); await wait(300);
+      for (const id of ["be-again", "be-build", "be-home"]) if (!onTop(document.getElementById(id))) throw new Error(`${id} is not on screen and on top when the card opens`); }, "#s-bdend");
+    await go("s-hub:built", async () => { tapOn(document.getElementById("be-home"), "🏠 on the built race's card"); await wait(300); if (document.getElementById("s-hub").hidden) throw new Error("🏠 did not go to Main Street"); }, "#s-hub");
     // 💾 v1.32 My tracks: its first card (opened from the builder's My tracks button), the shelf full with a refused row
     // among the ten, a kept track opened in the builder (closed, Race! on screen), and the refused one opened cut back to
     // the piece the rules name. Every button is tapped only once it is on screen and on top.

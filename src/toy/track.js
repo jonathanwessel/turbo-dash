@@ -77,6 +77,20 @@ export function windAt(T, dist) {
   const ease = Math.min(1, (s - w.s0) / WIND.ramp, (w.s1 - s) / WIND.ramp);
   return w.dir * WIND.push * ease * (T.track.gusts ? 0.55 + 0.45 * Math.sin(2 * Math.PI * (s - w.s0) / WIND.gust) : 1);
 }
+// 🦕 M8 Dino Jungle: grab the vine to swing over the mud. A puddle lies in one lane (MUD.half each way, MUD.len long) and
+// a car in it has only MUD.top of its top speed and drops to it at MUD.drag starter speeds a second. A vine hangs in one lane (VINE.half
+// each way) before a mud pool as wide as the road (from pool[0] to pool[1] after the vine). A car that drives into the
+// vine swings VINE.reach along the track whatever its speed, up to VINE.high above the road, and lands with a boost.
+export const MUD = { half: 1.45, len: [9, 14], top: 0.62, drag: 1.6, rival: 0.85 };
+export const VINE = { len: 3, half: 1.5, reach: 42, high: 4.5, pool: [8, 34], clear: 46 };
+/* how far through its swing a car is (0 to 1), or null when it holds no vine */
+export const swingAt = p => p.vine >= 0 ? clamp((p.dist - p.vineFrom) / VINE.reach, 0, 1) : null;
+/* the mud under a car at race distance dist, x across the road, or null */
+export function mudAt(T, dist, x) {
+  if (!T.muds?.length) return null;
+  const s = ((dist % T.L) + T.L) % T.L;
+  return T.muds.find(m => s >= m.s0 && s <= m.s1 && Math.abs(x - m.x) < m.half) || null;
+}
 /* curvature of a plan (smoothed so banking doesn't jitter): positive = turning right */
 function curvature(P) {
   const NP = P.N, step = P.step, K = new Float64Array(NP);
@@ -97,8 +111,8 @@ export function buildToyTrack(track) {
   if (cache.has(key)) return cache.get(key);
   const r = rng(track.seed * 7919);
   // 1) and 2): the plan seen from above and the features on it (a built track's come from its pieces)
-  const { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC } = track.pieces ? pieceLayout(track) : randomLayout(track, r);
-  const T = finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC });
+  const { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, used, nC } = track.pieces ? pieceLayout(track) : randomLayout(track, r);
+  const T = finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, used, nC });
   if (track.pieces) { const built = [...cache.keys()].filter(k => k.startsWith("built:")); if (built.length >= BUILT_KEEP) cache.delete(built[0]); }
   cache.set(key, T);
   return T;
@@ -196,7 +210,8 @@ function randomLayout(track, r) {
   };
   const loops = [], jumps = [], hills = [], boosts = [];
   // ☁️ a Cloud Kingdom track keeps one loop and one jump, so its own new thing has room
-  const sky = track.world === "cloud", nLoops = sky ? 1 : d >= 12.6 ? 2 : 1, nC = track.double ? 2 : 1;   // 🎢 v1.27: on Double Loop every loop is two in a row
+  // (🦕 a Dino Jungle track the same)
+  const sky = track.world === "cloud" || track.world === "jungle", nLoops = sky ? 1 : d >= 12.6 ? 2 : 1, nC = track.double ? 2 : 1;   // 🎢 v1.27: on Double Loop every loop is two in a row
   for (let k = 0; k < nLoops; k++) { const c = nC > 1 ? find(55, 40) : find(45, 30); if (c >= 0) loops.push(c); }
   // 📦 v1.27: on Toy Box Jump the first jump is a big one, over an open toy box, with a booster before its ramp
   let big = -1;
@@ -223,16 +238,24 @@ function randomLayout(track, r) {
   };
   if (track.clouds) for (let k = 0; k < (track.gusts ? 3 : 5); k++) { const c = findCloud(); if (c >= 0) clouds.push({ c, x: [-2.2, 0, 2.2][Math.floor(r() * 3)] }); }
   if (track.wind) for (let k = 0; k < (track.gusts ? 2 : 3); k++) { const half = 25 + r() * 15, c = findAny(half); if (c >= 0) winds.push({ c, half: half / step, dir: r() < 0.5 ? -1 : 1 }); }
+  // 🦕 M8 vines (each with its mud pool) on gentle curves with room to land, then puddles in one lane, on curves too
+  const muds = [], vines = [], lane = () => [-2.2, 0, 2.2][Math.floor(r() * 3)];
+  const findVine = (tries = 400) => {
+    for (let t = 0; t < tries; t++) { const c = Math.floor(r() * NP), a = c - Math.ceil(6 / step), b = c + Math.ceil(VINE.clear / step); if (near(a, b) && gentle(a, b)) { used.push([a, b]); return c; } }
+    return -1;
+  };
+  if (track.vines) for (let k = 0; k < 4; k++) { const c = findVine(); if (c >= 0) vines.push({ c, x: lane() }); }
+  if (track.mud) for (let k = 0; k < 6; k++) { const len = MUD.len[0] + r() * (MUD.len[1] - MUD.len[0]), c = findAny(len / 2 + 1); if (c >= 0) muds.push({ c, len, x: lane() }); }
   for (let k = 0; k < 4; k++) {
     const len = 50 + Math.floor(r() * 30), c = find(len / 2, len / 2, 200);
     if (c >= 0) hills.push({ c, half: len / 2 / step, h: 4 + r() * 5 });
   }
-  return { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC };
+  return { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, used, nC };
 }
 
 /* 3) and on: everything after the plan and its features, the same for every track (the path with its loops, the
    heights, coins, power-up boxes and the lookups the race uses). r is the track's random numbers, after its layout. */
-function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, used, nC }) {
+function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds = [], vines = [], used, nC }) {
   const R = 7;   // a loop's radius
   // elevation of the plan (above BASE_Y), and the jump gaps
   const E = new Float64Array(NP), GAP = new Uint8Array(NP);
@@ -318,6 +341,12 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
   for (const rb of T.rainbows) mark(rb.s0, rb.s1, 8);
   for (const cl of T.clouds) mark(cl.s0, cl.s1, 16);
   for (const w of T.winds) mark(w.s0, w.s1, 32);
+  // 🦕 M8: flag bits 64 mud, 128 vine
+  T.vines = vines.sort((a, b) => a.c - b.c).map(({ c, x }, id) => ({ s0: fi(c) * DS, s1: fi(c) * DS + VINE.len, x, id }));
+  T.muds = [...muds.map(({ c, len, x }) => ({ s0: fi(c) * DS - len / 2, s1: fi(c) * DS + len / 2, x, half: MUD.half })),
+    ...T.vines.map(v => ({ s0: v.s0 + VINE.pool[0], s1: v.s0 + VINE.pool[1], x: 0, half: HW, pool: true }))].sort((a, b) => a.s0 - b.s0).map((m, id) => ({ ...m, id }));
+  for (const m of T.muds) mark(m.s0, m.s1, 64);
+  for (const v of T.vines) mark(v.s0, v.s1, 128);
   // 🚆 the toy train's rail: the first stretch of RAIL_LEN with no loop or gap on it and only gentle curves, on the
   // inside of those curves, well clear of the start line. v1.27: the inside is where the chase camera looks as the
   // track turns (on the outside the train hid behind the track's edge), and the outside came within 3.4 of another
@@ -346,6 +375,8 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
   // ☁️ coins down the middle of each rainbow, and an arc of coins over each cloud where a bounced car flies
   for (const rb of T.rainbows) for (let s = rb.s0 + 4; s < rb.s1 - 4; s += 6) coins.push({ s, x: rainbowX(rb, s), h: 0 });
   for (const cl of T.clouds) for (let j = 0; j < 5; j++) { const u = (j + 0.5) / 5; coins.push({ s: cl.s1 + 32 * u, x: cl.x, h: 12 * u * (1 - u), air: true }); }
+  // 🦕 an arc of coins along each vine's swing
+  for (const v of T.vines) for (let j = 0; j < 6; j++) { const u = (j + 1) / 7; coins.push({ s: v.s0 + VINE.reach * u, x: v.x, h: VINE.high * Math.sin(Math.PI * u), air: true }); }
   T.coins = coins.sort((a, b) => a.s - b.s).map(c => ({ ...c, i: Math.floor(c.s / DS) % N, taken: false }));
   // power-up boxes: three across the track, a few times a lap
   const boxes = [];

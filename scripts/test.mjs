@@ -21,6 +21,7 @@ const TESTS = [
   "test-pet.mjs",
   "test-replay.mjs",
   "test-cloud.mjs",
+  "test-jungle.mjs",
   "test-no3d.mjs",
   "test-spelling.mjs",
   "test-words.mjs",

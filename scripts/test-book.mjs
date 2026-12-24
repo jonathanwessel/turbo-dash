@@ -88,7 +88,7 @@ const T = id => TRACKS.find(t => t.id === id);
   const c = addStickers(S, ["w:toy", "x:wind", "w:moon"], shown), cnt = bookCount(S, shown);
   DEVICE.no3d = false;
   check("a world this device cannot show gives no sticker", c.join() === "w:moon", c.join());
-  check("the count on a device with no 3D leaves the 3D stickers out", cnt.all === BOOK.filter(k => !["toy", "cloud"].includes(k.world)).length && cnt.have === 4, JSON.stringify(cnt));
+  check("the count on a device with no 3D leaves the 3D stickers out", cnt.all === BOOK.filter(k => !["toy", "cloud", "jungle"].includes(k.world)).length && cnt.have === 4, JSON.stringify(cnt));
   check("the full count", bookCount(S).all === BOOK.length);
 }
 

@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.42.1",
+    pics: [["🚗", "The Lunar Rover is faster now"], ["🏠", "Go home after your own track"]],
+    notes: [
+      "The Lunar Rover is faster. It stays the best car on some Moon tracks, not only for its first days.",
+      "The card after a race on a track you built has a Home button now.",
+      "The next world, Dino Jungle, is being built. It stays hidden until it is ready.",
+      "Not checked on a real tablet yet. Please try Home after a race on a built track.",
+    ],
+  },
+  {
     v: "1.42.0",
     pics: [["🐶", "Your pet is a sticker too"], ["🏁", "Tap your pet after a race"]],
     notes: [

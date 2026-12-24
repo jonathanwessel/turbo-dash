@@ -151,7 +151,7 @@ supported by the engine) and its own cars, lab kit and boss:
 | ❄️ Glacier Rink | low grip: sliding and drift turns | 30 |
 | 🧸 Toy Track World | Next Gen 3D: walls, loops (need speed), jumps over gaps, booster stations | 35 |
 | ☁️ Cloud Kingdom | bouncy clouds, wind gusts, rainbow bridges | 35 |
-| 🦖 Dino Jungle | mud, vine swings, friendly dino stampedes | 40 |
+| 🦖 Dino Jungle | mud, vine swings, friendly dino stampedes | 45 |
 | 🌃 Neon City | night driving, headlights, rooftop jumps | 50 |
 | 🌀 Gravity Flip | gravity changes mid-track | 55 |
 
@@ -382,6 +382,14 @@ the release check.
 - Lesson: four very different bots reach Rank 40 within 1% of each other, because by then every bot owns every
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
+
+### v1.42.1 🌙 A place for the Rover (shipped)
+The Lunar Rover keeps the Moon's Tough tracks, the built track's card has 🏠, and Dino Jungle's first track is built, hidden.
+- How it works: mud and vines are plain math in `src/toy/track.js` (`MUD`, `VINE`, `mudAt`, `swingAt`) and
+  `src/toy/race.js` (`grab`), and their look is in `src/toy/jungle-view.js`. `npm run bots` gates the fewest days a car
+  holds a track.
+- Lesson: a car that swings has to touch what it swings from. With the vine's ring over the roof it read as a jump, and two
+  straps to its sides fixed it in one read.
 
 ### v1.42.0 🐶 Pets everywhere (shipped)
 The pet sits beside the car on the result card, rides in the Car Wash and has its own sticker. Last boxes of Always

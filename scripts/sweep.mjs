@@ -316,6 +316,7 @@ async function main() {
     // v1.28: places the car before the big jump and taps 🚀 as soon as it flies, so the frame shows it turning over
     // v1.29: a played save at Rank 45 with the Sky Balloon done, and the car placed in the lane of the first cloud just before it
     const sky = played + " __td.S.rank = 45; __td.S.research.skyBalloon = 1;";
+    const inLane = (list, before) => `(() => { const ok = ${toyNear(`T.${list}[0].s0 - ${before}`)}; const r = __td.race; if (ok) { r.player.x = r.T.${list}[0].x; r.player.speed = r.topSpeed(); } return ok; })()`;   // in the lane of the first of them, at full speed
     const cloudBounce = `(() => { const ok = ${toyNear("T.clouds[0].s0 - 9")}; const r = __td.race; if (ok) r.player.x = r.T.clouds[0].x; return ok; })()`;
     const skyTipShot = id => `(() => { localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, rainbow: 1, clouds: 1 })); __td.startRace(__td.TRACKS.find(t => t.id === ${JSON.stringify(id)}));
       return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /Wind/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
@@ -357,6 +358,11 @@ async function main() {
       // v1.33: a built track with every new piece: the hill just ahead at the start, the car bouncing off a cloud, and a rainbow ahead
       ["toy-built-hill", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL"], ["toy-built-cloud", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.clouds[1].s0 - 9"), 450],
       ["toy-built-rainbow", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.rainbows[0].s0 - 7")],
+      // 🦕 M8 Dino Jungle (hidden from players, started here by its track): the start, a puddle ahead, the vine just ahead in
+      // the car's lane, the car swinging over the pool (at a phone's size too), and a car in the mud
+      ["jungle-start", "jungle", sky, "vines"], ["jungle-mud", "jungle", sky, "vines", toyNear("T.muds.find(m => !m.pool && m.s0 > 300).s0 - 13")],
+      ["jungle-vine", "jungle", sky, "vines", inLane("vines", 16), 100], ["jungle-swing", "jungle", sky, "vines", inLane("vines", 8), 700],
+      ["jungle-swing-phone", "jungle", sky, "vines", inLane("vines", 8), 700, [740, 360]],
       // 🎨 v1.35 a painted car (a roof, wheels and stickers) as the race shows it, in 2D and in 3D
       ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"],
       // 🐾 v1.40 a pet on the car: sitting on the start straight and cheering in the air, in 2D and in 3D, and on the tallest car
@@ -382,7 +388,7 @@ async function main() {
         // v1.31: "built:<pieces>" races a track made in the builder
         const start = trackId?.startsWith("built:") ? `__td.show("s-build"); __td.startBuilt(${JSON.stringify(trackId.slice(6))});` : `__td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else __td.startRace(t);`;
         await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; ${start} return true; })()`);
-        await wait(world === "toy" || world === "cloud" ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World (and Cloud Kingdom)
+        await wait(["toy", "cloud", "jungle"].includes(world) ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World (and Cloud Kingdom)
         if (post && !(await js(post))) { console.log(`race ${name.padEnd(10)} ✖ its new thing is not on the track`); report["race " + name] = { start: ["its new thing is not on the track"] }; continue; }
         if (post) await wait(after);
       }
