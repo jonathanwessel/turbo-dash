@@ -382,7 +382,11 @@ function refreshChips() { $("chip-wrap").hidden = !S.chips || !["s-lab", "s-rank
 let toastT = 0;
 function toast(text) { const t = $("toast"); t.textContent = text; t.hidden = false; t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
 /* One-time Brain Chip rewards (each key pays once). */
-function awardChip(key) { if (!chip(S, key)) return false; save(); refreshChips(); setTimeout(() => { toast("+1 🧠 Brain Chip!"); sfx("chest"); }, 900); return true; }
+function awardChip(key) { if (!chip(S, key)) return false; save(); refreshChips(); setTimeout(chipNote, 900); return true; }
+/* the Brain Chip message. v1.44: while a new car waits for its card, or shows on it, the message waits for the card to close
+   (after a boss both came at the same moment, and the message lay over "New car!") */
+let chipHeld = false;
+function chipNote() { if (newCars.length) { chipHeld = true; return; } chipHeld = false; toast("+1 🧠 Brain Chip!"); sfx("chest"); }
 function countUp(el, to, ms = 800) { const t0 = performance.now(); const step = now => { const p = Math.min(1, (now - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function earn(n, x, y) { if (!Number.isFinite(n)) return; S.coins += n; save(); refreshCoins(); if (x != null) coinBurst(x, y); }
 function spend(n) {
@@ -1140,6 +1144,7 @@ function closeNewCar(drive) {
   if (drive && car && S.owned.includes(car.id)) { S.car = car.id; if (worldOpen(S, worldOf(car))) S.world = worldOf(car); save(); }
   sfx("click");
   if (newCars.length) openNewCar(); else if (newBack === "s-result") show("s-result"); else goHub();
+  if (chipHeld) chipNote();
 }
 $("nc-drive").onclick = () => closeNewCar(true);
 $("nc-ok").onclick = () => closeNewCar(false);
@@ -1327,7 +1332,7 @@ function openMuseum() {
 function museumAdd(icon, text) { logMuseum(S, icon, text, dayKey(new Date())); }
 const yesterdayKey = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayKey(y); };
 /* chips a rule just paid: the same toast awardChip shows */
-function chipToast(got) { if (!got) return; save(); refreshChips(); setTimeout(() => { toast("+1 🧠 Brain Chip!"); sfx("chest"); }, 900); }
+function chipToast(got) { if (!got) return; save(); refreshChips(); setTimeout(chipNote, 900); }
 
 /* ---------- results + treasure chests ---------- */
 let chestValues = [], chestDone = false, nextTrack = null;
@@ -1379,7 +1384,7 @@ function showResult(r) {
     const b = run.boss, car = CARS.find(c => c.id === b.car);
     if (r.place === 1) {
       const { first, round, bonus, car: gotCar, chip: gotChip, paint } = bossReward(S, b, dayKey(new Date()));
-      if (gotCar) museumAdd("🚗", `Won the ${car.name}`);
+      if (gotCar) { museumAdd("🚗", `Won the ${car.name}`); newCars.push(car); }   // v1.44: its New car! card (a boss's car only had a line with a plain 🚗)
       save(); chipToast(gotChip);
       // v1.15: the round is in the title and the line under it is only the prize (a longer line ran off the card)
       // the boss's coins go into the one total, so the line under the title is only the car or the paint

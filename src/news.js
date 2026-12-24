@@ -13,7 +13,7 @@ export const NEWS = [
       "King Chomp is the boss of Dino Jungle. He races on Volcano Night from Rank 48.",
       "His car, the Chomper, has spikes, teeth and a tail. Win it by beating him once.",
       "Beat him a second time to win the Dino Skin paint. He gets faster each round.",
-      "The word DRAFT no longer covers GO at the start of a race.",
+      "Beating any boss for the first time now shows the car you won on its own card.",
       "Not checked on a real tablet yet. Please try one race against King Chomp.",
     ],
   },

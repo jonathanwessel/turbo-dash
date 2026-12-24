@@ -6,6 +6,8 @@
 - **🚗 His car is a dinosaur.** The Chomper has spikes on its roof, teeth over the bumper and a tail that curls up at the side, on
   the flat roads and in the 3D worlds. It is Tough. It is the first car with parts of its own since the Moon Hopper.
 - **🎨 Dino Skin,** a shiny green paint, for beating him in Round 2.
+- **🚗 A boss's car gets its own card.** Beat any boss for the first time and the New car! card shows the car. Before, the result
+  card only named it.
 - Polish: the word DRAFT! waits until GO! is gone, and a boss's card says "Win a mystery car" without a colon.
 - **For the grown-ups:** the career run now prints the longest waits for something new from Rank 45 to the last rank. Its bot
   also races the bosses of the last three worlds again, which it never did, since it took Glacier Rink for the newest world.

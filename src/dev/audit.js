@@ -879,7 +879,11 @@ window.__sweep = async (only) => {
   await go("s-boss:last", () => td.bossIntro("windup", 4), "#s-boss");
   await go("s-tracks:boss-rounds", async () => { td.S.bosses.bruno = 2; td.S.rank = Math.max(td.S.rank, 9); td.openTracks(); await wait(60); document.querySelector('[data-rtab="boss"]').click(); }, "#s-tracks");
   document.querySelector('[data-rtab="races"]').click();
-  await go("s-result:boss", async () => { td.S.bosses.bruno = 1; td.bossResult("bruno", 1); await wait(300); }, "#s-result");
+  await go("s-result:boss", async () => { td.S.bosses.bruno = 1; if (!td.S.owned.includes("thunder")) td.S.owned.push("thunder"); td.bossResult("bruno", 1); await wait(300); }, "#s-result");
+  // v1.44 a boss beaten for the first time: the New car! card opens with his car, and the Brain Chip message waits until it closes
+  await go("s-newcar:boss", async () => { delete td.S.bosses.bruno; delete td.S.chipLog["boss:bruno"]; td.S.owned = td.S.owned.filter(c => c !== "thunder"); td.bossResult("bruno", 1); await wait(3400);
+    const t = document.getElementById("toast"); if (document.getElementById("s-newcar").hidden || document.getElementById("nc-name").textContent !== "Thunder King") throw new Error("a boss's car has no New car card"); if (!t.hidden && /Chip/.test(t.textContent)) throw new Error("the Brain Chip message lies over the New car card"); }, "#s-newcar");
+  await go("s-newcar:boss-closed", async () => { document.getElementById("nc-ok").click(); await wait(100); const t = document.getElementById("toast"); if (t.hidden || !/Chip/.test(t.textContent)) throw new Error("the Brain Chip message never came"); if (document.getElementById("s-result").hidden) throw new Error("OK on the New car card does not go back to the gifts"); t.hidden = true; }, "#s-result");
   await go("s-result:boss-lost", async () => { td.bossResult("bruno", 2); await wait(300); }, "#s-result");
   Object.assign(td.S, { bosses: JSON.parse(bossKeep), owned: JSON.parse(ownKeep), paints: JSON.parse(paintKeep) });
   td.show("s-title");
