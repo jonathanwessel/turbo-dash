@@ -142,6 +142,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A check that scrolls looks first** (v1.40.0). An audit step that scrolls a button into view before it taps it first
   checks, with nothing scrolled, that the buttons a tab or card is for are on the screen when it opens, on the sweep's
   late save (`__mid()`), whose screens are the fullest.
+- **A car with new parts is looked at on every card** (v1.44.0). Each card sizes its car for the shapes there were, so the Chomper lost
+  its spikes and tail on two of them. New parts go through `carFit` in `src/draw.js`, and the audit reads the picture's edge pixels.
+- **A prize is shown, not named** (v1.44.0). A car, a paint or a pet the player wins appears as its own picture, never only as a word beside
+  a stock emoji.
 - **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
   own name, never from one stream they share, and races a close call at least 40 more times before it says red.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2195,7 +2199,7 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   Careers on 3 seeds: Rank 45 on day 769 to 774 (766 before), the jungle opens the day after, Rank 46 to 50 in 31 to 53 days each,
   Rank 50 on day 983 to 990, no stuck rank, 36 of 36 cars. The first prices gave ranks of 60 to 80 days. Lab: a kit of 300,000 and
   five projects from 135,000, two of them held back to Ranks 48 and 49, where only Auto Steer was left to fill the gauge.
-- [ ] **Its boss,** a dinosaur racer with a car and a paint to win. On the career nothing new comes between Log Bridge (about day
+- [x] **Its boss,** a dinosaur racer with a car and a paint to win. On the career nothing new comes between Log Bridge (about day
   776) and the Dino Digger (about day 813), 37 days, so the boss opens at Rank 45 or 46 on a track open by then, and the
   wait is measured again with it. 🦖 is free for it: the world wears a long-neck.
   Working on (2026-12-24, v1.44.0): King Chomp 🦖, on Volcano Night, with his car and the paint Dino Skin. Decided: **Rank 48, not
@@ -2211,6 +2215,16 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   Found on the way: the career bot took Glacier Rink for the newest world, so no Toy, Cloud or jungle boss got a rematch. The cards cut
   the Chomper's spikes and tail off (`carFit`, and an audit step that reads the picture's edge, seen red without it). Both boss and cup
   cards said "Win:" with a colon. DRAFT! waits for GO! to go. Left: the helper's read, the full sweep, the check, the release.
+  Notes: done in v1.44.0. Swept clean at 8 sizes in 1537 s (five lanes, with the bots beside it). Helper, first read (seven pictures):
+  the boss reads as a T-rex and his car as a dinosaur monster truck, in 2D and 3D. Fixed from it: a boss's car won had only a line with
+  a plain 🚗, so now any boss's car opens the New car! card, and the Brain Chip message waits for that card to close (both seen red
+  on the old code). Left, look only: a mystery Chomper's shape reads as an animal and its ❓ is dim, 🧠 Brain Chip explains nothing.
+  Strategy bots +16%, +4%, +1%, +0%, 37 of 37 cars on 6 kid seeds, the fewest days Green Machine 8. Careers on 3 seeds, with the bot's
+  rematches working: King Chomp beaten on day 890 to 904, his paint 1 to 2 days later, Round 4 by day 897 to 913, Rank 50 on day 971 to 982.
+- [ ] **Something new inside the last ranks.** The career now prints the longest waits for something new from Rank 45 to 50 (3 seeds):
+  46 to 47 days before the last rank, 43 to 44 before King Chomp, 30 to 33 around Ranks 47 and 49. First idea: rare friends for the jungle,
+  like Earth's (v1.41.0), one from each of Ranks 46, 47, 48 and 49, each a sticker. They fill waits by luck, as they did on Earth (47 days to
+  21), and `raceStickers` in `src/book.js` gives the 3D worlds no friends yet.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
   the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:
@@ -2279,6 +2293,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   360x740. Not swept yet at every size: the full sweep, the helper's third read and the release are next.
   Done in v1.36.1: ⏸ on screen at every size with a full bar, the race's buttons hidden under the pause card, and the
   🏠 on its own dot. Left in this box: the spoiler bar from behind (the race's own drawing, a picture guard change).
+- [ ] **v1.44.0 picture review leftovers** (older than v1.44.0, on every world's boss tab). A locked boss's line "Open Volcano Night" reads
+  as a button to tap and does not say how: name the race that opens it. The special car's chip ("23 / 60") says neither what to collect
+  nor what it wins (also in v1.43.0's read). A mystery car's ❓ is dark red on purple and sits off to one side.
 - [ ] **v1.37.0 picture review leftovers** (new in v1.37.0). While the album's first card is open on an upright screen,
   the wall above it is dimmed like the rest of the room, so "here" points at a dark wall (lift the wall over the dim
   layer and light it while the card is open, upright only). The wall keeps the hidden ◀'s place, an empty gap before the
@@ -2923,3 +2940,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   looked fine were worth nothing until measured: the difficulty numbers past 14, and a car power on tracks without its thing
   (each a rule or a lesson now). The career's prices took four tries at 5 minutes each. A box was added for a Best badge that is off on a
   seed the gate does not read. Next is **Its boss**, which also fills the one long wait the jungle has.
+- 2026-12-24 (v1.44.0): King Chomp, Dino Jungle's boss. The box asked for Rank 45 or 46 to fill a 37-day wait that v1.43.0's own cars had
+  already filled, so it was measured again first and moved to Rank 48, in the middle of the real one. Added the box "Something new inside
+  the last ranks" above the target, since the career's new reader still shows waits of 43 to 47 days. Rules added: a car with new parts is
+  looked at on every card, and a prize is shown, not named (the picture helper found that no boss had ever shown the car he gives). The
+  career bot had never raced a later world's boss again, though every run printed "windup 0, nimbus 0":
+  a printed zero is read as a question. Next: that box, then M8's target.
