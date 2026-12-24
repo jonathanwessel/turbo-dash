@@ -10,6 +10,8 @@
   coins. A pet the player has rides with one tap, and a tap on the one riding lets it stay home.
 - The first visit opens a picture card: pick a pet, and it cheers for you.
 - Polish: on a narrow phone the Garage's name no longer touches ◀, and the Pets tab moves up to show its buttons.
+- The Manta Ray (the Ocean Cup's car) is a little faster, so it is the best pick on some tracks whether it comes before
+  or after the Deep Diver.
 - **For the grown-ups:** a pet is only for fun, and a test runs whole races with and without one and compares every
   step. Save v29 (the pets and the one riding). The prices come from the career run: the pets arrive on day 1, around
   day 35 and around day 61, in the long stretch after Big Bruno when nothing else opens, and no car comes later. The

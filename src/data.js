@@ -22,7 +22,9 @@ export const CARS = [
   { id: "patrol", name: "School Resource Officer", price: null, school: true, body: "#ffffff", accent: "#1d6fb8", type: "patrol", speed: 0.18, accel: 0.22, grip: 0.3 },
   // 🌊 Deep Blue cars (added at the end so older cars keep their upgrade prices)
   { id: "sub", name: "Turbo Sub", price: 120000, world: "ocean", body: "#ffd400", accent: "#1f6fff", type: "sub", speed: 0.54, accel: 0.46, grip: 0.45 },
-  { id: "manta", name: "Manta Ray", price: null, cup: "ocean", body: "#1a3a7a", accent: "#3cf2ff", type: "shark", speed: 0.6, accel: 0.5, grip: 0.5 },
+  // v1.40: 0.63, just ahead of the Deep Diver (which keeps the ocean with its power), so the cup's car has a place
+  // whichever of the two comes first
+  { id: "manta", name: "Manta Ray", price: null, cup: "ocean", body: "#1a3a7a", accent: "#3cf2ff", type: "shark", speed: 0.63, accel: 0.5, grip: 0.5 },
   { id: "kraken", name: "Kraken Cruiser", price: null, boss: "kraken", world: "ocean", body: "#7a2cff", accent: "#ff3fa4", type: "sub", speed: 0.66, accel: 0.55, grip: 0.55 },
   // ❄️ Glacier Rink cars
   { id: "frost", name: "Frost Runner", price: 220000, world: "glacier", body: "#bfefff", accent: "#1f6fff", ice: true, type: "skis", speed: 0.72, accel: 0.6, grip: 0.6 },

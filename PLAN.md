@@ -1983,7 +1983,13 @@ step that adds it.
   seen red on the old build; then the pet steps green at 8 sizes.
   Left as it is: at 740x360 the car on the Garage's stage is small, so the pet on it is too (the pets' own cards are
   big), and on the classic road a tall pet covers a little of the road's far end.
-  Notes: done in v1.40.0. Save v29. No change to speed, prizes or tracks. Not checked on a real tablet.
+  The release check went red once: the bots' kid seed 2 never had the Manta Ray as its best pick. Run on 12 seeds to
+  day 300 with and without pets: 3 of 12 missed it with pets, 0 of 12 without. Cause: the pets' 81,000 coins bring the
+  Turbo Sub a few days later, so the Ocean Cup's Manta Ray can come after the Deep Diver, which was a hair faster
+  everywhere (1.1% short on Beach, as v1.23.0's unseeded career once showed). Fixed in the game, not the gate: the Manta
+  Ray's speed 0.60 to 0.63, ahead of the Deep Diver outside the ocean, where the Diver's power keeps it ahead. 0 of 12
+  miss it now, Best badges 97.8% (96% needed).
+  Notes: done in v1.40.0. Save v29. No change to prizes or tracks, one car's speed. Not checked on a real tablet.
 - [ ] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
   Earth's tracks open (to Big Bruno's race), each world's own sticker by the day after it opens, and the book full by
   the day of Rank 45 (Rank 35 with no 3D). Every clause is read by `npm run career` (it prints each line beside its
