@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.43.0 — Dino Jungle 🌴
+
+- **🌴 A new world.** Dino Jungle opens at Rank 45 with the Mud Tires from the Turbo Lab, and Racer Rank goes up to 50. Before
+  that, More worlds on the track list has a peek at it.
+- **Four tracks, each with one new thing.** On Vine Swing a red bar on a vine swings the car over a swamp. On Dino Stampede
+  small dinosaurs run beside the road. Log Bridge gets narrow between two big logs over a river. Volcano Night has all of
+  it in the dark, under a volcano that throws lava. Mud slows a car, and a Tough car feels half of it.
+- **🚗 Three cars.** The Dino Digger in the shop, the Raptor Racer from the Jungle Cup, and the Jungle Jeep after 60 vine
+  swings. The Jeep zooms in mud, so its player aims for the puddles.
+- **🔬 Six Lab projects** (Mud Tires, Mud Flaps, Monkey Grip, Log Rollers, Vine Springs, Jungle Engine), three goals, and a
+  sticker. The world and its tracks have pictures drawn for this game.
+- **For the grown-ups:** rivals in the jungle speed up twice as fast as in the other 3D worlds. Without it they were still
+  speeding up when a race ended, and a track's difficulty changed nothing. The save has one new number (vine swings), and
+  older saves load with it at 0. The career run plays up to 1,200 days, since the last rank is higher. The jungle's boss comes in
+  a later release.
+
 ## v1.42.1 — A place for the Rover 🌙
 
 - **🌙 The Lunar Rover is faster,** and stays the best pick on the Moon's Tough tracks from the day it is bought. Before, it

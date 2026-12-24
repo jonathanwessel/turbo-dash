@@ -97,14 +97,14 @@ for (const [id, { pet = "", ...opts } = {}] of RUNS) {
 
 // 2. 3D: the numbers the view reads
 const src = readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "");
-const body = src.slice(src.indexOf("  draw(race) {"), src.indexOf("export const popupAlpha")) + readFileSync(new URL("../src/toy/jungle-view.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "").replace(/^[^]*export function placeVines/, "") + readFileSync(new URL("../src/toy/track.js", import.meta.url), "utf8").match(/swingAt = .*/)[0];   // 🦕 M8: the vines' picture reads the race too
+const body = src.slice(src.indexOf("  draw(race) {"), src.indexOf("export const popupAlpha")) + readFileSync(new URL("../src/toy/jungle-view.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "").replace(/^[^]*export function placeVines/, "") + (readFileSync(new URL("../src/toy/jungle-view.js", import.meta.url), "utf8").match(/export function placeHerd[^]*?\n}\n/) || [""])[0] + readFileSync(new URL("../src/toy/track.js", import.meta.url), "utf8").match(/swingAt = .*/)[0];   // 🦕 M8: the vines' picture reads the race too
 const reads = (re) => [...new Set([...body.matchAll(re)].map(m => m[1]))];
 const raceReads = reads(/\brace\.(\w+)/g), playerReads = reads(/\bp\.(\w+)/g), rivalReads = reads(/\bc\.(\w+)/g);
 const probe = new ToyRace(null, hooks()), F = probe.tape.f, has = (g, k) => F[g].some(([n]) => n === k);
 const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt"], player: [], rival: ["def", "mood", "week", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
 for (const [g, list] of [["race", raceReads], ["player", playerReads], ["rival", rivalReads]]) for (const k of list) check(has(g, k) || STILL[g].includes(k), `the 3D view reads ${g}.${k}, which the tape does not keep`);
 check(raceReads.length > 8 && playerReads.length > 6 && rivalReads.length > 6, "the view's source was not read");
-for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"]]) {
+for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"]]) {
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
   const race = new ToyRace(null, hooks());
   const shoot = r => [...F.race.map(([n]) => r[n]), ...F.player.map(([n]) => r.player[n]), ...r.rivals.flatMap(c => F.rival.map(([n]) => c[n])), JSON.stringify(r.bounceAt), r.T.coins.map(c => +c.taken).join(""), r.T.boxes.map(b => b.until.map(u => u > r.t)).join(), ...r.popups.flatMap(q => [q.text, q.color, q.x, q.age])];

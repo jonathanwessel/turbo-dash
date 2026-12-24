@@ -16,7 +16,7 @@ const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " 
 const specials = CARS.filter(c => c.earn);
 const fresh = stats => ({ owned: ["zippy"], car: "zippy", ups: { zippy: { engine: 0, turbo: 0, tires: 0, magnet: 0 } }, stats, museum: [] });
 
-check(specials.length === 5, `five special cars, found ${specials.length}`);
+check(specials.length === 6, `six special cars, found ${specials.length}`);
 for (const c of specials) {
   check(EARN_ICON[c.earn.stat], `${c.id}: no picture for ${c.earn.stat}`);
   check(c.price == null && !c.cup && !c.boss, `${c.id}: a special car is never bought or won another way`);
@@ -40,20 +40,26 @@ for (const c of specials) {
   check(S.stats.bounces === puff.earn.goal + 1, `a race's bounces were not counted (${S.stats.bounces})`);
   check(earnCars(S, "2027-01-02").map(c => c.id).join() === "puff", "a race's bounces did not earn the Cloud Puff");
 }
+// 🪢 v1.43: a race's vine swings count toward the Jungle Jeep
+{
+  const jeep = CARS.find(c => c.id === "jeep"), S = { ...fresh({ swings: jeep.earn.goal - 2 }), coins: 0, best: {}, bestD: {}, mastery: {}, research: {}, races: 0, wins: 0, history: [], dirt: {}, sparkle: "", school: { boosts: [] } };
+  raceReward(S, { id: "vines", diff: 15.2, name: "Vine Swing", icon: "🪢", world: "jungle" }, { place: 3, coins: 10, stats: { swings: 3 } }, { diff: "normal", day: "2027-01-02" });
+  check(S.stats.swings === jeep.earn.goal + 1 && earnCars(S, "2027-01-02").map(c => c.id).join() === "jeep", `a race's swings did not earn the Jungle Jeep (${S.stats.swings})`);
+}
 // the counter grows from races: a race's pearls count toward the Deep Diver
 {
   const diver = CARS.find(c => c.id === "diver"), S = { ...fresh({ pearls: diver.earn.goal - 3 }), coins: 0, best: {}, bestD: {}, mastery: {}, research: {}, races: 0, wins: 0, history: [], dirt: {}, sparkle: "", school: { boosts: [] } };
   raceReward(S, { id: "kelp", diff: 8.6, name: "Kelp Forest", icon: "🌿" }, { place: 2, coins: 10, stats: { pearls: 4 } }, { diff: "normal", day: "2027-01-02" });
   check(earnCars(S, "2027-01-02").map(c => c.id).join() === "diver", "a race's pearls did not earn the Deep Diver");
 }
-// an old save (shaped like v1.15, before special cars) that already has enough of everything gets all five on load
+// an old save (shaped like v1.15, before special cars) that already has enough of everything gets all six on load
 {
   store.clear();
   store.set("turbodash.save", JSON.stringify({ v: 24, coins: 500000, owned: ["zippy", "rover", "sub", "frost", "toyRacer"], car: "toyRacer", rank: 38,
-    stats: { roadCoins: 90000, stunts: 900, turbos: 900, bams: 90, powers: 300, rings: 6000, pearls: 9000, drifts: 230, loops: 500, bounces: 400 }, research: { moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 } }));
+    stats: { roadCoins: 90000, stunts: 900, turbos: 900, bams: 90, powers: 300, rings: 6000, pearls: 9000, drifts: 230, loops: 500, bounces: 400, swings: 90 }, research: { moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 } }));
   saveMod.load(); const S = saveMod.S;
   const got = earnCars(S, "");
-  check(got.length === 5 && specials.every(c => S.owned.includes(c.id)), `an old save got ${got.map(c => c.id).join()} on load`);
+  check(got.length === 6 && specials.every(c => S.owned.includes(c.id)), `an old save got ${got.map(c => c.id).join()} on load`);
   check(S.car === "toyRacer" && S.coins === 500000, "loading changed the car or the coins");
   // and a v0.18 save, below the goals, gets nothing yet
   store.set("turbodash.save", JSON.stringify({ v: 14, coins: 240000, owned: ["zippy", "sub", "frost"], car: "frost", rank: 31, stats: { rings: 30, pearls: 55, drifts: 12 } }));

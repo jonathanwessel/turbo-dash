@@ -81,10 +81,31 @@ export function windAt(T, dist) {
 // a car in it has only MUD.top of its top speed and drops to it at MUD.drag starter speeds a second. A vine hangs in one lane (VINE.half
 // each way) before a mud pool as wide as the road (from pool[0] to pool[1] after the vine). A car that drives into the
 // vine swings VINE.reach along the track whatever its speed, up to VINE.high above the road, and lands with a boost.
-export const MUD = { half: 1.45, len: [9, 14], top: 0.62, drag: 1.6, rival: 0.85 };
+export const MUD = { half: 1.45, len: [9, 14], top: 0.62, drag: 3, rival: 0.85 };
 export const VINE = { len: 3, half: 1.5, reach: 42, high: 4.5, pool: [8, 34], clear: 46 };
 /* how far through its swing a car is (0 to 1), or null when it holds no vine */
 export const swingAt = p => p.vine >= 0 ? clamp((p.dist - p.vineFrom) / VINE.reach, 0, 1) : null;
+// 🪵 v1.43 a log bridge: two big logs lie on the road's edges over a river, so a car can go only LOGS.lim from the middle.
+// The road gets narrow over LOGS.ease units at each end, so no car is pushed sideways at once.
+export const LOGS = { len: [34, 46], lim: 1.6, ease: 12, bump: 0.16 };   // bump: the speed a log takes (a plain wall takes 0.1)
+/* the farthest sideways a car can go here (LIMIT, less on a log bridge) */
+export function limitAt(T, dist) {
+  if (!T.bridges?.length) return LIMIT;
+  const s = ((dist % T.L) + T.L) % T.L, b = T.bridges.find(b => s > b.s0 - LOGS.ease && s < b.s1 + LOGS.ease);
+  if (!b) return LIMIT;
+  const k = Math.min(1, (s - b.s0 + LOGS.ease) / LOGS.ease, (b.s1 + LOGS.ease - s) / LOGS.ease);
+  return LIMIT + (LOGS.lim - LIMIT) * k;
+}
+// 👣 v1.43 a herd of small dinosaurs beside the road. It waits HERD.gap ahead of the car, then runs along while the car
+// drives HERD.run and slowly comes past it, so it stays near the car and in view (like the rare friends in src/rare.js).
+export const HERD = { gap: 36, run: 170, n: 6, x: [6.6, 11], back: 3.6, len: 206 };
+/* where the herd is for a car at race distance dist: { ahead (of the car, along the track), s (its first dinosaur), going } */
+export function herdAt(T, dist) {
+  const h = T.herd; if (!h) return null;
+  let u = (((dist - h.s0) % T.L) + T.L) % T.L; if (u > T.L - 120) u -= T.L;   // still on the way to it
+  const run = clamp(u, 0, HERD.run), ahead = HERD.gap * (1 - (run / HERD.run) ** 2);   // far ahead for longer, where an upright phone sees it
+  return { u, going: u > 0 && u < HERD.run, s: h.s0 + run + ahead, ahead: run + ahead - u };
+}
 /* the mud under a car at race distance dist, x across the road, or null */
 export function mudAt(T, dist, x) {
   if (!T.muds?.length) return null;
@@ -111,8 +132,8 @@ export function buildToyTrack(track) {
   if (cache.has(key)) return cache.get(key);
   const r = rng(track.seed * 7919);
   // 1) and 2): the plan seen from above and the features on it (a built track's come from its pieces)
-  const { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, used, nC } = track.pieces ? pieceLayout(track) : randomLayout(track, r);
-  const T = finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, used, nC });
+  const { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, bridges, used, nC } = track.pieces ? pieceLayout(track) : randomLayout(track, r);
+  const T = finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, bridges, used, nC });
   if (track.pieces) { const built = [...cache.keys()].filter(k => k.startsWith("built:")); if (built.length >= BUILT_KEEP) cache.delete(built[0]); }
   cache.set(key, T);
   return T;
@@ -244,18 +265,24 @@ function randomLayout(track, r) {
     for (let t = 0; t < tries; t++) { const c = Math.floor(r() * NP), a = c - Math.ceil(6 / step), b = c + Math.ceil(VINE.clear / step); if (near(a, b) && gentle(a, b)) { used.push([a, b]); return c; } }
     return -1;
   };
-  if (track.vines) for (let k = 0; k < 4; k++) { const c = findVine(); if (c >= 0) vines.push({ c, x: lane() }); }
-  if (track.mud) for (let k = 0; k < 6; k++) { const len = MUD.len[0] + r() * (MUD.len[1] - MUD.len[0]), c = findAny(len / 2 + 1); if (c >= 0) muds.push({ c, len, x: lane() }); }
+  // 🪵 v1.43 log bridges first: they are the longest, and need gentle curves
+  const bridges = [];
+  if (track.logs) for (let k = 0; k < track.logs; k++) for (let t = 0; t < 500; t++) {
+    const len = LOGS.len[0] + r() * (LOGS.len[1] - LOGS.len[0]), c = Math.floor(r() * NP), h = (len / 2 + LOGS.ease) / step, a = c - Math.ceil(h), b = c + Math.ceil(h);
+    if (near(a, b) && gentle(a, b)) { used.push([a, b]); bridges.push({ c, len }); break; }
+  }
+  if (track.vines) for (let k = 0; k < (track.vineN || 4); k++) { const c = findVine(); if (c >= 0) vines.push({ c, x: lane() }); }
+  if (track.mud) for (let k = 0; k < (track.mudN || 6); k++) { const len = MUD.len[0] + r() * (MUD.len[1] - MUD.len[0]), c = findAny(len / 2 + 1); if (c >= 0) muds.push({ c, len, x: lane() }); }
   for (let k = 0; k < 4; k++) {
     const len = 50 + Math.floor(r() * 30), c = find(len / 2, len / 2, 200);
     if (c >= 0) hills.push({ c, half: len / 2 / step, h: 4 + r() * 5 });
   }
-  return { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, used, nC };
+  return { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, bridges, used, nC };
 }
 
 /* 3) and on: everything after the plan and its features, the same for every track (the path with its loops, the
    heights, coins, power-up boxes and the lookups the race uses). r is the track's random numbers, after its layout. */
-function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds = [], vines = [], used, nC }) {
+function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds = [], vines = [], bridges = [], used, nC }) {
   const R = 7;   // a loop's radius
   // elevation of the plan (above BASE_Y), and the jump gaps
   const E = new Float64Array(NP), GAP = new Uint8Array(NP);
@@ -347,6 +374,24 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
     ...T.vines.map(v => ({ s0: v.s0 + VINE.pool[0], s1: v.s0 + VINE.pool[1], x: 0, half: HW, pool: true }))].sort((a, b) => a.s0 - b.s0).map((m, id) => ({ ...m, id }));
   for (const m of T.muds) mark(m.s0, m.s1, 64);
   for (const v of T.vines) mark(v.s0, v.s1, 128);
+  T.bridges = bridges.sort((a, b) => a.c - b.c).map(({ c, len }, id) => ({ s0: fi(c) * DS - len / 2, s1: fi(c) * DS + len / 2, id }));
+  // 👣 the herd's run: the stretch and side where the road is low (a high road hides the ground beside it), no loop or gap
+  // is near, and no other piece of the track stands in the way
+  T.herd = null;
+  if (track.herd) {
+    let best = null; const n = Math.round(HERD.len / DS);
+    for (let a = Math.round(60 / DS); a + n < N - Math.round(30 / DS); a += 10) for (const side of [-1, 1]) {
+      let bad = 0;
+      for (let i = a; i <= a + n; i += 4) {
+        if (T.flag[i] & 3) bad += 4;
+        bad += Math.max(0, T.py[i] + T.ry[i] * side * HW - 2.1) * 1.5;   // the road's edge on that side is up high
+        const m = side * 8.8, x = T.px[i] + T.rx[i] * m, z = T.pz[i] + T.rz[i] * m;
+        for (let j = 0; j < N; j += 6) if (Math.hypot(T.px[j] - x, T.pz[j] - z) < 6.4) { bad += 3; break; }
+      }
+      if (!best || bad < best.bad) best = { bad, a, side };
+    }
+    T.herd = { s0: best.a * DS, s1: (best.a + n) * DS, side: best.side, bad: best.bad };
+  }
   // 🚆 the toy train's rail: the first stretch of RAIL_LEN with no loop or gap on it and only gentle curves, on the
   // inside of those curves, well clear of the start line. v1.27: the inside is where the chase camera looks as the
   // track turns (on the outside the train hid behind the track's edge), and the outside came within 3.4 of another
@@ -376,7 +421,12 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
   for (const rb of T.rainbows) for (let s = rb.s0 + 4; s < rb.s1 - 4; s += 6) coins.push({ s, x: rainbowX(rb, s), h: 0 });
   for (const cl of T.clouds) for (let j = 0; j < 5; j++) { const u = (j + 0.5) / 5; coins.push({ s: cl.s1 + 32 * u, x: cl.x, h: 12 * u * (1 - u), air: true }); }
   // 🦕 an arc of coins along each vine's swing
+  // (v1.43: and a row on the road that leads to it, since a bar alone read as a barrier to a fresh pair of eyes)
+  for (const v of T.vines) for (let s = v.s0 - 21; s < v.s0 - 3; s += 4) if (!(T.flag[((Math.floor(s / DS) % N) + N) % N] & (3 | 64))) coins.push({ s, x: v.x, h: 0 });
   for (const v of T.vines) for (let j = 0; j < 6; j++) { const u = (j + 1) / 7; coins.push({ s: v.s0 + VINE.reach * u, x: v.x, h: VINE.high * Math.sin(Math.PI * u), air: true }); }
+  // 🪵 coins down the middle of each log bridge, 👣 and a row on the herd's side while it runs
+  for (const b of T.bridges) for (let s = b.s0 + 3; s < b.s1 - 2; s += 5) coins.push({ s, x: 0, h: 0 });
+  if (T.herd) for (let s = T.herd.s0 + 30; s < T.herd.s0 + HERD.run - 10; s += 7) { const i = Math.floor(s / DS) % N; if (!(T.flag[i] & (3 | 64 | 128)) && limitAt(T, s) === LIMIT) coins.push({ s, x: T.herd.side * 2.2, h: 0 }); }
   T.coins = coins.sort((a, b) => a.s - b.s).map(c => ({ ...c, i: Math.floor(c.s / DS) % N, taken: false }));
   // power-up boxes: three across the track, a few times a lap
   const boxes = [];

@@ -9,7 +9,7 @@
 // hand puts you back. Jumps fly over gaps; too slow and you drop in (the hand again). Booster stations fling you.
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
-import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, rainbowX, windAt, mudAt, swingAt } from "./track.js";
+import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
 import { weekBase } from "../rival-week.js";
@@ -51,7 +51,7 @@ export class ToyRace {
     this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, rainbows: 0, swings: 0, muds: 0 };
     this.lastRainbow = null; this.onRainbow = false; this.wind = 0; this.bounceAt = null; this.lastMud = null; this.inMud = false;
     const slot = k => ({ dist: -(Math.floor(k / 2) + 1) * 5, x: k % 2 ? 1.7 : -1.7 });
-    this.player = { isPlayer: true, def: car, speed: mode === "demo" ? V0 * 1.2 : 0, finished: false, air: 0, vy: 0, airT: 0, fly: false, fallT: 0, landV: 0, landN: 0, flipA: 0, flipTo: 0, vine: -1, vineFrom: 0, ...slot(5),
+    this.player = { isPlayer: true, def: car, speed: mode === "demo" ? V0 * 1.2 : 0, finished: false, air: 0, vy: 0, airT: 0, fly: false, fallT: 0, landV: 0, landN: 0, flipA: 0, flipTo: 0, vine: -1, vineFrom: 0, swung: false, ...slot(5),
       get offset() { return this.x / LIMIT; } };   // the classic engine's -1..1 across the road, for the race bot
     this.raceSeq = (this.raceSeq || 0) + 1; this.rand = rng(strSeed(track.id) * 97 + this.raceSeq);
     this.luck = rng(strSeed(track.id) * 131 + this.raceSeq + 7);   // power-up picks and boss Turbo timing (v1.11)
@@ -71,7 +71,7 @@ export class ToyRace {
     this.rivals.forEach((c, i) => { c.mood = mode === "race" && !opts.boss && !this.trial && opts.moods ? opts.moods[i] || "ready" : null; });
     if (mode === "demo") this.player.dist = 2;
     this.prevIdx = sampleAt(T, this.player.dist);
-    this.lastPad = null;
+    this.lastPad = null; this.stompAt = 0;
     startPet(this);
     this.tape.start(this);
     this.view?.reset?.(this);
@@ -170,17 +170,18 @@ export class ToyRace {
     }
     this.onRainbow = onRb;
     // 🦕 M8 in the mud: less top speed, and a fast car drops to it quickly. A Tough car feels half of it, a shield all of it away
-    const mud = !auto && !p.fly && this.shieldT <= 0 && (T.flag[i] & 64) ? mudAt(T, p.dist, p.x) : null, mudKeep = mud ? bumpKeep(MUD.top, S) : 1;
-    if (mud && racing) { const key = mud.id + ":" + Math.floor(p.dist / T.L); if (key !== this.lastMud) { this.lastMud = key; this.runStats.muds++; h.sfx("land"); this.popup("SPLAT!", "#ffb066"); } }
+    const mud = !auto && !p.fly && this.shieldT <= 0 && (T.flag[i] & 64) ? mudAt(T, p.dist, p.x) : null, mudKeep = mud && !S.mudder ? 1 - (1 - bumpKeep(MUD.top, S)) * (1 - (S.mudFlaps || 0)) : 1;   // (Mud Flaps research: less still)
+    if (mud && racing) { const key = mud.id + ":" + Math.floor(p.dist / T.L); if (key !== this.lastMud) { this.lastMud = key; this.runStats.muds++; if (S.mudder) { this.kickT = Math.max(this.kickT, S.mudder); p.speed = Math.max(p.speed, this.topSpeed() * (1 + KICK)); h.sfx("boost"); this.fx.push({ type: "boost", t: this.t }); this.popup("🐷 ZOOM!", "#ffe14d"); }   // 🐷 the Jungle Jeep's power (v1.43)
+      else { h.sfx("land"); this.popup("SPLAT!", "#ffb066"); } } }
     this.inMud = !!mud;
     // speed: engine up to top speed, gravity along the track (downhill and loop-down speed you up)
     // 🎈 a special car's kick (v1.30, the Cloud Puff): more top speed on top of any boost, like the classic engine's
     const kick = !auto && this.kickT > 0;
     const top = auto ? V0 * (p.finished ? 0.8 : 1.2) : this.topSpeed() * (fast ? 1.25 : 1) * (kick ? 1 + KICK : 1) * (this.drafting ? 1.06 : 1) * (onRb ? RAINBOW.top + (S.rainbowShine || 0) : 1) * mudKeep;
     // the Wind-Up Motor speeds up a car on Toy tracks, the Sky Engine in Cloud Kingdom
-    const acc = S.accel / BASE_MAX * V0 * (this.phys.sky ? S.skyEngine || 1 : this.phys.wild ? 1 : S.windUp || 1) * (this.home || 1) * (this.drafting ? 1.3 : 1) * (onRb ? RAINBOW.acc : 1);
+    const acc = S.accel / BASE_MAX * V0 * (this.phys.sky ? S.skyEngine || 1 : this.phys.wild ? S.jungleEngine || 1 : S.windUp || 1) * (this.home || 1) * (this.drafting ? 1.3 : 1) * (onRb ? RAINBOW.acc : 1);
     if (p.speed < top) p.speed = Math.min(top, p.speed + acc * (fast || kick ? 3 : 1) * dt);
-    else p.speed = Math.max(top, p.speed - V0 * (mud ? MUD.drag : 0.5) * dt);
+    else p.speed = Math.max(top, p.speed - V0 * (mud && !S.mudder ? MUD.drag * S.tough * (1 - (S.mudFlaps || 0)) : 0.5) * dt);
     if (!p.fly) p.speed = Math.max(V0 * 0.15, p.speed - G * T.fy[i] * dt);
 
     const inLoop = T.flag[i] & 1;
@@ -204,10 +205,12 @@ export class ToyRace {
     const wind = !auto && (T.flag[i] & 32) ? windAt(T, p.dist) : 0;
     if (wind) p.x += wind * (1 - (S.windShield || 0)) * (p.fly ? 0.7 : 1) * dt;
     this.wind = wind;
-    if (Math.abs(p.x) > LIMIT) {
-      p.x = Math.sign(p.x) * LIMIT;
+    // 🪵 v1.43 on a log bridge the logs are the walls (a car in the air flies over them)
+    const lim = p.fly ? LIMIT : limitAt(T, p.dist);
+    if (Math.abs(p.x) > lim) {
+      p.x = Math.sign(p.x) * lim;
       if (!auto && this.wallCD <= 0) {
-        if (this.shieldT <= 0) p.speed *= bumpKeep(1 - 0.1 * (1 - (S.wallBumper || 0)), S);
+        if (this.shieldT <= 0) p.speed *= bumpKeep(1 - (lim < LIMIT ? LOGS.bump * (1 - (S.logRollers || 0)) : 0.1) * (1 - (S.wallBumper || 0)), S);
         this.wallCD = 0.35; h.sfx("bump"); this.fx.push({ type: "spark", dist: p.dist, x: p.x, t: this.t });
       }
     }
@@ -219,7 +222,7 @@ export class ToyRace {
       p.vy = p.bigJump ? clamp(p.speed * BIG.kick + 2.5, BIG.vy[0], BIG.vy[1]) : p.speed * Math.max(0.12, T.fy[i]) * 1.4 + 2; }
     if (p.vine >= 0) {   // 🦕 on a vine: up and down in one arc of a fixed length, held in its lane, then a landing like a jump's
       const u = swingAt(p); p.airT += dt; p.air = Math.max(0.01, VINE.high * Math.sin(Math.PI * u)); p.vy = VINE.high * Math.PI * Math.cos(Math.PI * u) * p.speed / VINE.reach;
-      if (u >= 1) { p.vine = -1; this.land(); }
+      if (u >= 1) { p.vine = -1; p.swung = true; this.land(); }
     }
     else if (p.fly) {
       p.air = p.air + p.vy * dt - 0.5 * G * dt * dt + (T.py[i] - T.py[j]);   // height above the track below us (exact
@@ -240,6 +243,8 @@ export class ToyRace {
 
     // 🚆 the toy train whistles when it starts to roll beside the track
     if (T.train) { const go = racing && trainRolling(T, p.dist); if (go && !this.trainGo) h.sfx("toot"); this.trainGo = go; }
+    // 👣 the herd's feet drum while it runs beside the car
+    if (T.herd) { const go = racing && herdAt(T, p.dist).going; if (go && !(this.t < this.stompAt)) { this.stompAt = this.t + 0.32; h.sfx("stomp"); } }
 
     this.tickRivals(dt);
     this.timers(dt, racing, p);
@@ -284,7 +289,7 @@ export class ToyRace {
     }
     if (p.airT > 0.35) {
       this.coins += 3; this.runStats.stunts++;
-      if (!wobble) { this.boostT = Math.max(this.boostT, 0.9 * (p.cloud ? this.stats.cloudBoost || 1 : 1)); this.nitro = Math.min(1, this.nitro + 0.1); }
+      if (!wobble) { this.boostT = Math.max(this.boostT, 0.9 * (p.cloud ? this.stats.cloudBoost || 1 : p.swung ? this.stats.vineSprings || 1 : 1)); this.nitro = Math.min(1, this.nitro + 0.1); }
       // 🎈 the Cloud Puff's power (v1.30): a Cloud Kingdom landing flings it like a booster (its popup in place of
       // the jump's, so two words never stack)
       const zoom = !wobble && this.stats.zoom && this.phys.sky;
@@ -294,7 +299,7 @@ export class ToyRace {
       }
       else if (!this.stunt) this.popup(p.bigJump ? "📦 MEGA JUMP!" : ["BIG JUMP!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
     }
-    p.bigJump = false; p.cloud = false;
+    p.bigJump = false; p.cloud = false; p.swung = false;
   }
   /* ☁️ v1.29 a bouncy cloud throws the car up (a ceiling on the launch: never above CLOUD.vy[1]) */
   bounce(cl) {
@@ -326,7 +331,7 @@ export class ToyRace {
       if (cl) this.bounce(cl);
     }
     // 🦕 a vine in the car's lane
-    if ((T.flag[k] & 128) && !p.fly && p.fallT <= 0) { const v = T.vines.find(v => k * DS >= v.s0 - 0.5 && k * DS <= v.s1 + 0.5 && Math.abs(p.x - v.x) < VINE.half); if (v) this.grab(v); }
+    if ((T.flag[k] & 128) && !p.fly && p.fallT <= 0) { const v = T.vines.find(v => k * DS >= v.s0 - 0.5 && k * DS <= v.s1 + 0.5 && Math.abs(p.x - v.x) < VINE.half + (S.vineCatcher || 0)); if (v) this.grab(v); }
     const lp = T.loopEnd.get(k);
     if (lp) { this.runStats.loops++; this.coins += 3; if (this.stunt) this.points += STUNT.loop; this.popup(lp.n ? "DOUBLE LOOP!" : "LOOP-THE-LOOP!", "#ff8ad8"); h.sfx("chest"); }
     const cs = T.coinsAt.get(k);
@@ -364,7 +369,7 @@ export class ToyRace {
       if (T.flag[ci] & 4) target *= 1.15;                  // rivals ride the boosters too
       c.knockT -= dt; if (c.knockT > 0) target *= 0.75;
       if ((T.flag[ci] & 64) && !(c.air > 0.3) && this.state !== "demo" && mudAt(T, c.dist, c.x)) target *= MUD.rival;   // 🦕 rivals slow in the mud too
-      c.speed += clamp(target - c.speed, -V0 * dt / 2, V0 * dt / 4);
+      c.speed += clamp(target - c.speed, -V0 * dt / 2, V0 * dt / 4 * (this.phys.rivalAcc || 1));   // 🌴 rivalAcc: see PHYSICS.jungle
       c.laneT -= dt;
       if (c.laneT <= 0) { c.lane = [-2.2, 0, 2.2][Math.floor(this.rand() * 3)]; c.laneT = 2 + this.rand() * 4; }
       for (const o of [p, ...this.rivals]) {
@@ -373,6 +378,7 @@ export class ToyRace {
         if (g > 0 && g < 9 && c.speed > o.speed && Math.abs(o.x - c.lane) < 1.8) c.lane = clamp(o.x > 0 ? o.x - 2.3 : o.x + 2.3, -LIMIT, LIMIT);
       }
       c.x += clamp(c.lane - c.x, -1, 1) * dt * 3;
+      if (T.bridges.length && !(c.air > 0.3)) { const lim = limitAt(T, c.dist); c.x = clamp(c.x, -lim, lim); }   // 🪵
       for (const o of this.rivals) {
         if (o === c || Math.abs(o.dist - c.dist) > 3) continue;
         const dx = c.x - o.x, need = 1.75 - Math.abs(dx);

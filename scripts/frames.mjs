@@ -50,6 +50,11 @@ const CASES = [
   // 🦕 M8 Dino Jungle: the trees, the dinosaurs, a vine to swing on and its mud pool
   { name: "jungle default (light)", world: "jungle", track: "vines", car: "glider", tier: "light", lite: false, sky: true, line: { median: 16.7, p90: 25, script: 16 } },
   { name: "jungle low (min, Simple)", world: "jungle", track: "vines", car: "glider", tier: "min", lite: true, sky: true, line: { median: 16.7, p90: 25, script: 13 } },
+  // 🌴 v1.43 its other tracks, each where its own thing is: the herd, a log bridge over its river, and the volcano at night
+  { name: "stampede default (light)", world: "jungle", track: "stampede", car: "digger", tier: "light", lite: false, sky: true, near: "herd", line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "logs default (light)", world: "jungle", track: "logs", car: "digger", tier: "light", lite: false, sky: true, near: "bridge", line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "volcano default (light)", world: "jungle", track: "volcano", car: "digger", tier: "light", lite: false, sky: true, near: "herd", line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "volcano low (min, Simple)", world: "jungle", track: "volcano", car: "digger", tier: "min", lite: true, sky: true, near: "herd", line: { median: 16.7, p90: 25, script: 13 } },
   // 📺 v1.39 the Replay: the race's own 3D draw with a moment of the tape put back on it each frame
   { name: "replay, toy default", world: "toy", car: "toyRacer", tier: "light", lite: false, replay: true, line: { median: 16.7, p90: 25, script: 16 } },
 ];
@@ -85,7 +90,7 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
   for (let i = 0; i < WARM; i++) step();
   // a Cloud case's fight starts 30 before the track's first new thing (after the held start frames), so its frames
   // drive through the sky's new things
-  if (c.sky) { const T = race.T, first = Math.min(...[T.rainbows[0], T.clouds[0], T.winds[0], T.vines[0]].filter(Boolean).map(x => x.s0)); race.player.dist = first - 30; if (T.vines.length) race.player.x = T.vines[0].x; race.prevIdx = Math.floor(race.player.dist / 0.5) % T.N; }
+  if (c.sky) { const T = race.T, first = Math.min(...[T.rainbows[0], T.clouds[0], T.winds[0], T.vines[0]].filter(Boolean).map(x => x.s0)); race.player.dist = c.near === "herd" ? T.herd.s0 + 20 : c.near === "bridge" ? T.bridges[0].s0 - 30 : first - 30; if (T.vines.length && !c.near) race.player.x = T.vines[0].x; race.prevIdx = Math.floor(race.player.dist / 0.5) % T.N; }
   let play = null;
   if (c.replay) {   // the race is moved up and run to its end, and its tape is what the frames play
     const { Replay } = await import("/src/replay.js"), by = race.finishDist - race.player.dist - 26 * 5;
@@ -99,8 +104,8 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
   const mark = { raceTime: race.raceTime, dist: race.player.dist };
   await new Promise(r => setTimeout(r, 500));
   const moved = race.raceTime !== mark.raceTime || race.player.dist !== mark.dist;
-  const TT = race.T, at0 = race.player.dist % TT.L, seen = { rainbow: TT.rainbows.some(r => r.s1 > at0 && r.s0 < at0 + 160), clouds: TT.clouds.filter(q => q.s0 >= at0 && q.s0 < at0 + 160).length, wind: TT.winds.some(w => w.s0 < at0 + 160 && w.s1 > at0), vines: TT.vines.filter(v => v.s0 >= at0 && v.s0 < at0 + 160).length, mud: TT.muds.filter(v => v.s0 >= at0 && v.s0 < at0 + 160).length };
-  const start = { track: track.id, ahead: c.sky ? `ahead: ${seen.rainbow ? "rainbow, " : ""}${seen.clouds} clouds${seen.wind ? ", wind" : ""}, ${seen.vines} vines, ${seen.mud} mud, ` : "", raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: c.replay ? +race.raceTime.toFixed(3) : +((WARM) / 60).toFixed(3) };
+  const TT = race.T, at0 = race.player.dist % TT.L, seen = { rainbow: TT.rainbows.some(r => r.s1 > at0 && r.s0 < at0 + 160), clouds: TT.clouds.filter(q => q.s0 >= at0 && q.s0 < at0 + 160).length, wind: TT.winds.some(w => w.s0 < at0 + 160 && w.s1 > at0), vines: TT.vines.filter(v => v.s0 >= at0 && v.s0 < at0 + 160).length, mud: TT.muds.filter(v => v.s0 >= at0 && v.s0 < at0 + 160).length, herd: !!TT.herd && at0 >= TT.herd.s0 && at0 < TT.herd.s0 + 100, logs: TT.bridges.filter(v => v.s0 >= at0 && v.s0 < at0 + 160).length };
+  const start = { track: track.id, ahead: c.sky ? `ahead: ${seen.rainbow ? "rainbow, " : ""}${seen.clouds} clouds${seen.wind ? ", wind" : ""}, ${seen.vines} vines, ${seen.mud} mud, ${seen.herd ? "the herd, " : ""}${seen.logs} log bridges, ` : "", raceTime: +race.raceTime.toFixed(3), dist: +race.player.dist.toFixed(2), expectTime: c.replay ? +race.raceTime.toFixed(3) : +((WARM) / 60).toFixed(3) };
   const raf = window.__raf;
   const frames = [], scripts = [];
   await new Promise((done, fail) => {   // an error in a frame fails the case (it hung the gate without a word)

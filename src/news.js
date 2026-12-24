@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.43.0",
+    pics: [["🌴", "A new world, Dino Jungle"], ["🪢", "Swing on vines"], ["👣", "Race beside running dinosaurs"], ["🚗", "Three new cars"]],
+    notes: [
+      "Dino Jungle opens at Rank 45 with the Mud Tires from the Turbo Lab. Racer Rank now goes up to 50.",
+      "Four tracks with mud, vines to swing on, log bridges, running dinosaurs and a volcano at night.",
+      "Three cars. Buy the Dino Digger, win the Raptor Racer in the Jungle Cup, swing 60 times for the Jungle Jeep.",
+      "Any player can take a peek now with More worlds on the track list.",
+      "Not checked on a real tablet yet. Please try one lap of the preview and see that it runs smoothly.",
+    ],
+  },
+  {
     v: "1.42.1",
     pics: [["🚗", "The Lunar Rover is faster now"], ["🏠", "Go home after your own track"]],
     notes: [

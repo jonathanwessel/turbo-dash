@@ -13,7 +13,7 @@ import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
-import { jungleland, mudPatches, vineMeshes, placeVines, jungleTick, JUNGLE_BG } from "./jungle-view.js";
+import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -641,6 +641,8 @@ export class ToyView {
       this.flags = windFlags(T); if (this.flags) this.world.add(this.flags.grp);
       this.mud = mudPatches(T); if (this.mud) this.world.add(this.mud);
       this.vines = vineMeshes(T); if (this.vines) this.world.add(this.vines.grp);
+      const logs = logBridges(T); if (logs) this.world.add(logs);   // 🪵 v1.43
+      this.herd = herdMeshes(T); if (this.herd) this.world.add(this.herd.grp);   // 👣 v1.43
       this.coins = new THREE.InstancedMesh(this.coinGeo, this.coinMat, T.coins.length); this.coins.castShadow = true; this.world.add(this.coins);
       const nb = T.boxes.length * 3;
       this.boxes = new THREE.InstancedMesh(new RoundedBoxGeometry(1.6, 1.6, 1.6, 2, 0.25), plastic("#ffffff", { map: this.boxTex, transparent: true, opacity: 0.95 }), Math.max(1, nb));
@@ -668,7 +670,7 @@ export class ToyView {
   /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
      every material keeps the shader it was built with) */
   mood(night, sky = false, wild = false) {
-    const bg = night ? "#1b2352" : sky ? SKY_BG : wild ? JUNGLE_BG : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
+    const bg = night ? wild ? JUNGLE_NIGHT : "#1b2352" : sky ? SKY_BG : wild ? JUNGLE_BG : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
     this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 50 : 260; this.scene.fog.far = night ? 330 : sky ? 1100 : 900;   // at night the far floor sinks into the dark
     this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : sky ? "#e4dcff" : wild ? "#7fb35a" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
     this.sun.color.set(night ? "#9fb4ff" : "#fff1d0"); this.sun.intensity = night ? 0.35 : 2.4;
@@ -816,7 +818,8 @@ export class ToyView {
     // the air looked like it sat on whatever was under it), smaller and fainter the higher the car is; none over a gap
     const blob = pg.userData.blob, inAir = p.air > 0.2 && p.fallT <= 0, overGap = T.flag[Math.floor((((p.dist % T.L) + T.L) % T.L) / DS) % T.N] & 2;
     const bk = inAir ? Math.max(0.4, 1 - p.air * 0.1) : 1;
-    blob.visible = !flip && !(inAir && overGap); blob.position.y = inAir ? 0.03 - p.air : 0.03; blob.scale.set(bk, 1.6 * bk, 1); blob.material.opacity = 0.55 * bk;
+    blob.visible = !flip && !(inAir && overGap); blob.position.y = (T.muds.length ? 0.14 : 0.03) - (inAir ? p.air : 0);   // 🦕 over the mud, which is painted on the road
+    blob.scale.set(bk, 1.6 * bk, 1); blob.material.opacity = 0.55 * bk;
     this.spinCar(pg, p.speed, dt, fast, t);
     if (pg.userData.extra.pet) posePet(pg.userData.extra.pet, t, petCheer(race, 1));   // 🐾 v1.40
     const kick = (p.landN || 0) !== this.landSeen ? p.landV : 0; this.landSeen = p.landN || 0;
@@ -875,6 +878,7 @@ export class ToyView {
       pd.g.scale.set(1 + 0.25 * sq, 1 - 0.55 * sq + idle, 1 + 0.25 * sq);
     }
     if (this.vines) placeVines(this.vines, T, race, t);   // 🦕
+    if (this.herd) placeHerd(this.herd, T, race, t);   // 👣
     if (this.room?.userData.dinos) jungleTick(this.room, t);
     if (this.flags) this.flags.flags.forEach((fl, k) => { fl.rotation.y = 0.25 * Math.sin(t * 9 + k); });
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });

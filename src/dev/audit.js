@@ -823,8 +823,15 @@ window.__sweep = async (only) => {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research });
     const topGauges = () => { const g = [...document.querySelectorAll("#fronts .front")]; if (g.length !== 4 || g.some(f => !f.classList.contains("full") || f.querySelector("small").textContent.includes("/"))) throw new Error("a gauge at the top rank still counts: " + g.map(f => f.querySelector("small").textContent).join(", ")); };
     const far = () => { Object.assign(td.S, { rank: 37, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }; td.no3d(true); };
-    // the full game far in (3D on): all six worlds on the world bar (v1.29: Cloud Kingdom too), on Earth, whose cards have the most rows
-    await go("s-tracks:allworlds", async () => { Object.assign(td.S, { rank: 45, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1 }; td.goHub(); await wait(60); td.openTracks(); await wait(60); }, "#s-tracks");
+    // the full game far in (3D on): all seven worlds on the world bar (v1.29: Cloud Kingdom too, v1.43: Dino Jungle), on Earth, whose cards have the most rows
+    await go("s-tracks:allworlds", async () => { Object.assign(td.S, { rank: 50, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }; td.goHub(); await wait(60); td.openTracks(); await wait(60);
+      const n = document.querySelectorAll("#world-bar [data-world]").length; if (n !== 7) throw new Error("the world bar should hold seven worlds, got " + n); }, "#s-tracks");
+    // 🌴 v1.43 Dino Jungle's own list, its cup, its Lab projects at the end of the Lab, and its preview card while it is locked
+    await go("s-tracks:jungle", async () => { td.S.world = "jungle"; td.goHub(); await wait(60); td.openTracks(); await wait(60); if (document.querySelectorAll("#s-tracks .tcard, #track-list > *").length < 4) throw new Error("fewer than four jungle tracks"); }, "#s-tracks");
+    await go("s-lab:jungle", async () => { await hub("lab")(); await wait(60); const p = document.querySelector('#lab-list [data-info="jungleEngine"]'); if (!p) throw new Error("no jungle research in the Lab"); p.scrollIntoView({ block: "end" }); await wait(100); }, "#s-lab");
+    await go("s-lab:sheet-jungle", async () => { document.querySelector('#lab-list [data-info="mudFlaps"] .pi').dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(60); }, "#lab-sheet");
+    document.getElementById("ls-close").click();
+    await go("s-preview:jungle", async () => { td.S.research = { ...td.S.research, mudTires: 0 }; td.S.world = "earth"; td.goHub(); td.show("s-tracks"); td.openPreview("jungle"); await wait(60); }, "#s-preview");
     // v1.29: five worlds open and the More worlds button (Cloud Kingdom at Rank 40 before its Sky Balloon), the other full bar
     await go("s-tracks:moreworlds", async () => { Object.assign(td.S, { rank: 40, world: "earth" }); td.S.research = { ...td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 0 }; td.goHub(); await wait(60); td.openTracks(); await wait(60);
       const bar = [...document.querySelectorAll("#world-bar button")]; if (bar.length !== 6 || bar.at(-1).dataset.peek === undefined) throw new Error("the world bar should hold five worlds and More worlds, got " + bar.length); }, "#s-tracks");
@@ -838,7 +845,7 @@ window.__sweep = async (only) => {
     await go("s-rank:no3d", async () => { td.S.rank = 35; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 35 with no 3D"); topGauges(); }, "#s-rank");
     td.no3d(false);
     // 🏆 v1.28.2: the top rank with 3D on (Rank 40): every gauge full with a ✔, none counting toward a rank that cannot come
-    await go("s-rank:top", async () => { td.S.rank = 45; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 45"); topGauges(); }, "#s-rank");   // v1.29: the cap is 45
+    await go("s-rank:top", async () => { td.S.rank = 50; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 50"); topGauges(); }, "#s-rank");   // v1.43: the cap is 50
     Object.assign(td.S, JSON.parse(keep)); td.goHub();
   }
   for (const s of ["s-pvend", "s-name", "s-rankup", "s-cupend", "s-log", "s-grownup", "s-reset", "s-rest", "s-update", "s-pause", "s-leave", "s-boss"]) await go(s, () => td.show(s));

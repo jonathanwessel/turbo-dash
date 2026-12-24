@@ -89,6 +89,7 @@ export function sfx(name) {
     case "win": [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.6 : 0.18, "square", 0.12, i * 0.14)); break;
     case "lose": [392, 349, 330, 262].forEach((f, i) => tone(f, 0.25, "triangle", 0.14, i * 0.18)); break;
     case "jingle": [1319, 1568, 1319, 2093, 1760].forEach((f, i) => tone(f, 0.22, "triangle", 0.1, i * 0.09)); break;   // 🎄 the holiday decoration
+    case "stomp": noise(0.12, 0.16, 140, 0, 0.6); tone(70, 0.12, "sine", 0.12, 0, 0.6); break;   // 👣 v1.43 the herd's feet
     case "toot": [0, 0.45].forEach(d => { tone(587, 0.38, "triangle", 0.12, d); tone(740, 0.38, "triangle", 0.1, d); }); break;   // 🚆 the toy train's whistle
     // 🐾 v1.40 the pets: a yip, a mew and a squeak
     case "pet-puppy": [0, 0.14].forEach(d => tone(620, 0.09, "sawtooth", 0.07, d, 1.5)); break;

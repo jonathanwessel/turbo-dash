@@ -1,5 +1,5 @@
 // Career simulator: a bot plays the WHOLE game day by day and reports when each stage gate falls.
-//   npm run career                 -> 12 races a day, up to 1000 days
+//   npm run career                 -> 12 races a day, up to 1200 days
 //   npm run career -- 20 600       -> 20 races a day, up to 600 days
 // It pays exactly what the game pays (src/rules.js: races, chests, bosses, cups, trials, rank-ups, gifts, treats,
 // missions, the Math/Word Lap Good Student bonus) and races with the real engine. Bank interest is modelled too.
@@ -25,7 +25,7 @@ import {
   upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle,
 } from "../src/data.js";
 
-const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 1000);
+const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 1200);   // v1.43: 1200, it was 1000 with the cap at Rank 45
 // 🧸 v1.28.1 CAREER_NO3D=1 plays the career on a device that cannot show 3D: the 3D worlds and all they give are
 // hidden (DEVICE in src/data.js) and the cap is the first 3D world's rank. `npm run check` runs it too, so a gauge
 // that waits on a hidden world fails the check.
@@ -59,7 +59,7 @@ const used = {}, boughtUps = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, labSp
 // a save-shaped state, so the game's own FRONTS/GOALS functions work on it
 const S = {
   coins: 0, owned: ["zippy"], car: "zippy", ups: { zippy: NO_UPS() }, best: {}, bestD: {}, research: {}, lab: { benches: [] },
-  cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0 }, trials: {}, trialMedals: {},
+  cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
   bosses: {}, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
   museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
@@ -150,10 +150,13 @@ function playCup(cup, diff) {
 }
 
 /* What a kid would race next: the hardest open track without a win yet; after 3 losses in a row there, farm the best-paying win. */
+// v1.43: the newest world does not count while it is locked. Counting it, the bot raced no Hard before Rank 45 any more, and
+// reached that rank 46 days later than in v1.42.1 with nothing before it changed
+const LAST_WORLD = "jungle";
 let fails = {};
 function pickRace() {
   // v1.29: only the tracks the player can see (a world still coming soon has tracks no one can win yet)
-  const main = S.rank >= 3 && LIVE_TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t))) ? "hard" : "normal";
+  const main = S.rank >= 3 && LIVE_TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t)) || (t.world === LAST_WORLD && !worldOpen(S, t.world))) ? "hard" : "normal";
   const diffs = ["easy", "normal"].concat(S.rank >= 3 ? ["hard"] : []);
   const diff = Math.random() < 0.6 ? main : diffs[Math.floor(Math.random() * diffs.length)];
   const cup = S.rank >= 5 && CUPS.find(c => S.rank >= (c.rank || 5) && c.tracks.every(id => trackOpen(S, TRACKS.find(t => t.id === id))) && S.cups[c.id + ":" + diff] !== 1 && (fails["cup:" + c.id] || 0) < 2);
@@ -176,9 +179,9 @@ function collectLab() {
     b.p = null;
   }
 }
-const LAB_ORDER = ["skyBalloon", "windShield", "rainbowShine", "cloudSprings", "skyEngine", "shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp", "iceStuds", "snowChains", "driftMaster", "snowplow", "warmEngine", "snorkel", "propellers", "fins", "pearlDiver", "moonTires", "thrusters", "ringMagnet", "autoSteer", "rbSocket", "rbReflex", "rbMap", "rbEars", "rbEyes", "coinBoost", "headStart", "turboTanks", "pitCrew", "luckyChests", "magnetField", "bumper", "bigRamps", "superPaint"];
+const LAB_ORDER = ["mudTires", "mudFlaps", "vineCatcher", "logRollers", "vineSprings", "jungleEngine", "skyBalloon", "windShield", "rainbowShine", "cloudSprings", "skyEngine", "shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp", "iceStuds", "snowChains", "driftMaster", "snowplow", "warmEngine", "snorkel", "propellers", "fins", "pearlDiver", "moonTires", "thrusters", "ringMagnet", "autoSteer", "rbSocket", "rbReflex", "rbMap", "rbEars", "rbEyes", "coinBoost", "headStart", "turboTanks", "pitCrew", "luckyChests", "magnetField", "bumper", "bigRamps", "superPaint"];
 // a strategy's own projects come first; world kits stay at the front so no strategy walls a world off
-const KITS = ["skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moonTires"];
+const KITS = ["mudTires", "skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moonTires"];
 const labOrder = [...LAB_ORDER.filter(id => KITS.includes(id)), ...STRAT.lab, ...LAB_ORDER.filter(id => !KITS.includes(id) && !STRAT.lab.includes(id))];
 function spend() {
   // 🐾 v1.40 a pet as soon as the coins cover it (a child wants the pet first)

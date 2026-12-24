@@ -21,7 +21,8 @@ const TOY_CARS = ["toyRacer", "loopLegend", "windup", "buggy"], TOY_GOALS = ["to
 const TOY_LAB = ["shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp"];
 const goal = id => GOALS.find(g => g.id === id);
 // ☁️ v1.29: Cloud Kingdom, the second 3D world: shown with 3D, hidden with no 3D like Toy Track World
-const cloudThing = x => x.world === "cloud" || x.cup === "cloud", cloudW = WORLDS.find(w => w.id === "cloud");
+// (🌴 v1.43: Dino Jungle's things are hidden with them)
+const cloudThing = x => ["cloud", "jungle"].includes(x.world) || ["cloud", "jungle"].includes(x.cup), cloudW = WORLDS.find(w => w.id === "cloud");
 // 🦕 M8: a world still being built (soon) is hidden on every device, so "everything" is everything but its things
 const soonW = new Set(WORLDS.filter(w => w.soon).map(w => w.id)), built = x => !soonW.has(x.world);
 const CLOUD_CARS = CARS.filter(cloudThing);
@@ -29,7 +30,7 @@ const CLOUD_CARS = CARS.filter(cloudThing);
 { // a device that shows 3D: nothing changes
   DEVICE.no3d = false;
   check(worldOpen(deep, "toy") && toyTracks.every(t => trackOpen(deep, t)), "with 3D, Toy Track World opens as before");
-  check(!cloudW.soon && rankCap() === RANK_CAP && RANK_CAP === 45, `with 3D, the cap is 45 (got ${rankCap()})`);
+  check(!cloudW.soon && rankCap() === RANK_CAP && RANK_CAP === 50, `with 3D, the cap is 50 (got ${rankCap()})`);
   check([...TRACKS, ...CARS, ...CUPS, ...BOSSES, ...GOALS, ...RESEARCH].every(x => shown(x) === built(x)), "with 3D, everything is shown");
   check(goal("carall").goal === CARS.length, `with 3D, Own every car counts ${CARS.length} cars (got ${goal("carall").goal})`);
   check(rankUnlock(35) === RANK_UNLOCKS[35], "with 3D, Rank 35 still opens Toy Track World");
@@ -62,16 +63,19 @@ const CLOUD_CARS = CARS.filter(cloudThing);
   check(shown(TRACKS.find(t => t.id === moved)), `no 3D: a Toy track mission picked before moves to a track it can show (got ${moved})`);
   DEVICE.no3d = false;
 }
-{ // ☁️ v1.29 Cloud Kingdom: with 3D it opens at Rank 40 with the Sky Balloon and the cap is 45; with no 3D it stays hidden
+{ // ☁️ v1.29 Cloud Kingdom: with 3D it opens at Rank 40 with the Sky Balloon and the cap is 50 (Dino Jungle's); with no 3D it stays hidden
   // and the cap stays 35
   DEVICE.no3d = false;
   const sky = { rank: 45, research: { shrinkRay: 1, skyBalloon: 1 }, opened: {}, best: {}, bestD: {}, parent: {} };
-  check(rankCap() === RANK_CAP && RANK_CAP === 45, `Cloud Kingdom on, with 3D: the cap is 45 (got ${rankCap()})`);
+  check(rankCap() === RANK_CAP && RANK_CAP === 50, `Cloud Kingdom on, with 3D: the cap is 50 (got ${rankCap()})`);
   check([...TRACKS, ...CARS, ...CUPS, ...BOSSES, ...GOALS, ...RESEARCH].every(x => shown(x) === built(x)), "Cloud Kingdom on, with 3D: everything is shown");
   check(worldOpen(sky, "cloud") && !worldOpen({ ...sky, research: { shrinkRay: 1 } }, "cloud") && !worldOpen({ ...sky, rank: 39 }, "cloud"), "Cloud Kingdom opens at Rank 40 with the Sky Balloon done");
   check([40, 41, 43].every(r => rankUnlock(r) === RANK_UNLOCKS[r]), "Cloud Kingdom on, with 3D: Ranks 40, 41 and 43 promise its world, cup and boss");
+  // 🌴 v1.43 Dino Jungle opens at Rank 45 with the Mud Tires
+  const wild = { ...sky, research: { ...sky.research, mudTires: 1 } };
+  check(worldOpen(wild, "jungle") && !worldOpen(sky, "jungle") && !worldOpen({ ...wild, rank: 44 }, "jungle") && [45, 46].every(r => rankUnlock(r) === RANK_UNLOCKS[r]), "Dino Jungle opens at Rank 45 with the Mud Tires, and Ranks 45 and 46 promise its world and cup");
   DEVICE.no3d = true;
-  check(rankCap() === 35 && !worldOpen(sky, "cloud") && TRACKS.filter(cloudThing).every(t => !shown(t)) && CLOUD_CARS.every(c => !shown(c)), `Cloud Kingdom on, no 3D: it stays hidden and the cap stays 35 (got ${rankCap()})`);
+  check(rankCap() === 35 && !worldOpen(wild, "jungle") && !worldOpen(sky, "cloud") && TRACKS.filter(cloudThing).every(t => !shown(t)) && CLOUD_CARS.every(c => !shown(c)), `Cloud Kingdom on, no 3D: it stays hidden and the cap stays 35 (got ${rankCap()})`);
   DEVICE.no3d = false;
   // a world still being built (soon) is hidden and stops the cap at its rank, so a later world can be built the same way
   cloudW.soon = true;

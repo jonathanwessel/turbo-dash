@@ -52,6 +52,11 @@ export const CARS = [
   // 🌟 Cloud Kingdom's special car (v1.30), earned with cloud bounces; between the Cup car and the boss car like the
   // Boost Buggy, with the Sky Glider's upgrade prices (tier 29)
   { id: "puff", name: "Cloud Puff", price: null, world: "cloud", toy: true, perk: "zoom", earn: { stat: "bounces", goal: 35 }, tier: 29, body: "#ff9ad5", accent: "#ffffff", type: "sport", speed: 1.12, accel: 0.98, grip: 0.76 },
+  // 🌴 Dino Jungle cars (v1.43, at the end so every older car keeps its upgrade prices): the shop car, the Jungle Cup's
+  // prize, and the special car earned with vine swings (its upgrades cost as much as the shop car's: tier 33)
+  { id: "digger", name: "Dino Digger", price: 700000, world: "jungle", toy: true, body: "#ff9a3d", accent: "#2f9e44", type: "monster", speed: 1.2, accel: 1.08, grip: 0.8 },
+  { id: "raptor", name: "Raptor Racer", price: null, cup: "jungle", toy: true, body: "#28c4a0", accent: "#ffd400", type: "shark", speed: 1.25, accel: 1.12, grip: 0.82 },
+  { id: "jeep", name: "Jungle Jeep", price: null, world: "jungle", toy: true, perk: "mudder", earn: { stat: "swings", goal: 60 }, tier: 33, body: "#2f9e44", accent: "#ffe14d", type: "rover", speed: 1.24, accel: 1.1, grip: 0.82 },
 ];
 
 /* 🌟 Special cars' powers (v1.19). The rules are in statsFor (src/stats.js), so the game, the sim and the career run
@@ -61,6 +66,8 @@ export const CARS = [
    - studs: it does not slide on ice, and a snowbank it smashes kicks it ahead (smash: seconds of KICK, Glacier Rink)
    - boost: boosters fling it 5% farther (Toy Track World)
    - zoom (v1.30): a landing from a jump or a cloud flings it like a booster (zoom: seconds of boost, Cloud Kingdom)
+   - mudder (v1.43): mud never slows it, and each puddle or pool kicks it ahead (mudder: seconds of KICK, Dino Jungle). A
+     first try, a kick after each vine, was worth 0.0% on two of the four tracks: a power needs a thing on every track
    KICK (src/engine.js) is 15% more top speed for a moment, on top of any boost: Turbo and boosts already run most of
    a fully upgraded race, so in v1.21 the first three powers were worth about 0% and the high jump -1.1%.
    pace: how much faster the power makes a whole race at home, measured with scripts/probes/perk.mjs (8 seeded kid
@@ -78,10 +85,11 @@ export const PERKS = {
   studs:  { id: "studs",  icon: "🧊", line: "Smashes snow and zooms!", smash: 0.45, pace: 1.03, early: 1.039 },
   boost:  { id: "boost",  icon: "🚀", line: "Boosters fling it extra far!", booster: 1.05, pace: 1.034, early: 1.009 },
   zoom:   { id: "zoom",   icon: "🎈", line: "Jumps and bounces make it zoom!", zoom: 1, pace: 1.028, early: 1.034 },
+  mudder: { id: "mudder", icon: "🐷", line: "Mud makes it zoom!", mudder: 1.4, pace: 1.015, early: 1.025 },
 };
 export const perkOf = car => PERKS[car?.perk] || null;
 /* what a special car's earn counter shows: the picture of the thing to collect */
-export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops: "🎢", bounces: "☁️" };
+export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops: "🎢", bounces: "☁️", swings: "🪢" };
 export const earnHave = (S, car) => Math.min(car.earn.goal, S.stats?.[car.earn.stat] || 0);
 /* the counter's words, one source for the Garage and the track list's chip (v1.20): "⭕ 137 / 500" */
 export const earnLine = (S, car) => `${EARN_ICON[car.earn.stat]} ${earnHave(S, car)} / ${car.earn.goal}`;
@@ -112,6 +120,7 @@ const TRAIT_OF = {
   toyRacer: "fast", loopLegend: "grippy", windup: "fast",
   hopper: "fast", diver: "grippy", snowcat: "tough", buggy: "tough",
   glider: "grippy", skyStreak: "fast", stormCrown: "tough", puff: "tough",
+  digger: "grippy", raptor: "fast", jeep: "tough",
 };
 for (const c of CARS) c.trait = TRAIT_OF[c.id];
 export const traitOf = car => TRAITS[car?.trait] || null;
@@ -141,6 +150,7 @@ export const CUPS = [
   { id: "ocean", name: "Ocean Cup", color: "#14c8c8", tracks: ["kelp", "reef", "wreck"], car: "manta", bonus: 10000, rank: 26, world: "ocean" },
   { id: "toy", name: "Toy Cup", color: "#ff8a00", tracks: ["bedroom", "blocks", "kitchen"], car: "loopLegend", bonus: 25000, rank: 36, world: "toy" },
   { id: "cloud", name: "Cloud Cup", color: "#b8a6ff", tracks: ["rainbow", "bounce", "windy"], car: "skyStreak", bonus: 40000, rank: 41, world: "cloud" },
+  { id: "jungle", name: "Jungle Cup", color: "#59c73f", tracks: ["vines", "stampede", "logs"], car: "raptor", bonus: 60000, rank: 46, world: "jungle" },
   { id: "country", name: "Country Cup", color: "#8fd35f", tracks: ["farm", "pirate", "river"], car: "barnstormer", bonus: 1000 },
   { id: "glacier", name: "Glacier Cup", color: "#bfefff", tracks: ["icecave", "frozenlake", "aurora"], car: "polar", bonus: 16000, rank: 31, world: "glacier" },
 ];
@@ -268,7 +278,12 @@ export const TRACKS = [
   { id: "windy",     name: "Windy Heights",       icon: "💨", diff: 13.7, laps: 2, seed: 347, theme: "cloud", world: "cloud", after: "bounce", pal: ["#2fbf8a", "#5bd8a8"], wind: true },
   { id: "storm",     name: "Whirlwind Way",       icon: "🌀", diff: 13.85, laps: 2, seed: 353, theme: "cloud", world: "cloud", after: "windy", pal: ["#7a5cff", "#9d86ff"], rainbow: true, clouds: true, wind: true, gusts: true },
   // 🦕 M8 Dino Jungle (3D, hidden while its world carries soon): puddles in one lane, and vines that swing a car over a pool
-  { id: "vines",     name: "Vine Swing",          icon: "🌿", diff: 15.2, laps: 2, seed: 359, theme: "jungle", world: "jungle", pal: ["#e0a63c", "#eab95a"], mud: true, vines: true },
+  { id: "vines",     name: "Vine Swing",          icon: "🪢", diff: 15.2, laps: 2, seed: 359, theme: "jungle", world: "jungle", pal: ["#e0a63c", "#eab95a"], mud: true, vines: true },
+  // v1.43: small dinosaurs run beside the road on Dino Stampede, Log Bridge's logs make the road narrow over a river, and
+  // Volcano Night has all of it in the dark, under a volcano that throws lava
+  { id: "stampede",  name: "Dino Stampede",       icon: "👣", diff: 16, laps: 2, seed: 367, theme: "jungle", world: "jungle", after: "vines", pal: ["#e2703a", "#f08a55"], mud: true, mudN: 5, vines: true, vineN: 1, herd: true },
+  { id: "logs",      name: "Log Bridge",          icon: "🪵", diff: 17, laps: 2, seed: 373, theme: "jungle", world: "jungle", after: "stampede", pal: ["#d9b26a", "#e6c587"], mud: true, mudN: 3, vines: true, vineN: 1, logs: 3 },
+  { id: "volcano",   name: "Volcano Night",       icon: "🗻", diff: 17.6, laps: 2, seed: 379, theme: "jungle", world: "jungle", after: "logs", pal: ["#b04a8a", "#cc6aa6"], mud: true, mudN: 3, vines: true, vineN: 2, logs: 1, herd: true, night: true, volcano: true },
   { id: "summit",     name: "Glacier Summit", icon: "🏔️", diff: 11.8, laps: 2, seed: 197, theme: "glacier", world: "glacier", after: "aurora" },
   { id: "snowstorm",  name: "Snowstorm Run",  icon: "🌨️", diff: 11.95, laps: 2, seed: 269, theme: "glacierstorm", world: "glacier", after: "summit" },
 ];
@@ -289,7 +304,7 @@ const KIND_OF = {
   grandprix: "fast", bedroom: "grippy", blocks: "tough", kitchen: "tough",
   double: "fast", toybox: "fast", choochoo: "fast", bedtime: "grippy",
   rainbow: "fast", bounce: "tough", windy: "grippy", storm: "tough",
-  vines: "tough",
+  vines: "tough", stampede: "fast", logs: "grippy", volcano: "tough",
 };
 for (const t of TRACKS) t.kind = KIND_OF[t.id];
 // A track opens when the one before it is WON (1st place) on Normal or Hard. Easy is for practice and coins,
@@ -338,8 +353,8 @@ export const WORLDS = [
   // ☁️ v1.29: Cloud Kingdom, the second 3D world (a world still being built carries soon: true, which hides it and stops
   // the rank cap at its rank)
   { id: "cloud", name: "Cloud Kingdom", icon: "☁️", rank: 40, kit: "skyBalloon", nextGen: true },
-  // 🦕 M8: being built, hidden until it opens. Its kit is not in the Lab yet, so the world cannot open by itself
-  { id: "jungle", name: "Dino Jungle", icon: "🥚", rank: 45, kit: "mudTires", nextGen: true, soon: true },
+  // 🌴 v1.43: Dino Jungle, the third 3D world
+  { id: "jungle", name: "Dino Jungle", icon: "🌴", rank: 45, kit: "mudTires", nextGen: true },
 ];
 // gravity: jump arc, top/accel: speed through the medium, grip: how well cars hold curves, air: steering in the air
 export const PHYSICS = {
@@ -355,8 +370,10 @@ export const PHYSICS = {
   // rival 1.1 (v1.29): a Cloud track has one loop and one jump (rivals never slow in loops, the player does), so at 1.0
   // hands-off driving placed 3rd and 4th on Cloud Bounce and Windy Heights; at 1.1 it is last on all four
   cloud: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.1, sky: true },
-  // 🦕 M8 Dino Jungle: the 3D engine with mud and vines (MUD and VINE in src/toy/track.js)
-  jungle: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.1, wild: true },
+  // 🌴 v1.43 Dino Jungle: the 3D engine with mud, vines and log bridges (MUD, VINE and LOGS in src/toy/track.js)
+  // rivalAcc 2: rivals speed up twice as fast as in the other 3D worlds. At 1 they were still speeding up when a 25 second
+  // race ended, so a track's difficulty past 14 changed nothing (scripts/probes/jungle-diff.mjs: 12 wins of 12 from 15 to 19)
+  jungle: { gravity: 1, top: 1, accel: 1, grip: 1, air: 0.6, toy: true, rival: 1.1, rivalAcc: 2, wild: true },
   glacier: { gravity: 0.9, top: 1, accel: 0.8, grip: 0.7, air: 0.7, ice: true, drift: true, snowbanks: true },
 };
 // Difficulty: Carter picks per race. Harder pays more and earns more trophy points.
@@ -487,6 +504,9 @@ export const GOALS = [
   { id: "loops25", world: "toy", icon: "🎢", name: "Drive through 25 loop-the-loops", goal: 25, reward: 10000, have: S => S.stats.loops || 0 },
   { id: "cloud1", world: "cloud", icon: "☁️", name: "Win a race in Cloud Kingdom", goal: 1, reward: 40000, have: S => TRACKS.filter(t => t.world === "cloud" && S.best[t.id] === 1).length },
   { id: "cloudAll", world: "cloud", icon: "🌟", name: "Win on every Cloud Kingdom track", goal: 4, reward: 30000, have: S => TRACKS.filter(t => t.world === "cloud" && S.best[t.id] === 1).length },
+  { id: "jungle1", world: "jungle", icon: "🌴", name: "Win a race in Dino Jungle", goal: 1, reward: 60000, have: S => TRACKS.filter(t => t.world === "jungle" && S.best[t.id] === 1).length },
+  { id: "swings25", world: "jungle", icon: "🪢", name: "Swing on 25 vines", goal: 25, reward: 25000, have: S => S.stats.swings || 0 },
+  { id: "jungleAll", world: "jungle", icon: "🗻", name: "Win on every Dino Jungle track", goal: 4, reward: 45000, have: S => TRACKS.filter(t => t.world === "jungle" && S.best[t.id] === 1).length },
   { id: "pearls50", icon: "🦪", name: "Collect 50 pearls", goal: 50, reward: 5000, have: S => S.stats.pearls || 0 },
   { id: "trial1", icon: "⏱️", name: "Earn a Time Trial medal", goal: 1, reward: 300, have: S => Object.values(S.trialMedals || {}).filter(m => m > 0).length },
   { id: "trialGold5", icon: "⏱️", name: "Gold Time Trial medal on 5 tracks", goal: 5, reward: 2500, have: S => Object.values(S.trialMedals || {}).filter(m => m >= 3).length },
@@ -502,7 +522,7 @@ export const GOALS = [
 ];
 
 /* ---------- Racer Rank: four fronts that must all be full to rank up ---------- */
-export const RANK_CAP = 45;   // raised by later releases (each new world adds 5); rankCap() is the device's cap
+export const RANK_CAP = 50;   // raised by later releases (each new world adds 5); rankCap() is the device's cap
 /* (v1.8: the License gauge is gone; the School now gives a short Good Student coin bonus instead) */
 export const rankNeeds = (r, S) => ({
   wins: Math.round(Math.min(2.5 * r * r, 12 * Math.pow(r, 1.6))),   // gentle early ranks (Rank 3 at 10 wins), the same long climb later
@@ -538,6 +558,8 @@ export const RANK_UNLOCKS = {
   40: { world: "cloud", icon: "☁️", text: "CLOUD KINGDOM (research the Sky Balloon)" },
   41: { world: "cloud", icon: "🏆", text: "Cloud Cup" },
   43: { world: "cloud", icon: "🌧️", text: "Boss: Queen Nimbus" },
+  45: { world: "jungle", icon: "🌴", text: "DINO JUNGLE (research the Mud Tires)" },
+  46: { world: "jungle", icon: "🏆", text: "Jungle Cup" },
 };
 const MEDAL_PTS = [0, 3, 2, 1], CUP_PTS = [0, 8, 5, 3];
 /* Track Mastery: keep winning a track on a difficulty to earn up to 5 stars (each one is a trophy point). */
@@ -750,6 +772,13 @@ export const RESEARCH = [
   { id: "rainbowShine", world: "cloud", tier: 8, rank: 41, max: 5, icon: "🌟", name: "Rainbow Shine", desc: "Rainbows make you faster", tag: "Rainbow speed", c0: 205000, t0: 21600, needs: ["skyBalloon"] },
   { id: "cloudSprings", world: "cloud", tier: 8, rank: 42, max: 5, icon: "☁️", name: "Cloud Springs", desc: "Longer boosts after a bounce", tag: "Cloud boost", c0: 210000, t0: 21600, needs: ["skyBalloon"] },
   { id: "skyEngine", world: "cloud", tier: 8, rank: 43, max: 5, icon: "✈️", name: "Sky Engine", desc: "Speed up faster in the sky", tag: "Sky speed", c0: 215000, t0: 21600, needs: ["skyBalloon"] },
+  // tier 9: the Mud Tires open Dino Jungle (Rank 45), then jungle tech
+  { id: "mudTires", world: "jungle", tier: 9, rank: 45, max: 1, icon: "🌴", name: "Mud Tires", desc: "Drive into the jungle!", tag: "Mud driving", c0: 300000, t0: 50400 },
+  { id: "mudFlaps", world: "jungle", tier: 9, rank: 45, max: 5, icon: "🐷", name: "Mud Flaps", desc: "Mud slows you less", tag: "Beat mud", c0: 150000, t0: 21600, needs: ["mudTires"] },
+  { id: "vineCatcher", world: "jungle", tier: 9, rank: 46, max: 5, icon: "🐵", name: "Monkey Grip", desc: "Catch vines from farther away", tag: "Easy vines", c0: 153000, t0: 21600, needs: ["mudTires"] },
+  { id: "logRollers", world: "jungle", tier: 9, rank: 47, max: 5, icon: "🪵", name: "Log Rollers", desc: "Logs slow you less", tag: "Soft logs", c0: 155000, t0: 21600, needs: ["mudTires"] },
+  { id: "vineSprings", world: "jungle", tier: 9, rank: 47, max: 5, icon: "🪢", name: "Vine Springs", desc: "Longer boosts after a swing", tag: "Vine boost", c0: 156000, t0: 21600, needs: ["mudTires"] },
+  { id: "jungleEngine", world: "jungle", tier: 9, rank: 48, max: 5, icon: "🦁", name: "Jungle Engine", desc: "Speed up faster in the jungle", tag: "Jungle speed", c0: 160000, t0: 21600, needs: ["mudTires"] },
   { id: "warmEngine", tier: 6, rank: 33, max: 5, icon: "♨️", name: "Warm Engine", desc: "Speed up faster on ice", tag: "Ice speed", c0: 92000, t0: 14400, needs: ["iceStuds"] },
 ];
 export const researchCost = (r, lvl) => r.cost ? r.cost(lvl) : Math.round(r.c0 * Math.pow(1.45, lvl) / 10) * 10;   // lvl = current level (0-based next)

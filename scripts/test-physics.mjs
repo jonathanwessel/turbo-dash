@@ -453,10 +453,10 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
   const { ToyRace } = await import("../src/toy/race.js");
   const car = id => CARS.find(c => c.id === id), plainOf = c => ({ ...c, perk: undefined });
   const specials = CARS.filter(c => c.perk);
-  check("one special car per world", ["moon", "ocean", "glacier", "toy", "cloud"].every(w => specials.filter(c => c.world === w).length === 1) && specials.length === 5, specials.map(c => c.id).join(" "));
+  check("one special car per world", ["moon", "ocean", "glacier", "toy", "cloud", "jungle"].every(w => specials.filter(c => c.world === w).length === 1) && specials.length === 6, specials.map(c => c.id).join(" "));
   check("every special car has a power and an earn goal", specials.every(c => PERKS[c.perk] && c.earn?.goal > 0 && c.price == null), specials.map(c => c.id + ":" + c.perk).join(" "));
   const withPerk = (id, field) => [statsFor(car(id), UPS, {})[field], statsFor(plainOf(car(id)), UPS, {})[field]];
-  for (const [id, f] of [["hopper", "jump"], ["diver", "fins"], ["snowcat", "studs"], ["buggy", "boosterTune"], ["puff", "zoom"]]) {
+  for (const [id, f] of [["hopper", "jump"], ["diver", "fins"], ["snowcat", "studs"], ["buggy", "boosterTune"], ["puff", "zoom"], ["jeep", "mudder"]]) {
     const [a, b] = withPerk(id, f); check(`${id}: ${f} is its power`, a > b, `${a} vs ${b} without the power`);
   }
   // the other stats are the same with or without the power

@@ -91,7 +91,7 @@ Four gauges must all be full to RANK UP (the emptiest one glows with a picture h
   per track and difficulty) + claimed goals.
 - **Garage** = 5 per car owned + every upgrade level on every car. Each new world must add cars (the Garage
   gauge maxes at 225 with today's 9 cars).
-- **Rank cap** is 40 now (Toy Track World) and rises with each world: 45, 50 … 60.
+- **Rank cap** is 50 now (Dino Jungle, v1.43) and rises with each world: 55, 60.
 
 ## Turbo Lab
 Real-time research on 1–4 benches (Rank 2/4/9/15), coins only, rush for coins. Tier 1 (Rank 2): Coin Boost,
@@ -151,7 +151,7 @@ supported by the engine) and its own cars, lab kit and boss:
 | ❄️ Glacier Rink | low grip: sliding and drift turns | 30 |
 | 🧸 Toy Track World | Next Gen 3D: walls, loops (need speed), jumps over gaps, booster stations | 35 |
 | ☁️ Cloud Kingdom | bouncy clouds, wind gusts, rainbow bridges | 35 |
-| 🦖 Dino Jungle | mud, vine swings, friendly dino stampedes | 45 |
+| 🌴 Dino Jungle | mud, vine swings, log bridges, friendly dino stampedes | 45 |
 | 🌃 Neon City | night driving, headlights, rooftop jumps | 50 |
 | 🌀 Gravity Flip | gravity changes mid-track | 55 |
 
@@ -382,6 +382,14 @@ the release check.
 - Lesson: four very different bots reach Rank 40 within 1% of each other, because by then every bot owns every
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
+
+### v1.43.0 🌴 Dino Jungle (shipped)
+The third 3D world: mud, vines, log bridges, a herd beside the road and a volcano at night, with three cars, a cup and a Lab kit.
+- How it works: `LOGS` and `limitAt` (how far sideways a car can go), `HERD` and `herdAt` in `src/toy/track.js`. The herd is
+  placed from the car's own distance, so the replay shows it too. `scripts/jungle-pics.mjs` draws the world's pictures.
+- Lesson: check that a knob still turns. Past difficulty 14 a 3D rival never reached the speed its track asked for, so every
+  number from 15 to 19 played the same. `PHYSICS.jungle.rivalAcc` fixed it, found only by racing one track at many numbers.
+- Lesson: a car's power needs its thing on every track of its world. A kick after each vine was worth 0.0% on two of four.
 
 ### v1.42.1 🌙 A place for the Rover (shipped)
 The Lunar Rover keeps the Moon's Tough tracks, the built track's card has 🏠, and Dino Jungle's first track is built, hidden.

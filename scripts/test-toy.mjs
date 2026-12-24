@@ -97,7 +97,7 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
     }
   }
   // 💤 Bedtime Dash: the playroom at night (the only night track)
-  check(tk("bedtime").night === true && TRACKS.filter(t => t.night).length === 1, "Bedtime Dash is the one night track");
+  check(tk("bedtime").night === true && TRACKS.filter(t => t.night && t.world === "toy").length === 1, "Bedtime Dash is the playroom's one night track");
 }
 // 6. the new Toy things are built and connected in the 3D view (three.js runs in node with a stand-in canvas)
 {

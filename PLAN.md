@@ -2158,6 +2158,22 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   3. **The cars and the Lab.** The shop, cup and special cars (a `swings` counter in the save, with a port and a fixture), the
      kit `mudTires` and four projects, goals, rank unlocks 45 to 48. The career and the bots with the world on.
   4. **The screens and the release.** `soon` goes, the first-race tips for mud and vines, What's new, the full world bar.
+
+  Working on (2026-12-24, second run): steps 1 and 2 together. The pool is a green swamp with lily pads, a trapeze bar hangs
+  in place of the ring, the gate's trees stand farther out. New in `src/toy/track.js`: a log bridge (`LOGS`: two big logs
+  make the road narrow over a river, `limitAt` is the farthest a car can go sideways) and a herd (`HERD`: small dinosaurs run
+  beside the road with the car, `herdAt`, placed from the car's own distance like the toy train). Three tracks: Dino
+  Stampede, Log Bridge, Volcano Night (all of it, at night, with a volcano that throws lava). Pictures from
+  `scripts/jungle-pics.mjs`.
+  Stopped at (2026-12-24, v1.43.0's build): all four steps are in the code and `npm test` is green (76 jungle checks). Not swept
+  yet, and the check has not run. Left: the careers with the last prices, the full sweep, the release.
+  Found on the way: at difficulty 15 to 19 the kid won 12 of 12 whatever the number, since a 3D rival speeds up so slowly that a
+  25 second race ends before it reaches its speed. The jungle's rivals speed up twice as fast (`rivalAcc`), and now a stock Dino
+  Digger wins 0 of 12 on Volcano Night and a full one 12. Difficulties 15.2, 16, 17 and 17.6, by `jungle-diff.mjs` with the
+  jungle's own cars. The Jungle Jeep's first power (a kick after a vine) was worth 0.0% on two of four tracks, so it zooms in mud.
+  Helper, first read of the frames: all four things named. Fixed: the bar read as a barrier with no coins to lead to it (a row
+  of coins leads in), the vine's small picture (bolder), the logs' ends (they read as pipes), the tip's "Grab" (now "Drive into").
+  Left: GO! and DRAFT! over each other at the start (older).
 - [ ] **Its boss,** a dinosaur racer with a car and a paint to win.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to

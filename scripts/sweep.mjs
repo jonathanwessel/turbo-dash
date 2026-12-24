@@ -92,13 +92,20 @@ const EXTRA = {
   // kit): the world bar with no Toy Track World, the Garage's car list ending at the Glacier cars, and Racer Rank 35 at
   // the top (the next picture turns 3D back on)
   // v1.29: Cloud Kingdom's track list with all six worlds on the bar, and Earth at Rank 40 with five worlds and More worlds
-  "s-tracks-sky": `(Object.assign(__td.S, __mid(), { rank: 45, world: "cloud" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1 }, __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden && document.querySelectorAll("#world-bar [data-world]").length === 6)`,
+  "s-tracks-sky": `(Object.assign(__td.S, __mid(), { rank: 50, world: "cloud" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }, __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden && document.querySelectorAll("#world-bar [data-world]").length === 7)`,
+  // 🌴 v1.43 Dino Jungle's track list (its special car's counter part way), its Lab projects, its preview card while locked,
+  // and its cars' "New car!" cards
+  "s-tracks-jungle": `(__td.S.stats.swings = 23, __td.S.world = "jungle", __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden)`,
+  "s-lab-jungle": `(__td.goHub(), ${tap("lab")}, (() => { const p = document.querySelector('#lab-list [data-info="jungleEngine"]'); p?.scrollIntoView({ block: "end" }); return !!p; })())`,
+  "s-newcar-digger": `(__td.goHub(), __td.newCar("digger"), true)`, "s-newcar-raptor": `(__td.goHub(), __td.newCar("raptor"), true)`, "s-newcar-jeep": `(__td.goHub(), __td.newCar("jeep"), true)`,
+  "s-garage-jeep": `(document.getElementById("nc-drive").click(), __td.goHub(), ${tap("garage")}, true)`,
+  "s-preview-jungle": `(__td.S.research = { ...__td.S.research, mudTires: 0 }, __td.S.world = "earth", __td.goHub(), __td.show("s-tracks"), __td.openPreview("jungle"), true)`,
   "s-tracks-more": `(Object.assign(__td.S, __mid(), { rank: 40, world: "earth" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 0 }, __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !!document.querySelector("#world-bar [data-peek]"))`,
   "s-tracks-no3d": `(Object.assign(__td.S, __mid(), { rank: 37, world: "earth" }), __td.S.research = { ...__td.S.research, moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1 }, __td.no3d(true), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), ![...document.querySelectorAll("#world-bar button")].some(b => b.dataset.world === "toy" || b.dataset.peek !== undefined))`,
   "s-garage-no3d": `(__td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), (() => { const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; })(), ![...document.querySelectorAll(".gg-head")].some(h => /^Toy/.test(h.textContent)))`,
   "s-rank-no3d": `(__td.S.rank = 35, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
-  // v1.28.2: Racer Rank 40 at the top with 3D on: every gauge full with a ✔, none counting toward a rank that cannot come
-  "s-rank-top": `(__td.no3d(false), __td.S.rank = 45, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
+  // v1.28.2: the last Racer Rank with 3D on: every gauge full with a ✔, none counting toward a rank that cannot come
+  "s-rank-top": `(__td.no3d(false), __td.S.rank = 50, __td.goHub(), ${tap("rank")}, document.getElementById("rk-up").hidden && ![...document.querySelectorAll("#fronts small")].some(s => s.textContent.includes("/")))`,
   // v1.28.2: have / need, the late save cut back to Zippy alone: the All cars grid with 2000 coins (Blue Bolt gold, the
   // rest red), then the paints with 120 coins (100 gold, 150 red); the next pictures start from the Rank 16 save again
   "s-garage-prices": `(__td.no3d(false), Object.assign(__td.S, { coins: 2000, owned: ["zippy"], car: "zippy", paints: ["stock"] }), __td.refreshCoins(), __td.goHub(), ${tap("garage")}, document.getElementById("g-gridbtn").click(), !!document.querySelector("#g-grid .gc.short") && !!document.querySelector("#g-grid .gc.gold"))`,
@@ -317,6 +324,11 @@ async function main() {
     // v1.29: a played save at Rank 45 with the Sky Balloon done, and the car placed in the lane of the first cloud just before it
     const sky = played + " __td.S.rank = 45; __td.S.research.skyBalloon = 1;";
     const inLane = (list, before) => `(() => { const ok = ${toyNear(`T.${list}[0].s0 - ${before}`)}; const r = __td.race; if (ok) { r.player.x = r.T.${list}[0].x; r.player.speed = r.topSpeed(); } return ok; })()`;   // in the lane of the first of them, at full speed
+    const wild = sky + " __td.S.rank = 50; __td.S.research.mudTires = 1;";   // 🌴 v1.43 with Dino Jungle open
+    const jungleTip = `(() => { localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1 })); __td.startRace(__td.TRACKS.find(t => t.id === "vines"));
+      return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /swing/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
+    const jeepMud = `(() => { const r = __td.race, ok = ${toyNear("T.muds.find(m => !m.pool && m.s0 > 300).s0 - 6")}; if (ok) r.player.x = r.T.muds.find(m => !m.pool && m.s0 > 300).x; return ok; })()`;
+    const jeep = wild + " if (!__td.S.owned.includes('jeep')) __td.S.owned.push('jeep'); __td.S.ups.jeep = { engine: 2, turbo: 2, tires: 2, magnet: 0 }; __td.S.car = 'jeep';";
     const cloudBounce = `(() => { const ok = ${toyNear("T.clouds[0].s0 - 9")}; const r = __td.race; if (ok) r.player.x = r.T.clouds[0].x; return ok; })()`;
     const skyTipShot = id => `(() => { localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, rainbow: 1, clouds: 1 })); __td.startRace(__td.TRACKS.find(t => t.id === ${JSON.stringify(id)}));
       return new Promise(ok => { const t0 = Date.now(), iv = setInterval(() => { const t = document.getElementById("toast"); if ((!t.hidden && /Wind/.test(t.textContent)) || Date.now() - t0 > 8000) { clearInterval(iv); ok(!t.hidden); } }, 50); }); })()`;
@@ -358,11 +370,17 @@ async function main() {
       // v1.33: a built track with every new piece: the hill just ahead at the start, the car bouncing off a cloud, and a rainbow ahead
       ["toy-built-hill", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL"], ["toy-built-cloud", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.clouds[1].s0 - 9"), 450],
       ["toy-built-rainbow", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.rainbows[0].s0 - 7")],
-      // 🦕 M8 Dino Jungle (hidden from players, started here by its track): the start, a puddle ahead, the vine just ahead in
+      // 🦕 M8 Dino Jungle : the start, a puddle ahead, the vine just ahead in
       // the car's lane, the car swinging over the pool (at a phone's size too), and a car in the mud
       ["jungle-start", "jungle", sky, "vines"], ["jungle-mud", "jungle", sky, "vines", toyNear("T.muds.find(m => !m.pool && m.s0 > 300).s0 - 13")],
       ["jungle-vine", "jungle", sky, "vines", inLane("vines", 16), 100], ["jungle-swing", "jungle", sky, "vines", inLane("vines", 8), 700],
       ["jungle-swing-phone", "jungle", sky, "vines", inLane("vines", 8), 700, [740, 360]],
+      // v1.43: the herd running beside the car, a log bridge ahead and the car on it, and Volcano Night's start, volcano and bridge
+      ["jungle-herd", "jungle", sky, "stampede", toyNear("T.herd.s0 + 20"), 300], ["jungle-herd-phone", "jungle", sky, "stampede", toyNear("T.herd.s0 + 60"), 300, [740, 360]],
+      ["jungle-logs", "jungle", sky, "logs", toyNear("T.bridges[0].s0 - 26")], ["jungle-logs-on", "jungle", sky, "logs", toyNear("T.bridges[1].s0 + 4")],
+      ["jungle-night", "jungle", sky, "volcano"], ["jungle-night-herd", "jungle", sky, "volcano", toyNear("T.herd.s0 + 30"), 300], ["jungle-lava", "jungle", sky, "volcano", toyNear("(() => { let best = 0, at = 1; const v = __td.toyView.room.userData.lava; for (let i = 80; i < T.N - 80; i += 4) { const dx = v.x - T.px[i], dz = v.z - T.pz[i], c = (dx * T.fx[i] + dz * T.fz[i]) / Math.hypot(dx, dz) - (T.flag[i] & 3 ? 9 : 0); if (c > best) { best = c; at = i / 2; } } return at; })()")], ["jungle-night-logs", "jungle", sky, "volcano", toyNear("T.bridges[0].s0 - 20")],
+      ["jungle-tip", "jungle", wild, "vines", jungleTip, 700], ["jungle-tip-phone", "jungle", wild, "vines", jungleTip, 700, [740, 360]], ["jungle-zoom", "jungle", jeep, "vines", jeepMud, 450],
+      ["jungle-night-vine", "jungle", sky, "volcano", inLane("vines", 16), 100],
       // 🎨 v1.35 a painted car (a roof, wheels and stickers) as the race shows it, in 2D and in 3D
       ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"],
       // 🐾 v1.40 a pet on the car: sitting on the start straight and cheering in the air, in 2D and in 3D, and on the tallest car

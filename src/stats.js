@@ -38,6 +38,12 @@ export function statsFor(car, u, lab = {}) {
     cloudBoost: 1 + 0.15 * L("cloudSprings"), // sky: a longer boost after a cloud bounce
     zoom: P.zoom || 0,                     // 🎈 zoom (v1.30): a Cloud Kingdom landing flings it like a booster (boost seconds)
     skyEngine: 1 + 0.08 * L("skyEngine"),  // sky: speed up faster
+    mudFlaps: 0.12 * L("mudFlaps"),        // jungle (v1.43): mud slows less
+    vineCatcher: 0.12 * L("vineCatcher"),  // jungle: a vine catches the car from farther to the side
+    logRollers: 0.15 * L("logRollers"),    // jungle: a log bridge's logs slow less
+    vineSprings: 1 + 0.15 * L("vineSprings"), // jungle: a longer boost after a swing
+    jungleEngine: 1 + 0.08 * L("jungleEngine"), // jungle: speed up faster
+    mudder: P.mudder || 0,                 // 🐷 mudder (v1.43): mud kicks it ahead and never slows it (kick seconds)
     windUp: 1 + 0.08 * L("windUp"),        // toy: speed up faster   // underwater: grab pearls from farther away               // underwater: currents push less
   };
 }

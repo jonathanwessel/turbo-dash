@@ -463,7 +463,8 @@ function startRace(track) {
   whirlTip = !!track.whirls && !tipSeen("whirl");   // 🌀 v1.25: the first Whirlpool Way race says to steer away, at GO
   ballTip = !!track.snowballs && !tipSeen("balls");   // ⛄ v1.26: the first Snowball Roll race says to steer around the snowballs, at GO
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
-  skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind" : null;
+  skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
+    : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
   show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt);
   if (trial || stunt || boss || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1); lastCount = null; hudCache = {};
@@ -534,7 +535,8 @@ function tickCoach(dt, h) {
   if (h.state === "done") { coach.stage = "done"; paintCoach(); }
 }
 let starTip = false, whirlTip = false, ballTip = false, skyTip = null;
-const SKY_TIPS = { rainbow: "🌟 Stay on the rainbow to zoom!", clouds: "🎈 Drive onto a ☁️ to bounce up high!", wind: "💨 Wind pushes your car. Steer back!" };
+const SKY_TIPS = { rainbow: "🌟 Stay on the rainbow to zoom!", clouds: "🎈 Drive onto a ☁️ to bounce up high!", wind: "💨 Wind pushes your car. Steer back!",
+  vines: "🪢 Drive into the red bar to swing!", mud: "🐷 Mud is slow. Drive around it!", logs: "🪵 The bridge is thin. Stay in the middle!", herd: "👣 Run with the dinosaurs!" };
 function updateHud(dt) {
   const h = race.hud();
   tickCoach(dt, h);
