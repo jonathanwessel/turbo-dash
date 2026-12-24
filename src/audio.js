@@ -90,6 +90,10 @@ export function sfx(name) {
     case "lose": [392, 349, 330, 262].forEach((f, i) => tone(f, 0.25, "triangle", 0.14, i * 0.18)); break;
     case "jingle": [1319, 1568, 1319, 2093, 1760].forEach((f, i) => tone(f, 0.22, "triangle", 0.1, i * 0.09)); break;   // 🎄 the holiday decoration
     case "toot": [0, 0.45].forEach(d => { tone(587, 0.38, "triangle", 0.12, d); tone(740, 0.38, "triangle", 0.1, d); }); break;   // 🚆 the toy train's whistle
+    // 🐾 v1.40 the pets: a yip, a mew and a squeak
+    case "pet-puppy": [0, 0.14].forEach(d => tone(620, 0.09, "sawtooth", 0.07, d, 1.5)); break;
+    case "pet-kitten": tone(760, 0.14, "triangle", 0.12, 0, 1.4); tone(1050, 0.22, "triangle", 0.1, 0.13, 0.65); break;
+    case "pet-bunny": [0, 0.1, 0.2].forEach((d, i) => tone(1250 + i * 160, 0.07, "sine", 0.11, d, 1.25)); break;
     case "horn": tone(392, 0.32, "square", 0.11); tone(494, 0.32, "square", 0.09); break;   // 📯 the player's horn: two notes at once
     default: if (name.startsWith("horn")) {                                                  // horn1..horn6: each rival's own voice
       const v = HORNS[(+name.slice(4) - 1) % HORNS.length] || HORNS[0];

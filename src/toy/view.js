@@ -11,6 +11,7 @@ import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
+import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
@@ -100,6 +101,34 @@ function askGpu() {
     return name;
   } catch (e) { return ""; }
 }
+/* 🐾 v1.40 the player's pet as a little toy, sitting and facing the camera behind the car (+z). Its body is one group
+   (a mesh per color), its two arms another, so it can hop and wave. About 1 high. */
+export function petMesh(id) {
+  const P = petOf(id), g = new THREE.Group(), still = new THREE.Group(), arms = [];
+  const fur = std(P.fur, { roughness: 0.6 }), pale = std(P.pale, { roughness: 0.6 }), dark = std(P.dark, { roughness: 0.6 }), ink = std("#10142a", { roughness: 0.25 });
+  const ball = (mat, x, y, z, rx, ry = rx, rz = rx, rot = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat); m.position.set(x, y, z); m.scale.set(rx, ry, rz); m.rotation.z = rot; m.castShadow = true; still.add(m); return m; };
+  ball(fur, 0, 0.24, 0, 0.24, 0.25, 0.2); ball(pale, 0, 0.23, 0.08, 0.15, 0.18, 0.15);
+  for (const s of [-1, 1]) ball(pale, s * 0.14, 0.05, 0.14, 0.09, 0.06, 0.12);
+  ball(fur, 0, 0.64, 0, 0.31, 0.27, 0.25); ball(pale, 0, 0.55, 0.18, 0.14, 0.11, 0.1);
+  for (const s of [-1, 1]) ball(ink, s * 0.13, 0.69, 0.22, 0.045, 0.06, 0.035);
+  ball(id === "puppy" ? ink : std("#ff6f91"), 0, 0.6, 0.28, 0.05, 0.035, 0.03);
+  if (id === "puppy") for (const s of [-1, 1]) ball(dark, s * 0.34, 0.6, 0.04, 0.1, 0.23, 0.12, s * 0.35);
+  if (id === "puppy") ball(dark, 0.13, 0.72, 0.17, 0.11, 0.11, 0.07);   // the patch around one eye
+  if (id === "bunny") for (const s of [-1, 1]) { ball(fur, s * 0.13, 1.02, -0.02, 0.08, 0.24, 0.05, -s * 0.16); ball(dark, s * 0.13, 1.02, 0.02, 0.04, 0.17, 0.03, -s * 0.16); }
+  if (id === "kitten") for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 4), fur); m.position.set(s * 0.19, 0.93, 0); m.rotation.z = -s * 0.25; m.castShadow = true; still.add(m); }
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), std("#a01c3c", { roughness: 0.5 })); mouth.position.set(0, 0.52, 0.27); mouth.scale.set(0.07, 0.055, 0.03); g.add(mouth);   // open while it cheers
+  mergeStatic(still); g.add(still); g.userData.mouth = mouth;
+  for (const s of [-1, 1]) { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.26, 3, 8).translate(0, -0.16, 0), fur); arm.position.set(s * 0.2, 0.36, 0.06); arm.castShadow = true; arm.userData.side = s; g.add(arm); arms.push(arm); }
+  g.userData.arms = arms;
+  return g;
+}
+/* sitting with its paws down, or (cheer 1) hopping with both paws up and waving. y0: where it sits */
+export function posePet(g, t, cheer) {
+  g.userData.y0 ??= g.position.y;
+  g.position.y = g.userData.y0 + petHop(t, cheer) * 1.6;
+  for (const a of g.userData.arms) a.rotation.z = a.userData.side * (0.35 + cheer * 1.85 + petWave(t, cheer));   // out to the sides, so a puppy's ears still show
+  g.userData.mouth.visible = cheer > 0.4;
+}
 /* ---------- a toy car, front facing -z ---------- */
 export function carMesh(def) {
   const g = new THREE.Group(), body = new THREE.Group(), type = def.type, monster = type === "monster" || type === "rover";
@@ -152,8 +181,9 @@ export function carMesh(def) {
   // a soft round shadow right under the toy (grounds it on the plastic track)
   const blob = new THREE.Mesh(new THREE.CircleGeometry(1.7, 24), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, opacity: 0.55 }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; blob.scale.set(1, 1.6, 1); g.add(blob);
+  if (def.pet) { extra.pet = petMesh(def.pet); extra.pet.position.set(0, ["racer", "sport", "galaxy"].includes(type) ? ride + 0.97 : ride + 0.6, 1.24); body.add(extra.pet); posePet(extra.pet, 0, 0); }
   // every part that doesn't move on its own: one mesh per material
-  const used = mergeStatic(body, new Set([...extra.flames, extra.prop, extra.red, extra.blue].filter(Boolean)));
+  const used = mergeStatic(body, new Set([...extra.flames, extra.prop, extra.red, extra.blue, extra.pet].filter(Boolean)));
   g.userData = { wheels, wr, extra, paint: used.get(paint) || paint, rainbow: !!def.rainbow, body, spring: { y: 0, v: 0, pitch: 0, pv: 0 }, blob };
   return g;
 }
@@ -784,6 +814,7 @@ export class ToyView {
     const bk = inAir ? Math.max(0.4, 1 - p.air * 0.1) : 1;
     blob.visible = !flip && !(inAir && overGap); blob.position.y = inAir ? 0.03 - p.air : 0.03; blob.scale.set(bk, 1.6 * bk, 1); blob.material.opacity = 0.55 * bk;
     this.spinCar(pg, p.speed, dt, fast, t);
+    if (pg.userData.extra.pet) posePet(pg.userData.extra.pet, t, petCheer(race, 1));   // 🐾 v1.40
     const kick = (p.landN || 0) !== this.landSeen ? p.landV : 0; this.landSeen = p.landN || 0;
     this.bounce(pg, dt, kick, p.speed, race.steerVis || 0);
     // 📷 in a photo, a rival between the camera and the player is left out (the camera is placed here first, and

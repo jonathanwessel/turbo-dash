@@ -66,9 +66,10 @@ const everything = race => JSON.stringify([race, race.player, race.rivals].flat(
   + JSON.stringify(race.T.segs ? race.T.segs.map(s => [s.coins.map(c => c.taken), s.boxes, s.starLap]) : [race.T.coins.map(c => c.taken), race.T.boxes.map(b => b.until)]);
 
 // 1. the classic road, drawing call by drawing call
-const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }]];
-const car = CARS[0];
-for (const [id, opts = {}] of RUNS) {
+const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
+  ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }]];   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
+for (const [id, { pet = "", ...opts } = {}] of RUNS) {
+  const car = { ...CARS[0], pet };
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
   const rec = recorder(), h = hooks(), race = new Race({ width: W, height: H, getContext: () => rec.ctx }, h);
   const shoot = r => { rec.take(); r.render(); return rec.take(); };
@@ -119,7 +120,7 @@ for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm
 }
 
 // 3. the clock, the blend and the sounds
-{
+{ const car = CARS[0];
   const h = hooks(), rec = recorder(), race = new Race({ width: W, height: H, getContext: () => rec.ctx }, h);
   drive(race, TRACKS.find(t => t.id === "sunny"), car, {}, 5200 * 9 * PACE, () => 0, PACE / 120);   // a 120 Hz screen
   const T = race.tape, heard = T.sounds.filter(s => s.t >= T.from).map(s => s.name), rp = new Replay(race), got = [];

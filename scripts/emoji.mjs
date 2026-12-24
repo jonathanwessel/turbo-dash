@@ -1,4 +1,5 @@
 // The game's own emoji pictures (Twemoji, CC-BY 4.0) in public/emoji/, one SVG per emoji the code uses.
+// The paw 🐾 (1f43e.svg, v1.40) is drawn for this game, in the pets' own colors.
 //   npm run emoji           -> finds every emoji in index.html and src/, downloads any missing picture, writes src/emoji-codes.js
 //   node scripts/emoji.mjs --check   (part of npm test) -> fails if any emoji in the code has no picture
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";

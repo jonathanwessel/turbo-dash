@@ -11,7 +11,7 @@ export const BACK_BUTTON = {
   "s-grownup": "gu-cancel", "s-preview": "pv-back", "s-math": "math-back", "s-word": "word-back", "s-log": "log-back",
   "s-result": "btn-home", "s-parent": "p-close", "s-name": "name-back", "s-reset": ["rs-no", "rs-no2"], "s-leave": "lv-stay",
   "s-buildtip": "bt-ok", "s-bdend": "be-build", "s-mytip": "mt-ok", "s-piecetip": "pt-ok", "s-share": "sh-ok",
-  "s-painttip": "ptt-ok", "s-photo": "ph-back", "s-phototip": "pht-ok", "s-replay": "rp-stop", "s-replaytip": "rpt-ok",
+  "s-painttip": "ptt-ok", "s-pettip": "pett-ok", "s-photo": "ph-back", "s-phototip": "pht-ok", "s-replay": "rp-stop", "s-replaytip": "rpt-ok",
 };
 /* pop-ups that sit on top of a screen: the first one open is closed first */
 export const BACK_OVERLAYS = [["lab-sheet", "ls-close"], ["levelup", "lu-go"], ["al-tip", "alt-ok"], ["al-big", "al-close"], ["bk-tip", "bkt-ok"], ["bk", "bk-close"]];   // 📸 v1.37 the album's first card and its big picture, 📖 v1.38 the sticker book and its first card

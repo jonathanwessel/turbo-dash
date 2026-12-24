@@ -2,6 +2,7 @@
 import { THEMES, RIVALS, PHYSICS, diffOf, MPH, is3d } from "./data.js";
 import { drawEmojiText } from "./emoji.js";
 import { honk, tickHonks, drawHornBubble } from "./horn.js";
+import { startPet, tickPet, petCheer } from "./pet.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
@@ -336,7 +337,7 @@ export class Race {
       base: BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0 }];
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
-    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0 };
+    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
     if (this.trial) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
@@ -358,6 +359,7 @@ export class Race {
       }
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
+    startPet(this);
     this.tape.start(this);
   }
 
@@ -426,7 +428,7 @@ export class Race {
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
 
-  update(dt) { this.step(dt); this.tape.add(this); }
+  update(dt) { this.step(dt); tickPet(this, dt); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks;
@@ -940,7 +942,7 @@ export class Race {
     const squash = p.landT > 0 ? Math.sin((p.landT / 0.35) * Math.PI) * Math.min(1, p.landV / JUMP_VY) : 0;
     const spinA = this.spinT > 0 ? (1 - this.spinT / SPIN_T) * Math.PI * 2 : 0, carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
-    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite });
+    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
     if (spinA) ctx.restore();
     if (this.autoTarget !== null && !spot) {
       const segs2 = this.T.segs, pidx = pseg.index;

@@ -8,8 +8,9 @@ import { WEEK_RIVAL } from "./rival-week.js";
 import { isPieces, KEEP } from "./toy/build.js";
 import { portLook } from "./paint.js";
 import { fillBook, sticker } from "./book.js";
+import { petOf } from "./pet.js";
 
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -34,6 +35,7 @@ const DEFAULTS = () => ({
   stuntMedals: {},     // 🎢 v25 (1.28): Toy trackId -> best Stunt Show medal (1 bronze, 2 silver, 3 gold)
   myTracks: [],        // 💾 v26 (1.32): tracks made in the builder, as their pieces ("SSSLSL..."), the one raced last first
   book: { got: [], fresh: [] },   // 📖 v28 (1.38): the sticker book (src/book.js): every sticker found, in order, and the ones found since it was last opened
+  pets: [], pet: "",   // 🐾 v29 (1.40): the pets the player has (src/pet.js), and the one that rides along ("" = none)
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -193,6 +195,9 @@ export function port(d) {
     const got = ids(d.book.got);
     s.book = { got, fresh: ids(d.book.fresh).filter(id => got.includes(id)) };
   } else s.book = fillBook(s);
+  // 🐾 v29 (1.40): pets. An older save has none; the one that rides is always one the player has
+  s.pets = [...new Set(arr(d.pets).filter(id => typeof id === "string" && petOf(id)))];
+  s.pet = s.pets.includes(d.pet) ? d.pet : "";
   s.v = SAVE_VERSION;
   return s;
 }

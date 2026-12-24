@@ -48,6 +48,9 @@ const FIXTURES = {
   "v1.32 (my tracks, broken rows among them)": { v: 26, coins: 430000, owned: ["zippy", "toyRacer"], car: "toyRacer", rank: 38, world: "toy", myTracks: ["SSSLSLSSSLSL", "SJBLSLSOSLSL", "SSSL", "SSSLSLSSSLSL", "SSXL", 7, "", null, "SLLSLL", "SSLSLSSSLSLS", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSSSSLSLSSSSSLSL", "SSLSSLSSLSSL", "SSSLSSLSSSLSSL", "SSSLSLSSSLSLX"] },
   "v1.37 (before the sticker book: raced Earth, the Moon and Turtle Cove, beat Bruno)": { v: 27, coins: 90000, owned: ["zippy", "rover"], car: "rover", rank: 26, races: 900, best: { sunny: 1, farm: 1, meteor: 2, turtles: 3 }, bestD: { "sunny:normal": 1, "farm:hard": 1, "meteor:normal": 2, "turtles:easy": 3 }, bosses: { bruno: 2 }, seen: { "w:moon": true, "w:ocean": true }, world: "ocean" },
   "v1.38 (sticker book, an unknown sticker and a fresh one not got)": { v: 28, coins: 500, owned: ["zippy"], rank: 3, races: 20, book: { got: ["w:earth", "f:bird", "f:cow", "f:dragon", "f:cow", 7], fresh: ["f:cow", "x:rain", "f:dragon"] } },
+  "v1.39 (before pets)": { v: 28, coins: 700, owned: ["zippy"], rank: 3, races: 20, book: { got: ["w:earth"], fresh: [] } },
+  "v1.40 (pets, an unknown one and one twice)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny", "dragon", "puppy", "bunny", 7], pet: "puppy" },
+  "v1.40 (a pet riding that is not the player's)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny"], pet: "kitten" },
   "v1.34 (paint and one sticker per car)": { v: 26, coins: 52000, owned: ["zippy", "bolt", "monster", "toyRacer"], car: "bolt", rank: 30, paints: ["stock", "red", "gold", "rainbow"], stickers: ["none", "flames", "checker", "one"], look: { zippy: { paint: "red", sticker: "flames" }, bolt: { paint: "gold", sticker: "none" }, monster: { paint: "rainbow", sticker: "checker" }, toyRacer: { paint: "blue", sticker: "stars" } } },
   "damaged save (wrong types, unknown ids)": { coins: "1500", owned: "zippy", car: "flyingCar", ups: { zippy: { engine: 99, turbo: -3, tires: "x" } }, best: { sunny: 0, desert: 7, snow: 2 }, rank: -2, diff: "insane", research: { coinBoost: 3.7, nope: 5 }, lab: { benches: [{ p: "gone", end: "soon" }, null] }, parent: null, missions: { day: 5 }, history: "lots", look: { zippy: { paint: "unpaid", sticker: null } } },
 };
@@ -127,6 +130,9 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
     check(name, JSON.stringify(S.myTracks) === JSON.stringify(want), `my tracks ${JSON.stringify(S.myTracks)} vs ${JSON.stringify(want)}`);
     if (name.startsWith("v1.32")) check(name, S.myTracks.length === 10 && S.myTracks[0] === "SSSLSLSSSLSL" && S.myTracks.includes("SSSL") && S.myTracks.includes("SLLSLL") && !S.myTracks.includes("SSXL"), "my tracks: the good ones and the refused rows of known pieces kept in order, unknown pieces dropped"); }
   if (raw.seen) check(name, Object.keys(raw.seen).every(k => S.seen[k] === true), "seen moments lost");
+  // 🐾 v29 (1.40): pets the player has, each once and known, and the one that rides is one of them (or none)
+  { const want = name.startsWith("v1.40 (pets") ? [["bunny", "puppy"], "puppy"] : name.startsWith("v1.40 (a pet") ? [["bunny"], ""] : [[], ""];
+    check(name, JSON.stringify([S.pets, S.pet]) === JSON.stringify(want), `pets ${JSON.stringify([S.pets, S.pet])}, not ${JSON.stringify(want)}`); }
   // 📖 v28 (1.38): every save has a book of known stickers, each once, and fresh ones are among those got. An older
   // save's book holds what it had seen: the worlds, each raced track's friends and weather, each boss it beat
   { const { sticker } = await import("../src/book.js"), b = S.book;

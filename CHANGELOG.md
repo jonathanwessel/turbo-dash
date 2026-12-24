@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.40.0 — Pets 🐾
+
+- **🐾 A pet that rides along.** The Garage has a third tab, Pets, from Rank 2: a puppy, a kitten and a bunny. The one
+  picked sits on the back of the car, facing the player, in every race, on the classic road and in 3D, in photos and in
+  the Replay. It throws its paws up in the air, when the car passes a rival (with a yip, a mew or a squeak) and at the
+  finish.
+- All three cost the same, so the first pick is a real choice, and each next one costs more: 1,000, 25,000 and 55,000
+  coins. A pet the player has rides with one tap, and a tap on the one riding lets it stay home.
+- The first visit opens a picture card: pick a pet, and it cheers for you.
+- Polish: on a narrow phone the Garage's name no longer touches ◀.
+- **For the grown-ups:** a pet is only for fun, and a test runs whole races with and without one and compares every
+  step. Save v29 (the pets and the one riding). The prices come from the career run: the pets arrive on day 1, around
+  day 35 and around day 61, in the long stretch after Big Bruno when nothing else opens, and no car comes later. The
+  drawing budget and the race pictures without a pet are unchanged, and the 3D frame gate now races with one.
+
 ## v1.39.0 — Replay 📺
 
 - **📺 Watch your finish again.** The card after a race has a Replay button beside the medal. It plays the last 5

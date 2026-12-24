@@ -66,7 +66,7 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
   const mk = z => { const e = document.createElement("canvas"); e.width = W; e.height = H; e.style.cssText = `position:absolute;inset:0;width:${W}px;height:${H}px;z-index:${z}`; box.appendChild(e); return e; };
   const gl = mk(1), ov = mk(2); document.body.appendChild(box);
   const view = new ToyView(gl, ov, { tier: c.tier }); view.setLite(c.lite);
-  const track = TRACKS.find(t => c.track ? t.id === c.track : t.world === c.world), car = CARS.find(k => k.id === c.car);
+  const track = TRACKS.find(t => c.track ? t.id === c.track : t.world === c.world), car = { ...CARS.find(k => k.id === c.car), pet: "bunny" };   // 🐾 v1.40 with a pet on it, the most a player's car draws
   const race = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {}, onPower() {} });
   race.view = view;
   race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal" });

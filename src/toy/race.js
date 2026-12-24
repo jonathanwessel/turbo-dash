@@ -11,6 +11,7 @@ import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
 import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, rainbowX, windAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
+import { startPet, tickPet } from "../pet.js";
 import { weekBase } from "../rival-week.js";
 import { STUNT, landing } from "../stunt.js";
 import { raceStickers } from "../book.js";
@@ -60,7 +61,7 @@ export class ToyRace {
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).x, laneT: 2, knockT: 0, finished: false, air: 0,
       base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
-    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0 };
+    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
     if (this.trial || this.stunt) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
@@ -71,6 +72,7 @@ export class ToyRace {
     if (mode === "demo") this.player.dist = 2;
     this.prevIdx = sampleAt(T, this.player.dist);
     this.lastPad = null;
+    startPet(this);
     this.tape.start(this);
     this.view?.reset?.(this);
   }
@@ -118,7 +120,7 @@ export class ToyRace {
     return clamp((target - p.x) * (0.6 + L / 60) + T.k[i] * p.speed * 0.6 * (L / 100), -1, 1);
   }
 
-  update(dt) { this.step(dt); this.tape.add(this); }
+  update(dt) { this.step(dt); tickPet(this, dt); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks, T = this.T, N = T.N;

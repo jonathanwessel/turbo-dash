@@ -1955,6 +1955,26 @@ step that adds it.
 - [ ] **A pet that rides along.** A small pet (a choice of three, picked in the Garage) sits on the car's back and
   cheers at a jump, a pass and the finish. It is drawn in 2D and 3D, never covers the car's number or stickers, and is
   bought with coins at a price the career run measures.
+  Working on (2026-12-23): `src/pet.js` (pure: the three pets, the price, when a pet cheers, and its drawing). A puppy,
+  a kitten and a bunny, sitting on the ledge under the rear window and facing the player, so the back panel (stickers,
+  lights, plate) stays clear. All three cost the same and each next one costs more, so the first pick is a real choice.
+  It cheers from numbers the replay's tape keeps (in the air, a pass timer `cheerT`, the race done). Save v29
+  (`pets`, `pet`). Garage: a third tab, Pets, from Rank 2, with a picture card the first time.
+  Stopped at (2026-12-23): step 1 built, release texts in (v1.40.0). `scripts/test-pet.mjs` (102 checks: buying, whole
+  races step for step the same with and without a pet in both engines, a cheer at every pass and none when a rival
+  passes, the reads on the tape, the pet above the back panel on every car), seen red on a cheer not on the tape, a
+  cheer when passed, a pet that adds speed and a pet drawn over the stickers. Save v29 with three fixtures, seen red
+  with a riding pet that is not owned. Audit steps `s-pettip`, `s-garage:pets`, `:petride`, each seen red (no glow, a
+  bought pet that does not ride, a cheering pet cut off), green at 9 sizes in probes. The frame gate races with a pet.
+  Prices measured on the career, seeds 1 to 4: at 800/4,000/12,000 the third came by day 15. At 1,000/25,000/55,000 the
+  pets come on days 1, 26 to 41 and 61 to 63 and every car as early as with no pets, so that ladder ships. The career
+  now gates it (the first by day 3, the last before the Moon).
+  Helper, first read (5 race frames, 3 Garage pictures at 4 sizes): the animals read at once in 2D. Fixed: the first
+  card's two puppy pictures read as two pets to pick (now three pets with one ringed, then the pet cheering), the 3D
+  puppy with raised paws over its ears read as a teddy (darker, wider ears, an eye patch, an open mouth, paws out), and
+  the shots' purse showed 0 beside gold prices (the shot set the coins behind the counter's back, not the game).
+  Second read: all three fixed; the paws a little too flat for a cheer (raised a little since). The paw 🐾 is drawn for
+  this game. The full sweep and the release check are next.
 - [ ] **Target:** the career run finds its first sticker on its first day, a new one at least every 21 play days while
   Earth's tracks open (to Big Bruno's race), each world's own sticker by the day after it opens, and the book full by
   the day of Rank 45 (Rank 35 with no 3D). Every clause is read by `npm run career` (it prints each line beside its

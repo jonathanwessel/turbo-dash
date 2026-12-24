@@ -455,6 +455,29 @@ window.__sweep = async (only) => {
   await go("s-garage:paint", async () => { let n = 0; while (td.S.owned.includes(td.garage.carId()) && n++ < 60) document.getElementById("g-next").click();
     press(document.querySelector('[data-gtab="paint"]'), "Paint"); await wait(100);
     if (document.getElementById("g-paint").hidden) throw new Error("Paint on a car not owned did not show the paints"); swatchPrices(); }, "#s-garage");
+  // 🐾 v1.40 the pets: the Pets tab opens its first card once, each pet has its price (gold when the coins cover it), a
+  // bought pet rides at once, a tap on Ride! swaps it, a tap on Riding leaves the car alone, and the car on the stage
+  // is drawn with it and stays inside its picture, also the tallest one with the pet cheering
+  const petKeep = { pets: [...td.S.pets], pet: td.S.pet, coins: td.S.coins, owned: [...td.S.owned], rank: td.S.rank };
+  const petBtn = id => document.querySelector(`#g-pets [data-pet="${id}"]`), petTab = () => document.querySelector('[data-gtab="pets"]');
+  const pressPet = async (id, what) => { scrollTo(petBtn(id)); await wait(60); press(petBtn(id), what); await wait(120); };
+  await go("s-pettip", async () => { forgetTip("pets"); Object.assign(td.S, { rank: 1, pets: [], pet: "", coins: 26000 }); localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), traits: 1, kinds: 1 })); await hub("garage")(); await wait(400);
+    if (!petTab().hidden) throw new Error("the Pets tab shows at Rank 1");
+    td.S.rank = Math.max(2, petKeep.rank); td.garage.open(); await wait(60); scrollTo(petTab()); if (!petTab().classList.contains("fresh")) throw new Error("the new Pets tab does not glow");
+    press(petTab(), "Pets"); await wait(300);
+    if (document.getElementById("s-pettip").hidden || (await wait(300), !top(document.getElementById("pett-ok")))) throw new Error("the Pets tab did not open its first card with OK on top"); }, "#s-pettip");
+  await go("s-garage:pets", async () => { press(document.getElementById("pett-ok"), "OK"); await wait(200);
+    if (document.getElementById("g-pets").hidden || petTab().classList.contains("fresh")) throw new Error("OK did not go back to the pets, or the tab still glows");
+    if (document.querySelectorAll("#g-pets .up-buy:not(.poor)").length !== 3) throw new Error("a pet the coins cover is not in the price's gold");
+    await pressPet("kitten", "the kitten's price");
+    if (td.S.pet !== "kitten" || td.S.coins !== 25000 || petBtn("kitten").textContent !== "✔ Riding" && !petBtn("kitten").classList.contains("max")) throw new Error(`after buying the kitten ${td.S.pet || "nothing"} rides and ${td.S.coins} coins are left`); }, "#s-garage");
+  await go("s-garage:petride", async () => { await pressPet("puppy", "the puppy's price"); await pressPet("kitten", "Ride!");
+    if (td.S.pet !== "kitten" || td.S.pets.length !== 2 || td.S.coins !== 0) throw new Error("Ride! did not swap the pets"); if (!petBtn("bunny").classList.contains("poor")) throw new Error("a pet the coins do not cover is not marked");
+    await pressPet("kitten", "Riding"); if (td.S.pet !== "") throw new Error("a tap on Riding did not leave the pet at home"); await pressPet("kitten", "Ride!");
+    if (!td.S.owned.includes("monster")) { td.S.owned.push("monster"); td.S.ups.monster ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 }; }
+    td.garage.open("monster"); await pressPet("puppy", "Ride!"); const cv = document.getElementById("g-car");
+    for (let k = 0; k < 24; k++) { await wait(50); const row = cv.getContext("2d").getImageData(0, 0, cv.width, 1).data; if (row.some((v, i) => i % 4 === 3 && v > 40)) throw new Error("the cheering pet is cut off at the top of the Garage's picture"); } }, "#s-garage");
+  { const { pets, pet, coins, owned, rank } = petKeep; Object.assign(td.S, { pets, pet, coins, owned, rank }); }
   document.querySelector('[data-gtab="up"]').click(); td.garage.open();
   for (let k = 0; k < 40; k++) {   // step through every car (stops when it's back at the first one)
     const before = document.getElementById("g-name").textContent;

@@ -1,5 +1,6 @@
 // Procedural art: cars, roadside things, coins and the sky. No image files, so it loads instantly and works offline.
 import { STAMP_R } from "./paint.js";
+import { drawPet, PET_H } from "./pet.js";
 
 const shadeCache = new Map();
 export function shade(hex, amt) {
@@ -230,6 +231,8 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
   // 🎨 v1.35 stickers, each where the player put it on the back (src/paint.js), on top of the stripes, the lights and
   // the mud (under the mud, a child's new stickers looked dirty or gone in the race, the v1.35 picture review)
   if (def.stamps?.length && w > 16) for (const st of def.stamps) stamp(ctx, st.k, st.x * w, top + st.y * bh, w * STAMP_R);
+  // 🐾 v1.40 the player's pet sits on the ledge under the rear window, in front of a spoiler, clear of the back panel
+  if (def.pet && w > 24) drawPet(ctx, cx * 0.5, top + w * 0.012, w * PET_H, def.pet, { t, cheer: o.petCheer || 0 });
   if (o.nitro) for (const s of [-1, 1]) flame(ctx, s * w * 0.2, by - w * 0.02, w * 0.075, t, 2.5);
   ctx.restore();
 }

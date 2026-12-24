@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.40.0 🐾 Pets (shipped)
+A puppy, a kitten or a bunny rides on the car and cheers. Fourth box of Things to find and keep (M6).
+- How it works: `src/pet.js` holds the prices, when a pet cheers and the 2D drawing; `src/toy/view.js` has the 3D toy. It
+  cheers only from numbers the replay's tape keeps, so a replay shows the same cheers.
+- Lesson: a price ladder can fill an empty stretch. The second and third pets were priced from the career's coins so they
+  come between Big Bruno and the Moon.
+
 ### v1.39.0 📺 Replay (shipped)
 The card after a race plays its last 5 seconds again, on the classic road and in 3D. Third box of Things to find and
 keep (M6).

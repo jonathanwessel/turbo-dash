@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.40.0",
+    pics: [["🐾", "Get a pet in the Garage"], ["🏁", "It rides on your car and cheers"]],
+    notes: [
+      "The Garage has a Pets tab with a puppy, a kitten and a bunny, for coins earned by racing.",
+      "The pet sits on the back of the car in every race. It cheers in jumps, when passing a car and at the finish.",
+      "The first pet costs 1000 coins. The next two cost much more, to save up for between the big cars.",
+      "A pet is only for fun and never makes a car faster. A tap on Ride! swaps pets.",
+      "Not checked on a real tablet yet. Please buy a pet and race once on Earth and once in Toy Track World.",
+    ],
+  },
+  {
     v: "1.39.0",
     pics: [["📺", "Watch your finish again"]],
     notes: [

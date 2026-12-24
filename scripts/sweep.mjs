@@ -28,7 +28,14 @@ const SHOTS = ["s-title", "s-hub", "s-traits", "s-garage", "s-rival", "s-tracks"
 // v1.15: pictures of cards that only open on a tap, from the same Rank 16 save (the picture review never saw them
 // before): the boss tab, a boss rematch intro and its result card, and the Lab sheet
 const tap = go => `document.querySelector('[data-go="${go}"]').dispatchEvent(new MouseEvent("click", { bubbles: true }))`;
+const petShot = (step, prep) => `(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), S = __td.S; localStorage.setItem("turbodash.tips", JSON.stringify({ traits: 1, kinds: 1${step === "tip" ? "" : ", pets: 1"} })); S.rank = Math.max(2, S.rank); ${prep} __td.goHub(); await w(60); document.getElementById('coin-n').textContent = S.coins; __td.garage.open(S.car); __td.show("s-garage"); await w(100); document.querySelector('[data-gtab="pets"]').click(); await w(300); return !document.getElementById(${JSON.stringify(step === "tip" ? "s-pettip" : "g-pets")}).hidden; })()`;
 const EXTRA = {
+  // 🐾 v1.40 the Garage's pets: the first card, the three for sale with a price the coins cover, and one riding with one
+  // more to buy that the coins do not cover
+  "s-pettip": petShot("tip", "S.pets = []; S.pet = '';"),
+  "s-pets-new": petShot("new", "window.__petCoins = S.coins; S.coins = 1400; S.pets = []; S.pet = '';"),
+  "s-pets-ride": petShot("ride", "S.pets = ['bunny', 'puppy']; S.pet = 'bunny'; S.coins = 1400;"),
+  "s-pets-off": `(() => { const S = __td.S; S.pets = []; S.pet = ''; if (window.__petCoins != null) S.coins = window.__petCoins; document.querySelector('[data-gtab="up"]').click(); return true; })()`,
   "s-tracks-boss": `(__td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), true)`,
   "s-boss-again": `(__td.bossIntro("bruno", 1), true)`,
   "s-result-boss": `(__td.bossResult("bruno", 1), true)`,
@@ -316,6 +323,7 @@ async function main() {
     const puff = sky + " if (!__td.S.owned.includes('puff')) __td.S.owned.push('puff'); __td.S.ups.puff = { engine: 2, turbo: 2, tires: 2, magnet: 0 }; __td.S.car = 'puff';";
     const stuntFlip = `(() => { const ok = ${toyNear("T.gaps.find(g => g.big).s0 - 8")}; const r = __td.race, iv = setInterval(() => { if (r.player.fly) { r.useNitro(); clearInterval(iv); } }, 10); setTimeout(() => clearInterval(iv), 3000); return ok; })()`;
     const painted = id => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.paints = [...new Set([...__td.S.paints, "blue", "gold", "neonGreen"])]; __td.S.stickers = ["none", "flames", "stars", "one"]; __td.S.look["${id}"] = { paint: "blue", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: 0, y: 0.32 }, { k: "one", x: 0, y: 0.72 }] };`;
+    const riding = (pet, id) => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.pets = ["${pet}"]; __td.S.pet = "${pet}";`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
@@ -346,7 +354,11 @@ async function main() {
       ["toy-built-hill", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL"], ["toy-built-cloud", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.clouds[1].s0 - 9"), 450],
       ["toy-built-rainbow", "toy", played, "built:SHJCBLWOCCLHCJWLRLSOSL", toyNear("T.rainbows[0].s0 - 7")],
       // 🎨 v1.35 a painted car (a roof, wheels and stickers) as the race shows it, in 2D and in 3D
-      ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"]];
+      ["earth-painted", "earth", played + painted("zippy"), "sunny"], ["toy-painted", "toy", played + painted("toyRacer"), "bedroom"],
+      // 🐾 v1.40 a pet on the car: sitting on the start straight and cheering in the air, in 2D and in 3D, and on the tallest car
+      ["earth-pet", "earth", played + riding("puppy", "zippy"), "sunny"], ["earth-pet-air", "earth", played + riding("kitten", "bolt"), "sunny", near("s.ramp", 4, true), 420],
+      ["earth-pet-tall", "earth", played + riding("bunny", "monster"), "snow"],
+      ["toy-pet", "toy", played + riding("bunny", "toyRacer"), "bedroom"], ["toy-pet-air", "toy", played + riding("puppy", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     const shots = FRAMES.filter(f => !ONLY || ONLY.includes(f[0]));
     await Promise.all(lanes.map(async ({ c, js, shot, load }) => {

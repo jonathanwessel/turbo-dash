@@ -23,13 +23,13 @@ const STATES = ["countdown", "race", "done", "demo"];
 const FIELDS = {
   classic: {
     race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["camDepth", "l"], ["camOff", "l"], ["skyX", "w"], ["hillX", "w"], ["steerVis", "l"], ["spinT", "d"], ["nitroT", "d"], ["boostT", "d"],
-      ["beamT", "d"], ["shieldT", "d"], ["fastT", "u"], ["autoTarget", "n"], ["braking", "b"], ["inTunnel", "b"], ["drafting", "b"], ["state", "st"]],
+      ["beamT", "d"], ["shieldT", "d"], ["cheerT", "d"], ["fastT", "u"], ["autoTarget", "n"], ["braking", "b"], ["inTunnel", "b"], ["drafting", "b"], ["state", "st"]],
     player: [["dist", "l"], ["offset", "l"], ["speed", "l"], ["air", "l"], ["landT", "d"], ["landV", "s"]],
     rival: [["dist", "l"], ["offset", "l"], ["lane", "s"], ["air", "l"], ["speed", "l"], ["knockT", "d"], ["wobT", "d"], ["honkT", "d"]],
     hop: 800,        // a car that moves this far in one row was put somewhere else, so nothing blends across it
   },
   toy: {
-    race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["steerVis", "l"], ["nitroT", "d"], ["boostT", "d"], ["shieldT", "d"], ["wind", "l"], ["autoTarget", "n"], ["state", "st"]],
+    race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["steerVis", "l"], ["nitroT", "d"], ["boostT", "d"], ["shieldT", "d"], ["cheerT", "d"], ["wind", "l"], ["autoTarget", "n"], ["state", "st"]],
     player: [["dist", "l"], ["x", "l"], ["speed", "l"], ["air", "l"], ["fallT", "d"], ["flipA", "u"], ["landV", "s"], ["landN", "s"], ["cloud", "b"]],
     rival: [["dist", "l"], ["x", "l"], ["air", "l"], ["speed", "l"], ["knockT", "d"], ["honkT", "d"]],
     hop: 4,

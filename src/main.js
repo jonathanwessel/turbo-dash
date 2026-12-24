@@ -27,7 +27,8 @@ import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, set
 import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whenSaveFails, hasBefore, restoreBefore, loadGhost, saveGhost } from "./save.js";
 import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, cloudSaved, cloudWake, onCloudStatus, cloudStatus } from "./cloud.js";
 import { confetti, coinBurst } from "./fx.js";
-import { carKnown, drawCarOrMystery, createGarage, lookOf, worldOf } from "./garage.js";
+import { carKnown, drawCarOrMystery, createGarage, lookOf, rideOf, worldOf } from "./garage.js";
+import { drawPetTip } from "./pet.js";
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
 import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js";
 import { createReplayScreen } from "./replay-screen.js";
@@ -252,7 +253,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -267,7 +268,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share", "s-painttip"].includes(id);
+  const bars = id && !["s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -391,7 +392,7 @@ function spend(n) {
 /* ---------- race setup ---------- */
 function carStats() {
   const car = CARS.find(c => c.id === S.car) || CARS[0];
-  return { car: lookOf(car), stats: statsFor(car, upsOf(car.id), S.research) };
+  return { car: rideOf(car), stats: statsFor(car, upsOf(car.id), S.research) };
 }
 
 function menuDemo() {
@@ -1764,7 +1765,17 @@ $("mis-list").addEventListener("click", e => {
 });
 
 /* ---------- hub, garage, settings ---------- */
-const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car) });
+const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car),
+  onPets: car => openPetTip(car), onPet: p => museumAdd("🐾", `Got a ${p.name}`), petsNew: () => !tipSeen("pets") });
+/* 🐾 v1.40 the Pets tab's first card: the pet rides on the car, and it cheers */
+function openPetTip(car) {
+  if (tipSeen("pets")) return;
+  const def = lookOf(S.owned.includes(car.id) ? car : CARS.find(c => c.id === S.car)), rows = [["Pick a pet", "pick"], ["It cheers for you", "cheer"]];
+  $("pett-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => { const cv = $("pett-rows").children[i].querySelector("canvas"); drawPetTip(cv.getContext("2d"), cv.width, cv.height, kind, def, drawCar); });
+  markTip("pets"); sfx("chest"); show("s-pettip");
+}
+$("pett-ok").onclick = () => { sfx("click"); show("s-garage"); garage.render(); };
 /* 🎨 v1.35 the car painter (src/painter.js), from the Garage's Paint on a car the player owns. The first time, a picture
    card first: a part to pick, a color to tap, a sticker dragged onto the car. */
 const painter = createPainter({ $, sfx, spend, celebrate: () => confetti(100) });

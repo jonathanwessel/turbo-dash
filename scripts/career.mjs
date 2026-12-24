@@ -12,6 +12,7 @@ import { trackLen } from "../src/engine.js";
 import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, sticker } from "../src/book.js";
+import { PETS, petPrice, petsOpen, adoptPet } from "../src/pet.js";
 import { dayKey, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
 const LAPS_PER_DAY = +(process.argv[4] || 2), PERFECT = 0.6;   // Math/Word Laps a day, and how often one is perfect
 const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 nobank: leave the bank out
@@ -60,7 +61,7 @@ const S = {
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0 }, trials: {}, trialMedals: {},
   bosses: {}, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
-  museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
+  museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
@@ -179,6 +180,8 @@ const LAB_ORDER = ["skyBalloon", "windShield", "rainbowShine", "cloudSprings", "
 const KITS = ["skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moonTires"];
 const labOrder = [...LAB_ORDER.filter(id => KITS.includes(id)), ...STRAT.lab, ...LAB_ORDER.filter(id => !KITS.includes(id) && !STRAT.lab.includes(id))];
 function spend() {
+  // 🐾 v1.40 a pet as soon as the coins cover it (a child wants the pet first)
+  while (petsOpen(S) && S.pets.length < PETS.length && S.coins >= petPrice(S)) { const p = PETS[S.pets.length]; S.coins -= petPrice(S); adoptPet(S, p.id); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
   // lab first when it's cheap compared with savings, then the next car, then the cheapest upgrade
   for (const b of benches()) {
     if (b.p) continue;
@@ -333,6 +336,12 @@ const BOOK_GAP = 21;
   if (late.length) fail.push(`a world's sticker came late: ${late.join(", ")}`);
   if (full == null || (at("cap") != null && full > at("cap"))) fail.push(`the sticker book was ${full == null ? `not full (${bk.have} of ${bk.all})` : `full only on day ${full}`} by the rank cap (day ${at("cap") ?? "never"})`);
 }
+
+// 🐾 v1.40 the pets: the first within the first days, and all three before the Moon opens (they are the new thing to get
+// in the stretch after Big Bruno). Measured on seeds 1 to 4: day 1, days 26 to 41, days 61 to 63, the Moon from day 101.
+const PET_FIRST = 3, petDay = [1, 2, 3].map(n => at("pet:" + n) ?? Infinity), moonDay = opened("moon");
+console.log(`Pets: bought on days ${petDay.map(d => isFinite(d) ? d : "never").join(", ")} (the first by day ${PET_FIRST}, the last before the Moon opens on day ${isFinite(moonDay) ? moonDay : "never"}).`);
+if (BOT === "kid" && (petDay[0] > PET_FIRST || !(petDay[2] < moonDay))) place.push(`the pets came on days ${petDay.join(", ")} (the first by day ${PET_FIRST}, the last before the Moon opens, day ${moonDay})`);
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank
 // cap not reached within the days played. A short run (npm run career -- 12 100) fails on purpose: the cap is

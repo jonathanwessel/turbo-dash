@@ -6,11 +6,15 @@ import { drawEmojiText } from "./emoji.js";
 import { S, save, upsOf } from "./save.js";
 import { worldOf, homeNote } from "./physics-common.js";
 import { applyLook, addStamp } from "./paint.js";
+import { PETS, petPrice, petsOpen, adoptPet, ridePet, drawPet, PET_H } from "./pet.js";
 
 /* A car with its paints (body, roof, wheels) and stickers applied (src/paint.js). */
 export function lookOf(car) {
   return { ...applyLook(car, S.look[car.id], PAINTS), dirt: S.dirt?.[car.id] || 0 };
 }
+
+/* the player's car with the pet that rides along (v1.40): in races, on Main Street's road and on the Garage's stage */
+export const rideOf = car => ({ ...lookOf(car), pet: S.pet });
 
 /* ❓ A car you can't buy yet (a cup or boss prize, a building, the Driver School, or a world that isn't open) stays a
    mystery everywhere: "???" and a dark shape, until it's yours or in the shop. */
@@ -21,7 +25,7 @@ let off = null;
 const MYSTERY = "rgb(104,88,170)";   // the mystery-car shape: a soft purple that shows on light and dark cards
 /* draw a car; a mystery car is drawn as a dark silhouette with a ❓ (on its own layer, so nothing behind it darkens) */
 export function drawCarOrMystery(ctx, x, yb, w, car, o = {}) {
-  if (carKnown(car)) { drawCar(ctx, x, yb, w, lookOf(car), o); return; }
+  if (carKnown(car)) { drawCar(ctx, x, yb, w, o.pet ? rideOf(car) : lookOf(car), o); return; }
   const W = ctx.canvas.width, H = ctx.canvas.height;
   off ||= document.createElement("canvas"); if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
   const c = off.getContext("2d"); c.clearRect(0, 0, W, H);
@@ -45,9 +49,9 @@ export function howToGet(car, grid = false) {
 /* 🌟 a special car's counter (v1.19): the picture of what to collect, and have / need ("⭕ 34 / 120") */
 export const earnText = car => earnLine(S, car);
 
-export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTrait, onPaint }) {
+export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTrait, onPaint, onPets, onPet, petsNew }) {
   const cvs = $("g-car"), ctx = cvs.getContext("2d");
-  let idx = 0, t = 0, zoom = 0, tab = "up";
+  let idx = 0, t = 0, zoom = 0, tab = "up", petT = 0;   // petT: seconds the pet on the stage still cheers
 
   let grid = false;
   function open(carId = S.car) { idx = Math.max(0, CARS.findIndex(c => c.id === carId && shown(c))); grid = false; showGrid(); render(); }
@@ -131,9 +135,31 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     btn.className = "big-btn " + (driving ? "state" : owned ? "go" : buyable && S.coins >= car.price ? "gold" : "");
     btn.textContent = howToGet(car);
     document.querySelectorAll("[data-gtab]").forEach(b => b.classList.toggle("on", b.dataset.gtab === tab));
-    $("g-ups").hidden = tab !== "up"; $("g-paint").hidden = tab !== "paint";
-    if (tab === "up") renderUps(car, owned); else renderPaint(car, owned);
+    $("g-ups").hidden = tab !== "up"; $("g-paint").hidden = tab !== "paint"; $("g-pets").hidden = tab !== "pets";
+    { const b = document.querySelector('[data-gtab="pets"]'); b.hidden = !petsOpen(S); b.classList.toggle("fresh", !b.hidden && !!petsNew?.()); b.parentElement.classList.toggle("three", !b.hidden); }
+    if (tab === "up") renderUps(car, owned); else if (tab === "pets") renderPets(); else renderPaint(car, owned);
   }
+
+  /* 🐾 the pets (v1.40): a card each, sold for coins (the same price for every pet left), then a tap to let it ride */
+  function renderPets() {
+    const price = petPrice(S);
+    $("g-pets").innerHTML = PETS.map(p => {
+      const has = S.pets.includes(p.id), on = S.pet === p.id;
+      return `<div class="up-card pet-card ${on ? "on" : ""}" data-petcard="${p.id}"><canvas width="150" height="150"></canvas><b>${p.name}</b>
+        <button class="up-buy ${on ? "max" : has ? "ride" : S.coins >= price ? "" : "poor"}" data-pet="${p.id}">${on ? "✔ Riding" : has ? "Ride!" : "🪙 " + price}</button></div>`;
+    }).join("");
+    for (const c of $("g-pets").querySelectorAll("[data-petcard]")) drawPet(c.querySelector("canvas").getContext("2d"), 75, 144, 118, c.dataset.petcard, { t: 1, cheer: S.pet === c.dataset.petcard ? 1 : 0 });
+  }
+  $("g-pets").addEventListener("click", e => {
+    const b = e.target.closest("[data-pet]"); if (!b) return;
+    const id = b.dataset.pet;
+    if (S.pets.includes(id)) { ridePet(S, id); sfx(S.pet === id ? "pet-" + id : "click"); }
+    else { if (!spend(petPrice(S))) return; adoptPet(S, id); onPet?.(PETS.find(p => p.id === id)); sfx("buy"); sfx("pet-" + id); celebrate(); }
+    save(); petT = S.pet ? 2.5 : 0;
+    // the pet rides on a car the player has: show the one they drive when a car not theirs is on the stage
+    if (S.pet && !S.owned.includes(CARS[idx].id)) idx = CARS.findIndex(c => c.id === S.car);
+    render();
+  });
 
   function renderUps(car, owned) {
     const ups = upsOf(car.id);
@@ -178,6 +204,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     sfx("click");
     if (b.dataset.gtab === "paint" && onPaint && S.owned.includes(CARS[idx].id)) { tab = "up"; render(); onPaint(CARS[idx]); return; }
     tab = b.dataset.gtab; render();
+    if (tab === "pets") onPets?.(CARS[idx]);
   });
   $("g-action").onclick = () => {
     const car = CARS[idx];
@@ -220,14 +247,17 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   });
 
   function draw(dt) {
-    t += dt; zoom = Math.max(0, zoom - dt * 3);
+    t += dt; zoom = Math.max(0, zoom - dt * 3); petT = Math.max(0, petT - dt);
     const W = cvs.width, H = cvs.height, car = CARS[idx];
     ctx.clearRect(0, 0, W, H);
     const g = ctx.createRadialGradient(W / 2, H * 0.88, 10, W / 2, H * 0.88, W * 0.5);
     g.addColorStop(0, "rgba(255,212,0,0.55)"); g.addColorStop(1, "rgba(255,212,0,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.88, W * 0.48, H * 0.14, 0, 0, 7); ctx.fill();
-    const w = W * 0.62 * (1 + zoom * 0.08);
-    drawCarOrMystery(ctx, W / 2, H * 0.9 + Math.sin(t * 3) * 3, w, car, { t, steer: Math.sin(t * 1.3) * 0.5, nitro: Math.sin(t * 0.8) > 0.6 });
+    const pet = !!S.pet && S.owned.includes(car.id);
+    // with a pet the car stands a little smaller, so a cheering pet on a tall car stays inside the picture
+    const tall = car.type === "monster" || car.type === "rover" ? 0.61 : 0.4;
+    const w = (pet ? Math.min(W * 0.62, H * 0.84 / (tall + PET_H * 1.32)) : W * 0.62) * (1 + zoom * (pet ? 0 : 0.08));
+    drawCarOrMystery(ctx, W / 2, H * 0.9 + Math.sin(t * 3) * 3, w, car, { t, steer: Math.sin(t * 1.3) * 0.5, nitro: Math.sin(t * 0.8) > 0.6, pet, petCheer: petT > 0 ? Math.min(1, petT / 0.25) : 0 });
     if (!S.owned.includes(car.id) && carKnown(car)) { ctx.font = `${Math.round(H * 0.16)}px system-ui`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; drawEmojiText(ctx, "🔒", W - 8, H * 0.2); }
   }
 
