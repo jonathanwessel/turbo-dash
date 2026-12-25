@@ -2373,6 +2373,11 @@ friends, so the next milestone gives the player something new to do. The last ne
   Notes: ticked with v1.48.0. Ten kid seeds: 3.6 to 3.9 in 10 over the career, 4.8 to 5.3 over the first 40 races, about 90% of a normal race's coins
   a minute, out at the first sign in 0.4 to 1.7%, Rank 50 on days 959 to 967 (977 on v1.47.0). `npm run career` gates the wins, the pay and the
   first sign. Seen red once, on 15 races of its first ranks (7.3 in 10), too few to read, so it reads the first 40 races.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release
+  commit in 996 s: Rank 50 on day 967 (moon 109, ocean 184, glacier 274, toy 396, cloud 574, jungle 765), no 3D Rank 35 on day 360, strategy bots
+  +16%, +7%, +1%, +1%. Save v31. Not checked on a real tablet. **Watch:** the no-3D career reads its pay at 79% (75 at least); if it goes red, read
+  it on six seeds before touching the pay. The first check stopped at the picture guard (the Boss tab lit, on purpose): a change to a screen the
+  guard shoots runs `npm run guard` in the step that makes it.
   Found on the way: a rare friend not met yet came by a 1 in 10 chance, and with this mode in the mix one seed waited 30 days before the Moon (28
   at most). The chance is 1 in 5 now: 14 to 20 days on 14 seeds.
 
