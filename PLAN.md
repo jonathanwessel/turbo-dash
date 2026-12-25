@@ -2415,7 +2415,9 @@ than another world at the far end.
   on load), a home track picked by the career probe, its own box in paints and with a pet, the count on the chase's card once the paint is won.
   Measured first: six home tracks on 12 kid seeds to day 130 (`scripts/probes/places.mjs`). The truck holds a track for 13 to 14 days at the fewest on a
   Fast or Grippy one (farm, candy, river, lava) and 39 on a Tough one (Crystal Caves, Sunny Hills). Crystal Caves it is. It comes on day 81 to 92.
-  Stopped at: car, cards, drawings, tests, audit steps and sweep frames in, release texts written. Full sweep, helper and check still to run.
+  Stopped at: car, cards, drawings, tests, audit steps and sweep frames in, release texts written. Full sweep: its only fault was a new audit step that
+  looked for an emoji in a button's text, where it is a picture by then. Helper: "You got it!" over "21 / 24" read as the truck won, and the Garage's
+  bare "16 / 24" as nothing to do. Both reworded, and those steps are clean at every size. The check on the commit is still to run.
 - [ ] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
   the ranks the Moon lasts, with no wait past the 50 days and no Rank later by more than 5%.
 - [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),

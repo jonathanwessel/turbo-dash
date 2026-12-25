@@ -1007,7 +1007,7 @@ function showLevelResult(r, truck) {
   mode = "result"; setRaceUi(false); engineOff();
   paintRivalRow(null); paintFaces(truck ? null : r.standings); if (!truck) lastMoods = raceMoods(r.standings, RIVALS.length);
   $("r-trophy").innerHTML = won ? "🏆" : truck ? truckPic(CHASE.bumps - r.bumps) : "💥";
-  $("r-title").textContent = won ? (truck ? "You got it!" : "You win!") : truck ? `${r.bumps} of ${CHASE.bumps} bumps` : `${r.place}${suffix(r.place)} place`;
+  $("r-title").textContent = won ? (truck ? "You caught it!" : "You win!") : truck ? `${r.bumps} of ${CHASE.bumps} bumps` : `${r.place}${suffix(r.place)} place`;
   $("r-sub").textContent = won ? "You're the champ, " + who() + "!" : (truck ? r.bumps === CHASE.bumps - 1 : r.place === 2) ? "So close, " + who() + "!" : "Good try, " + who() + "!";
   countUp($("r-prize"), prize + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;

@@ -37,7 +37,7 @@ for (const c of specials) {
 {
   check(CARS.filter(c => c.earn && !c.perk).length === 1 && truck.earn.stat === "trucks" && truck.home === "caves" && !truck.world && EARN_ICON.trucks, "the Coin Truck is not the one car earned by chases, with a home track on Earth");
   const G = truck.earn.goal, S = { ...fresh({}), chase: { lvl: 9, best: 9, wins: G - 1, races: 50 } };
-  check(!earnCars(S, "2027-01-01").length && earnLine(S, truck) === `🚚 ${G - 1} / ${G}`, "the truck comes a win early, or its count is wrong");
+  check(!earnCars(S, "2027-01-01").length && earnLine(S, truck) === `🚚 Catch it ${G - 1} / ${G}`, "the truck comes a win early, or its count is wrong");
   S.chase.wins = G; const got = earnCars(S, "2027-01-01");
   check(got.length === 1 && got[0] === truck && S.ups.coinTruck?.engine === 0 && S.museum[0]?.text === "Earned the Coin Truck" && !earnCars(S, "2027-01-01").length, "the truck does not come once at its win");
   check(!earnCars({ ...fresh({}) }, "").length && !earnCars(fresh({ trucks: 500 }), "").length, "a save with no chases got the truck");
