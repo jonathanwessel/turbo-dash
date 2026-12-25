@@ -2405,6 +2405,8 @@ than another world at the far end.
   bigger than the count, a lost card's gold headline is close to a win's, the pirate track's skull under the truck.
   The first full sweep was red at 8 sizes with 3 causes: an audit step with the old number of wins, a truck picture a little taller than an emoji, and a
   fourth What's new line that did not fit a short phone. The second was clean. Not checked on a real tablet.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 977 s:
+  Rank 50 on day 952 (moon 96, ocean 179, glacier 265, toy 385, cloud 557, jungle 746), no 3D Rank 35 on day 351, strategy bots +16%, +5%, +1%, +0%.
 - [ ] **The Coin Truck as a car to win.** The truck itself, after some number of wins, with a place of its own (a home track, or a kind it is best at), so
   it is not only for show. Measured with `npm run sim -- best` and the career before it ships.
   Read first (v1.49.0, six kid seeds): the longest wait left from Rank 13 to the Moon runs from about day 76 to day 93. 15 wins come on day 66 to 73, so
