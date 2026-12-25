@@ -576,6 +576,8 @@ export const RANK_UNLOCKS = {
   12: { icon: "🍦", text: "Ice Cream Shop" },
   14: { icon: "🚚", text: "Coin Truck chases" },
   15: { icon: "🚒", text: "Fire Station (and a fire truck!) + a 4th lab bench" },
+  17: { icon: "🐼", text: "Panda pet" },   // v1.52: the pets' own ranks (src/pet.js)
+  19: { icon: "🐥", text: "Chick pet" },
   20: { icon: "🌙", text: "Moon Base (research Moon Tires) + Park" },
   21: { icon: "🏆", text: "Moon Cup" },
   22: { icon: "🌠", text: "Meteor Shower on the Moon" },

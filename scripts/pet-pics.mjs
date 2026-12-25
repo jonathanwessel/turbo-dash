@@ -26,7 +26,7 @@ export function svgOf(p) {
     strokeRect(x, y, w, h) { out.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" stroke="${ctx.strokeStyle}" stroke-width="${n(ctx.lineWidth)}"/>`); },
   };
   drawPet(ctx, 0, 0, 100, p.id, { t: 1, cheer: 0 });
-  const top = { puppy: 88, kitten: 102, bunny: 117 }[p.id], side = top + 3;
+  const top = { puppy: 88, kitten: 102, bunny: 117, panda: 93, chick: 97 }[p.id], side = top + 3;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-side / 2)} ${n(-top)} ${side} ${side}"><g stroke-linecap="round" stroke-linejoin="round">${out.join("")}</g></svg>\n`;
 }
 if (process.argv[1]?.endsWith("pet-pics.mjs")) for (const p of PETS) {

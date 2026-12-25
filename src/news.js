@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.52.0",
+    pics: [["🐼", "A panda pet at Rank 17"], ["🐥", "A chick pet at Rank 19"], ["🐾", "Find them in the Garage"]],
+    notes: [
+      "Two new pets. A panda comes at Rank 17 and a chick at Rank 19, each with its own sticker.",
+      "They ride on the car and cheer like the others. A save already past those ranks can buy them now.",
+      "They fill the last long waits before the Moon.",
+      "Not checked on a real tablet yet. Please look at the Pets tab in the Garage with five pets.",
+    ],
+  },
+  {
     v: "1.51.0",
     pics: [["🌙", "Moon tracks open one by one"], ["⭐", "Rank up to open the next"]],
     notes: [

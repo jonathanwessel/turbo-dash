@@ -6,9 +6,9 @@
 // 4. The drawing: the pet stays above the back panel (stickers, lights and plate) on every car, sitting and cheering.
 import { readFileSync } from "node:fs";
 globalThis.Image = class { constructor() { this.complete = true; this.naturalWidth = 72; this.naturalHeight = 72; } };
-const { PETS, PET_PRICES, petPrice, petsOpen, adoptPet, ridePet, tickPet, startPet, petCheer, petHop, drawPet, petCarW, CHEER } = await import("../src/pet.js");
+const { PETS, PET_PRICES, petPrice, petsOpen, petHere, petList, adoptPet, ridePet, tickPet, startPet, petCheer, petHop, drawPet, petCarW, CHEER } = await import("../src/pet.js");
 const { Race } = await import("../src/engine.js"), { ToyRace } = await import("../src/toy/race.js");
-const { CARS, TRACKS, PACE } = await import("../src/data.js"), { statsFor } = await import("../src/stats.js");
+const { CARS, TRACKS, PACE, RANK_UNLOCKS } = await import("../src/data.js"), { statsFor } = await import("../src/stats.js");
 const { drawCar, backPanel } = await import("../src/draw.js");
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
@@ -17,12 +17,21 @@ const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " 
 {
   const S = { rank: 1, pets: [], pet: "" };
   check(!petsOpen(S) && petsOpen({ ...S, rank: 2 }) && petsOpen({ ...S, pets: ["bunny"] }), "the Pets tab opens at the wrong time");
-  check(PETS.length === 3 && PET_PRICES.length === PETS.length && PET_PRICES.every((p, i) => !i || p > PET_PRICES[i - 1]), "each next pet must cost more");
-  const paid = []; for (const p of [PETS[2], PETS[0], PETS[1]]) { paid.push(petPrice(S)); check(adoptPet(S, p.id) && S.pet === p.id, `${p.id} does not ride once bought`); }
+  check(PETS.length === 5 && PET_PRICES.length === PETS.length && PET_PRICES.every((p, i) => !i || p > PET_PRICES[i - 1]), "each next pet must cost more");
+  S.rank = 19; const paid = []; for (const p of [PETS[2], PETS[0], PETS[1], PETS[4], PETS[3]]) { paid.push(petPrice(S)); check(adoptPet(S, p.id) && S.pet === p.id, `${p.id} does not ride once bought`); }
   check(paid.join() === PET_PRICES.join(), `the prices paid were ${paid}`);
-  check(!adoptPet(S, "puppy") && !adoptPet(S, "dragon") && S.pets.length === 3, "a pet was bought twice, or one that does not exist");
+  check(!adoptPet(S, "puppy") && !adoptPet(S, "dragon") && S.pets.length === 5, "a pet was bought twice, or one that does not exist");
   check(ridePet(S, "bunny") && S.pet === "bunny" && ridePet(S, "bunny") && S.pet === "", "a tap on the riding pet does not let it stay home");
   check(!ridePet({ pets: [], pet: "" }, "puppy"), "a pet the player does not have rides");
+  // 🐼 v1.52 a pet with a rank of its own: not for sale before it, named by Racer Rank there, shown as the one to wait for from 5 ranks before, and a pet
+  // the player has never leaves. A save already past its rank has it for sale at once
+  const at = (rank, pets = []) => ({ rank, pets, pet: "" }), ids = S => petList(S).map(p => p.id).join();
+  for (const p of PETS.filter(p => p.rank)) {
+    check(!adoptPet(at(p.rank - 1), p.id) && adoptPet(at(p.rank), p.id) && adoptPet(at(50), p.id), `the ${p.name} is sold before Rank ${p.rank}, or not from it`);
+    check(RANK_UNLOCKS[p.rank]?.icon === p.icon && RANK_UNLOCKS[p.rank].text.includes(p.name), `Racer Rank does not promise the ${p.name} at Rank ${p.rank}`);
+    check(petHere(at(1, [p.id]), p), `a ${p.name} the player has is gone`);
+  }
+  check(ids(at(11)) === "puppy,kitten,bunny" && ids(at(12)) === "puppy,kitten,bunny,panda" && ids(at(17)) === "puppy,kitten,bunny,panda,chick" && ids(at(50)) === ids(at(19)), "the Garage shows the wrong pets at some rank");
 }
 
 // 2. and 3. whole races

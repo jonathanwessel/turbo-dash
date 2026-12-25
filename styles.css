@@ -1739,6 +1739,13 @@ body.on-pause #controls { visibility: hidden; }
 .pet-card .up-buy { white-space: nowrap; padding-left: 6px; padding-right: 6px; min-height: 36px; font-size: clamp(15px, 3.8vmin, 20px); }
 .pet-card .up-buy.poor { color: #ff5c5c; }
 .up-buy.ride { background: var(--go); color: var(--lane); }
+/* 🐼 v1.52 more than three pets stand in two rows, so each is smaller. One still to come is dim, with the rank it waits for */
+.g-pets.many { gap: 6px; }
+.g-pets.many .pet-card { padding: 3px 4px 5px; gap: 1px; }
+.g-pets.many .pet-card canvas { width: min(100%, 15vmin, 110px); }
+@media (max-height: 430px) and (orientation: landscape) { .g-pets.many .pet-card { padding: 2px 4px 4px; border-width: 2px; } .g-pets.many .pet-card canvas { width: 42px; } .g-pets.many .pet-card b { font-size: 14px; line-height: 1.15; } .g-pets.many .up-buy { min-height: 32px; padding-top: 2px; padding-bottom: 2px; } }
+.pet-card.wait canvas { opacity: .5; }
+.pet-card .up-buy.wait { background: none; border-color: transparent; box-shadow: none; color: #cfc6e6; }
 #s-pettip .tr-rows { grid-template-columns: 1fr 1fr; }
 #s-pettip .tr-row { flex-direction: column; text-align: center; gap: 4px; } #s-pettip .tr-row canvas { width: 100%; max-width: 200px; }
 @media (max-width: 430px) and (orientation: portrait) { #s-garage .screen-head h2 { position: relative; left: 14px; } }   /* the name touched ◀ */

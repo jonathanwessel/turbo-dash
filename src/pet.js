@@ -4,25 +4,34 @@
 // Pure rules and one drawing: both race engines, the Garage and the 3D view use these. What the pet does in a race comes
 // only from numbers the replay's tape keeps (src/replay.js), so a replay shows it cheering at the same moments.
 
-/* icon: its sticker in the book (v1.42), fur: the coat, pale: the tummy and muzzle, dark: the ears' inside or patches */
+/* icon: its sticker in the book (v1.42), fur: the coat, pale: the tummy and muzzle, dark: the ears' inside or patches.
+   arm and feet: only where they are not the coat's and the tummy's color */
 export const PETS = [
   { id: "puppy", name: "Puppy", icon: "🐶", fur: "#c98744", pale: "#fff0d8", dark: "#7a4620" },
   { id: "kitten", name: "Kitten", icon: "🐱", fur: "#ff9d3c", pale: "#fff3e0", dark: "#d86a10" },
   { id: "bunny", name: "Bunny", icon: "🐰", fur: "#eceaf4", pale: "#ffffff", dark: "#ff9dbb" },
+  // 🐼 🐥 v1.52: two that come with a Racer Rank (`rank`), in the last short waits before the Moon (Ranks 17 to 20)
+  { id: "panda", name: "Panda", icon: "🐼", fur: "#ffffff", pale: "#ffffff", dark: "#2b2b36", arm: "#2b2b36", feet: "#2b2b36", rank: 17 },
+  { id: "chick", name: "Chick", icon: "🐥", fur: "#ffd92e", pale: "#fff3a8", dark: "#ff8a1f", feet: "#ff8a1f", rank: 19 },
 ];
 export const petOf = id => PETS.find(p => p.id === id) || null;
 
 /* Every pet costs the same, so the first pick is a real choice, and each next one costs more.
    Measured in the career (seeds 1 to 4): day 1, days 26 to 41 and days 61 to 63, in the long stretch between Big Bruno
    and the Moon when nothing else opens, and no car comes later than in a career with no pets. */
-export const PET_PRICES = [1000, 25000, 55000];
+export const PET_PRICES = [1000, 25000, 55000, 60000, 65000];
 export const petPrice = S => PET_PRICES[Math.min(PET_PRICES.length - 1, (S.pets || []).length)];
+/* has this pet come yet? One with a rank of its own waits for it, one the player has stays */
+export const petHere = (S, p) => !p.rank || S.rank >= p.rank || (S.pets || []).includes(p.id);
+/* the pets the Garage shows: those that have come, and the next one to wait for once it is PET_SOON ranks away */
+export const PET_SOON = 5;
+export const petList = S => { const wait = PETS.filter(p => !petHere(S, p)).sort((a, b) => a.rank - b.rank)[0]; return PETS.filter(p => petHere(S, p) || (p === wait && S.rank >= p.rank - PET_SOON)); };
 export const PET_RANK = 2;   // the Garage's Pets tab comes with this rank
 export const petsOpen = S => S.rank >= PET_RANK || (S.pets || []).length > 0;
 
 /* Keep a bought pet: it rides at once. The price is paid by the caller (petPrice, before this). */
 export function adoptPet(S, id) {
-  if (!petOf(id) || S.pets.includes(id)) return false;
+  if (!petOf(id) || S.pets.includes(id) || !petHere(S, petOf(id))) return false;
   S.pets.push(id); S.pet = id; return true;
 }
 /* a tap on a pet the player has: it rides, or, when it is riding, it stays home */
@@ -70,7 +79,7 @@ export function drawPet(ctx, x, yb, h, id, { t = 0, cheer = 0 } = {}) {
   ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = INK;
   const lw = Math.max(4, 1.3 / k); ctx.lineWidth = lw;
   const oval = (cx, cy, rx, ry, fill, rot = 0, edge = true) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); if (edge) ctx.stroke(); ctx.fill(); };
-  const limb = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = INK; ctx.lineWidth = 14 + lw * 1.4; ctx.stroke(); ctx.strokeStyle = P.fur; ctx.lineWidth = 14; ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = lw; };
+  const limb = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = INK; ctx.lineWidth = 14 + lw * 1.4; ctx.stroke(); ctx.strokeStyle = P.arm || P.fur; ctx.lineWidth = 14; ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = lw; };
   const wave = petWave(t, cheer), wag = Math.sin(t * (up ? 16 : 5)) * 6, hy = -58;   // hy: the middle of the head
   // the tail, behind
   if (id === "puppy") limb(20, -12, 36 + wag * 0.4, -26 + wag);
@@ -81,11 +90,13 @@ export function drawPet(ctx, x, yb, h, id, { t = 0, cheer = 0 } = {}) {
     ctx.fillStyle = P.fur; ctx.beginPath(); ctx.moveTo(s * 29, hy - 8); ctx.lineTo(s * 27, hy - 41); ctx.lineTo(s * 5, hy - 22); ctx.closePath(); ctx.stroke(); ctx.fill();
     ctx.fillStyle = "#ffb3c4"; ctx.beginPath(); ctx.moveTo(s * 25, hy - 14); ctx.lineTo(s * 24, hy - 32); ctx.lineTo(s * 12, hy - 22); ctx.closePath(); ctx.fill();
   }
+  if (id === "panda") for (const s of [-1, 1]) oval(s * 23, hy - 21, 10.5, 10.5, P.dark);
+  if (id === "chick") for (const s of [-1, 0, 1]) oval(s * 6, hy - 27 - (s ? 0 : 4), 4, 8, P.fur, s * 0.5);   // a tuft of down
   // the body, its tummy and its feet
   oval(0, -20, 23, 21, P.fur); oval(0, -17, 13, 15, P.pale, 0, false);
-  for (const s of [-1, 1]) oval(s * 13, -4, 9, 5.5, P.pale);
+  for (const s of [-1, 1]) oval(s * 13, -4, 9, 5.5, P.feet || P.pale);
   // the paws: down in front, or up beside the head and waving
-  for (const s of [-1, 1]) if (up) limb(s * 19, -30, s * (40 + wave * 14), -56 - wave * s * 26); else oval(s * 9, -17, 6, 9, P.fur, s * 0.2);
+  for (const s of [-1, 1]) if (up) limb(s * 19, -30, s * (40 + wave * 14), -56 - wave * s * 26); else if (id === "chick") oval(s * 22, -21, 6.5, 12, P.fur, -s * 0.3); else oval(s * 9, -17, 6, 9, P.arm || P.fur, s * 0.2);
   // the head
   oval(0, hy, 31, 26, P.fur);
   if (id === "puppy") {
@@ -93,15 +104,22 @@ export function drawPet(ctx, x, yb, h, id, { t = 0, cheer = 0 } = {}) {
     for (const s of [-1, 1]) { const a = s * (up ? 1.0 : 0.28) + wave * 0.4; oval(s * (up ? 36 : 30), hy - (up ? 12 : -2), 9, 19, P.dark, -a); }
   }
   if (id === "kitten") { ctx.strokeStyle = P.dark; ctx.lineWidth = 4; for (const s of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(s * 8, hy - 23 + Math.abs(s) * 2); ctx.lineTo(s * 6, hy - 14); ctx.stroke(); } ctx.strokeStyle = INK; ctx.lineWidth = lw; }
-  oval(0, hy + 11, 14, 11, P.pale, 0, false);
+  if (id === "panda") for (const s of [-1, 1]) oval(s * 13.5, hy - 3, 9, 11.5, P.dark, s * 0.45, false);
+  if (id !== "chick") oval(0, hy + 11, 14, 11, P.pale, 0, false);
   // the face: bright eyes, or happy closed ones and an open smile
-  ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineWidth = 3.6;
+  ctx.fillStyle = INK; ctx.strokeStyle = id === "panda" ? "#ffffff" : INK; ctx.lineWidth = 3.6;   // on the panda's dark patches the eyes are white
   for (const s of [-1, 1]) {
     if (up) { ctx.beginPath(); ctx.arc(s * 13, hy - 1, 5.5, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
     else if (blinks(t)) { ctx.beginPath(); ctx.moveTo(s * 13 - 5, hy - 3); ctx.lineTo(s * 13 + 5, hy - 3); ctx.stroke(); }
-    else { oval(s * 13, hy - 4, 4.8, 5.8, INK, 0, false); oval(s * 13 + 1.6, hy - 6.4, 1.8, 1.8, "#fff", 0, false); }
+    else { if (id === "panda") oval(s * 13, hy - 4, 6, 7, "#ffffff", 0, false); oval(s * 13, hy - 4, 4.8, 5.8, INK, 0, false); oval(s * 13 + 1.6, hy - 6.4, 1.8, 1.8, "#fff", 0, false); }
   }
-  oval(0, hy + 5, id === "puppy" ? 6 : 4, id === "puppy" ? 4.4 : 3, id === "puppy" ? INK : "#ff6f91", 0, false);
+  if (id === "chick") {   // a beak, open while it cheers
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.fillStyle = "#a01c3c";
+    if (up) { ctx.beginPath(); ctx.moveTo(-9, hy + 8); ctx.lineTo(9, hy + 8); ctx.lineTo(0, hy + 21); ctx.closePath(); ctx.stroke(); ctx.fill(); }
+    ctx.fillStyle = P.dark; ctx.beginPath(); ctx.moveTo(-11, hy + 7); ctx.lineTo(0, hy); ctx.lineTo(11, hy + 7); ctx.lineTo(0, hy + (up ? 10 : 16)); ctx.closePath(); ctx.stroke(); ctx.fill();
+    ctx.restore(); return;
+  }
+  if (id === "panda") oval(0, hy + 5, 5.5, 4, INK, 0, false); else oval(0, hy + 5, id === "puppy" ? 6 : 4, id === "puppy" ? 4.4 : 3, id === "puppy" ? INK : "#ff6f91", 0, false);
   ctx.strokeStyle = INK; ctx.lineWidth = 3;
   if (up) { ctx.fillStyle = "#a01c3c"; ctx.beginPath(); ctx.arc(0, hy + 11, 8.5, 0, Math.PI); ctx.closePath(); ctx.fill(); oval(0, hy + 17, 4.6, 2.8, "#ff8fa8", 0, false); }
   else { ctx.beginPath(); ctx.arc(-4, hy + 11, 4, 0.1, Math.PI * 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(4, hy + 11, 4, 0.1, Math.PI * 0.9); ctx.stroke(); }
@@ -127,7 +145,7 @@ export function drawPetTip(ctx, W, H, kind, car, carDraw) {
     ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.beginPath(); ctx.roundRect(3, 3, W - 6, H - 6, 12); ctx.fill();
     ctx.fillStyle = "rgba(255,212,0,.28)"; ctx.strokeStyle = "#ffd400"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(W / 2 - 27, 12, 54, H - 24, 10); ctx.fill(); ctx.stroke();
-    PETS.forEach((p, i) => drawPet(ctx, W / 2 + (i - 1) * 50, H - 24, i === 1 ? 58 : 44, p.id, { t: 1 }));
+    PETS.slice(0, 3).forEach((p, i) => drawPet(ctx, W / 2 + (i - 1) * 50, H - 24, i === 1 ? 58 : 44, p.id, { t: 1 }));
     return;
   }
   const jump = kind === "cheer", w = 78, y = jump ? H - 24 : H - 6;

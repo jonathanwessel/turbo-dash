@@ -72,6 +72,9 @@ for (const r of RUNS) if (!r.ok) fails.push(`${r.bot} seed ${r.seed}: ${r.why?.l
 // 📖 v1.38 the sticker book on the seeded kid runs (the career run gates each one): the longest wait while Earth opens
 // against its line, and the day the book is full against the day of the cap
 console.log(`\nSticker book, kid seeds: longest wait while Earth opens ${by("kid").map(r => r.book?.gap ?? "?").join(", ")} days (21 at most), full on day ${by("kid").map(r => `${r.book?.full ?? "never"} (cap ${r.cap ?? "never"})`).join(", ")}`);
+// 🐼 v1.52 the M11 target on the seeded kid runs: the longest wait for something new from Rank 13 to the Moon (each run fails past the line)
+console.log(`Something new from Rank 13 to the Moon, kid seeds: longest wait ${by("kid").map(r => r.mid ? `${r.mid.gap} (day ${r.mid.from} to ${r.mid.to})` : "?").join(", ")} days (14 at most)`);
+for (const r of by("kid")) if (!r.mid) fails.push(`kid seed ${r.seed}: no reading of the wait from Rank 13 to the Moon`);
 // 🏆 the M2 target's first line, on the seeded kid runs (they repeat exactly): every car is the best pick of the bot's
 // garage on an open track at some point. v1.21 held a floor of 22 while it climbed (15 of 29 before the track kinds,
 // 22 to 24 with them); v1.22's home tracks for Earth's prize cars reach 29 of 29 on six seeds, so the floor is all cars. v1.42 reads six kid seeds; scripts/probes/places.mjs reads more

@@ -15,7 +15,7 @@ import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { CHASE, chaseLevel, chaseTrack } from "../src/chase.js";
-import { PETS, petPrice, petsOpen, adoptPet } from "../src/pet.js";
+import { PETS, petPrice, petsOpen, petHere, adoptPet } from "../src/pet.js";
 import { dayKey, knockReward, chaseReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
 const LAPS_PER_DAY = +(process.argv[4] || 2), PERFECT = 0.6;   // Math/Word Laps a day, and how often one is perfect
 const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 nobank: leave the bank out
@@ -213,7 +213,7 @@ const KITS = ["mudTires", "skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moo
 const labOrder = [...LAB_ORDER.filter(id => KITS.includes(id)), ...STRAT.lab, ...LAB_ORDER.filter(id => !KITS.includes(id) && !STRAT.lab.includes(id))];
 function spend() {
   // 🐾 v1.40 a pet as soon as the coins cover it (a child wants the pet first)
-  while (petsOpen(S) && S.pets.length < PETS.length && S.coins >= petPrice(S)) { const p = PETS[S.pets.length]; S.coins -= petPrice(S); adoptPet(S, p.id); stickers({ seen: [petSticker(p.id)] }); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
+  for (let p; petsOpen(S) && (p = PETS.find(q => !S.pets.includes(q.id) && petHere(S, q))) && S.coins >= petPrice(S);) { S.coins -= petPrice(S); adoptPet(S, p.id); stickers({ seen: [petSticker(p.id)] }); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
   // lab first when it's cheap compared with savings, then the next car, then the cheapest upgrade
   for (const b of benches()) {
     if (b.p) continue;
@@ -221,7 +221,7 @@ function spend() {
       const r = RESEARCH.find(x => x.id === id), l = lv(id);
       if (!shown(r) || l >= r.max || S.rank < researchRank(r, l) || (r.needs || []).some(n => lv(n) < 1) || benches().some(x => x.p === id)) continue;
       const cost = researchCost(r, l), chips = researchChips(r, l);
-      if (S.coins >= cost && S.chips >= chips && (id === "autoSteer" || id.startsWith("rb") || STRAT.lab.includes(id) || cost <= S.coins * 0.5)) {
+      if (S.coins >= cost && S.chips >= chips && (id === "autoSteer" || id.startsWith("rb") || STRAT.lab.includes(id) || KITS.includes(id) /* v1.52: a child buys the key to a new world the day it can */ || cost <= S.coins * 0.5)) {
         S.coins -= cost; S.chips -= chips; b.p = id; b.end = clock + researchTime(r, l); labSpent[id] = (labSpent[id] || 0) + cost; break;
       }
     }
@@ -348,7 +348,7 @@ const WORLD_DAYS = 7;
 const lasts = worlds.map((w, i) => [w, (i + 1 < worlds.length ? opened(worlds[i + 1]) : at("cap") ?? Infinity) - opened(w)]);
 for (const [w, d] of lasts) if (!(d >= WORLD_DAYS)) place.push(`${w} lasts ${d} days (at least ${WORLD_DAYS})`);
 // CAREER_JSON=<file> writes the run's numbers for scripts/bots.mjs
-const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), placeDays, closest, endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null, long: globalThis.LONG_READ || null }) + "\n"); };
+const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), placeDays, closest, endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null, long: globalThis.LONG_READ || null, mid: globalThis.MID_READ || null }) + "\n"); };
 
 // 📖 v1.38 the M6 target (PLAN.md), read here from the race code's own stickers: the first sticker on its first day;
 // while Earth opens (to the day Big Bruno is raced) a new one at least every BOOK_GAP days; each world past Earth gives
@@ -375,7 +375,7 @@ const BOOK_GAP = 21;
   if (full == null || (at("cap") != null && full > at("cap"))) fail.push(`the sticker book was ${full == null ? `not full (${bk.have} of ${bk.all})` : `full only on day ${full}`} by the rank cap (day ${at("cap") ?? "never"})`);
 }
 
-// 🐾 v1.40 the pets: the first within the first days, and all three before the Moon opens (they are the new thing to get
+// 🐾 v1.40 the pets: the first within the first days, and the first three before the Moon opens (they are the new thing to get
 // in the stretch after Big Bruno). Measured on seeds 1 to 4: day 1, days 26 to 41, days 61 to 63, the Moon from day 101.
 const PET_FIRST = 3, petDay = [1, 2, 3].map(n => at("pet:" + n) ?? Infinity), moonDay = opened("moon");
 console.log(`Pets: bought on days ${petDay.map(d => isFinite(d) ? d : "never").join(", ")} (the first by day ${PET_FIRST}, the last before the Moon opens on day ${isFinite(moonDay) ? moonDay : "never"}).`);
@@ -436,6 +436,17 @@ const LONG_GAP = 50;
   console.log(`The whole career: the longest waits for something new are ${long.slice(0, 6).map(w => worldOn(w.from) + " " + tell(w)).join(", ")}. The longest in each world: ${by.map(([w, q]) => w + " " + (q ? tell(q) : "none")).join(", ")}. (${LONG_GAP} days at most)`);
   if (BOT === "kid") for (const [w, q] of by) if (q && q.gap > LONG_GAP) place.push(`a wait of ${tell(q)} in ${w} (${LONG_GAP} days at most)`);
   globalThis.LONG_READ = by.map(([w, q]) => [w, q || null]);
+}
+
+// 🐼 v1.52 the M11 target: from Rank MID_FROM to the day the Moon opens, the same count of new things. Seeds 1 to 12 read 7 to 13 days (10 to 16
+// before the panda and the chick). It gates the seeded kid runs, which repeat exactly (npm run bots, seeds 1 to 6). A run with no seed only prints
+// it, since luck could take one run past a line this near
+const MID_FROM = 13, MID_GAP = 14;
+if (at("rank" + MID_FROM) != null && isFinite(moonDay)) {
+  const from = at("rank" + MID_FROM), waits = waitsIn(from, moonDay).sort((a, b) => b.gap - a.gap), top = waits[0];
+  console.log(`From Rank ${MID_FROM} (day ${from}) to the Moon (day ${moonDay}): the longest waits for something new are ${waits.slice(0, 4).map(w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`).join(", ")}. New there: ${newThings.filter(([, d]) => d >= from && d <= moonDay).map(([k, d]) => `${k} ${d}`).join(", ")}. (${MID_GAP} days at most)`);
+  if (BOT === "kid" && process.env.CAREER_SEED && top.gap > MID_GAP) place.push(`a wait of ${top.gap} days for something new, day ${top.from} to ${top.to} (${MID_GAP} at most from Rank ${MID_FROM} to the Moon)`);
+  globalThis.MID_READ = { gap: top.gap, from: top.from, to: top.to, k: top.k };
 }
 
 // 💥 v1.48 the M10 target: Last Car Out, won 3 to 7 times in 10 over the career and over its first 40 races (its first ranks hold 15 to 28, too few to read), and its coins

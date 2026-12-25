@@ -2448,6 +2448,7 @@ than another world at the far end.
   the longest wait on seeds 1 to 6 is 12, 12, 11, 15, 12 and 13 days by the same count. A child buys the key to a new world the day it can. So: make that
   change in the bot, read what it does to every later world's day (each opens sooner, and the lines were set with the old bot), then look at seed 4's 15
   days from the Chocolate paint (day 66) to the truck (day 81), and add the gate, seen red.
+  Working on (2026-12-25, v1.52.0): the kits' rule in `spend` of `scripts/career.mjs`, then the wait read on 12 seeds, what still waits filled in the game, then the gate.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster

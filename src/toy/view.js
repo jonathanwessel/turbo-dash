@@ -112,17 +112,20 @@ export function petMesh(id) {
   const fur = std(P.fur, { roughness: 0.6 }), pale = std(P.pale, { roughness: 0.6 }), dark = std(P.dark, { roughness: 0.6 }), ink = std("#10142a", { roughness: 0.25 });
   const ball = (mat, x, y, z, rx, ry = rx, rz = rx, rot = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat); m.position.set(x, y, z); m.scale.set(rx, ry, rz); m.rotation.z = rot; m.castShadow = true; still.add(m); return m; };
   ball(fur, 0, 0.24, 0, 0.24, 0.25, 0.2); ball(pale, 0, 0.23, 0.08, 0.15, 0.18, 0.15);
-  for (const s of [-1, 1]) ball(pale, s * 0.14, 0.05, 0.14, 0.09, 0.06, 0.12);
-  ball(fur, 0, 0.64, 0, 0.31, 0.27, 0.25); ball(pale, 0, 0.55, 0.18, 0.14, 0.11, 0.1);
-  for (const s of [-1, 1]) ball(ink, s * 0.13, 0.69, 0.22, 0.045, 0.06, 0.035);
-  ball(id === "puppy" ? ink : std("#ff6f91"), 0, 0.6, 0.28, 0.05, 0.035, 0.03);
+  for (const s of [-1, 1]) ball(P.feet ? std(P.feet, { roughness: 0.6 }) : pale, s * 0.14, 0.05, 0.14, 0.09, 0.06, 0.12);
+  ball(fur, 0, 0.64, 0, 0.31, 0.27, 0.25); if (id !== "chick") ball(pale, 0, 0.55, 0.18, 0.14, 0.11, 0.1);
+  const white = id === "panda" ? std("#ffffff", { roughness: 0.4 }) : null;
+  if (id === "panda") for (const s of [-1, 1]) { ball(dark, s * 0.23, 0.86, 0, 0.11, 0.11, 0.07); ball(dark, s * 0.14, 0.68, 0.17, 0.095, 0.12, 0.07, s * 0.45); ball(white, s * 0.13, 0.69, 0.215, 0.06, 0.075, 0.03); }
+  for (const s of [-1, 1]) ball(ink, s * 0.13, 0.69, id === "panda" ? 0.235 : 0.22, 0.045, 0.06, 0.035);
+  if (id === "chick") { ball(dark, 0, 0.6, 0.27, 0.1, 0.055, 0.09); for (const s of [-1, 0, 1]) ball(fur, s * 0.06, 0.93 + (s ? 0 : 0.03), 0, 0.04, 0.09, 0.04, -s * 0.5); }
+  else ball(id === "puppy" || id === "panda" ? ink : std("#ff6f91"), 0, 0.6, 0.28, 0.05, 0.035, 0.03);
   if (id === "puppy") for (const s of [-1, 1]) ball(dark, s * 0.34, 0.6, 0.04, 0.1, 0.23, 0.12, s * 0.35);
   if (id === "puppy") ball(dark, 0.13, 0.72, 0.17, 0.11, 0.11, 0.07);   // the patch around one eye
   if (id === "bunny") for (const s of [-1, 1]) { ball(fur, s * 0.13, 1.02, -0.02, 0.08, 0.24, 0.05, -s * 0.16); ball(dark, s * 0.13, 1.02, 0.02, 0.04, 0.17, 0.03, -s * 0.16); }
   if (id === "kitten") for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 4), fur); m.position.set(s * 0.19, 0.93, 0); m.rotation.z = -s * 0.25; m.castShadow = true; still.add(m); }
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), std("#a01c3c", { roughness: 0.5 })); mouth.position.set(0, 0.52, 0.27); mouth.scale.set(0.07, 0.055, 0.03); g.add(mouth);   // open while it cheers
   mergeStatic(still); g.add(still); g.userData.mouth = mouth;
-  for (const s of [-1, 1]) { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.26, 3, 8).translate(0, -0.16, 0), fur); arm.position.set(s * 0.2, 0.36, 0.06); arm.castShadow = true; arm.userData.side = s; g.add(arm); arms.push(arm); }
+  for (const s of [-1, 1]) { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.26, 3, 8).translate(0, -0.16, 0), P.arm ? dark : fur); arm.position.set(s * 0.2, 0.36, 0.06); arm.castShadow = true; arm.userData.side = s; g.add(arm); arms.push(arm); }
   g.userData.arms = arms;
   return g;
 }

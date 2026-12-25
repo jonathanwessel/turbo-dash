@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.52.0 — Panda and chick 🐼
+
+- **Two new pets.** A panda comes at Rank 17 and a chick at Rank 19. Each rides on the car, cheers in its own voice and is a sticker in the book. The
+  fourth pet costs 60,000 coins and the fifth 65,000. A save already past those ranks has them for sale at once.
+- Racer Rank promises each pet at its rank. The Garage shows the next one to wait for with its rank, and its Pets tab glows when one has come.
+- **For the grown-ups:** the career bot buys the key to a new world the day it can pay for it. It used to wait until it had twice the price, which was the
+  last long wait before the Moon. The bot reaches the Moon about 9 days sooner, and nothing in the game's prices changed. From Rank 13 to the
+  Moon no wait for something new is longer than 14 days on six seeds, and `npm run bots` fails if one is.
+- Polish: something new to see, the two drawings. Something new to use, the pets.
+
 ## v1.51.0 — The Moon bit by bit 🌙
 
 - **The Moon opens over its whole stay.** Meteor Shower opens at Rank 22, Rocket Launch at 23, Big Crater Jump at 24 and Dark Side Dash at 25, each with the

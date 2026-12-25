@@ -6,7 +6,7 @@ import { drawEmojiText } from "./emoji.js";
 import { S, save, upsOf } from "./save.js";
 import { worldOf, homeNote } from "./physics-common.js";
 import { applyLook, addStamp } from "./paint.js";
-import { PETS, petPrice, petsOpen, adoptPet, ridePet, drawPet, petCarW } from "./pet.js";
+import { PETS, petHere, petList, petPrice, petsOpen, adoptPet, ridePet, drawPet, petCarW } from "./pet.js";
 
 /* A car with its paints (body, roof, wheels) and stickers applied (src/paint.js). */
 export function lookOf(car) {
@@ -147,15 +147,17 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
 
   /* 🐾 the pets (v1.40): a card each, sold for coins (the same price for every pet left), then a tap to let it ride */
   function renderPets() {
-    const price = petPrice(S);
-    $("g-pets").innerHTML = PETS.map(p => {
+    const price = petPrice(S), list = petList(S);
+    $("g-pets").classList.toggle("many", list.length > 3); $("g-pets").innerHTML = list.map(p => {
       const has = S.pets.includes(p.id), on = S.pet === p.id;
+      if (!petHere(S, p)) return `<div class="up-card pet-card wait" data-petcard="${p.id}"><canvas width="150" height="150"></canvas><b>${p.name}</b><button class="up-buy wait" data-petwait="${p.id}">🔒 Rank ${p.rank}</button></div>`;   // 🐼 v1.52
       return `<div class="up-card pet-card ${on ? "on" : ""}" data-petcard="${p.id}"><canvas width="150" height="150"></canvas><b>${p.name}</b>
         <button class="up-buy ${on ? "max" : has ? "ride" : S.coins >= price ? "" : "poor"}" data-pet="${p.id}">${on ? "✔ Riding" : has ? "Ride!" : "🪙 " + price}</button></div>`;
     }).join("");
     for (const c of $("g-pets").querySelectorAll("[data-petcard]")) drawPet(c.querySelector("canvas").getContext("2d"), 75, 144, 118, c.dataset.petcard, { t: 1, cheer: S.pet === c.dataset.petcard ? 1 : 0 });
   }
   $("g-pets").addEventListener("click", e => {
+    if (e.target.closest("[data-petwait]")) { sfx("nope"); return; }
     const b = e.target.closest("[data-pet]"); if (!b) return;
     const id = b.dataset.pet;
     if (S.pets.includes(id)) { ridePet(S, id); sfx(S.pet === id ? "pet-" + id : "click"); }

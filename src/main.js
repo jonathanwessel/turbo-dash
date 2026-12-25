@@ -32,7 +32,7 @@ import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whe
 import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, cloudSaved, cloudWake, onCloudStatus, cloudStatus } from "./cloud.js";
 import { confetti, coinBurst } from "./fx.js";
 import { carKnown, drawCarOrMystery, createGarage, lookOf, rideOf, worldOf } from "./garage.js";
-import { drawPet, drawPetTip, petCarW } from "./pet.js";
+import { PETS, drawPet, drawPetTip, petCarW } from "./pet.js";
 import { createPainter, drawPartPic, drawPaintTip } from "./painter.js";
 import { createPhotoScreen, drawPhotoTip, drawAlbumTip } from "./photo-screen.js";
 import { createReplayScreen } from "./replay-screen.js";
@@ -1901,9 +1901,12 @@ $("mis-list").addEventListener("click", e => {
 
 /* ---------- hub, garage, settings ---------- */
 const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car),
-  onPets: car => openPetTip(car), onPet: p => { museumAdd("🐾", `Got a ${p.name}`); addStickers(S, [petSticker(p.id)], shown); }, petsNew: () => !tipSeen("pets") });
+  onPets: car => openPetTip(car), onPet: p => { museumAdd("🐾", `Got a ${p.name}`); addStickers(S, [petSticker(p.id)], shown); }, petsNew: () => !tipSeen("pets") || newPets().length > 0 });
+/* 🐼 v1.52 the pets that came with a rank and were not looked at yet: the Garage's badge and its Pets tab glow until the tab opens */
+const newPets = () => PETS.filter(p => p.rank && S.rank >= p.rank && !S.pets.includes(p.id) && !tipSeen("pet-" + p.id));
 /* 🐾 v1.40 the Pets tab's first card: the pet rides on the car, and it cheers */
 function openPetTip(car) {
+  for (const p of newPets()) markTip("pet-" + p.id);
   if (tipSeen("pets")) return;
   const def = lookOf(S.owned.includes(car.id) ? car : CARS.find(c => c.id === S.car)), rows = [["Pick a pet", "pick"], ["It cheers for you", "cheer"]];
   $("pett-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
@@ -1988,7 +1991,7 @@ function refreshHub() {
   badge("tb-missions", S.rank >= MISSIONS_RANK && missionsReady(), 2);
   badge("tb-lab", S.rank >= OPEN_RANK.lab && ls.done, 2);
   badge("tb-rank", rankReady(), 3);
-  badge("tb-garage", garage.affordable(), 4);
+  badge("tb-garage", newPets().length > 0, 2); badge("tb-garage", garage.affordable(), 4);
   badge("tb-school", !goodStudentPct(S, Date.now()) && bonusLeft(S, dayKey(new Date())) > 0, 4);
   badge("tb-carwash", buildingOpen(S, "carwash") && (S.dirt[S.car] || 0) >= 3, 4);
   badge("tb-lab", S.rank >= OPEN_RANK.lab && ls.idle && !ls.done, 4);

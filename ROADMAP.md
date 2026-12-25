@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.52.0 🐼 Panda and chick (shipped)
+Two more pets that come with Ranks 17 and 19, so no wait for something new before the Moon is longer than 14 days.
+- How it works: a pet may carry a `rank` (`petHere`, `petList` in `src/pet.js`). `newPets` in `src/main.js` lights the Garage's badge and its Pets tab.
+
 ### v1.51.0 🌙 The Moon bit by bit (shipped)
 Four Moon tracks wait for Ranks 22 to 25, one each, so the Moon has something new about every two weeks.
 - How it works: a track may carry a `rank` beside its `after`. `trackOpen`, `rankWait` (the lock's words) and `nextLockedIn` (the one locked card

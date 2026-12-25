@@ -476,7 +476,7 @@ window.__sweep = async (only) => {
   await go("s-garage:pets", async () => { press(document.getElementById("pett-ok"), "OK"); await wait(200);
     if (document.getElementById("g-pets").hidden || petTab().classList.contains("fresh")) throw new Error("OK did not go back to the pets, or the tab still glows");
     for (const b of document.querySelectorAll("#g-pets .up-buy")) { const r = b.getBoundingClientRect(); if (!top(b) || r.bottom > innerHeight - 2) throw new Error("the pets' prices are under the screen's edge when the tab opens"); }
-    if (document.querySelectorAll("#g-pets .up-buy:not(.poor)").length !== 3) throw new Error("a pet the coins cover is not in the price's gold");
+    if (!petBtn("puppy") || !petBtn("kitten") || !petBtn("bunny") || document.querySelector("#g-pets [data-pet].poor")) throw new Error("a pet the coins cover is not in the price's gold");
     await pressPet("kitten", "the kitten's price");
     if (!td.S.book.got.includes("p:kitten") || !td.S.book.fresh.includes("p:kitten")) throw new Error("the kitten bought did not put its sticker in the book");
     if (td.S.pet !== "kitten" || td.S.coins !== 25000 || petBtn("kitten").textContent !== "✔ Riding" && !petBtn("kitten").classList.contains("max")) throw new Error(`after buying the kitten ${td.S.pet || "nothing"} rides and ${td.S.coins} coins are left`); }, "#s-garage");
@@ -486,6 +486,18 @@ window.__sweep = async (only) => {
     if (!td.S.owned.includes("monster")) { td.S.owned.push("monster"); td.S.ups.monster ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 }; }
     td.garage.open("monster"); await pressPet("puppy", "Ride!"); const cv = document.getElementById("g-car");
     for (let k = 0; k < 24; k++) { await wait(50); const row = cv.getContext("2d").getImageData(0, 0, cv.width, 1).data; if (row.some((v, i) => i % 4 === 3 && v > 40)) throw new Error("the cheering pet is cut off at the top of the Garage's picture"); } }, "#s-garage");
+  // 🐼 v1.52 the pets that come with a rank: from Rank 12 the panda waits with its rank, at 17 the tab glows once and it can be bought, and all
+  // five cards with the longest price stand on the screen when the tab opens
+  await go("s-garage:petrank", async () => { forgetTip("pet-panda"); forgetTip("pet-chick"); Object.assign(td.S, { rank: 12, pets: ["puppy"], pet: "puppy", coins: 60000 }); td.garage.open();
+    const ids = () => [...document.querySelectorAll("#g-pets [data-petcard]")].map(c => c.dataset.petcard).join();
+    if (ids() !== "puppy,kitten,bunny,panda") throw new Error("at Rank 12 the pets are " + ids());
+    const lock = document.querySelector('[data-petwait="panda"]'); if (!lock?.textContent.includes("17")) throw new Error("the panda does not say its rank"); lock.click(); if (td.S.pets.length !== 1) throw new Error("a pet still to come was bought");
+    if (petTab().classList.contains("fresh")) throw new Error("the Pets tab glows for a pet still to come");
+    Object.assign(td.S, { rank: 17, pets: ["puppy", "kitten", "bunny"] }); document.querySelector('[data-gtab="up"]').click(); td.garage.open(); await wait(60); if (!petTab().classList.contains("fresh")) throw new Error("the Pets tab does not glow for the panda");
+    scrollTo(petTab()); press(petTab(), "Pets"); await wait(120); document.querySelector('[data-gtab="up"]').click(); if (petTab().classList.contains("fresh")) throw new Error("the Pets tab still glows after a look"); press(petTab(), "Pets"); await wait(100);
+    const cut = () => { for (const b of document.querySelectorAll("#g-pets .up-buy")) { const r = b.getBoundingClientRect(); if ((b.dataset.pet && !top(b)) || r.bottom > innerHeight - 2) throw new Error("a pet's button is under the screen's edge when the tab opens at Rank " + td.S.rank); if (b.scrollWidth > b.clientWidth + 1) throw new Error(b.textContent + " does not fit its button"); } };
+    cut(); await pressPet("panda", "the panda's price"); if (td.S.pet !== "panda" || td.S.coins !== 0) throw new Error("the panda does not ride once bought");
+    Object.assign(td.S, { rank: 19 }); td.garage.open(); if (ids() !== "puppy,kitten,bunny,panda,chick") throw new Error("at Rank 19 the pets are " + ids()); scrollTo(petTab()); press(petTab(), "Pets"); await wait(100); cut(); }, "#s-garage");
   { const { pets, pet, coins, owned, rank } = petKeep; Object.assign(td.S, { pets, pet, coins, owned, rank }); }
   document.querySelector('[data-gtab="up"]').click(); td.garage.open();
   for (let k = 0; k < 40; k++) {   // step through every car (stops when it's back at the first one)

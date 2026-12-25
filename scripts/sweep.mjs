@@ -35,7 +35,10 @@ const EXTRA = {
   "s-pettip": petShot("tip", "S.pets = []; S.pet = '';"),
   "s-pets-new": petShot("new", "window.__petCoins = S.coins; S.coins = 1400; S.pets = []; S.pet = '';"),
   "s-pets-ride": petShot("ride", "S.pets = ['bunny', 'puppy']; S.pet = 'bunny'; S.coins = 1400;"),
-  "s-pets-off": `(() => { const S = __td.S; S.pets = []; S.pet = ''; if (window.__petCoins != null) S.coins = window.__petCoins; document.querySelector('[data-gtab="up"]').click(); return true; })()`,
+  // 🐼 v1.52 the pets that come with a rank: at Rank 17 one for sale and one to wait for, and later all five with one riding
+  "s-pets-rank": petShot("rank", "window.__petRank = S.rank; S.rank = 17; S.pets = ['bunny', 'puppy', 'kitten']; S.pet = 'bunny'; S.coins = 65000;"),
+  "s-pets-five": petShot("five", "S.rank = 19; S.pets = ['bunny', 'puppy', 'kitten', 'panda']; S.pet = 'panda'; S.coins = 65000;"),
+  "s-pets-off": `(() => { const S = __td.S; if (window.__petRank) S.rank = window.__petRank; S.pets = []; S.pet = ''; if (window.__petCoins != null) S.coins = window.__petCoins; document.querySelector('[data-gtab="up"]').click(); return true; })()`,
   // v1.47: with the Best car card seen, which opened over the tab, so no picture ever showed it
   "s-tracks-boss": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), true)`,
   "s-boss-again": `(__td.bossIntro("bruno", 1), true)`,
@@ -434,6 +437,8 @@ async function main() {
       // 🐾 v1.40 a pet on the car: sitting on the start straight and cheering in the air, in 2D and in 3D, and on the tallest car
       ["earth-pet", "earth", played + riding("puppy", "zippy"), "sunny"], ["earth-pet-air", "earth", played + riding("kitten", "bolt"), "sunny", near("s.ramp", 4, true), 420],
       ["earth-pet-tall", "earth", played + riding("bunny", "monster"), "snow"],
+      ["earth-panda", "earth", played + riding("panda", "zippy"), "sunny"], ["earth-chick-air", "earth", played + riding("chick", "bolt"), "sunny", near("s.ramp", 4, true), 420],   // 🐼 🐥 v1.52
+      ["toy-panda", "toy", played + riding("panda", "toyRacer"), "bedroom"], ["toy-chick-air", "toy", played + riding("chick", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
       ["toy-pet", "toy", played + riding("bunny", "toyRacer"), "bedroom"], ["toy-pet-air", "toy", played + riding("puppy", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
       // 🦌 v1.41 each rare friend running along with the car, and its name popping up as it comes near, on two phone sizes too
       ["rare-deer", "earth", played, "farm", friend("deer")], ["rare-hotair", "earth", played, "river", friend("hotair")], ["rare-owl", "earth", played, "autumn", friend("owl")],
