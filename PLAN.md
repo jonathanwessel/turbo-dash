@@ -160,6 +160,12 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **An audit step cleans up as it leaves** (v1.48.0, the third time: v1.37.0's album, v1.47.0's Best car card). A step that shows a result card first
   sets the save's counts to a new player's and closes any waiting New car! card, and a step that starts a race leaves it with ⏸ and 🏠 Home.
   A check that finds a button covered names the screen that covers it. The first full sweep of v1.48.0 lost 15 minutes to one such step.
+  v1.51.0, the fourth time, in the sweep's pictures (`EXTRA`): a new picture step goes right before one that sets the whole save (`__mid()`), and
+  `scripts/probes/shots.mjs <folder> all <size>` runs them in the sweep's order first and names one that did not open.
+- **A wait is the bot's until its buying rule was turned** (v1.51.0). Before the game is changed to fill a wait in the career, the probe turns off the bot's own
+  rule at that spot (what it saves for, what it buys first) and reads the wait again. The last wait before the Moon was the bot saving twice a price.
+- **The player's own car is looked at from behind the wheel** (v1.50.0). A thing that is fine as a rival can hide the road as the player's own car. A new car's race
+  frame on the classic road shows the road ahead of it, at a tablet's and a phone's size.
 - **A cause is a guess until one thing alone was turned** (v1.49.0). A box that names why something is off says "guess" until a probe has changed only that
   thing and seen the effect move (`scripts/probes/ablate.mjs`). A box said tires and grip on Asteroid Alley, and tires were worth 0.0%.
 - **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
@@ -188,7 +194,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 5` on a quiet machine took 22 minutes, one at a time 67; run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 8` alone on the machine took 26 minutes, and `--lanes 6` beside the four sims 50 (v1.51.0); run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`. After a change to a car or a track, `npm run sim -- start`, `rival`, `boss` and
    `best` run side by side on a copy of `src` and `scripts` in the scratchpad while the sweep runs, so a red one shows before
@@ -2422,13 +2428,23 @@ than another world at the far end.
   Released 2026-12-25 and live. Check on the release commit in 982 s: 38 of 38 cars are the best pick at some point on every seed, Rank 50 on day 949 (moon 107,
   ocean 182, glacier 269, toy 387, cloud 558, jungle 748), no 3D Rank 35 on day 357, strategy bots +16%, +5%, +1%, +0%. Caught 5.2 in 10. Not checked on a real
   tablet. Left, look only: a pet on the truck covers part of the truck ahead in 3D.
-- [ ] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
+- [x] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
   the ranks the Moon lasts, with no wait past the 50 days and no Rank later by more than 5%.
   Working on (2026-12-25, v1.51.0): a `rank` beside `after` on the four tracks of v1.24 (22, 23, 24 and 25). The chain is no brake: each track waits for one
   win, and the garage that opens the Moon wins them all. Tried on kid seeds 1 to 3 to day 215: the four open on days 119 to 122, 131 to 134, 144 to 147 and 163 to 166
   (all by day 111 before), and Ranks 21 to 27 come 0 to 4% later. Cup, Captain Luna and the Moon Hopper keep their days.
+  Notes: done in v1.51.0. The same days on seeds 4 to 6. The track list shows one locked track, so it now shows one a win opens before one that waits for a
+  rank (`nextLockedIn`), or Meteor Shower's lock would have hidden the chain. Tests seen red on two broken copies. A track open in a save stays open.
+  Full sweep: every screen clean at 8 sizes in 1564 s (eight lanes, alone on the machine). Its 16 reds were pictures only: the new picture step stood before
+  King Chomp's and left the game on the Moon. Moved, and clean at 740x360, 360x740 and 1280x800. Helper: not stuck. Not checked on a real tablet.
 - [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),
   and the Coin Truck is won 3 to 7 times in 10 and pays within 25% of a normal race's coins a minute. Read by `npm run career`.
+  Read first (2026-12-25, 12 kid seeds with the truck as a car): the longest wait is 11 to 16 days, and on 9 of 12 it is the last one, from Rank 20 (day 92 to 96) to
+  the Moon (day 101 to 109). That wait is the bot's, not the game's: it starts a Lab project only with twice its price saved (`cost <= S.coins * 0.5` in
+  `spend`), so it waits for 100,000 coins to buy Moon Tires for 50,000. With only that rule off for the world kits (`KITS`), the Moon opens on day 93 to 97 and
+  the longest wait on seeds 1 to 6 is 12, 12, 11, 15, 12 and 13 days by the same count. A child buys the key to a new world the day it can. So: make that
+  change in the bot, read what it does to every later world's day (each opens sooner, and the lines were set with the old bot), then look at seed 4's 15
+  days from the Chocolate paint (day 66) to the truck (day 81), and add the gate, seen red.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -2465,6 +2481,9 @@ than another world at the far end.
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.51.0 picture review leftovers** (all older than v1.51.0). A "Rank 22" lock says no way to rank up, on a track, a boss and a mode alike (a ⭐ before
+  it is what the Racer Rank button wears). A locked track card on an upright phone reads as two cards, light and dark. A mystery car in the Garage
+  has empty bars and locked prices under it.
 - [ ] **v1.36.0 picture review leftovers** (the race's own layout, seen for the first time because the pause card got
   its first sweep picture). At 740x360 the race's rocket button shows past the pause card's bottom right corner. The
   race in portrait shows no pause button in its top bar (landscape has one): check whether an upright phone can pause.
@@ -3176,3 +3195,8 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   if it were found ("the rule misses tires and grip") was wrong by a wide margin, and one minute of racing showed it. A box's cause is a guess until a probe
   has turned that one thing alone. A number changed late (5 wins to 15) left its old value in the audit: a check reads such numbers from the rules
   (`CHASE.paint - 1`), never as a copy. The Best gate runs split over processes now. Next is the truck as a car to win, near the 24th win.
+- 2026-12-25 (v1.50.0 and v1.51.0): **The Coin Truck as a car to win** and **The Moon opens bit by bit**, two of M11's three boxes. What came back: a sweep step
+  that spoils the ones after it, for the fourth time, now in the pictures (the rule and the probe cover them). A new test found an old fault: small cars get
+  a picture 1.2 widths high, and the truck was 1.27. An audit step looked for an emoji in a button's text, where it is a picture by then: a check of words
+  reads the words. The sims beside the sweep doubled its time, so it runs alone. Three rules added. Next is M11's **Target**, whose cause is
+  found and written in its box, and then a plan for M12.
