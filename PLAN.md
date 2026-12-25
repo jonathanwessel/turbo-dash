@@ -20,6 +20,8 @@ lessons learned and how the game fits together. `CHANGELOG.md` lists every relea
    run that built it stopped there with the release half made). A step that changes `styles.css` or a screen's
    markup runs `npm run sweep` at every size before its commit, or its `Stopped at:` line says "not swept" (seen twice:
    v1.22.0's Garage at 1024x600, and v1.25.0's locked-card badge pushed the lock onto the track's picture).
+   A change to a card or a list is tried first at every size it can touch with `scripts/probes/sizes.mjs` (a minute, one process per size;
+   v1.45.0: a new row in the book and a new line on the boss card each failed a 25 minute sweep).
    A new thing's sweep frame goes to the picture helper (pictures only) in the step that adds it, not at the release
    (seen three times: v1.24.0's rocket, crater and stars, v1.26.0's penguins and v1.27.0's train and night room each
    read wrong, and each was found only in the release's review). That step's `Stopped at:` line quotes the helper's
@@ -2261,7 +2263,10 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   The first full sweep found the book's new row under the coin counter on an upright phone (seven stickers in a row now, and the book has a
   ceiling), and the second one the boss card too tall on short wide screens with its new line. Swept clean at all 8 sizes: five in the second
   sweep (1559 s, race frames too), 740x360, 915x412 and 1000x448 again after the last style rule, which only those sizes use.
-  Released line to come: built, swept and committed, the check on this commit still to run.
+  Released 2026-12-24 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release
+  commit in 1035 s: Rank 50 on day 973 (moon 109, ocean 185, glacier 275, toy 397, cloud 578, jungle 768), no 3D Rank 35 on day 363, the longest
+  wait from Rank 45 to the cap 28 days, a friend's frame 4.0 to 4.6 ms (line 16.7), 37 of 37 cars, strategy bots +16%, +4%, +1%, +0%. No
+  save, speed, prize or price change. Not checked on a real tablet.
 - [x] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 38 days from the Rank 45 day to
   the new cap. Read by `npm run career` and `npm run bots`.
