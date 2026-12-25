@@ -4,6 +4,7 @@
 // (opts.rare), the race places the friend with rareRun(), and the drawing is drawRare(). The book's pictures
 // (public/emoji/) are made from the same drawing by scripts/rare-pics.mjs, so a sticker is what the player saw.
 import { rng, strSeed } from "./physics-common.js";
+import { rankShare } from "./data.js";
 
 /* from: the rank a friend arrives at. One at a time between Big Bruno (Rank 9) and the Moon, the long stretch where no
    new track, boss or world opens. home: the themes it lives in. w and top: how wide and how tall it is drawn (world
@@ -16,18 +17,32 @@ export const RARE = [
   { id: "dino", icon: "🦕", name: "Dinosaur", word: "A DINOSAUR!", from: 18, home: ["desert", "lava", "caves", "beach", "river"], w: 2700, top: 1.1, up: 0, x: 1.9 },
   { id: "unicorn", icon: "🦄", name: "Unicorn", word: "A UNICORN!", from: 20, home: ["candy", "space", "night", "snow", "fair"], w: 1800, top: 1.35, up: 0, x: 1.65 },
 ];
+/* 🌴 v1.45 Dino Jungle's own friends, one in each of its last ranks, where little else new opens. Each comes when the
+   player is a part of the way (`at`) from its rank to the next: a rank there takes 30 to 48 days on the career, and a
+   friend at its start left the rest empty. Then it shows soon (WILD_NEW), so luck does not move it far. home: the tracks each
+   lives on. Their shapes are 3D (src/toy/wild.js), and the race runs them along a stretch the track keeps clear (T.stroll). */
+export const WILD = [
+  { id: "trike", icon: "🐂", name: "Triceratops", word: "A TRICERATOPS!", from: 46, at: 0.5, home: ["stampede", "logs", "volcano"], world: "jungle" },
+  { id: "ptero", icon: "🦅", name: "Flying dino", word: "A FLYING DINO!", from: 47, at: 0.55, home: ["vines", "stampede", "logs"], world: "jungle" },
+  { id: "monkey", icon: "🐒", name: "Monkey", word: "A MONKEY!", from: 48, at: 0.5, home: ["vines", "logs", "volcano"], world: "jungle" },
+  { id: "egg", icon: "🐣", name: "Running egg", word: "AN EGG!", from: 49, at: 0.55, home: ["vines", "stampede", "volcano"], world: "jungle" },
+];
+export const WILD_NEW = 1 / 2;
+const wildOpen = (f, rank, share) => rank > f.from || (rank === f.from && share >= f.at);
+export const wildOf = id => WILD.find(f => f.id === id) || null;
 export const rareOf = id => RARE.find(f => f.id === id) || null;
 
 /* The friend this race shows, or null. S: the save (rank, races raced so far, the book). Each friend at home on the
    track has its own chance, better while it is not in the book yet. The luck comes from the track and the number of
-   races raced, so leaving a race and starting it again shows the same thing. Only Earth's own tracks have them. */
+   races raced, so leaving a race and starting it again shows the same thing. Earth's own tracks and the jungle's have them. */
 export const RARE_NEW = 1 / 10, RARE_AGAIN = 1 / 30;
-export function rareFor(track, S) {
-  if (track.world !== "earth" || track.built) return null;
+export function rareFor(track, S, share = track.world === "jungle" ? rankShare(S) : 0) {
+  const wild = track.world === "jungle", list = wild ? WILD : RARE;
+  if ((track.world !== "earth" && !wild) || track.built) return null;
   const luck = rng(strSeed("rare:" + track.id) + (S.races || 0) * 7919), got = S.book?.got || [];
   luck();
-  const open = RARE.map(f => ({ f, roll: luck(), fresh: !got.includes("f:" + f.id) })).filter(q => S.rank >= q.f.from && q.f.home.includes(track.theme));
-  return open.filter(q => q.roll < (q.fresh ? RARE_NEW : RARE_AGAIN)).sort((a, b) => b.fresh - a.fresh)[0]?.f.id || null;
+  const open = list.map(f => ({ f, roll: luck(), fresh: !got.includes("f:" + f.id) })).filter(q => (wild ? wildOpen(q.f, S.rank, share) : S.rank >= q.f.from) && q.f.home.includes(wild ? track.id : track.theme));
+  return open.filter(q => q.roll < (q.fresh ? wild ? WILD_NEW : RARE_NEW : RARE_AGAIN)).sort((a, b) => b.fresh - a.fresh)[0]?.f.id || null;
 }
 
 /* How it runs along: it stands GAP road pieces past `from` until the car reaches `from`. Then the car drives RUN pieces

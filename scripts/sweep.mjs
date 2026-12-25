@@ -348,6 +348,7 @@ async function main() {
     const painted = id => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.paints = [...new Set([...__td.S.paints, "blue", "gold", "neonGreen"])]; __td.S.stickers = ["none", "flames", "stars", "one"]; __td.S.look["${id}"] = { paint: "blue", roof: "gold", wheels: "neonGreen", stamps: [{ k: "flames", x: -0.33, y: 0.7 }, { k: "flames", x: 0.33, y: 0.7 }, { k: "stars", x: 0, y: 0.32 }, { k: "one", x: 0, y: 0.72 }] };`;
     // v1.41: brings a rare friend to the race and puts the car `u` road pieces into the friend's run, at full speed
     const friend = (id, u = 250) => `(() => { const r = __td.race; r.bringFriend(${JSON.stringify(id)}); if (!r.rare) return false; r.player.dist = (r.rare.from + ${u} - 15) * 200; r.player.offset = 0; r.player.speed = r.stats.maxSpeed; r.prevIdx = r.segAt(r.player.dist).index; return true; })()`;
+    const stroll = (id, u) => `(() => { __td.race.bringFriend(${JSON.stringify(id)}); if (!__td.race.rare) return false; const ok = ${toyNear("T.stroll.s0 + " + u)}; __td.race.player.speed = __td.race.topSpeed(); return ok; })()`;   // 🌴 v1.45
     const riding = (pet, id) => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.pets = ["${pet}"]; __td.S.pet = "${pet}";`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
@@ -401,7 +402,10 @@ async function main() {
       // 🦌 v1.41 each rare friend running along with the car, and its name popping up as it comes near, on two phone sizes too
       ["rare-deer", "earth", played, "farm", friend("deer")], ["rare-hotair", "earth", played, "river", friend("hotair")], ["rare-owl", "earth", played, "autumn", friend("owl")],
       ["rare-elephant", "earth", played, "desert", friend("elephant")], ["rare-dino", "earth", played, "caves", friend("dino")], ["rare-unicorn", "earth", played, "candy", friend("unicorn")],
-      ["rare-word", "earth", played, "sunny", friend("deer", 145), 500], ["rare-word-phone", "earth", played, "beach", friend("elephant", 145), 500, [740, 360]], ["rare-upright", "earth", played, "farm", friend("hotair", 170), 250, [360, 740]]];
+      ["rare-word", "earth", played, "sunny", friend("deer", 145), 500], ["rare-word-phone", "earth", played, "beach", friend("elephant", 145), 500, [740, 360]], ["rare-upright", "earth", played, "farm", friend("hotair", 170), 250, [360, 740]],
+      // 🌴 v1.45 each of the jungle's rare friends running along with the car, by day and by night, and at two phone sizes
+      ["wild-trike", "jungle", wild, "logs", stroll("trike", 45)], ["wild-ptero", "jungle", wild, "stampede", stroll("ptero", 45)], ["wild-monkey", "jungle", wild, "logs", stroll("monkey", 45)], ["wild-egg", "jungle", wild, "volcano", stroll("egg", 45)],
+      ["wild-egg-day", "jungle", wild, "vines", stroll("egg", 45)], ["wild-trike-night", "jungle", wild, "volcano", stroll("trike", 45)], ["wild-phone", "jungle", wild, "stampede", stroll("trike", 20), 250, [740, 360]], ["wild-upright", "jungle", wild, "logs", stroll("monkey", 5), 250, [360, 740]]];
     if (ONLY) { const miss = ONLY.filter(n => !FRAMES.some(f => f[0] === n)); if (miss.length) throw new Error("no race frame named " + miss.join(", ")); }
     const shots = FRAMES.filter(f => !ONLY || ONLY.includes(f[0]));
     await Promise.all(lanes.map(async ({ c, js, shot, load }) => {

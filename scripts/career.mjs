@@ -367,14 +367,21 @@ const NEW_GAP = 28;
 
 // 🦖 v1.44 the M8 reading: the longest wait for something new from the day of LAST_FROM (the newest world's rank) to the cap.
 // New here: what counts above, a cup won, a boss's paint, and a Lab project the player can start for the first time. The
-// Racer Rank itself is not counted (it is the wait). Only printed until PLAN.md's M8 target sets its line.
+// Racer Rank itself is not counted (it is the wait).
+// v1.45 the M8 target's line: LAST_GAP days at most. Without the jungle's rare friends it read 46 to 48 days on kid seeds 1 to 6.
+// With them, arriving in the middle of a rank (src/rare.js), 26 to 35 on seeds 1 to 12: a rank there takes 31 to 47 days. Also read
+// here: every track of the newest world is won on Normal by the cap
+const LAST_GAP = 38;
 if (!DEVICE.no3d) {
   const from = at("rank" + LAST_FROM) ?? day, end = at("cap") ?? day, isNew = k => /^(open|car|pet):/.test(k) || /^boss:[a-z]+(:2)?$/.test(k) || /^cup:/.test(k);
   const labs = RESEARCH.filter(r => shown(r) && r.rank > LAST_FROM).map(r => ["lab:" + r.id, at("rank" + r.rank)]).filter(([, d]) => d != null), cups = new Set();
   const things = [...stickerDay, ...gates.filter(g => isNew(g.key)).sort((a, b) => a.day - b.day).filter(g => { const c = g.key.startsWith("cup:") && g.key.split(":")[1]; return !c || (!cups.has(c) && cups.add(c)); }).map(g => [g.key, g.day]), ...labs].filter(([, d]) => d >= from && d <= end).sort((a, b) => a[1] - b[1]);
   const waits = []; let last = from; for (const [k, d] of [...things, ["cap", end]]) { if (d > last) waits.push({ gap: d - last, from: last, to: d, k }); last = d; }
   waits.sort((a, b) => b.gap - a.gap);
-  console.log(`From Rank ${LAST_FROM} (day ${from}) to the cap (day ${end}): the longest waits for something new are ${waits.slice(0, 4).map(w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`).join(", ")}. New there: ${things.map(([k, d]) => `${k} ${d}`).join(", ")}.`);
+  console.log(`From Rank ${LAST_FROM} (day ${from}) to the cap (day ${end}): the longest waits for something new are ${waits.slice(0, 4).map(w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`).join(", ")}. New there: ${things.map(([k, d]) => `${k} ${d}`).join(", ")}. (${LAST_GAP} days at most)`);
+  const unwon = LIVE_TRACKS.filter(t => t.world === LAST_WORLD && S.bestD[t.id + ":normal"] !== 1).map(t => t.name);
+  if (BOT === "kid" && !(waits[0]?.gap <= LAST_GAP)) place.push(`a wait of ${waits[0]?.gap} days for something new, day ${waits[0]?.from} to ${waits[0]?.to} (${LAST_GAP} at most from Rank ${LAST_FROM} to the cap)`);
+  if (BOT === "kid" && unwon.length) place.push(`never won on Normal in the newest world: ${unwon.join(", ")}`);
 }
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank

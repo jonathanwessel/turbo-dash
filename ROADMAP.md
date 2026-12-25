@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.45.0 🐒 Jungle friends (shipped)
+Four rare friends beside Dino Jungle's roads, one in each rank from 46 to 49, each a sticker.
+- How it works: `WILD` in `src/rare.js` says who comes when, `src/toy/wild.js` holds the shapes, `findStroll` in `src/toy/track.js` picks
+  where they run, and `placeWild` in `src/toy/jungle-view.js` moves them. `scripts/wild-pics.mjs` draws the stickers from the shapes.
+- Lesson: a thing beside a banked road can stand behind the road's raised edge. "In the picture" is not "seen" until that is counted.
+- Lesson: a chance in each race is not a date. To fill a wait, a new thing arrives by the player's progress, and luck only says which race.
+
 ### v1.44.0 🦖 King Chomp (shipped)
 Dino Jungle's boss, on Volcano Night from Rank 48, with a dinosaur car (spikes, teeth, a tail) and the Dino Skin paint to win.
 - How it works: `dino` on a car draws its parts in `src/draw.js` and `src/toy/view.js`. `carFit` draws it smaller where a card has

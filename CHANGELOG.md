@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.45.0 — Jungle friends 🐒
+
+- **🐒 Four rare friends in Dino Jungle.** A triceratops, a flying dino, a monkey and a running egg wait beside the road, then run
+  along with the car with their name over them. Each is a new sticker in the book. A friend is only to see: it never changes the race.
+- **One in each rank from 46 to 49.** Each arrives part of the way to the next rank, in the longest waits the last ranks had, and
+  lives on three of the four tracks.
+- Polish: a boss whose track is still locked shows which win opens it ("Win 🪵 first!"). It said "Open Volcano Night", which reads as
+  a button.
+- **For the grown-ups:** one list of shapes makes both the 3D animal and its sticker, so the two cannot drift apart. Where a friend
+  runs is picked by what the race's camera can see, on a wide and on an upright screen, with the road's raised edge counted. No save
+  change, and no change to speeds, prizes or tracks (the coins and boxes lie where they did).
+
 ## v1.44.0 — King Chomp 🦖
 
 - **🦖 A boss for Dino Jungle.** King Chomp races on Volcano Night from Rank 48. He is drawn for this game, and he is a new sticker.

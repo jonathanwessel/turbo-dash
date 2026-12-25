@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { toyPoint, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE, RAINBOW, WIND, rainbowX } from "./track.js";
+import { strollAt, STROLL, toyPoint, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE, RAINBOW, WIND, rainbowX } from "./track.js";
 import { drawEmojiText } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
@@ -13,7 +13,7 @@ import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
-import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
+import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -666,6 +666,7 @@ export class ToyView {
     const free = o => o.traverse(m => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => x?.dispose?.()); });
     for (const g of this.cars.values()) { this.scene.remove(g); free(g); }
     if (this.shield) { this.scene.remove(this.shield); free(this.shield); }
+    this.friendFor(race);   // 🌴 v1.45 this race's rare friend, or none
     this.cars = new Map();
     const make = (key, def, ghost) => { const g = carMesh(def); this.carShadows(g); if (ghost) g.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.4; m.castShadow = false; } }); this.scene.add(g); this.cars.set(key, g); return g; };
     const me = make("p", race.player.def); if (T.track.night) me.add(headlights());   // 💤 headlights on at bedtime
@@ -674,6 +675,14 @@ export class ToyView {
     this.shield = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: "#3cf2ff", transparent: true, opacity: 0.18 })); this.scene.add(this.shield);
     this.snapCam = true;
     if (this.safe) { this.safe = false; this.goSafe(); }   // everything just built gets the safe look too
+  }
+
+  /* 🌴 v1.45 the rare friend of this race. A sweep or a test can bring another one to a race that runs (draw looks) */
+  friendFor(race) {
+    const id = race.rare?.f.id || null; if (this.wildId === id && this.wildRace === race.raceSeq) return;
+    if (this.wild) { this.scene.remove(this.wild); this.wild.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); }
+    this.wildId = id; this.wildRace = race.raceSeq; this.wild = id ? wildMesh(id, !!race.T.track.night) : null;
+    if (this.wild) { this.scene.add(this.wild); if (this.safe) { this.safe = false; this.goSafe(); } }
   }
 
   /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
@@ -888,6 +897,7 @@ export class ToyView {
     }
     if (this.vines) placeVines(this.vines, T, race, t);   // 🦕
     if (this.herd) placeHerd(this.herd, T, race, t);   // 👣
+    this.friendFor(race); if (this.wild) placeWild(this.wild, T, race, t);   // 🌴
     if (this.room?.userData.dinos) jungleTick(this.room, t);
     if (this.flags) this.flags.flags.forEach((fl, k) => { fl.rotation.y = 0.25 * Math.sin(t * 9 + k); });
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });
@@ -921,11 +931,19 @@ export class ToyView {
     this.overlay(race, W, H, t, fast, falling);
   }
 
+  /* where the friend's name is now (shares of the screen) and how solid, or null: from its first steps to the end of its run */
+  friendTag(race) {
+    if (!this.wild?.visible) return null;
+    const u = strollAt(race.T, race.player.dist).u, a = Math.min(1, (u + 12) / 6, (STROLL.run * 0.9 - u) / 8); if (a <= 0) return null;
+    const v = wildTop(this.wild).clone().project(this.camera); if (v.z > 1 || Math.abs(v.x) > 1.05) return null;
+    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, a };
+  }
   /* 2D things on top: speed lines, the toy hand, Auto Steer robot, popups */
   overlay(race, W, H, t, fast, falling) {
     if (this.shot) { if (this.ovHad) { this.ctx.clearRect(0, 0, W, H); this.ovHad = false; } return; }   // 📷 a photo has nothing on top
     const honking = race.rivals.some(c => c.honkT > 0), you = faceShow(race), faces = you > 0 && race.rivals.some(c => c.mood);
-    const ctx = this.ctx, windy = !!race.wind && !falling, need = fast || falling || windy || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0;
+    const tag = this.friendTag(race);   // 🌴 the rare friend's name over it as it starts to run
+    const ctx = this.ctx, windy = !!race.wind && !falling, need = fast || falling || windy || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0 || tag;
     if (!need && !this.ovHad) return;   // nothing on it now or last frame: leave the clear canvas alone (v1.10)
     this.ovHad = need; ctx.clearRect(0, 0, W, H);
     if (fast) {
@@ -972,6 +990,11 @@ export class ToyView {
         ctx.globalAlpha = you; ctx.fillStyle = "#ffd400"; ctx.strokeStyle = "#10142a"; ctx.lineWidth = Math.max(2, s * 0.22); ctx.lineJoin = "round";
         ctx.beginPath(); ctx.moveTo(x - s, y - s * 1.1); ctx.lineTo(x + s, y - s * 1.1); ctx.lineTo(x, y + s * 0.4); ctx.closePath(); ctx.stroke(); ctx.fill();
       } }
+    if (tag) {
+      const px = Math.round(Math.min(H * 0.07, W * 0.06)), half = race.rare.f.word.length * px * 0.36;
+      ctx.globalAlpha = tag.a; ctx.font = `900 ${px}px system-ui,sans-serif`; ctx.lineWidth = px * 0.18; ctx.strokeStyle = "rgba(0,0,0,0.75)";
+      drawEmojiText(ctx, race.rare.f.word, Math.max(half + 4, Math.min(W - half - 4, tag.x * W)), Math.max(H * 0.2, tag.y * H - px * 0.7), true, "#ffffff");
+    }
     ctx.globalAlpha = 1;
     race.popups.forEach((q, i) => {
       // a newer popup pushes the older ones up a row, eased so nothing hops ("BAM!" and "BOOSTER!" once sat on top of each other)
@@ -979,7 +1002,9 @@ export class ToyView {
       // v1.27: solid for most of its second, then a quick fade, so two at once are both readable (they faded from the start)
       const s = 1 + Math.min(0.3, q.age * 2); ctx.globalAlpha = popupAlpha(q.age);
       ctx.font = `900 ${Math.round(H * 0.08 * s)}px system-ui,sans-serif`; ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
-      const qx = W / 2 + q.x * W, qy = H * 0.42 - q.age * H * 0.15 - q.lift * H * 0.11;
+      // 🌴 v1.45 while a rare friend shows its name, a word slides to the other side of the road ("SPLAT!" lay over one)
+      const hw = q.text.length * H * 0.08 * 0.36, aside = tag ? -race.T.stroll.side * W * 0.2 * tag.a : 0;
+      const qx = Math.max(Math.min(hw, W / 2), Math.min(W - Math.min(hw, W / 2), W / 2 + q.x * W + aside)), qy = H * 0.42 - q.age * H * 0.15 - q.lift * H * 0.11;
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     });
     ctx.globalAlpha = 1;

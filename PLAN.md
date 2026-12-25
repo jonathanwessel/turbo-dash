@@ -2235,6 +2235,12 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   46 to 47 days before the last rank, 43 to 44 before King Chomp, 30 to 33 around Ranks 47 and 49. First idea: rare friends for the jungle,
   like Earth's (v1.41.0), one from each of Ranks 46, 47, 48 and 49, each a sticker. They fill waits by luck, as they did on Earth (47 days to
   21), and `raceStickers` in `src/book.js` gives the 3D worlds no friends yet.
+  Working on (2026-12-24, v1.45.0): four jungle friends, one from each of Ranks 46 to 49 (a horned dinosaur, a flying one, a monkey, an
+  egg that runs), each at home on some jungle tracks. One list of 3D shapes (`src/toy/wild.js`) makes both the animal beside the road
+  and its sticker (`scripts/wild-pics.mjs`). It runs along like the herd, on a stretch every jungle track keeps clear for it.
+  Measured first: six kid careers on v1.44.0.
+  Stopped at (2026-12-24): all built, `npm test` green, release texts in (v1.45.0), the whole audit clean at 740x360. Left: the full sweep,
+  the check, the release. Helper, second read: nothing stuck or wrong.
 - [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
   can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
   the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:

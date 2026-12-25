@@ -9,12 +9,13 @@
 // hand puts you back. Jumps fly over gaps; too slow and you drop in (the hand again). Booster stations fling you.
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
-import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt } from "./track.js";
+import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
 import { weekBase } from "../rival-week.js";
 import { STUNT, landing } from "../stunt.js";
 import { raceStickers } from "../book.js";
+import { wildOf } from "../rare.js";
 import { Tape } from "../replay.js";
 
 export const V0 = 26;            // toy-world speed of a starter car (track units per second)
@@ -38,7 +39,7 @@ export class ToyRace {
     this.assist = Math.max(this.diff.assist, opts.helper || 0); this.pull = opts.helper || 0;
     // 🎢 a Stunt Show run (src/stunt.js): alone, scored on stunts, with no Auto Steer (the player does the stunts)
     this.stunt = !!opts.stunt; this.points = 0; this.flips = 0;
-    this.bookOpts = { boss: opts.boss || null };   // 📖 v1.38: what the finish tells the sticker book
+    this.bookOpts = { boss: opts.boss || null, rare: opts.rare || null };   // 📖 v1.38: what the finish tells the sticker book
     this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const c of T.coins) c.taken = false;
     for (const b of T.boxes) b.until = [0, 0, 0];
@@ -73,10 +74,13 @@ export class ToyRace {
     this.prevIdx = sampleAt(T, this.player.dist);
     this.lastPad = null; this.stompAt = 0;
     startPet(this);
+    this.bringFriend(mode === "race" ? opts.rare : null);   // 🌴 v1.45
     this.tape.start(this);
     this.view?.reset?.(this);
   }
 
+  /* 🌴 v1.45 the jungle's rare friend in this race (src/rare.js picks it). Only a picture and a tune: it changes nothing */
+  bringFriend(id) { const f = this.T.stroll && wildOf(id); this.rare = f ? { f } : null; this.rareTold = false; }
   ghostAt(time) {
     const g = this.ghost; if (!g || !g.d?.length) return null;
     const f = Math.max(0, time / 0.1 - 1), i = Math.floor(f), k = f - i;
@@ -245,6 +249,8 @@ export class ToyRace {
     if (T.train) { const go = racing && trainRolling(T, p.dist); if (go && !this.trainGo) h.sfx("toot"); this.trainGo = go; }
     // 👣 the herd's feet drum while it runs beside the car
     if (T.herd) { const go = racing && herdAt(T, p.dist).going; if (go && !(this.t < this.stompAt)) { this.stompAt = this.t + 0.32; h.sfx("stomp"); } }
+    // 🌴 the rare friend starts to run: a little tune once a race
+    if (this.rare && racing && !this.rareTold && strollAt(T, p.dist).going) { this.rareTold = true; h.sfx("friend"); }
 
     this.tickRivals(dt);
     this.timers(dt, racing, p);

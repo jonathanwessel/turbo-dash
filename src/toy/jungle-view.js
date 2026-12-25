@@ -4,7 +4,8 @@
 // a handful of draw calls.
 import * as THREE from "three";
 import { std, canvasTex, rng, mergeStatic } from "./view.js";
-import { toyPoint, DS, HW, VINE, LOGS, HERD, LIMIT, CAR_HW, limitAt, swingAt, herdAt } from "./track.js";
+import { toyPoint, DS, HW, VINE, LOGS, HERD, LIMIT, CAR_HW, limitAt, swingAt, herdAt, strollAt, STROLL } from "./track.js";
+import { SHAPES } from "./wild.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
 export const JUNGLE_BG = "#aee9f5", JUNGLE_NIGHT = "#2a2358";
@@ -14,6 +15,7 @@ export function jungleland(scene, T) {
   const land = new THREE.Group(), r = rng(T.track.seed * 31);
   // the places kept clear: the herd's run, the river under each log bridge, and the view of a swing (no trunk close by)
   const lane = []; if (T.herd) for (let s = T.herd.s0; s < T.herd.s1; s += 5) { const p = toyPoint(T, s, T.herd.side * 8.8, 0); lane.push([p[0], p[2], 7]); }
+  if (T.stroll) for (let s = T.stroll.s0; s < T.stroll.s1; s += 5) { const p = toyPoint(T, s, T.stroll.side * STROLL.x, 0); lane.push([p[0], p[2], 9]); }   // 🌴 v1.45 the rare friend's
   for (const b of T.bridges) { const c = toyPoint(T, (b.s0 + b.s1) / 2, 0, 0); for (let x = -90; x <= 90; x += 8) { const i = Math.floor((b.s0 + b.s1) / 2 / DS) % T.N, l = Math.hypot(T.fx[i], T.fz[i]); lane.push([c[0] - T.fz[i] / l * x, c[2] + T.fx[i] / l * x, (b.s1 - b.s0) / 2 + 2]); } }
   const near = (x, z, pad) => { for (const [lx, lz, w] of lane) if (Math.hypot(lx - x, lz - z) < w) return true; for (let i = 0; i < T.N; i += 12) if (Math.hypot(T.px[i] - x, T.pz[i] - z) < pad) return true; return false; };
   const swing = s => T.vines.some(v => s > v.s0 - 5 && s < v.s0 + VINE.reach + 30);
@@ -178,6 +180,49 @@ export function placeHerd(hm, T, race, t) {
     const [a, b] = o.g.userData.legs; a.rotation.x = go ? step * 1.05 : 0; b.rotation.x = go ? -step * 1.05 : 0; o.g.userData.body.rotation.x = go ? 0.1 + 0.07 * Math.cos(w * 2) : 0;
   }
 }
+
+/* 🌴 v1.45 a rare friend, built from its shapes (src/toy/wild.js): a mesh per color for each group that moves on its own */
+export function wildMesh(id, night = false) {
+  const g = new THREE.Group(), S = SHAPES[id], ball = new THREE.SphereGeometry(1, 16, 12), mats = new Map(), moving = [];
+  const mat = (c, flat) => { const k = c + flat; if (!mats.has(k)) mats.set(k, std(c, { roughness: 0.7, side: flat ? THREE.DoubleSide : THREE.FrontSide, emissive: night ? c : "#000000", emissiveIntensity: night ? 0.75 : 0 })); return mats.get(k); };
+  for (const q of S.groups) {
+    const grp = new THREE.Group(); grp.position.set(...q.at);
+    for (const p of q.parts) {
+      let m;
+      if (p.k === "f") {
+        const pos = []; for (let k = 1; k + 1 < p.pts.length; k++) pos.push(...p.pts[0], ...p.pts[k], ...p.pts[k + 1]);
+        const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); m = new THREE.Mesh(geo, mat(p.col, true));
+      } else {
+        m = new THREE.Mesh(p.k === "o" ? ball : new THREE.ConeGeometry(p.r[0], p.r[1], 10).translate(0, p.r[1] / 2, 0), mat(p.col, false));
+        m.position.set(...p.at); if (p.k === "o") m.scale.set(...p.r); m.rotation.set(p.tx, 0, p.tz, "ZYX");   // over x first, then z, like tip()
+      }
+      m.castShadow = true; grp.add(m);
+    }
+    mergeStatic(grp); g.add(grp); if (q.move) moving.push({ g: grp, move: q.move, side: q.side || 1 });
+  }
+  g.userData = { up: S.up, moving, id }; g.scale.setScalar(WILD_SIZE * (S.size || 1));
+  return g;
+}
+export const WILD_SIZE = 1.5;
+const wP = V(), wQ = V();
+/* it waits and looks at the car, then runs along with its side to the player and its head turned to them */
+export function placeWild(g, T, race, t) {
+  const p = race.player, h = strollAt(T, p.dist), side = T.stroll.side, on = h.ahead < 190 && h.ahead > -40; g.visible = on; if (!on) return;
+  const go = h.going, d = g.userData, w = t * (d.id === "trike" ? 11 : 15), k = go ? Math.min(1, h.u / 10) : h.u > 0 ? 1 : 0;   // k: how far it has turned from the car to the road ahead
+  const at = toyPoint(T, h.s, side * STROLL.x, 0), next = toyPoint(T, h.s + 2, side * STROLL.x, 0);
+  const y = d.up ? d.up + 0.5 * Math.sin(t * 2.4) : go ? 0.5 * Math.abs(Math.cos(w)) : 0;
+  g.position.set(at[0], y, at[2]); g.lookAt(wQ.set(next[0], y, next[2]));
+  g.rotateY(side * (Math.PI - 0.35 - (Math.PI - 1.35) * k));   // from facing the car to half across the road
+  if (d.up) { g.rotateZ(-side * 0.32 * k); g.rotateX(0.55 * (1 - k)); }   // the flying one leans, so its wings show and not only their edge
+  for (const m of d.moving) {
+    if (m.move === "leg") m.g.rotation.x = go ? Math.sin(w) * m.side * 0.95 : 0;
+    else if (m.move === "arm") m.g.rotation.x = go ? -Math.sin(w) * m.side * 0.9 : m.side > 0 ? -2.6 + 0.35 * Math.sin(t * 7) : 0;   // it waves while it waits
+    else if (m.move === "wing") m.g.rotation.z = m.side * (0.12 + 0.55 * Math.sin(t * 8));
+    else m.g.rotation.y = side * (d.id === "trike" ? 0.95 : 1.35) * k;
+  }
+}
+/* where its name goes, over its head */
+export const wildTop = (g, out = wP) => out.copy(g.position).setY(g.position.y + (g.userData.up ? 3.5 : 7.8));
 
 /* a friendly long-necked dinosaur, about as tall as the trees, facing +z */
 function longNeck(col, belly) {

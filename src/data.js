@@ -592,6 +592,11 @@ export const FRONTS = [
   { id: "research", icon: "🔬", name: "Research", hint: "Finish research in the Turbo Lab!",
     have: S => Object.values(S.research || {}).reduce((a, b) => a + b, 0) },
 ];
+/* how far the player is from this rank to the next, 0 to 1: the share of the gauge that is the farthest behind */
+export const rankShare = S => {
+  const from = rankNeeds(Math.max(1, S.rank - 1), S), to = rankNeeds(S.rank, S);
+  return Math.min(...FRONTS.map(f => Math.max(0, Math.min(1, (f.have(S) - from[f.id]) / Math.max(1, to[f.id] - from[f.id])))));
+};
 /* 🏆 v1.28.2 The Racer Rank gauges as the screen shows them. Below the cap each gauge counts toward the next rank. At the
    cap there is no next rank, so every gauge is full with a ✔ and no count, and none waits to be filled. */
 export const rankGauges = S => {

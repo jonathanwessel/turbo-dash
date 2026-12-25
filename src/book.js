@@ -5,7 +5,7 @@
 // career run keep them with addStickers(), and the save's port fills an old save's book with fillBook().
 // scripts/test-book.mjs checks the rules, and that each friend a track claims is really drawn there.
 import { WORLDS, BOSSES, TRACKS, THEMES } from "./data.js";
-import { RARE } from "./rare.js";
+import { RARE, WILD } from "./rare.js";
 import { PETS } from "./pet.js";
 
 /* Friends: what a race must hold for each. `sprites`: a roadside thing of that kind (src/draw.js SPRITES); `flag`: a
@@ -49,7 +49,7 @@ export const BOOK_ROWS = [
   { id: "bosses", name: "Bosses", stickers: BOSSES.map(b => ({ id: "b:" + b.id, icon: b.icon, name: b.name, world: b.world })) },
   { id: "friends", name: "Friends", stickers: FRIENDS.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: f.world || "earth" })) },
   // 🦌 v1.41: a race shows one now and then (src/rare.js), and tells the finish
-  { id: "rare", name: "Rare", stickers: RARE.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: "earth" })) },
+  { id: "rare", name: "Rare", stickers: [...RARE, ...WILD].map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: f.world || "earth" })) },
   // 🐾 v1.42: each pet the player has. It comes with the pet, not from a race
   { id: "pets", name: "Pets", stickers: PETS.map(p => ({ id: petSticker(p.id), icon: p.icon, name: p.name, world: "earth" })) },
 ];

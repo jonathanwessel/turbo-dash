@@ -751,6 +751,13 @@ window.__sweep = async (only) => {
       press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
       if (!want || got !== want) throw new Error(`the race should show ${want}, it has ${got}`);
     } finally { Object.assign(td.S, keep); } }, "#s-hub");
+  // 🌴 v1.45 the same in Dino Jungle, whose friends the 3D race draws
+  if (shown(td.TRACKS.find(x => x.id === "logs"))) await go("s-hub:wild", async () => { const t = td.TRACKS.find(x => x.id === "logs"), keep = { races: td.S.races, rank: td.S.rank, research: td.S.research, world: td.S.world }; let want = null;
+    td.S.rank = Math.max(keep.rank, 50); td.S.research = { ...td.S.research, mudTires: 1 }; for (let k = 50; k < 400 && !want; k++) { td.S.races = k; want = rareFor(t, td.S); }
+    try { td.goHub(); await wait(60); td.startRace(t); for (let i = 0; i < 100 && !td.toyView?.wild; i++) await wait(100); const got = td.race?.rare?.f.id || null, drawn = td.toyView?.wildId;
+      press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
+      if (!want || got !== want || drawn !== want) throw new Error(`the jungle race should show ${want}, it has ${got} and draws ${drawn}`);
+    } finally { Object.assign(td.S, keep); } }, "#s-hub");
   // 📖 the stickers a race found pop up beside its result card: all of them shown, on the screen, never over the card
   await go("s-result:sticker", async () => { if (!await window.__bookResult()) throw new Error("no sticker pop after a race that found new stickers");
     const p = document.getElementById("sticker-pop"), r = p.getBoundingClientRect(), c = document.querySelector("#s-result .card").getBoundingClientRect();
@@ -836,6 +843,13 @@ window.__sweep = async (only) => {
     // 👑 v1.44 King Chomp: his card on the boss tab, and his intro the first time and in Round 2 (with the paint)
     const chompKeep = JSON.stringify([td.S.bosses, td.S.owned, td.S.ups, td.S.car]);
     await go("s-tracks:jungle-boss", async () => { document.querySelector('[data-rtab="boss"]').click(); await wait(60); const b = document.querySelector('#boss-list [data-boss="chomp"]'); if (!b || b.getBoundingClientRect().width < 60) throw new Error("no King Chomp on the jungle's boss tab"); }, "#s-tracks");
+    // v1.45 a boss whose track is still locked says which win opens it, in the track card's own words (it said "Open Volcano Night")
+    await go("s-tracks:boss-lock", async () => { const S = td.S, keep = { opened: S.opened, best: S.best, bestD: S.bestD }, drop = (o, k) => Object.fromEntries(Object.entries(o || {}).filter(([q]) => !k.some(x => q === x || q.startsWith(x + ":"))));
+      S.opened = drop(S.opened, ["volcano"]); S.best = drop(S.best, ["volcano"]); S.bestD = drop(S.bestD, ["volcano", "logs"]);
+      try { td.openTracks(); await wait(60); document.querySelector('[data-rtab="boss"]').click(); await wait(60); const s = document.querySelector('#boss-list [data-boss="chomp"] .tc-lock small'), said = s && s.textContent.trim() + (s.querySelector("img")?.alt || "");
+        if (!s || !/^Win/.test(said) || !/🪵/.test(said) || s.scrollWidth > s.clientWidth + 1 && getComputedStyle(s).display !== "inline") throw new Error("the locked King Chomp says " + said);
+      } finally { Object.assign(S, keep); } }, "#s-tracks");
+    td.openTracks(); await wait(60);
     document.querySelector('[data-rtab="races"]').click();
     // his car's spikes and tail stand out past every other car: nothing of it may touch the edge of its picture (they were cut off)
     const whole = id => { const cv = document.getElementById(id), g = cv.getContext("2d"), W = cv.width, H = cv.height, hit = (x, y, w, h) => { const d = g.getImageData(x, y, w, h).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) return true; return false; };

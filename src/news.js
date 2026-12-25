@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.45.0",
+    pics: [["🐒", "Four rare friends in Dino Jungle"], ["🐣", "Look for the egg that runs"], ["📖", "Each one is a new sticker"]],
+    notes: [
+      "Four rare friends now run beside the road in Dino Jungle, and each one is a new sticker.",
+      "They are a triceratops, a flying dino, a monkey and an egg on two legs.",
+      "One arrives in each rank from 46 to 49, the stretch where the least new things opened.",
+      "A boss on a track that is still locked now shows which win opens it.",
+      "Not checked on a real tablet yet. Please look for one on Log Bridge from Rank 46.",
+    ],
+  },
+  {
     v: "1.44.0",
     pics: [["🦖", "A new boss, King Chomp"], ["🚗", "Beat him and win his dinosaur car"], ["🎨", "Beat him again for new paint"]],
     notes: [

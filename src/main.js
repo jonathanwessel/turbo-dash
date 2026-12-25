@@ -956,7 +956,7 @@ function paintBosses() {
       <div class="cc-cup">${b.icon}</div><div class="cc-name" style="color:#ffd400">${b.name}</div>
       <div class="cc-tracks">${t.icon}</div><div class="cc-best">${"👑".repeat(Math.min(wins, BOSS_ROUNDS.max + 1))}</div>
       ${wins ? `<div class="cc-round">Round ${bossRound(S, b)}</div>` : ""}<div class="cc-car">${prize}</div>
-      ${open ? "" : `<div class="tc-lock">🔒<small>${S.rank < b.rank ? "Rank " + b.rank : "Open " + t.name}</small></div>`}</button>`;
+      ${open ? "" : S.rank < b.rank ? `<div class="tc-lock">🔒<small>Rank ${b.rank}</small></div>` : lockLine(t)}</button>`;
   }).join("") || `<div class="boss-says">No boss here yet!</div>`;
 }
 $("boss-list").addEventListener("click", e => {
