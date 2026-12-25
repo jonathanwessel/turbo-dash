@@ -57,6 +57,12 @@ const EXTRA = {
   // v1.20: the Moon's track list with the Moon Hopper's counter chip (same save as above), and its tap into the Garage
   "s-tracks-earn": `(__td.S.world = "moon", __td.goHub(), ${tap("race")}, true)`,
   "s-garage-earntap": `(document.getElementById("ec-chip").click(), true)`,
+  // 💥 v1.48 Last Car Out: its card on the Boss tab, its first card, and its result cards (a win, the paint, out early)
+  "s-tracks-knock": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; delete t.knock; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), Object.assign(__td.S, __mid(), { world: "earth", knock: { lvl: 17, best: 17, wins: 2, races: 5 } }), __td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), document.querySelector("[data-knock]").scrollIntoView({ inline: "center" }), true)`,
+  "s-knocktip": `(document.querySelector("[data-knock]").click(), !document.getElementById("s-knocktip").hidden)`,
+  "s-result-knock": `(__td.S.knock = { lvl: 17, best: 17, wins: 2, races: 5 }, __td.knockResult(1), true)`,
+  "s-result-knock-paint": `(__td.S.paints = ["stock"], __td.S.knock = { lvl: 17, best: 17, wins: 4, races: 5 }, __td.knockResult(1), true)`,
+  "s-result-knock-out": `(__td.S.paints = ["stock"], __td.S.knock = { lvl: 17, best: 17, wins: 2, races: 5 }, __td.knockResult(4), true)`,
   // v1.28: Toy Track World's Stunts tab glowing before its first tap, the Stunts list with medals and best points, and the
   // Stunt Show result card with a new medal (a copy of the Rank 16 save in Toy World, put back by the next picture's reload)
   "s-tracks-stunttab": `(Object.assign(__td.S, __mid(), { rank: 37, world: "toy" }), __td.S.research = { ...__td.S.research, shrinkRay: 1 }, __td.S.opened = { ...__td.S.opened, bedroom: 1, double: 1, blocks: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.stunts; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.querySelector('[data-rtab="stunt"]').hidden)`,
@@ -351,6 +357,9 @@ async function main() {
     const friend = (id, u = 250) => `(() => { const r = __td.race; r.bringFriend(${JSON.stringify(id)}); if (!r.rare) return false; r.player.dist = (r.rare.from + ${u} - 15) * 200; r.player.offset = 0; r.player.speed = r.stats.maxSpeed; r.prevIdx = r.segAt(r.player.dist).index; return true; })()`;
     const stroll = (id, u) => `(() => { __td.race.bringFriend(${JSON.stringify(id)}); if (!__td.race.rare) return false; const ok = ${toyNear("T.stroll.s0 + " + u)}; __td.race.player.speed = __td.race.topSpeed(); return ok; })()`;   // 🌴 v1.45
     const riding = (pet, id) => ` if (!__td.S.owned.includes("${id}")) __td.S.owned.push("${id}"); __td.S.ups["${id}"] ||= { engine: 3, turbo: 3, tires: 3, magnet: 0 }; __td.S.car = "${id}"; __td.S.pets = ["${pet}"]; __td.S.pet = "${pet}";`;
+    // 💥 v1.48 puts the cars near the next line of Last Car Out: "sign" before it, "gone" just past it with the last rival behind, "last" with every rival ahead
+    const outShot = kind => `(() => { const r = __td.race, p = r.player, toy = "x" in p, u = toy ? 0.13 : 200, line = r.finishDist / 5, at = line - (toy ? 26 : 200 * 26); p.dist = ${kind === "gone"} ? line + 10 * u : at; if (toy) { p.x = 0; r.prevIdx = Math.floor((p.dist % r.T.L) / 0.5) % r.T.N; if (__td.toyView) __td.toyView.snapCam = true; } else { p.offset = 0; r.prevIdx = r.segAt(p.dist).index; } p.speed = toy ? 26 : 9000;
+      r.rivals.forEach((c, i) => { c.dist = ${kind === "gone"} && i === 4 ? line - 300 * u : p.dist + (i + 1) * (toy ? 5 : 1100); if (${kind === "sign"} && i > 1) c.dist = p.dist - i * 60 * u; c.speed = p.speed; }); return !!r.knock; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
@@ -366,6 +375,9 @@ async function main() {
       // v1.28: a Stunt Show run on Toy Box Jump: the first run's hand at 🚀 while the car flies, and a flip in the air
       ["toy-stunt-tip", "toy", played + " __td.stunt = true;", "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 600],
       ["toy-stunt-flip", "toy", played + " __td.stunt = true; localStorage.setItem('turbodash.tips', JSON.stringify({ horn: 1, flip: 1 }));", "toybox", stuntFlip, 700],
+      // 💥 v1.48 Last Car Out: the sign ahead with two cars before it, a rival going out behind the player, the player last (red), in 3D and on phones
+      ["out-sign", "earth", played + " __td.knock = true;", "candy", outShot("sign"), 120], ["out-gone", "earth", played + " __td.knock = true;", "sunny", outShot("gone"), 350], ["out-last", "moon", played + " __td.knock = true;", "crater", outShot("last"), 250], ["out-toy", "toy", played + " __td.knock = true;", "bedroom", outShot("sign"), 120], ["out-jungle-night", "jungle", wild + " __td.knock = true;", "volcano", outShot("sign"), 120],
+      ["out-phone", "earth", played + " __td.knock = true;", "beach", outShot("last"), 250, [740, 360]], ["out-upright", "earth", played + " __td.knock = true;", "beach", outShot("gone"), 350, [360, 740]],
       // v1.29: Cloud Kingdom (still hidden from players, started here by its track): the rainbow just ahead, the car
       // bouncing off a cloud in its lane, the car in a side wind, and Whirlwind Way with all three
       ["cloud-rainbow", "cloud", sky, "rainbow", toyNear("T.rainbows[0].s0 - 7")], ["cloud-bounce", "cloud", sky, "bounce", cloudBounce, 560],
@@ -429,7 +441,7 @@ async function main() {
       else {
         const find = trackId ? `x.id === ${JSON.stringify(trackId)}` : `x.world === ${JSON.stringify(world)}`;
         // v1.31: "built:<pieces>" races a track made in the builder
-        const start = trackId?.startsWith("built:") ? `__td.show("s-build"); __td.startBuilt(${JSON.stringify(trackId.slice(6))});` : `__td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else __td.startRace(t);`;
+        const start = trackId?.startsWith("built:") ? `__td.show("s-build"); __td.startBuilt(${JSON.stringify(trackId.slice(6))});` : `__td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else if (__td.knock) __td.startKnock(t); else __td.startRace(t);`;
         await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; ${start} return true; })()`);
         await wait(["toy", "cloud", "jungle"].includes(world) ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World (and Cloud Kingdom)
         if (post && !(await js(post))) { console.log(`race ${name.padEnd(10)} ✖ its new thing is not on the track`); report["race " + name] = { start: ["its new thing is not on the track"] }; continue; }

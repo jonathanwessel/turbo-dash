@@ -9,8 +9,9 @@ import { isPieces, KEEP } from "./toy/build.js";
 import { portLook } from "./paint.js";
 import { fillBook, petStickers, sticker } from "./book.js";
 import { petOf } from "./pet.js";
+import { KNOCK } from "./knock.js";
 
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -36,6 +37,7 @@ const DEFAULTS = () => ({
   myTracks: [],        // 💾 v26 (1.32): tracks made in the builder, as their pieces ("SSSLSL..."), the one raced last first
   book: { got: [], fresh: [] },   // 📖 v28 (1.38): the sticker book (src/book.js): every sticker found, in order, and the ones found since it was last opened
   pets: [], pet: "",   // 🐾 v29 (1.40): the pets the player has (src/pet.js), and the one that rides along ("" = none)
+  knock: { lvl: 0, best: 0, wins: 0, races: 0 },   // 💥 v31 (1.48): Last Car Out (src/knock.js): the level now (0: not raced yet), the highest level a win reached, wins and races
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -199,6 +201,8 @@ export function port(d) {
   s.pets = [...new Set(arr(d.pets).filter(id => typeof id === "string" && petOf(id)))];
   s.pet = s.pets.includes(d.pet) ? d.pet : "";
   petStickers(s);   // 📖 v1.42: a pet from before it had a sticker
+  // 💥 v31 (1.48): Last Car Out. An older save has raced none, and starts on the level its best track gives (startLevel)
+  s.knock = (k => ({ lvl: Math.round(num(k.lvl, 0, 0, KNOCK.max)), best: Math.round(num(k.best, 0, 0, KNOCK.max)), wins: Math.round(num(k.wins, 0, 0)), races: Math.round(num(k.races, 0, 0)) }))(obj(d.knock));
   s.v = SAVE_VERSION;
   return s;
 }

@@ -13,15 +13,16 @@ import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bank
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
+import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { PETS, petPrice, petsOpen, adoptPet } from "../src/pet.js";
-import { dayKey, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
+import { dayKey, knockReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
 const LAPS_PER_DAY = +(process.argv[4] || 2), PERFECT = 0.6;   // Math/Word Laps a day, and how often one is perfect
 const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 nobank: leave the bank out
 // 🍂 seasonal tracks open on their calendar dates (the career starts on 1 January); "season" opens them on day 1,
 // "noseason" never: npm run career -- 12 1000 2 bank season
 const SEASON = process.argv[6] || "calendar";
 import {
-  CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, shown, rankCap,
+  OPEN_RANK, CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, shown, rankCap,
   upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle,
 } from "../src/data.js";
 
@@ -60,7 +61,7 @@ const used = {}, boughtUps = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, labSp
 const S = {
   coins: 0, owned: ["zippy"], car: "zippy", ups: { zippy: NO_UPS() }, best: {}, bestD: {}, research: {}, lab: { benches: [] },
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
-  bosses: {}, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
+  bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
   museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
@@ -133,6 +134,18 @@ function playBoss(b) {
   if (r.place === 1) { const w = bossReward(S, b, today()); gate("boss:" + b.id + (w.round > 1 ? ":" + w.round : ""), w.round > 1 ? `Won Round ${w.round} against ${b.name}` : `Beat ${b.name}`); if (w.round > 1 && w.round <= 4) rematchWins++; }
 }
 
+/* 💥 v1.48 Last Car Out, about one race in ten once it is open, in the bot's own world. knockLog: [rank, level, place] */
+const KNOCK_SHARE = +(process.env.CAREER_KNOCK ?? 0.1), knockLog = [];
+let knockCoins = 0, knockSecs = 0, raceCoins = 0, raceSecs = 0;   // coins and seconds, beside the normal races from the same ranks
+function playKnock() {
+  const t = knockTrack(S, carWorld()); if (!t) return false;
+  const lvl = knockLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", driver(), S.research, lv("autoSteer"), null, false, null, null, null, { knock: { diff: levelDiff(lvl) } }));
+  raceNo++; clock += 75 + 35; stickers(r); knockLog.push([S.rank, lvl, r.place]);
+  const before = S.coins, w = knockReward(S, t, r, { day: today(), now: clock * 1000 }); knockCoins += S.coins - before - w.student; knockSecs += r.time + 35;
+  if (w.won) gate("out1", "First win in Last Car Out");
+  if (w.paint) gate("paint:blaze", `Won the ${w.paint.name} paint in Last Car Out`);
+  return true;
+}
 /* one Time Trial a day: the newest open track still missing gold */
 function playTrial() {
   const t = [...TRACKS].reverse().find(x => trackOpen(S, x) && (S.trialMedals[x.id] || 0) < 3); if (!t) return false;
@@ -245,6 +258,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
     // 👑 v1.15: now and then a rematch against a beaten boss (Rounds 2 to 4), on that boss's world
     const again = !boss && BOSSES.find(b => S.bosses[b.id] >= 1 && S.bosses[b.id] <= 3 && b.world === carWorld());
     if (again && Math.random() < 0.04) { playBoss(again); collectLab(); claimGoals(); rankUps(); spend(); continue; }
+    if (S.rank >= OPEN_RANK.knock && Math.random() < KNOCK_SHARE && playKnock()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
     const pick = pickRace();
     if (pick.cup) {
       const before = S.cups[pick.cup.id + ":" + pick.diff];
@@ -253,8 +267,9 @@ for (day = 1; day <= MAX_DAYS; day++) {
       else fails["cup:" + pick.cup.id] = 0;
       void before;
     } else {
-      const r = race(pick.track, pick.diff);
+      const r = race(pick.track, pick.diff), before = S.coins;
       reward(pick.track, r, pick.diff);
+      if (S.rank >= OPEN_RANK.knock) { raceCoins += S.coins - before; raceSecs += r.time + 35; }
       if (r.place === 1) fails[pick.track.id] = 0; else fails[pick.track.id] = (fails[pick.track.id] || 0) + 1;
     }
     collectLab(); claimGoals(); rankUps(); spend();
@@ -374,7 +389,7 @@ const NEW_GAP = 28;
 const LAST_GAP = 38;
 // v1.46 one list of what is new, for this reading and the whole career's below: [name, day], in order
 const newThings = (() => {
-  const isNew = k => /^(open|car|pet):/.test(k) || /^boss:[a-z]+(:2)?$/.test(k) || /^cup:/.test(k), cups = new Set();
+  const isNew = k => /^(open|car|pet|paint):/.test(k) || /^boss:[a-z]+(:2)?$/.test(k) || /^cup:/.test(k), cups = new Set();
   const labs = RESEARCH.filter(shown).map(r => ["lab:" + r.id, r.rank <= 1 ? 1 : at("rank" + r.rank)]).filter(([, d]) => d != null);
   const once = gates.filter(g => isNew(g.key)).sort((a, b) => a.day - b.day).filter(g => { const c = g.key.startsWith("cup:") && g.key.split(":")[1]; return !c || (!cups.has(c) && cups.add(c)); });
   return [...stickerDay, ...once.map(g => [g.key, g.day]), ...labs].sort((a, b) => a[1] - b[1]);
@@ -405,6 +420,19 @@ const LONG_GAP = 50;
   console.log(`The whole career: the longest waits for something new are ${long.slice(0, 6).map(w => worldOn(w.from) + " " + tell(w)).join(", ")}. The longest in each world: ${by.map(([w, q]) => w + " " + (q ? tell(q) : "none")).join(", ")}. (${LONG_GAP} days at most)`);
   if (BOT === "kid") for (const [w, q] of by) if (q && q.gap > LONG_GAP) place.push(`a wait of ${tell(q)} in ${w} (${LONG_GAP} days at most)`);
   globalThis.LONG_READ = by.map(([w, q]) => [w, q || null]);
+}
+
+// 💥 v1.48 the M10 target: Last Car Out, won 3 to 7 times in 10 over the career and in the first ranks it is open, and its coins
+// a minute within 25% of the bot's normal races from the same day on
+if (S.rank >= OPEN_RANK.knock + 3 && KNOCK_SHARE > 0) {
+  const share = L => 10 * L.filter(q => q[2] === 1).length / Math.max(1, L.length), first = knockLog.filter(q => q[0] < OPEN_RANK.knock + 4), out1 = knockLog.filter(q => q[2] === 6).length / knockLog.length;
+  const pay = (knockCoins / knockSecs) / (raceCoins / raceSecs), lvls = [OPEN_RANK.knock, 20, 30, 40, 50].map(r => knockLog.find(q => q[0] >= r)).filter(Boolean).map(q => `${q[1]} at Rank ${q[0]}`);
+  console.log(`Last Car Out: ${knockLog.length} races, won ${share(knockLog).toFixed(1)} in 10, ${share(first).toFixed(1)} in 10 in its first ranks (${first.length} races; 3 to 7 allowed), out at the first line ${(100 * out1).toFixed(1)}% (10% at most). Coins a minute ${(100 * pay).toFixed(0)}% of a normal race's (75 to 125% allowed). Level ${lvls.join(", ")}, the highest ${S.knock.best}.`);
+  if (BOT === "kid") {
+    for (const [name, L] of [["over the career", knockLog], ["in its first ranks", first]]) if (!(share(L) >= 3 && share(L) <= 7)) place.push(`Last Car Out was won ${share(L).toFixed(1)} times in 10 ${name} (3 to 7)`);
+    if (!(pay >= 0.75 && pay <= 1.25)) place.push(`Last Car Out pays ${(100 * pay).toFixed(0)}% of a normal race's coins a minute (75 to 125%)`);
+    if (out1 > 0.1) place.push(`Last Car Out ends at the first line in ${(100 * out1).toFixed(1)}% of its races (10% at most)`);
+  }
 }
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank

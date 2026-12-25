@@ -5,12 +5,14 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { strollAt, STROLL, toyPoint, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE, RAINBOW, WIND, rainbowX } from "./track.js";
+import { strollAt, STROLL, toyPoint, sampleAt, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE, RAINBOW, WIND, rainbowX } from "./track.js";
 import { drawEmojiText } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
+import { isOut, nextLine } from "../knock.js";
+import { drawOutSign } from "../knock-draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
 import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
@@ -502,6 +504,15 @@ export function headlights() {
   return g;
 }
 
+/* ---------- 💥 v1.48 Last Car Out: the sign over the next line, built at the middle of the road facing the cars ---------- */
+function outGate() {
+  const grp = new THREE.Group(), ink = plastic("#10142a"), tex = canvasTex(512, 96, (c, w, h) => drawOutSign(c, 3, 3, w - 6, h - 6)), face = new THREE.MeshBasicMaterial({ map: tex });
+  for (const x of [-HW - 1, HW + 1]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 9.5, 12), ink); pole.position.set(x, 4.25, 0); grp.add(pole); }
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(2 * HW + 3, 2.4, 0.3), [ink, ink, ink, ink, face, face]); sign.position.set(0, 8.6, 0); grp.add(sign);
+  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, 1.6), new THREE.MeshBasicMaterial({ map: canvasTex(192, 16, (c, w, h) => { for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#e8262b"; c.fillRect(i * w / 12, 0, w / 12, h); } }) })); stripe.rotation.x = -Math.PI / 2; stripe.position.y = 0.05; grp.add(stripe);
+  return grp;
+}
+
 /* ---------- the track: plastic pieces with walls, stilts, a start arch, booster stations ---------- */
 function trackMeshes(T, pal, sky = false) {
   const grp = new THREE.Group(), N = T.N;
@@ -674,6 +685,8 @@ export class ToyView {
     const me = make("p", race.player.def); if (T.track.night) me.add(headlights());   // 💤 headlights on at bedtime
     race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); if (c.week) g.add(this.targetBadge()); });
     if (race.trial && race.ghost) make("g", race.ghostDef, true);
+    if (this.gate) { this.scene.remove(this.gate); this.gate.traverse(m => [].concat(m.material || []).forEach(x => x.map?.dispose())); free(this.gate); this.gate = null; }
+    if (race.knock) { this.gate = outGate(); this.scene.add(this.gate); }   // 💥 v1.48 the next line of Last Car Out
     this.shield = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: "#3cf2ff", transparent: true, opacity: 0.18 })); this.scene.add(this.shield);
     this.snapCam = true;
     if (this.safe) { this.safe = false; this.goSafe(); }   // everything just built gets the safe look too
@@ -852,13 +865,17 @@ export class ToyView {
       const g = this.cars.get("r" + k); if (!g) return; this.place(g, T, c.dist, c.x, c.air || 0, c.knockT > 0 ? Math.sin(t * 30) * 0.4 : 0); this.spinCar(g, c.speed, dt, false, t);
       // a rival in the gap between the camera and the player turns see-through, so it never fills the picture (v1.13)
       const gap = p.dist - c.dist, way = phCam ? inPhotoWay(g.position.clone().addScaledVector(fr.up, PHOTO_AIM)) : gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0;
-      g.visible = !(phCam && way);   // 📷 a car in the way of the photo camera is left out (see-through, it read as a glitch in a still picture)
+      g.visible = !(phCam && way) && !isOut(c);   // 📷 a car in the way of the photo camera is left out (see-through, it read as a glitch in a still picture)
       this.fadeCar(g, way && !phCam ? 0.2 : 1, this.shot ? 1 : dt);
       if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !this.shot && !(c.mood && faceShow(race) > 0); }   // the face shows first; 📷 a photo has no badge
       const up = g.userData.wasAir > 0.3 && !(c.air > 0.3); g.userData.wasAir = c.air || 0;
       this.bounce(g, dt, up ? 8 : 0, c.speed, 0);
     });
     this.coinFace.color.setScalar(0.86 + 0.14 * Math.max(0, Math.sin(t * 6)));   // coins twinkle (the face is unlit, so its color is the twinkle)
+    if (this.gate) {   // 💥 v1.48 it stands over the next line, square to the road there
+      const line = nextLine(race); this.gate.visible = line !== null && line - p.dist < 400;
+      if (this.gate.visible) { const i = sampleAt(T, line), m = new THREE.Matrix4().makeBasis(V(T.rx[i], T.ry[i], T.rz[i]), V(T.ux[i], T.uy[i], T.uz[i]), V(-T.fx[i], -T.fy[i], -T.fz[i])); this.gate.position.set(...toyPoint(T, line, 0, 0)); this.gate.quaternion.setFromRotationMatrix(m); }
+    }
     const gg = this.cars.get("g");
     if (gg) { const gp = race.state !== "countdown" && race.ghostAt(race.raceTime); gg.visible = !!gp; if (gp) this.place(gg, T, gp.dist, gp.x, gp.air); }
     this.shield.visible = race.shieldT > 0 && (race.shieldT > 1.5 || Math.sin(t * 30) > 0);

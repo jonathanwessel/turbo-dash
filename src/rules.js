@@ -3,6 +3,7 @@
 // screen can show it. The game (src/main.js) and the career simulator (scripts/career.mjs) both use these, so the
 // simulator checks the same rules the game plays by. Numbers live in REWARDS (src/data.js).
 import { stuntGoals, stuntMedal } from "./stunt.js";
+import { KNOCK, knockLevel, knockPay, nextLevel } from "./knock.js";
 import { CARS, earnHave, REWARDS, UPGRADES, CUP_POINTS, TRACKS, PAINTS, BOSS_ROUNDS, prizeFor, diffOf, starsFor, trialMedal, trialPay, trackOpen, inSeason, GOOD_STUDENT } from "./data.js";
 
 export const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -110,6 +111,25 @@ export function stuntReward(S, track, r, now = 0) {
   S.coins += student;
   addRaceStats(S, { ...r, stats: { ...r.stats, bams: 0 } });
   return { points, before, oldMedal, medal, record, pay, student, goals };
+}
+/* 💥 a Last Car Out race finished (src/knock.js): the coins of its level and place, the next level, and the paint at the
+   5th win. It counts as a race (and a win) like any other, but never toward a track's medals or stars. */
+export function knockReward(S, track, r, { day, now = 0 } = {}) {
+  const K = S.knock, from = knockLevel(S), prize = Math.round(knockPay(from, r.place) * coinBoost(S)), won = r.place === 1;
+  S.races++; if (won) S.wins++;
+  if (S.days && day) S.days[day] = (S.days[day] || 0) + 1;
+  if (S.dirt) S.dirt[S.car] = Math.min(5, (S.dirt[S.car] || 0) + 1);
+  K.races++; K.lvl = nextLevel(from, r.place); if (won) K.wins++;
+  if (won) K.best = Math.max(K.best, K.lvl);
+  if (won && K.wins === 1) museumAdd(S, "💥", "Won a Last Car Out race", day);
+  const p = PAINTS.find(q => q.knock), paint = K.wins >= KNOCK.paint && !S.paints.includes(p.id) ? p : null;
+  if (paint) S.paints.push(paint.id);
+  S.coins += prize + r.coins;
+  const gs = now ? goodStudentPct(S, now) : 0, student = Math.round((prize + r.coins) * gs / 100);
+  S.coins += student;
+  if (S.history) { S.history.unshift({ d: day, t: track.id, df: "normal", p: r.place, c: prize + r.coins + student }); S.history.length = Math.min(S.history.length, 30); }
+  addRaceStats(S, r);
+  return { prize, from, to: K.lvl, won, paint, student };
 }
 /* every track open right now is written into S.opened, so it stays open for good (a grown-up changing the
    difficulty settings, or a season ending, never closes a track). Returns the tracks newly recorded. */

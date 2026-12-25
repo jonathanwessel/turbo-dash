@@ -2335,12 +2335,27 @@ Lab projects are not in that count (M8's reader counts them), so the first box m
 Planned 2026-12-25, after M9's target. The last three releases (v1.45.0 to v1.47.0) were all things to see. The book has 60 stickers and every world has
 friends, so the next milestone gives the player something new to do. The last new ways to play were the Stunt Show (v1.28) and the track builder
 (v1.31). The track list's tab row is full, so a new way opens from a tab that is there.
-- [ ] **Look before building.** Write here, in one line each, three ways to race the game does not have, and pick one by three questions: can a child
+- [x] **Look before building.** Write here, in one line each, three ways to race the game does not have, and pick one by three questions: can a child
   tell from one picture what to do, does it work on the classic road and in 3D with the race code there is, and can the bots play it. First
   ideas: a team race (three cars in the player's color against three others, the places add up), a treasure race (find the
   chests on the road before the lap ends), and a last-car-out race (each lap the last car drops out). Say what it pays, measured
   against a normal race's coins a minute, so it is neither the only thing to play nor a waste of time.
+  Notes (2026-12-25): the three ways.
+  - **Team race:** a picture shows it (blue against red), but the bot teammates decide most of it, and a sum of places is hard to follow.
+  - **Treasure race:** easy to see, but it needs a new thing on every road in both engines, and it is close to coins and the Stunt Show.
+  - **Last Car Out (picked):** five lines along the race, and at each the last car is out. One picture tells it, both engines run it with the
+    cars there are, and the bots play it with no new driving.
+  Measured first (`scripts/probes/knock.mjs`, the bot's garages at Ranks 5 to 27): with each track's own rivals the bot won 30 of 30 on nearly every
+  open track, so the mode has levels of its own. A level's rivals drive as on a track 0.3 harder than the level below. Three rules were tried:
+  easing after a loss (about 1 win in 10 once the level settled), down a level only from 4th (1.3 to 3), and **1st goes up, 2nd stays, 3rd or
+  later goes down (2.8 to 4.3)**, which ships. No gift boxes: a loss is short, so a gift at each would pay for losing.
 - [ ] **The rules, hidden,** in the race code with a node test for each, and the kid bot and the four strategy bots playing it in `npm run career`.
+  Working on (2026-12-25, v1.48.0): `src/knock.js` (lines, levels, pay), `knockReward` in `src/rules.js`, save v31, a card on the Boss tab (the
+  difficulty buttons are hidden there, and the mode has its own levels), a sign over each line (`src/knock-draw.js`), a paint at the 5th win.
+  Two things the probe changed: 3D rivals needed quicker pick-up past level 50, and with their whole speed from GO the bot was out at the first
+  line in 1 race of 4, so they build it up over the race.
+  Stopped at (2026-12-25): rules, screens and career gate built, `npm test` green. Left: audit steps, pictures and the helper's read, the
+  careers' numbers, the release. Not swept.
 - [ ] **The mode opens:** a first card made of pictures, its button, its result card, a goal or two and a sticker or a prize, and sweep pictures of each.
 - [ ] **Target:** the kid bot wins it 3 to 7 times in 10 with the car a player has when it opens, it pays within 25% of a normal race's coins a minute,
   and Rank 50 comes within 5% of the day it came on v1.47.0. Read by `npm run sim` and `npm run career`.

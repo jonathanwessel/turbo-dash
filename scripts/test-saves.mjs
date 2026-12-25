@@ -10,6 +10,7 @@ globalThis.document = { addEventListener() {}, hidden: false };
 
 const { load, port, exportSave, importSave, SAVE_VERSION } = await import("../src/save.js");
 const saveMod = await import("../src/save.js");
+const { knockLevel } = await import("../src/knock.js");
 const { CARS, FRONTS, GOALS, UPGRADES, UPGRADE_MAX } = await import("../src/data.js");
 
 // One save per release that changed the save, shaped exactly like that release wrote it, with real progress in it.
@@ -47,6 +48,8 @@ const FIXTURES = {
   "v1.30 (cloud bounces)": { v: 25, coins: 760000, owned: ["zippy", "glider"], car: "glider", rank: 41, world: "cloud", stats: { roadCoins: 9000, stunts: 400, turbos: 500, bams: 20, powers: 90, rings: 600, pearls: 950, drifts: 120, loops: 90, bounces: 37, playMs: 9000000, coinsEarned: 4000000 } },
   "v1.42 (before vine swings, a Rank 45 player)": { v: 29, coins: 3000000, owned: ["zippy", "glider", "stormCrown"], car: "stormCrown", rank: 45, world: "cloud", research: { skyBalloon: 1 }, best: { storm: 1 }, bestD: { "storm:normal": 1 }, stats: { roadCoins: 90000, stunts: 4000, turbos: 5000, bams: 20, powers: 90, rings: 600, pearls: 950, drifts: 120, loops: 900, bounces: 370, playMs: 90000000, coinsEarned: 40000000 } },
   "v1.43 (vine swings)": { v: 30, coins: 760000, owned: ["zippy", "digger"], car: "digger", rank: 46, world: "jungle", research: { mudTires: 1 }, stats: { roadCoins: 9000, stunts: 400, turbos: 500, bams: 20, powers: 90, rings: 600, pearls: 950, drifts: 120, loops: 90, bounces: 37, swings: 23, playMs: 9000000, coinsEarned: 4000000 } },
+  "v1.47 (before Last Car Out, a Rank 22 player)": { v: 30, coins: 90000, owned: ["zippy", "rover"], car: "rover", rank: 22, races: 1500, world: "moon", research: { moonTires: 1 }, best: { space: 1, crater: 1 }, bestD: { "space:normal": 1, "crater:normal": 1 } },
+  "v1.48 (Last Car Out, a broken level)": { v: 31, coins: 90000, owned: ["zippy"], rank: 12, races: 500, best: { space: 1 }, bestD: { "space:normal": 1 }, paints: ["stock", "blaze"], knock: { lvl: 999, best: 21, wins: 6, races: "x" } },
   "v1.32 (my tracks, broken rows among them)": { v: 26, coins: 430000, owned: ["zippy", "toyRacer"], car: "toyRacer", rank: 38, world: "toy", myTracks: ["SSSLSLSSSLSL", "SJBLSLSOSLSL", "SSSL", "SSSLSLSSSLSL", "SSXL", 7, "", null, "SLLSLL", "SSLSLSSSLSLS", "SSLRLJLSOSLSSL", "SSJSBLSOSSLSSJSLRLSOSL", "SSSSLSLSSSSLSL", "SSSSSLSLSSSSSLSL", "SSLSSLSSLSSL", "SSSLSSLSSSLSSL", "SSSLSLSSSLSLX"] },
   "v1.37 (before the sticker book: raced Earth, the Moon and Turtle Cove, beat Bruno)": { v: 27, coins: 90000, owned: ["zippy", "rover"], car: "rover", rank: 26, races: 900, best: { sunny: 1, farm: 1, meteor: 2, turtles: 3 }, bestD: { "sunny:normal": 1, "farm:hard": 1, "meteor:normal": 2, "turtles:easy": 3 }, bosses: { bruno: 2 }, seen: { "w:moon": true, "w:ocean": true }, world: "ocean" },
   "v1.38 (sticker book, an unknown sticker and a fresh one not got)": { v: 28, coins: 500, owned: ["zippy"], rank: 3, races: 20, book: { got: ["w:earth", "f:bird", "f:cow", "f:nosuch", "f:cow", 7], fresh: ["f:cow", "x:rain", "f:nosuch"] } },
@@ -133,6 +136,9 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   { const want = [...new Set((Array.isArray(raw.myTracks) ? raw.myTracks : []).filter(p => typeof p === "string" && /^[SLRJOBHCW]{1,48}$/.test(p)))].slice(0, 10);
     check(name, JSON.stringify(S.myTracks) === JSON.stringify(want), `my tracks ${JSON.stringify(S.myTracks)} vs ${JSON.stringify(want)}`);
     if (name.startsWith("v1.32")) check(name, S.myTracks.length === 10 && S.myTracks[0] === "SSSLSLSSSLSL" && S.myTracks.includes("SSSL") && S.myTracks.includes("SLLSLL") && !S.myTracks.includes("SSXL"), "my tracks: the good ones and the refused rows of known pieces kept in order, unknown pieces dropped"); }
+  // 💥 v31 (1.48): Last Car Out. An older save has raced none, and starts on the level of the hardest track it won
+  check(name, JSON.stringify(S.knock) === JSON.stringify(name.startsWith("v1.48") ? { lvl: 99, best: 21, wins: 6, races: 0 } : { lvl: 0, best: 0, wins: 0, races: 0 }), `Last Car Out ${JSON.stringify(S.knock)}`);
+  if (name.startsWith("v1.47")) check(name, knockLevel(S) === 23, `starts Last Car Out on level ${knockLevel(S)}, not two under Crater Hop's`);
   if (raw.seen) check(name, Object.keys(raw.seen).every(k => S.seen[k] === true), "seen moments lost");
   // 🐾 v29 (1.40): pets the player has, each once and known, and the one that rides is one of them (or none)
   { const want = name.startsWith("v1.40 (pets") ? [["bunny", "puppy"], "puppy"] : name.startsWith("v1.40 (a pet") ? [["bunny"], ""] : [[], ""];

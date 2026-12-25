@@ -1742,3 +1742,15 @@ body.on-pause #controls { visibility: hidden; }
 #s-pettip .tr-rows { grid-template-columns: 1fr 1fr; }
 #s-pettip .tr-row { flex-direction: column; text-align: center; gap: 4px; } #s-pettip .tr-row canvas { width: 100%; max-width: 200px; }
 @media (max-width: 430px) and (orientation: portrait) { #s-garage .screen-head h2 { position: relative; left: 14px; } }   /* the name touched ◀ */
+
+/* 💥 v1.48 Last Car Out: the lines on the race bar, the red place of the last car, the card and the level row */
+#h-track u { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #ff4d2e; box-shadow: 0 0 0 1.5px #fff; text-decoration: none; }
+#h-track i.out { opacity: 0; }
+.hud-pos.last { color: #ff4d3d; -webkit-text-stroke-color: #fff; animation: lastpos .4s ease-in-out infinite alternate; }
+@keyframes lastpos { to { opacity: .55; } }
+.paint-dot { display: inline-block; width: 1.15em; height: 1.15em; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--ink); vertical-align: -.22em; }
+.cup-card.boss.knock { background: linear-gradient(160deg, #8a2a0a, #2a0e12); }
+.cup-card.knock .cc-round { margin-bottom: 4px; }
+.cup-card.knock .cc-car + .cc-car { margin-top: 4px; }
+.kn-lvl { align-items: center; }
+.kn-lvl b.up { color: #7dff6a; } .kn-lvl b.down { color: #ff9b8a; }

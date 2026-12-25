@@ -10,6 +10,8 @@ import { raceStickers } from "./book.js";
 import { rareOf, rareRun, rareAhead, drawRare, TELL, TOLD } from "./rare.js";
 import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
+import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knock.js";
+import { drawOutSign } from "./knock-draw.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
@@ -328,7 +330,7 @@ export class Race {
     this.driftT = 0; this.wildT = 0; this.steerIn = 0; this.lastSpeed = 0; this.braking = false; this.camOff = null; this.lastBonkT = -9;   // the camera starts centered on the car
     this.raceSeq = (this.raceSeq || 0) + 1; this.rand = seededRng(strSeed(track.id) * 97 + this.raceSeq);   // rival lanes and puddles: seeded
     this.luck = seededRng(strSeed(track.id) * 131 + this.raceSeq + 7);   // power-up picks, boss Turbo timing, puddle shoves (v1.11)
-    const d = track.diff;
+    const d = this.rivalDiff = opts.knock ? opts.knock.diff : track.diff;
     this.rivals = RIVALS.map((def, i) => ({
       def, ...slot(i), speed: mode === "demo" ? BASE_MAX * 0.6 : 0, lane: slot(i).offset, laneT: 1 + i, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * rivalBase(d, i) * (mode === "demo" ? 1 : this.diff.rival) * this.phys.top * (this.phys.rival || 1),   // rival: per world (v1.11)
@@ -353,6 +355,7 @@ export class Race {
     this.weather = opts.weather || null; this.puddles = new Map(); this.puddleHit = null;
     // 🦌 v1.41 the rare friend of this race (src/rare.js picks it): where it runs along beside the road, once a lap
     this.bringFriend(mode === "race" ? opts.rare : null);
+    this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
     this.bookOpts = { weather: this.weather, boss: opts.boss || null, rare: opts.rare || null };   // 📖 v1.38: what the finish tells the sticker book
     if (this.weather === "rain") {
       const segs = this.T.segs;
@@ -607,7 +610,7 @@ export class Race {
     if (this.lite && this.parts.length > 40) this.parts.splice(0, this.parts.length - 40);   // ✨ Simple effects: fewer bits flying
 
     // rivals
-    const d = this.track.diff;
+    const d = this.rivalDiff;
     let behindOne = false;
     for (const c of this.rivals) {
       const g0 = c.dist - p.dist;
@@ -629,7 +632,8 @@ export class Race {
       c.knockT -= dt; c.wobT -= dt;
       if (this.track.layout === "blocks" && this.state !== "demo") { const cs = this.segAt(c.dist + 6 * SEG); if (Math.abs(cs.curve) > BLOCK_CURVE * 0.5 || Math.abs(this.segAt(c.dist).curve) > BLOCK_CURVE * 0.5) target *= 0.92; }
       if (c.knockT > 0) target *= 0.75;
-      c.speed += clamp(target - c.speed, -BASE_MAX * dt / 2, BASE_MAX * dt / 4);
+      if (this.knock) target *= rivalPace(this);   // 💥 v1.48
+      c.speed += clamp(target - c.speed, -BASE_MAX * dt / 2, BASE_MAX * dt / 4 * (this.knock ? this.knock.pick : 1));
       if (c.air <= 0 && this.state !== "demo") { const hill = slopeOf(this.segAt(c.dist)) * HILL * dt; if (hill) c.speed = Math.max(Math.min(c.speed, BASE_MAX * 0.2), c.speed - hill); }
       c.laneT -= dt;
       if (c.laneT <= 0) { c.lane = [-0.6, 0, 0.6][Math.floor(this.rand() * 3)]; c.laneT = 2 + this.rand() * 4; }
@@ -680,7 +684,7 @@ export class Race {
       }
     }
 
-    if (racing && p.dist >= this.finishDist) {
+    if (racing && (tickKnock(this) || p.dist >= this.finishDist)) {
       p.finished = true; this.state = "done"; this.order.push(p);
       // everyone's place: finishers in order, then the rest by how far they got. 0 = player, 1-5 = rivals
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
@@ -812,7 +816,8 @@ export class Race {
       state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.length) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed / 50), mph: Math.max(0, Math.round(p.speed / BASE_MAX * MPH)),
-      progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week })),
+      knock: !!this.knock, last: !!this.knock && this.state === "race" && isLast(this),   // 💥 v1.48
+      progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week, out: isOut(r) })),
     };
   }
 
@@ -864,6 +869,7 @@ export class Race {
     this.nearTwo = this.T.theme.ice && q >= 3 ? [...this.rivals].sort((a, b) => Math.abs(a.dist - p.dist) - Math.abs(b.dist - p.dist)).slice(0, 2) : [];
     const bySeg = this.bySeg || (this.bySeg = new Map()), behind = []; bySeg.clear();
     for (const c of this.rivals) {
+      if (isOut(c)) continue;   // 💥 v1.48
       const z = mod(this.startZ + c.dist, L), idx = Math.floor(z / SEG) % N;
       const item = { c, pct: (z % SEG) / SEG, s: segs[idx] };
       if (c.dist < p.dist && c.dist > p.dist - playerZ * 0.95) behind.push(item);
@@ -880,6 +886,7 @@ export class Race {
       if (gp.dist < p.dist && gp.dist > p.dist - playerZ * 0.95) behind.push(item);
       else if (gp.dist >= p.dist) { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).push(item); }
     }
+    const line = nextLine(this), gateAt = line === null || line - p.dist > DRAW_DIST * SEG ? -1 : Math.floor(mod(this.startZ + line, L) / SEG) % N;   // 💥 v1.48 the next line of Last Car Out
     for (let n = DRAW_DIST - 1; n > 0; n--) {
       const s = segs[(base.index + n) % N];
       if (s.p1.camera.z <= this.camDepth) continue;
@@ -887,6 +894,7 @@ export class Race {
       ctx.globalAlpha = n > DRAW_DIST * 0.65 ? Math.max(0, (DRAW_DIST - n) / (DRAW_DIST * 0.35)) : 1;
       if (s.rampStart && n + RAMP_LEN <= DRAW_DIST) this.drawRamp(ctx, s, segs[(s.index + RAMP_LEN - 1) % N], F);
       if (s.index === START) this.drawArch(ctx, s, F);
+      if (s.index === gateAt) this.drawGate(ctx, s, F);
       if (s.rail) this.drawRails(ctx, s, F);
       if (s.tunnel) { const a = ctx.globalAlpha; ctx.globalAlpha = Math.min(1, a * 2.5); this.drawTunnel(ctx, s, F, th); ctx.globalAlpha = a; }   // tunnels turn solid quickly (v1.11: no see-through rock in the distance)
       if (s.ventTop) this.drawVent(ctx, s, F);
@@ -1404,6 +1412,17 @@ export class Race {
   }
 
   // Start/finish arch: two poles and a checkered banner over the road.
+  /* 💥 v1.48 Last Car Out: the next line, a sign over the road and a red and white stripe on it */
+  drawGate(ctx, s, F) {
+    const a = s.p1.screen, b = s.p2.screen, sc = a.scale, w = a.w, y = a.y, pw = Math.max(2, sc * 110 * F), ph = sc * 1500 * F, bh = sc * 420 * F, L = a.x - w * 1.12, R = a.x + w * 1.12;
+    if (R < 0 || L > this.canvas.width || pw < 1) return;
+    this.clipped(ctx, s, y, () => {
+      for (let i = 0; i < 12; i++) { const u = -1 + i / 6, v = u + 1 / 6; ctx.fillStyle = i % 2 ? "#ffffff" : "#e8262b"; quad(ctx, a.x + a.w * u, a.y, a.x + a.w * v, a.y, b.x + b.w * v, b.y, b.x + b.w * u, b.y); }
+      ctx.fillStyle = "#10142a"; ctx.fillRect(L - pw / 2, y - ph, pw, ph); ctx.fillRect(R - pw / 2, y - ph, pw, ph);
+      drawOutSign(ctx, L - pw / 2, y - ph - bh * 0.1, R - L + pw, bh);
+    });
+  }
+
   drawArch(ctx, s, F) {
     const sc = s.p1.screen.scale, x = s.p1.screen.x, w = s.p1.screen.w, y = s.p1.screen.y;
     const pw = Math.max(2, sc * 110 * F), ph = sc * 1500 * F, bh = sc * 320 * F, L = x - w * 1.12, R = x + w * 1.12;

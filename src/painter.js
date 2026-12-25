@@ -72,8 +72,8 @@ export function createPainter({ $, sfx, spend, celebrate }) {
     for (const b of $("pt-parts").children) b.classList.toggle("on", b.dataset.part === part);
     // 👑 a boss paint is never sold: a crown until it is won; a Lab paint waits for its research
     $("pt-paints").innerHTML = PAINTS.filter(p => !p.boss || shown(BOSSES.find(b => b.id === p.boss))).map(p => {
-      const has = S.paints.includes(p.id), lab = p.lab && !S.research[p.lab], boss = p.boss && !has;
-      return `<button class="sw ${l[part] === p.id ? "on" : ""} ${has ? "" : "locked"} ${lab || boss ? "lablock" : ""}" data-paint="${p.id}" aria-label="${p.name}"><i style="background:${swatch(p)}">${lab ? "🔬" : boss ? "👑" : ""}</i>${lab ? "<small>Lab</small>" : boss ? "<small>Boss</small>" : price(has, p.price)}</button>`;
+      const has = S.paints.includes(p.id), lab = p.lab && !S.research[p.lab], boss = (p.boss || p.knock) && !has;
+      return `<button class="sw ${l[part] === p.id ? "on" : ""} ${has ? "" : "locked"} ${lab || boss ? "lablock" : ""}" data-paint="${p.id}" aria-label="${p.name}"><i style="background:${swatch(p)}">${lab ? "🔬" : boss ? (p.knock ? "💥" : "👑") : ""}</i>${lab ? "<small>Lab</small>" : boss ? `<small>${p.knock ? "Win" : "Boss"}</small>` : price(has, p.price)}</button>`;
     }).join("");
     $("pt-stickers").innerHTML = STICKERS.filter(k => k.id !== "none").map(k => { const has = S.stickers.includes(k.id);
       return `<button class="sw st ${on.has(k.id) ? "on" : ""} ${has ? "" : "locked"}" data-sticker="${k.id}" aria-label="${k.name}"><i>${k.icon}</i>${price(has, k.price)}</button>`; }).join("")

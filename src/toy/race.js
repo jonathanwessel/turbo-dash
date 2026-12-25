@@ -17,6 +17,7 @@ import { STUNT, landing } from "../stunt.js";
 import { raceStickers } from "../book.js";
 import { wildOf } from "../rare.js";
 import { Tape } from "../replay.js";
+import { tickKnock, rivalPick, rivalPace, isOut, isLast } from "../knock.js";
 
 export const V0 = 26;            // toy-world speed of a starter car (track units per second)
 const G = 30;                    // gravity
@@ -56,11 +57,12 @@ export class ToyRace {
       get offset() { return this.x / LIMIT; } };   // the classic engine's -1..1 across the road, for the race bot
     this.raceSeq = (this.raceSeq || 0) + 1; this.rand = rng(strSeed(track.id) * 97 + this.raceSeq);
     this.luck = rng(strSeed(track.id) * 131 + this.raceSeq + 7);   // power-up picks and boss Turbo timing (v1.11)
-    const d = track.diff;
+    const d = opts.knock ? opts.knock.diff : track.diff;
     this.rivals = RIVALS.map((def, i) => ({ def, ...slot(i), speed: mode === "demo" ? V0 : 0, lane: slot(i).x, laneT: 1 + i, knockT: 0, finished: false, air: 0,
       base: V0 * rivalBase(d, i) * this.phys.rival * (mode === "demo" ? 0.8 : this.diff.rival) }));
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).x, laneT: 2, knockT: 0, finished: false, air: 0,
       base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
+    this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
     if (this.trial || this.stunt) this.rivals = [];
@@ -255,7 +257,7 @@ export class ToyRace {
     this.tickRivals(dt);
     this.timers(dt, racing, p);
 
-    if (racing && !p.finished && p.dist >= this.finishDist) {
+    if (racing && !p.finished && (tickKnock(this) || p.dist >= this.finishDist)) {
       // 🎢 a jump still in the air at the finish line scores what it has done so far (its air and each whole flip)
       if (this.stunt && p.fly && p.fallT <= 0) { const L = landing(p.airT, p.flipA); if (L.points) { this.points += L.points; this.popup((L.flips ? "FLIP! " : "") + "+" + L.points, "#ffd400"); } }
       p.finished = true; this.state = "done"; this.order.push(p);
@@ -374,8 +376,9 @@ export class ToyRace {
       const ci = sampleAt(T, c.dist);
       if (T.flag[ci] & 4) target *= 1.15;                  // rivals ride the boosters too
       c.knockT -= dt; if (c.knockT > 0) target *= 0.75;
+      if (this.knock) target *= rivalPace(this);   // 💥 v1.48
       if ((T.flag[ci] & 64) && !(c.air > 0.3) && this.state !== "demo" && mudAt(T, c.dist, c.x)) target *= MUD.rival;   // 🦕 rivals slow in the mud too
-      c.speed += clamp(target - c.speed, -V0 * dt / 2, V0 * dt / 4 * (this.phys.rivalAcc || 1));   // 🌴 rivalAcc: see PHYSICS.jungle
+      c.speed += clamp(target - c.speed, -V0 * dt / 2, V0 * dt / 4 * Math.max(this.phys.rivalAcc || 1, this.knock ? this.knock.pick : 1));   // 🌴 rivalAcc: see PHYSICS.jungle
       c.laneT -= dt;
       if (c.laneT <= 0) { c.lane = [-2.2, 0, 2.2][Math.floor(this.rand() * 3)]; c.laneT = 2 + this.rand() * 4; }
       for (const o of [p, ...this.rivals]) {
@@ -427,7 +430,8 @@ export class ToyRace {
       state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.fly && p.fallT <= 0,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.L) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed * 10), mph: Math.max(0, Math.round(p.speed / V0 * MPH)),
-      progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week })),
+      knock: !!this.knock, last: !!this.knock && this.state === "race" && isLast(this),   // 💥 v1.48
+      progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week, out: isOut(r) })),
     };
   }
 
