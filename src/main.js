@@ -970,7 +970,7 @@ function paintBosses() {
 /* ---------- 💥 Last Car Out (v1.48, the rules in src/knock.js): a card on the Boss tab of every world. It has its own level,
    so the difficulty buttons (hidden on this tab) do not touch it ---------- */
 const blaze = PAINTS.find(p => p.knock), paintDot = `<i class="paint-dot" style="background:${blaze.color}"></i>`;
-const outWins = () => `🏆 ${Math.min(KNOCK.paint, S.knock.wins)} / ${KNOCK.paint} ➜ ${paintDot}`;   // the wins toward the paint
+const outWins = () => `🏆 ${Math.min(KNOCK.paint, S.knock.wins)} / ${KNOCK.paint} ➜ 🎨${paintDot}`;   // the wins toward the paint
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
   return `<button class="cup-card boss knock ${open ? "" : "locked"}" data-knock style="border-color:#ff7a1a">

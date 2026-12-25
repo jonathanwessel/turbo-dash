@@ -1746,7 +1746,7 @@ body.on-pause #controls { visibility: hidden; }
 /* 💥 v1.48 Last Car Out: the lines on the race bar, the red place of the last car, the card and the level row */
 #h-track u { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #ff4d2e; box-shadow: 0 0 0 1.5px #fff; text-decoration: none; }
 #h-track i.out { opacity: 0; }
-.hud-pos.last { color: #fff; background: #e8262b; box-shadow: 0 0 0 6px #e8262b, 0 0 0 9px #fff; border-radius: 6px; animation: lastpos .45s ease-in-out infinite alternate; }   /* a shadow, not padding: nothing in the bar moves */
+.hud-pos.last { color: #fff; background: #e8262b; box-shadow: 0 0 0 3px #e8262b, 0 0 0 5px #fff; border-radius: 6px; animation: lastpos .45s ease-in-out infinite alternate; }   /* a shadow, not padding: nothing in the bar moves */
 @keyframes lastpos { to { background-color: #ff6a3d; } }
 .paint-dot { display: inline-block; width: 1.15em; height: 1.15em; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--ink); vertical-align: -.22em; }
 .cup-card.boss.knock { background: linear-gradient(160deg, #8a2a0a, #2a0e12); }

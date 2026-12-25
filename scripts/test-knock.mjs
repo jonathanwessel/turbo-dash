@@ -66,6 +66,16 @@ for (const [id, R] of [["candy", classic], ["crater", classic], ["bedroom", toyR
   classic.setup(T("sunny"), "race", car, statsFor(car, ups, {}), { diff: "normal" }); classic.state = "race"; classic.rivals.forEach(c => { c.dist = 9000; });
   check(!classic.hud().last && !classic.hud().knock && nextLine(classic) === null, "a normal race has lines");
 }
+// both engines: the last flag, and the rivals really drive at rivalPace and pick up at rivalPick (a part never connected is silent)
+for (const [id, R] of [["sunny", classic], ["bedroom", toyRace]]) {
+  const go = (knock, t) => { pinRaces(2); Math.random = rng(6); R.hooks = { sfx() {}, engine() {}, onFinish() {} }; R.setup(T(id), "race", car, statsFor(car, ups, {}), { diff: "normal", knock }); R.state = "race"; for (let q = 0; q < t; q += STEP) R.update(STEP); return R.rivals[0]; };
+  const flag = (d, others) => { R.player.dist = d; R.rivals.forEach((c, i) => { c.dist = others + i; }); return R.hud().last; };
+  go({ diff: 6 }, 0); check(flag(50, 90) === true && flag(90, 50) === false, `${id}: the race bar's last car is wrong`);
+  go(null, 0); check(flag(50, 90) === false, `${id}: a normal race marks a last car`);
+  const fast = go({ diff: 18 }, 1).speed, slow = go({ diff: 6 }, 1).speed; check(fast > slow * 1.3, `${id}: the rivals of a high level do not speed up faster (${fast.toFixed(1)}, ${slow.toFixed(1)})`);
+  const c = go({ diff: 2 }, 0), base = c.base; c.speed = base; for (let q = 0; q < 0.6; q += STEP) R.update(STEP); const top = c.speed;
+  check(top < base * 0.86, `${id}: the rivals drive at their whole speed from the start (${(top / base).toFixed(2)})`);
+}
 // a normal race is what it was: the same with the mode's rivals set to the track's own difficulty, up to the first line
 {
   const at = (knock, tweak) => { pinRaces(5); Math.random = rng(4); classic.hooks = { sfx() {}, engine() {}, onFinish() {} }; classic.setup(T("lava"), "race", car, statsFor(car, ups, {}), { diff: "normal", knock }); if (tweak) classic.knock = null; for (let t = 0; t < 9; t += STEP) classic.update(STEP); return [classic.player, ...classic.rivals].map(c => c.dist).join(); };

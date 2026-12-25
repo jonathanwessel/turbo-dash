@@ -558,7 +558,10 @@ window.__sweep = async (only) => {
   // 💥 v1.48 Last Car Out: its card on the Boss tab (locked, new, and at its longest), its first card, its result cards, and
   // the race bar with its lines and the last car's place in red
   {
-    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, knock: td.S.knock, paints: td.S.paints, coins: td.S.coins, stats: td.S.stats, races: td.S.races, wins: td.S.wins, opened: td.S.opened, history: td.S.history, museum: td.S.museum, days: td.S.days, dirt: td.S.dirt });
+    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, knock: td.S.knock, paints: td.S.paints, coins: td.S.coins, stats: td.S.stats, races: td.S.races, wins: td.S.wins, opened: td.S.opened, history: td.S.history, museum: td.S.museum, days: td.S.days, dirt: td.S.dirt, owned: td.S.owned, ups: td.S.ups });
+    // no counts from a late save on a new one: a result would earn every special car, and their cards lay over each screen after it
+    td.S.stats = Object.fromEntries(Object.keys(td.S.stats).map(k => [k, 0]));
+    td.newCar("rover"); document.getElementById("nc-ok").click();   // and none waiting from an audit step before this one
     const $ = id => document.getElementById(id), seen = el => { const r = el.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!q && (el === q || el.contains(q)); };
     const tab = async (rank, knock, paints) => { localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), best: 1, kinds: 1 })); Object.assign(td.S, { rank, world: "earth", knock, paints }); td.openTracks(); if (!$("s-rival").hidden) $("rw-ok").click(); await wait(60); document.querySelector('[data-rtab="boss"]').click(); await wait(120); };
     await go("s-tracks:knock-locked", async () => { await tab(10, { lvl: 0, best: 0, wins: 0, races: 0 }, ["stock"]); if (!document.querySelector(".cup-card.knock.locked")) throw new Error("no locked Last Car Out card at Rank 10"); }, "#s-tracks");
@@ -568,10 +571,12 @@ window.__sweep = async (only) => {
     for (const [k, place, knock, paints] of [["win", 1, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["paint", 1, { lvl: 12, best: 12, wins: 4, races: 9 }, ["stock"]], ["out", 5, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["second", 2, { lvl: 12, best: 12, wins: 9, races: 9 }, ["stock", "blaze"]]])
       await go("s-result:knock-" + k, async () => { Object.assign(td.S, { rank: 11, world: "earth", knock: { ...knock }, paints: [...paints] }); td.knockResult(place, 140); await wait(900);
         const lv = $("r-cup").querySelector(".kn-lvl .me").textContent; if (lv !== "Level " + td.S.knock.lvl) throw new Error("the card says " + lv + " and the save level " + td.S.knock.lvl);
-        if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if ($("r-faces").hidden || !seen($("btn-next"))) throw new Error("no faces, or Next is not on top"); }, "#s-result");
+        if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if ($("r-faces").hidden) throw new Error("no row of faces"); if (!seen($("btn-next"))) throw new Error("Next is under " + (document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".screen")?.id || "something")); }, "#s-result");
     await go("hud:knock", async () => { td.startKnock(td.TRACKS.find(t => t.id === "sunny")); await wait(200); const r = td.race; r.state = "race"; r.player.dist = 9000; r.rivals.forEach((c, i) => { c.dist = i ? 9000 + i * 900 : -5e7; }); await wait(300);
       if (document.querySelectorAll("#h-track u").length !== 4) throw new Error("the race bar has no four lines"); if (!document.querySelector(".hud-pos").classList.contains("last") || $("h-pos").textContent !== "5") throw new Error("the last of five is not red");
       if ([...document.querySelectorAll("#h-track i.out")].length !== 1) throw new Error("the car that is out still shows on the race bar"); }, ".hud-mid");
+    // left the way a child leaves: the race's own tips stay over every later screen after a goHub from a script
+    if (!$("hud").hidden) { $("btn-pause").click(); await wait(250); $("btn-quit").click(); await wait(300); }
     Object.assign(td.S, JSON.parse(keep)); td.goHub(); td.openTracks(); await wait(60);
   }
   document.querySelector('[data-rtab="races"]').click();

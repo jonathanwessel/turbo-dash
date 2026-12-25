@@ -55,18 +55,18 @@ export function tickKnock(race) {
   while (K.n < KNOCK.lines - 1) {
     const line = lineAt(race, K.n + 1), live = [...race.rivals.filter(c => !isOut(c)), p];   // the player last: a dead heat goes to them
     // a word for the last car once for each sign, when the car in front of it is a few seconds from the sign
-    if (K.told !== K.n && isLast(race) && Math.min(...live.filter(c => c !== p).map(c => c.dist)) > line - KNOCK.warn * race.finishDist) { K.told = K.n; race.popup("YOU'RE LAST!", "#ff4d3d"); }
+    if (K.told !== K.n && isLast(race) && Math.min(...live.filter(c => c !== p).map(c => c.dist)) > line - KNOCK.warn * race.finishDist) { K.told = K.n; race.popup("YOU'RE LAST!", "#ffe14d"); }
     if (live.filter(c => c.dist >= line).length < live.length - 1) return false;
     const last = live.reduce((a, b) => b.dist < a.dist ? b : a);
     K.n++;
     if (last === p) {
       race.order = live.filter(c => c !== p).sort((a, b) => b.dist - a.dist);
       for (const c of race.order) c.finished = true;
-      race.popup("💥 OUT!", "#ff6b3d"); race.hooks.sfx("bam");
+      race.popup("💥 OUT!", "#ffffff"); race.hooks.sfx("bam");
       return true;
     }
     last.dist = FAR * (KNOCK.lines + 1 - K.n); last.speed = 0;   // the first car out is the farthest back, so the places stay in order
-    race.popup(`💥 ${last.def.name.toUpperCase()} OUT!`, "#ff6b3d"); race.hooks.sfx("bam");
+    race.popup(`💥 ${last.def.name.toUpperCase()} OUT!`, "#ffffff"); race.hooks.sfx("bam");
   }
   return false;
 }

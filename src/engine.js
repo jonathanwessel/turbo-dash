@@ -1058,7 +1058,7 @@ export class Race {
     }
     for (const q of this.popups) {
       const s = 1 + Math.min(0.3, q.age * 2);
-      ctx.globalAlpha = 1 - q.age;
+      ctx.globalAlpha = this.knock ? Math.min(1, (1 - q.age) * 3) : 1 - q.age;   // 💥 v1.48 solid for most of its second: faded from the start, "YOU'RE LAST!" could not be read over the sign
       const fit = fitWord(q.text, H * 0.08 * s, W, q.x * W);
       ctx.font = `900 ${Math.round(fit.px)}px system-ui,sans-serif`;
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";

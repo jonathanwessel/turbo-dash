@@ -157,6 +157,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   its spikes and tail on two of them. New parts go through `carFit` in `src/draw.js`, and the audit reads the picture's edge pixels.
 - **A prize is shown, not named** (v1.44.0). A car, a paint or a pet the player wins appears as its own picture, never only as a word beside
   a stock emoji.
+- **An audit step cleans up as it leaves** (v1.48.0, the third time: v1.37.0's album, v1.47.0's Best car card). A step that shows a result card first
+  sets the save's counts to a new player's and closes any waiting New car! card, and a step that starts a race leaves it with ⏸ and 🏠 Home.
+  A check that finds a button covered names the screen that covers it. The first full sweep of v1.48.0 lost 15 minutes to one such step.
 - **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
   own name, never from one stream they share, and races a close call at least 40 more times before it says red.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2349,21 +2352,36 @@ friends, so the next milestone gives the player something new to do. The last ne
   open track, so the mode has levels of its own. A level's rivals drive as on a track 0.3 harder than the level below. Three rules were tried:
   easing after a loss (about 1 win in 10 once the level settled), down a level only from 4th (1.3 to 3), and **1st goes up, 2nd stays, 3rd or
   later goes down (2.8 to 4.3)**, which ships. No gift boxes: a loss is short, so a gift at each would pay for losing.
-- [ ] **The rules, hidden,** in the race code with a node test for each, and the kid bot and the four strategy bots playing it in `npm run career`.
+- [x] **The rules, hidden,** in the race code with a node test for each, and the kid bot and the four strategy bots playing it in `npm run career`.
   Working on (2026-12-25, v1.48.0): `src/knock.js` (lines, levels, pay), `knockReward` in `src/rules.js`, save v31, a card on the Boss tab (the
   difficulty buttons are hidden there, and the mode has its own levels), a sign over each line (`src/knock-draw.js`), a paint at the 5th win.
   Two things the probe changed: 3D rivals needed quicker pick-up past level 50, and with their whole speed from GO the bot was out at the first
   line in 1 race of 4, so they build it up over the race.
-  Stopped at (2026-12-25): all built, release texts in, `npm test` green, the audit steps tried at all 8 sizes. Helper: understood the race from the
-  first card, and four findings are fixed (a win said "last", no word for the last car, the player's car last in the first picture, a level lost in
-  gold). Careers read on 10 seeds. Left: the full sweep, a second read, the check and the release.
-- [ ] **The mode opens:** a first card made of pictures, its button, its result card, a goal or two and a sticker or a prize, and sweep pictures of each.
-- [ ] **Target:** the kid bot wins it 3 to 7 times in 10 with the car a player has when it opens, it pays within 25% of a normal race's coins a minute,
-  and Rank 50 comes within 5% of the day it came on v1.47.0. Read by `npm run sim` and `npm run career`.
+  Notes: done in v1.48.0, not hidden: rules, screens and bots were ready in one run. `scripts/test-knock.mjs` holds the rules, seen red on ten
+  broken copies. Two slipped through at first (the 3D last-car mark, the rivals' build-up), and one new check had been swallowed by its own
+  comment, found only because the broken copy stayed green.
+- [x] **The mode opens:** a first card made of pictures, its button, its result card, a goal or two and a sticker or a prize, and sweep pictures of each.
+  Notes: done in v1.48.0. On the Boss tab of every world from Rank 11 (a free rank, in Earth's long stretch). Two goals and the Blaze paint at the
+  5th win. Swept clean at 8 sizes in 895 s (eight lanes). The first full sweep was red with 480 lines from one cause: the new audit step ran a
+  result card on a new save that still held a late save's counts, which queued New car! cards over every later screen, and it left its race
+  with `goHub`, whose tips stayed too. Helper, two reads: understood the race from the first card both times. Fixed: a win that said "last",
+  no word for the last car, a level lost shown in gold, a paint that did not read as one, see-through words. Left, look only: the burst on the
+  sign can read as a thing to avoid, the first card does not show that there are several signs, small lines on the card at 740x360.
+- [x] **Target:** the kid bot wins it 3 to 7 times in 10 with the car a player has when it opens, it pays within 25% of a normal race's coins a minute,
+  and Rank 50 comes within 5% of the day it came on v1.47.0. Read by `npm run career` (`npm run sim` was named too, but the career plays it with
+  a real garage at every rank, which the sim has not).
+  Notes: ticked with v1.48.0. Ten kid seeds: 3.6 to 3.9 in 10 over the career, 4.8 to 5.3 over the first 40 races, about 90% of a normal race's coins
+  a minute, out at the first sign in 0.4 to 1.7%, Rank 50 on days 959 to 967 (977 on v1.47.0). `npm run career` gates the wins, the pay and the
+  first sign. Seen red once, on 15 races of its first ranks (7.3 in 10), too few to read, so it reads the first 40 races.
+  Found on the way: a rare friend not met yet came by a 1 in 10 chance, and with this mode in the mix one seed waited 30 days before the Moon (28
+  at most). The chance is 1 in 5 now: 14 to 20 days on 14 seeds.
 
 ### Found on the way
 - [ ] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best` (take it with M10's first box; the gate reads seeds 1 to 3): garage 21 names
   Storm Crown, and a car there is 4.5% faster (4% allowed). Not from v1.43.0's cars. Find the car, and give the rule what it misses.
+  Found (2026-12-25): the car is the Digger (Grippy, tires 4). The rule puts the two 0.2% apart, and the Digger catches more boost rings (154
+  against 120 over 12 races). So the rule misses what tires and grip are worth on a Moon track with rings. Next: measure that on the four oldest
+  Moon tracks with one car at tires 0 to 5, then a small term for it, checked on seeds 1 to 6.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
@@ -3090,3 +3108,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   that five Toy tracks cannot show a friend on an upright phone, so the plane flies over the road. The full sweep found one fault that a probe
   at one size had missed. Building the next box in a copy while the sweep and the check ran saved about an hour. Rules added: a picture
   shows the screen its name says, a counter is checked at its longest. Three releases in a row were things to see, so M10 is a new thing to do.
+- 2026-12-25 (v1.48.0): **Last Car Out**, all of M10 in one release, the first new way to race since v1.31. Measuring before drawing changed the design
+  three times: with the tracks' own rivals the bot won every race, an easing after losses left it at 1 win in 10, and with the rivals' whole
+  speed from GO it was out in 8 seconds. What came back: an audit step that left something behind (now a rule), and a check that could not fail (the
+  broken copies found three). `scripts/probes/shots.mjs` takes pictures of new cards in under a minute, so the helper read them before the first
+  sweep. One size per browser in `scripts/probes/sizes.mjs`: a second page in one browser runs hidden and crawls. Next is the Best badge on
+  Asteroid Alley, then a plan for M11 read from the career's numbers.
