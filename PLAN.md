@@ -2437,6 +2437,9 @@ than another world at the far end.
   rank (`nextLockedIn`), or Meteor Shower's lock would have hidden the chain. Tests seen red on two broken copies. A track open in a save stays open.
   Full sweep: every screen clean at 8 sizes in 1564 s (eight lanes, alone on the machine). Its 16 reds were pictures only: the new picture step stood before
   King Chomp's and left the game on the Moon. Moved, and clean at 740x360, 360x740 and 1280x800. Helper: not stuck. Not checked on a real tablet.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 968 s: the four
+  open on days 118, 130, 144 and 162, the longest wait on the Moon is 19 days, Rank 50 on day 956 (949 on v1.50.0), worlds on days 102, 181, 271, 391, 564 and
+  752, no 3D Rank 35 on day 364, strategy bots +16%, +5%, +1%, +0%.
 - [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),
   and the Coin Truck is won 3 to 7 times in 10 and pays within 25% of a normal race's coins a minute. Read by `npm run career`.
   Read first (2026-12-25, 12 kid seeds with the truck as a car): the longest wait is 11 to 16 days, and on 9 of 12 it is the last one, from Rank 20 (day 92 to 96) to
