@@ -14,6 +14,15 @@ export function drawLoad(ctx, w, top, load) {
   ctx.fillStyle = "#ffffff"; ctx.fillRect(-bw, rim + w * 0.03, bw * 2, w * 0.045);
   if (w > 20) { ctx.fillStyle = "#4c17a8"; for (const x of [-0.5, 0.44]) ctx.fillRect(x * w, rim + w * 0.075, w * 0.06, w * 0.265); coin(ctx, 0, rim + w * 0.2, w * 0.1); }
 }
+/* the coins that fly out of the truck after a bump, on both roads. (x, y): the truck's box on the screen, w: the truck's width there, age: race
+   seconds since the bump. Each coin has its own way up and out, and falls */
+export const SPILL = 0.9;
+export function drawSpill(ctx, x, y, w, age) {
+  if (!(age >= 0 && age < SPILL)) return 0;
+  ctx.save(); ctx.globalAlpha *= Math.min(1, (SPILL - age) * 5);
+  for (let i = 0; i < 12; i++) { const side = i % 2 ? 1 : -1, out = (0.35 + (i * 0.618 % 1) * 1.5) * side, up = 2.1 + (i * 0.381 % 1) * 1.3; coin(ctx, x + out * w * age * 1.5, y - (up * age - 3.1 * age * age) * w, w * 0.1); }
+  ctx.restore(); return 12;
+}
 /* one picture of the first card. kind: "catch" (the truck ahead), "bump" (coins fly out), "win" (an empty truck and the trophy) */
 export function drawChaseTip(ctx, W, H, kind, me, truck, drawCar) {
   ctx.fillStyle = "#7fd0ff"; ctx.fillRect(0, 0, W, H * 0.45); ctx.fillStyle = "#5fd068"; ctx.fillRect(0, H * 0.45, W, H);
@@ -24,8 +33,10 @@ export function drawChaseTip(ctx, W, H, kind, me, truck, drawCar) {
     car({ ...truck, load: 3 }, 0.56, 0.78, 0.34);
     for (const [x, y, r] of [[0.14, 0.2, 9], [0.27, 0.42, 7], [0.3, 0.13, 7], [0.8, 0.13, 8], [0.92, 0.3, 9], [0.86, 0.52, 7], [0.1, 0.5, 6]]) coin(ctx, W * x, H * y, r * W / 160);
     car(me, 0.46, 0.99, 0.32);
-  } else {
-    car({ ...truck, load: 0 }, 0.78, 0.8, 0.3); car(me, 0.32, 0.95, 0.4);
-    ctx.font = `${Math.round(H * 0.36)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; drawEmojiText(ctx, "🏆", W * 0.32, H * 0.25);
+  } else {   // the finish arch still ahead: the bumps must come before it
+    ctx.fillStyle = "#10142a"; ctx.fillRect(W * 0.5, H * 0.14, 4, H * 0.36); ctx.fillRect(W * 0.94, H * 0.14, 4, H * 0.36);
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) { ctx.fillStyle = (i + j) % 2 ? "#10142a" : "#ffffff"; ctx.fillRect(W * 0.5 + i * (W * 0.44 + 4) / 12, H * (0.08 + j * 0.055), (W * 0.44 + 4) / 12 + 0.5, H * 0.055 + 0.5); }
+    car({ ...truck, load: 0 }, 0.76, 0.84, 0.3); car(me, 0.28, 0.96, 0.4);
+    ctx.font = `${Math.round(H * 0.36)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; drawEmojiText(ctx, "🏆", W * 0.24, H * 0.25);
   }
 }

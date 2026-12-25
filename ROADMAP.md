@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.49.0 🚚 The Coin Truck (shipped)
+A chase: bump a truck full of coins five times before the finish line. On the Boss tab from Rank 14, the start of Earth's empty stretch.
+- How it works: the rules are in `src/chase.js` (both engines call `startChase`, `truckSpeed`, `bumpTruck` and `tickChase`), the load and the flying coins
+  in `src/chase-draw.js`, the prizes in `levelReward`, which Last Car Out shares.
+- Lesson: a chase needs a truck that tires. With a steady speed a level was either hopeless or done, and 1 chase in 3 had no bump at all.
+  Also: `race.fx` sparks have never been drawn in 3D, though the race code makes them.
+
 ### v1.48.0 💥 Last Car Out (shipped)
 A new way to race: at each of four signs the last car is out, and the finish line is the fifth. On the Boss tab from Rank 11.
 - How it works: the rules are in `src/knock.js` (both engines call `tickKnock` at the end of a step), the sign in `src/knock-draw.js`, the

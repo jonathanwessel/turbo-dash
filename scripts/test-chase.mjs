@@ -6,7 +6,7 @@
 // 5. the levels, the tracks taking turns, the pay, the paint, the goals and the rank that opens it
 import { CARS, TRACKS, PAINTS, OPEN_RANK, RANK_UNLOCKS, GOALS } from "../src/data.js";
 import { CHASE, truckDef, chaseLevel, chaseTrack, chaseNext, chasePay, truckSpeed, truckLane, bumpTruck } from "../src/chase.js";
-import { heapOf } from "../src/chase-draw.js";
+import { heapOf, drawSpill, SPILL } from "../src/chase-draw.js";
 import { levelDiff, startLevel } from "../src/knock.js";
 import { chaseReward } from "../src/rules.js";
 import { statsFor } from "../src/stats.js";
@@ -69,6 +69,12 @@ classic.setup(T("sunny"), "race", car, statsFor(car, ups, {}), { diff: "normal" 
 { pinRaces(1); Math.random = rng(3); const r = runRace(T("sunny"), car, ups, "normal", "kid"); check(r.bumps === undefined && r.standings.length === 6, "a normal race counts bumps"); }
 // the drawing: fewer coins with every bump, none in an empty truck
 check([0, 1, 2, 3, 4, 5].every(k => heapOf(k).length === k * 3) && truckDef() !== truckDef() && truckDef().load === CHASE.bumps, "the truck's load is drawn wrong, or two chases share one truck");
+// the coins fly for a moment after a bump, and only then, each on the picture near the truck
+{
+  const at = []; const ctx = { save() {}, restore() {}, beginPath() {}, fill() {}, globalAlpha: 1, ellipse: (x, y) => at.push([x, y]) };
+  check(drawSpill(ctx, 100, 100, 50, -1) === 0 && drawSpill(ctx, 100, 100, 50, SPILL) === 0 && drawSpill(ctx, 100, 100, 50, 0.4) === 12 && at.some(q => q[0] < 80) && at.some(q => q[0] > 120) && at.every(q => Math.abs(q[0] - 100) < 100 && Math.abs(q[1] - 100) < 100), "the coins do not fly out of a bumped truck");
+  setup(classic, "sunny", 5); check(classic.t - classic.chase.hitAt > SPILL, "coins fly at the start"); classic.state = "race"; bumpTruck(classic, classic.rivals[0]); check(classic.chase.hitAt === classic.t, "a bump does not say when it was");
+}
 // the levels and the tracks
 check(chaseNext(5, 5) === 6 && [0, 1, 2, 3, 4].every(b => chaseNext(5, b) === 4) && chaseNext(1, 0) === 1 && chaseNext(CHASE.max, 5) === CHASE.max, "the level steps are wrong");
 const save = o => ({ rank: 20, coins: 0, races: 0, wins: 0, best: {}, bestD: {}, opened: {}, research: {}, paints: ["stock"], stats: {}, school: { boosts: [] }, chipLog: {}, dirt: {}, days: {}, history: [], museum: [], car: "zippy", chase: { lvl: 0, best: 0, wins: 0, races: 0 }, ...o });
@@ -82,11 +88,11 @@ const save = o => ({ rank: 20, coins: 0, races: 0, wins: 0, best: {}, bestD: {},
 {
   const S = save({ bestD: { "space:normal": 1 } }), choco = PAINTS.find(p => p.chase), from = chaseLevel(S), run = bumps => { const c = S.coins; return { ...chaseReward(S, T("sunny"), { place: bumps === 5 ? 1 : 2, bumps, coins: 10, stats: {} }, { day: "2027-01-01" }), got: S.coins - c }; };
   const lost = run(3); check(lost.from === from && lost.to === from - 1 && lost.got === chasePay(from, 3) + 10 && S.wins === 0 && S.races === 1 && !S.museum.length, "a loss does not pay or step as written");
-  const wins = [1, 2, 3, 4, 5, 6].map(() => run(5));
-  check(wins.map(w => !!w.paint).join() === "false,false,false,false,true,false" && S.paints.filter(p => p === choco.id).length === 1, "the paint does not come at the fifth win, once");
-  check(S.chase.lvl === from + 5 && S.chase.best === from + 5 && S.chase.wins === 6 && S.wins === 6 && !S.best.sunny && !S.bestD["sunny:normal"] && S.museum.length === 1, "wins, levels or a track's medal are counted wrong");
+  const N = CHASE.paint + 1, wins = Array.from({ length: N }, () => run(5));
+  check(wins.findIndex(w => !!w.paint) === CHASE.paint - 1 && wins.filter(w => w.paint).length === 1 && S.paints.filter(p => p === choco.id).length === 1, "the paint does not come at its win, once");
+  check(S.chase.lvl === from + N - 1 && S.chase.best === from + N - 1 && S.chase.wins === N && S.wins === N && !S.best.sunny && !S.bestD["sunny:normal"] && S.museum.length === 1, "wins, levels or a track's medal are counted wrong");
   check(chasePay(20, 5) > chasePay(10, 5) && CHASE.share.length === CHASE.bumps + 1 && CHASE.share.every((s, i) => !i || s > CHASE.share[i - 1]), "a higher level or one more bump does not pay more");
-  check(choco.price === null && !!choco.win && GOALS.filter(g => g.id.startsWith("truck")).length === 2 && GOALS.filter(g => g.id.startsWith("truck")).every(g => g.have(S) === 6 && g.have({}) === 0), "the paint is for sale, or a goal fails on an old save");
+  check(choco.price === null && !!choco.win && GOALS.filter(g => g.id.startsWith("truck")).length === 2 && GOALS.filter(g => g.id.startsWith("truck")).every(g => g.have(S) === N && g.have({}) === 0), "the paint is for sale, or a goal fails on an old save");
   check(RANK_UNLOCKS[OPEN_RANK.chase]?.text.includes("Coin Truck"), "Racer Rank does not promise it at its rank");
 }
 console.log(failed ? `\n${failed} of ${n} Coin Truck checks FAILED` : `All ${n} Coin Truck checks passed`);

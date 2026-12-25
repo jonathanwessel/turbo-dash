@@ -12,6 +12,7 @@ import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
 import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knock.js";
 import { drawOutSign } from "./knock-draw.js";
+import { drawSpill } from "./chase-draw.js";
 import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, tickChase } from "./chase.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
@@ -1120,6 +1121,7 @@ export class Race {
       }
       if (c.air > 30 || ghost || !drawCarPic(ctx, x, y, w, c.def, steer, this.lite))
         drawCar(ctx, x, y, w, c.def, { road: true, t: this.t, steer, spin: c.dist / 900, noShadow: c.air > 30, lean: clamp(steer, -1, 1) * 0.5, flat: this.lite });
+      if (c.truck && this.chase) drawSpill(ctx, x, y - w * 0.95, w, this.t - this.chase.hitAt);   // 🚚 v1.49
       // 📯 it honked back: a little horn in a bubble pops up over the car (only when the whole car is on screen)
       if (c.honkT > 0 && !ghost && w > 8 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
         const k = Math.min(1, (0.9 - c.honkT) * 8), r = Math.max(14, Math.min(40, w * 0.28)) * (0.6 + 0.4 * k);

@@ -11,7 +11,7 @@ import { rivalBase } from "./physics-common.js";
 import { TRACKS, trackOpen } from "./data.js";
 import { startLevel, levelDiff } from "./knock.js";
 
-export const CHASE = { bumps: 5, max: 99, lead: 14, safe: 1.3, dash: 1.1, kick: 0.5, tire: 0.06, slow: 0.5, spill: 5, pay: 1, share: [0.1, 0.18, 0.28, 0.4, 0.55, 1], paint: 5 };
+export const CHASE = { bumps: 5, max: 99, lead: 14, safe: 1.3, dash: 1.1, kick: 0.5, tire: 0.06, slow: 0.5, spill: 5, pay: 1.35, share: [0.1, 0.18, 0.28, 0.4, 0.55, 1], paint: 15 };
 /* the truck picks up speed this much faster than a rival does, so a bump is followed by a real dash */
 export const TRUCK_PICK = 3, TRUCK_SLOW = 3;
 /* the truck the player chases. load: the coins still in it (0 to 5), which the drawing reads */
@@ -32,7 +32,7 @@ export const chasePay = (lvl, bumps) => Math.round((150 + levelDiff(lvl) * 120) 
 
 /* the chase of a race that is being set up: u is one road piece, v one starter car's top speed, slot the truck's place across the road */
 export function startChase(race, opts, u, v, slot) {
-  race.chase = opts.chase ? { bumps: 0, u, v, safeT: 0, dashT: 0, restT: 0, over: false } : null;
+  race.chase = opts.chase ? { bumps: 0, u, v, safeT: 0, dashT: 0, restT: 0, over: false, hitAt: -9 } : null;
   if (!race.chase) return;
   race.rivals = [{ def: truckDef(), name: "Coin Truck", ...slot, dist: CHASE.lead * u, speed: 0, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0, truck: true,
     base: v * rivalBase(opts.chase.diff, 0) }];
@@ -57,6 +57,7 @@ export function bumpTruck(race, c) {
   c.speed = Math.max(c.speed, p.speed * 1.15);
   race.coins += CHASE.spill; race.runStats.bams++; race.shake = 0.2;
   race.tape.mark(race, c.def, "load", CHASE.bumps - C.bumps);
+  race.tape.mark(race, C, "hitAt", race.t);   // when the coins flew, which the drawing reads
   race.hooks.sfx("bam"); race.hooks.sfx("coin");
   race.popup(C.bumps >= CHASE.bumps ? "GOT IT!" : `${C.bumps} / ${CHASE.bumps}`, "#ffd400");
   return true;

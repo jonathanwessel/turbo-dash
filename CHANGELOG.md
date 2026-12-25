@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.49.0 — The Coin Truck 🚚
+
+- **New way to play, the Coin Truck.** A truck full of coins drives ahead. Each bump makes coins fly out and it speeds away, and the fifth bump empties it
+  and wins. At the finish line it is gone. From Rank 14, on the Boss tab of every world, on both kinds of road.
+- It has levels of its own. A win goes one level up, a loss one down. The truck tires after each dash, so there is always a next bump.
+- Two new goals, and a new paint called Chocolate at the 15th win. Save v32.
+- **Best car badge:** what a Tough car is worth in snow and mud is read from every car now, not from two. On the test garages the badge names the fastest car
+  or a tie 98.5% of the time.
+- Tools: `npm run career` gates the chase (caught 3 to 7 times in 10, its pay, no empty chases). The Best badge gate is split over processes. New probes:
+  `chase`, `traits`, `ablate` and `pair`.
+- Polish: something new to see, the coins that fly out of the truck. Something new to use, the chase itself.
+
 ## v1.48.0 — Last Car Out 💥
 
 - **💥 A new way to race.** Four signs stand along the race, and at each one the last car is out. The finish line is the fifth. A place that

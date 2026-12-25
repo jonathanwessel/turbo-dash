@@ -67,7 +67,7 @@ const EXTRA = {
   "s-tracks-chase": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; t.knock = 1; delete t.chase; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), Object.assign(__td.S, __mid(), { world: "earth", chase: { lvl: 27, best: 27, wins: 2, races: 5 } }), __td.goHub(), ${tap("race")}, !document.getElementById("s-rival").hidden && document.getElementById("rw-ok").click(), document.querySelector('[data-rtab="boss"]').click(), document.querySelector("[data-chase]").scrollIntoView({ inline: "center" }), true)`,
   "s-chasetip": `(document.querySelector("[data-chase]").click(), !document.getElementById("s-chasetip").hidden)`,
   "s-result-chase": `(__td.S.chase = { lvl: 27, best: 27, wins: 2, races: 5 }, __td.chaseResult(5), true)`,
-  "s-result-chase-paint": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 4, races: 5 }, __td.chaseResult(5), true)`,
+  "s-result-chase-paint": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 14, races: 25 }, __td.chaseResult(5), true)`,
   "s-result-chase-lost": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 2, races: 5 }, __td.chaseResult(4), true)`,
   // v1.28: Toy Track World's Stunts tab glowing before its first tap, the Stunts list with medals and best points, and the
   // Stunt Show result card with a new medal (a copy of the Rank 16 save in Toy World, put back by the next picture's reload)
@@ -388,7 +388,7 @@ async function main() {
       ["out-phone", "earth", played + " __td.knock = true;", "beach", outShot("last"), 250, [740, 360]], ["out-upright", "earth", played + " __td.knock = true;", "beach", outShot("gone"), 350, [360, 740]],
       // 🚚 v1.49 the Coin Truck: full and near, a bump, nearly empty and farther off, in 3D, at night and on phones
       ["truck-full", "earth", played + " __td.chase = true;", "candy", truckShot(5, 5), 120], ["truck-bump", "earth", played + " __td.chase = true;", "sunny", truckShot(0.8, 4, true), 260], ["truck-low", "ocean", played + " __td.chase = true;", "kelp", truckShot(9, 1), 120],
-      ["truck-toy", "toy", played + " __td.chase = true;", "bedroom", truckShot(7, 4), 120], ["truck-toy-bump", "toy", played + " __td.chase = true;", "bedroom", truckShot(2, 3, true), 260], ["truck-night", "jungle", wild + " __td.chase = true;", "volcano", truckShot(8, 5), 120],
+      ["truck-toy", "toy", played + " __td.chase = true;", "bedroom", truckShot(7, 4), 120], ["truck-toy-bump", "toy", played + " __td.chase = true;", "bedroom", truckShot(2, 3, true), 350], ["truck-night", "jungle", wild + " __td.chase = true;", "volcano", truckShot(8, 5), 120],
       ["truck-phone", "earth", played + " __td.chase = true;", "beach", truckShot(5, 3), 120, [740, 360]], ["truck-upright", "earth", played + " __td.chase = true;", "beach", truckShot(5, 3), 120, [360, 740]],
       // v1.29: Cloud Kingdom (still hidden from players, started here by its track): the rainbow just ahead, the car
       // bouncing off a cloud in its lane, the car in a side wind, and Whirlwind Way with all three

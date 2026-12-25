@@ -409,7 +409,7 @@ export class ToyRace {
       if (c.hop > 0) { const u = (c.dist - c.hop) / 24; if (u >= 1) c.hop = 0; else c.air = 2.4 * Math.sin(Math.PI * u); }
       if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); }
       const gap = c.dist - p.dist;
-      if (c.truck) { if (p.fallT <= 0 && Math.abs(gap) < 3 && Math.abs(p.air - c.air) < 3 && Math.abs(p.x - c.x) < 2 && bumpTruck(this, c)) this.fx.push({ type: "spark", dist: c.dist, x: c.x, t: this.t }); continue; }   // 🚚 never a wall, and a near miss counts
+      if (c.truck) { if (p.fallT <= 0 && Math.abs(gap) < 3 && Math.abs(p.air - c.air) < 3 && Math.abs(p.x - c.x) < 2) bumpTruck(this, c); continue; }   // 🚚 never a wall, and a near miss counts
       if (this.state !== "demo" && p.fallT <= 0 && Math.abs(p.air - c.air) < 1.5 && Math.abs(gap) < 2.6 && Math.abs(p.x - c.x) < 1.6) {
         if (fast || this.shieldT > 0) {
           if (c.knockT <= 0) { c.x = clamp(c.x + (c.x >= p.x ? 1 : -1) * 2.4, -LIMIT, LIMIT); c.lane = c.x; c.knockT = 1; this.popup("BAM!", "#ff6b3d"); this.hooks.sfx("bam"); this.shake = 0.2; this.runStats.bams++; this.fx.push({ type: "spark", dist: c.dist, x: c.x, t: this.t }); }

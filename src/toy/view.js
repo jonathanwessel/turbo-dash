@@ -13,7 +13,7 @@ import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { isOut, nextLine } from "../knock.js";
 import { drawOutSign } from "../knock-draw.js";
-import { heapOf } from "../chase-draw.js";
+import { heapOf, drawSpill } from "../chase-draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
 import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
@@ -999,6 +999,10 @@ export class ToyView {
     }
     if (race.autoTarget !== null && Math.sin(t * 6) > -0.6) { ctx.font = `${Math.round(H * 0.06)}px system-ui`; ctx.textAlign = "center"; drawEmojiText(ctx, "🤖", W * 0.58, H * 0.72); }
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (race.chase) {   // 🚚 v1.49 the coins fly out of the truck, over the picture
+      const g = this.cars.get("r0"), a = g.position.clone().add(V(0, 1.8, 0)).project(this.camera), b = g.position.clone().add(V(0, 1.8, 0)).add(V(1, 0, 0).applyQuaternion(g.quaternion).multiplyScalar(1.9)).project(this.camera);
+      if (a.z < 1) drawSpill(ctx, (a.x + 1) / 2 * W, (1 - a.y) / 2 * H, Math.min(H * 0.5, Math.hypot((b.x - a.x) * W, (b.y - a.y) * H) / 2), race.t - race.chase.hitAt);
+    }
     if (honking) race.rivals.forEach((c, k) => {   // 📯 a rival that honked back: a little horn over its car
       const g = c.honkT > 0 && this.cars.get("r" + k); if (!g) return;
       const v = g.position.clone().add(V(0, 1.6, 0)).project(this.camera); if (v.z > 1 || Math.abs(v.x) > 0.85 || Math.abs(v.y) > 0.9) return;

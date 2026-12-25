@@ -160,6 +160,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **An audit step cleans up as it leaves** (v1.48.0, the third time: v1.37.0's album, v1.47.0's Best car card). A step that shows a result card first
   sets the save's counts to a new player's and closes any waiting New car! card, and a step that starts a race leaves it with ⏸ and 🏠 Home.
   A check that finds a button covered names the screen that covers it. The first full sweep of v1.48.0 lost 15 minutes to one such step.
+- **A cause is a guess until one thing alone was turned** (v1.49.0). A box that names why something is off says "guess" until a probe has changed only that
+  thing and seen the effect move (`scripts/probes/ablate.mjs`). A box said tires and grip on Asteroid Alley, and tires were worth 0.0%.
 - **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
   own name, never from one stream they share, and races a close call at least 40 more times before it says red.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2386,7 +2388,7 @@ Planned 2026-12-25, after M10's target, from a seeded kid career (seed 3) read d
 won by day 23, and from day 45 to day 108 (Rank 13 to the Moon at Rank 21) what comes is a car on day 52, the fire truck on day 55, a pet on day 61
 and Auto Steer levels. Then all eight Moon tracks open within two days (110 and 111). This is where a player is after two months, so it matters more
 than another world at the far end.
-- [ ] **The Coin Truck.** A chase: a truck full of coins drives ahead. Each bump makes coins fly out and it speeds away, and the fifth bump empties it and wins.
+- [x] **The Coin Truck.** A chase: a truck full of coins drives ahead. Each bump makes coins fly out and it speeds away, and the fifth bump empties it and wins.
   If it reaches the finish line it is gone. From Rank 14, on the Boss tab of every world, with levels of its own like Last Car Out.
   The three questions of M10: one picture tells it (a car bumps a truck, coins fly), it works on both roads with one rival like a boss race, and
   the bots can play it (the kid bot steers at the truck).
@@ -2395,14 +2397,21 @@ than another world at the far end.
   won, so a win goes up and a loss goes down. On the Moon a fast car sailed over the truck and won 1 in 10, so a truck that was passed comes by in the
   player's own lane. And a dash that was a share of the car's speed left a Rank 36 car no time for five bumps, so it is a set amount. What ships: 5 in
   10 on every world at every rank, 4 or 5 bumps in 9 chases of 10.
-  Stopped at (2026-12-25): rules on both roads, levels, pay, save v32, the card, first card, result card, 2 goals, the Chocolate paint, the career's gate, the audit
-  steps and pictures. `test-chase.mjs` seen red on 16 broken copies (the 3D lane slipped through at first). Audit steps green at 740x360 and 360x740.
-  Not swept yet. Left: six careers, the helper's read, the full sweep, the release.
+  Notes: built for v1.49.0. `test-chase.mjs` seen red on 16 broken copies (the 3D lane slipped through at first). Four career seeds (one with no 3D): caught 5.2 to
+  5.6 in 10, 4.5 bumps a chase, 92 to 96% of a normal race's coins a minute, Rank 50 on days 949 to 958 (967 on v1.48.0). The first pay read 72% and
+  was raised. The Chocolate paint is at the 15th win (day 66 to 73), not the 5th, which came within a week and put two counts "of 5" on one card.
+  Helper, two reads: understood the chase from the first card both times. Fixed: a bare 2/5 read as second of five (the truck stands beside it now),
+  a lost card with two counts, nothing about the finish, no coins flying in 3D (`race.fx` sparks are made there and never drawn). Left, look only: BOOSTER! is
+  bigger than the count, a lost card's gold headline is close to a win's, the pirate track's skull under the truck.
+  The first full sweep was red at 8 sizes with 3 causes: an audit step with the old number of wins, a truck picture a little taller than an emoji, and a
+  fourth What's new line that did not fit a short phone. The second was clean. Not checked on a real tablet.
 - [ ] **The Coin Truck as a car to win.** The truck itself, after some number of wins, with a place of its own (a home track, or a kind it is best at), so
   it is not only for show. Measured with `npm run sim -- best` and the career before it ships.
+  Read first (v1.49.0, six kid seeds): the longest wait left from Rank 13 to the Moon runs from about day 76 to day 93. 15 wins come on day 66 to 73, so
+  about 24 wins puts the car near day 85, in the middle of it.
 - [ ] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
   the ranks the Moon lasts, with no wait past the 50 days and no Rank later by more than 5%.
-- [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (read first, then set in the open),
+- [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),
   and the Coin Truck is won 3 to 7 times in 10 and pays within 25% of a normal race's coins a minute. Read by `npm run career`.
 
 ### Found on the way
@@ -3147,3 +3156,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   broken copies found three). `scripts/probes/shots.mjs` takes pictures of new cards in under a minute, so the helper read them before the first
   sweep. One size per browser in `scripts/probes/sizes.mjs`: a second page in one browser runs hidden and crawls. Next is the Best badge on
   Asteroid Alley, then a plan for M11 read from the career's numbers.
+- 2026-12-25 (v1.49.0): **The Coin Truck**, the first box of M11, and the Best badge on Asteroid Alley closed. What came back: a guess written in a box as
+  if it were found ("the rule misses tires and grip") was wrong by a wide margin, and one minute of racing showed it. A box's cause is a guess until a probe
+  has turned that one thing alone. A number changed late (5 wins to 15) left its old value in the audit: a check reads such numbers from the rules
+  (`CHASE.paint - 1`), never as a copy. The Best gate runs split over processes now. Next is the truck as a car to win, near the 24th win.

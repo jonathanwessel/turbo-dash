@@ -475,7 +475,7 @@ function startRace(track) {
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
   skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
-  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt);
+  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(CHASE.bumps)})`);
   if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }
@@ -996,7 +996,7 @@ $("kt-ok").onclick = () => { sfx("click"); markTip("knock"); startKnock(); };
 /* the result card of the two modes with levels of their own, 💥 Last Car Out and 🚚 the Coin Truck */
 function showLevelResult(r, truck) {
   const t = currentTrack, goalsBefore = claimable().length, chipsBefore = S.chips;
-  const { prize, from, to, won, paint, student } = (truck ? chaseReward : knockReward)(S, t, r, { day: dayKey(new Date()), now: raceStartAt || Date.now() }), wins = truck ? truckWins() : outWins();
+  const { prize, from, to, won, paint, student } = (truck ? chaseReward : knockReward)(S, t, r, { day: dayKey(new Date()), now: raceStartAt || Date.now() }), wins = truck ? (won ? truckWins() : "") : outWins();   // 🚚 a lost chase shows only its bumps: "4 of 5" beside "2 / 5" read as one count
   chipToast(S.chips > chipsBefore);
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   countRace(r, t.id, dayKey(new Date()), unlocked);
@@ -1004,14 +1004,14 @@ function showLevelResult(r, truck) {
   save();
   mode = "result"; setRaceUi(false); engineOff();
   paintRivalRow(null); paintFaces(truck ? null : r.standings); if (!truck) lastMoods = raceMoods(r.standings, RIVALS.length);
-  $("r-trophy").innerHTML = won ? "🏆" : truck ? truckPic() : "💥";
+  $("r-trophy").innerHTML = won ? "🏆" : truck ? truckPic(CHASE.bumps - r.bumps) : "💥";
   $("r-title").textContent = won ? (truck ? "You got it!" : "You win!") : truck ? `${r.bumps} of ${CHASE.bumps} bumps` : `${r.place}${suffix(r.place)} place`;
   $("r-sub").textContent = won ? "You're the champ, " + who() + "!" : (truck ? r.bumps === CHASE.bumps - 1 : r.place === 2) ? "So close, " + who() + "!" : "Good try, " + who() + "!";
   countUp($("r-prize"), prize + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;
   $("r-unlock").hidden = !paint; if (paint) { $("r-unlock").innerHTML = `${paintDot(paint)} ${paint.name} paint!`; $("r-goal").hidden = true; }
   $("r-cup").hidden = false;
-  $("r-cup").innerHTML = `<div class="rc-head">${truck ? "🚚 Coin Truck" : "💥 Last Car Out"}</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}</span>${wins && `<span>${wins}</span>`}</div>`;
+  $("r-cup").innerHTML = `<div class="rc-head">${truck ? truckPic() + " Coin Truck" : "💥 Last Car Out"}</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}</span>${wins && `<span>${wins}</span>`}</div>`;
   $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = true; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
   lastRun = null; nextRun = truck ? startChase : startKnock; run = RACE();
   show("s-result"); refreshCoins();
@@ -1020,8 +1020,9 @@ function showLevelResult(r, truck) {
 }
 let nextRun = null;   // the result card's Next goes to the next race of the same mode
 /* ---------- 🚚 the Coin Truck (v1.49, the rules in src/chase.js): the card next to Last Car Out's, with a level of its own ---------- */
-let truckUrl = "";   // its own drawing, not a stock truck
-const truckPic = () => { if (!truckUrl) { const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240; drawCar(cv.getContext("2d"), 120, 232, 190, truckDef(), { t: 0 }); truckUrl = cv.toDataURL(); } return `<img class="truck-pic" src="${truckUrl}" alt="">`; };
+const truckUrls = [];   // its own drawing, not a stock truck, with this much of its load
+const truckUrl = load => { if (!truckUrls[load]) { const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240; drawCar(cv.getContext("2d"), 120, 232, 190, { ...truckDef(), load }, { t: 0 }); truckUrls[load] = cv.toDataURL(); } return truckUrls[load]; };
+const truckPic = (load = CHASE.bumps) => `<img class="truck-pic" src="${truckUrl(load)}" alt="">`;
 function chaseCard() {
   const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
   return `<button class="cup-card boss chase ${open ? "" : "locked"}" data-chase style="border-color:#b48cff">
@@ -1032,7 +1033,7 @@ function chaseCard() {
 }
 function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
 function openChaseTip() {
-  const rows = [["Catch the truck!", "catch"], ["Bump it! Coins fly out", "bump"], ["5 bumps to win!", "win"]], me = lookOf(CARS.find(c => c.id === S.car) || CARS[0]);
+  const rows = [["Catch the truck!", "catch"], ["Bump it! Coins fly out", "bump"], ["5 bumps before the finish!", "win"]], me = lookOf(CARS.find(c => c.id === S.car) || CARS[0]);
   $("ct-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
   rows.forEach(([, kind], i) => { const cv = $("ct-rows").children[i].querySelector("canvas"); drawChaseTip(cv.getContext("2d"), cv.width, cv.height, kind, me, truckDef(), drawCar); });
   sfx("chest"); show("s-chasetip");

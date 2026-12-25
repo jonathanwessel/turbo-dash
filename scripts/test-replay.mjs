@@ -101,7 +101,7 @@ const body = src.slice(src.indexOf("  draw(race) {"), src.indexOf("export const 
 const reads = (re) => [...new Set([...body.matchAll(re)].map(m => m[1]))];
 const raceReads = reads(/\brace\.(\w+)/g), playerReads = reads(/\bp\.(\w+)/g), rivalReads = reads(/\bc\.(\w+)/g);
 const probe = new ToyRace(null, hooks()), F = probe.tape.f, has = (g, k) => F[g].some(([n]) => n === k);
-const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq"], player: [], rival: ["def", "mood", "week", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
+const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq", "chase"], player: [], rival: ["def", "mood", "week", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
 for (const [g, list] of [["race", raceReads], ["player", playerReads], ["rival", rivalReads]]) for (const k of list) check(has(g, k) || STILL[g].includes(k), `the 3D view reads ${g}.${k}, which the tape does not keep`);
 check(raceReads.length > 8 && playerReads.length > 6 && rivalReads.length > 6, "the view's source was not read");
 for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"]]) {

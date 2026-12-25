@@ -465,7 +465,7 @@ export const PAINTS = [
   { id: "dinoskin", name: "Dino Skin", color: "#8aa82e", price: null, shiny: true, boss: "chomp" },
   // 💥 v1.48: won with 5 wins in Last Car Out (never sold)
   { id: "blaze", name: "Blaze", color: "#ff5a1f", price: null, shiny: true, knock: true, win: "💥" },
-  // 🚚 v1.49: won by catching the Coin Truck 5 times
+  // 🚚 v1.49: won by catching the Coin Truck 15 times
   { id: "chocolate", name: "Chocolate", color: "#7b4420", price: null, shiny: true, chase: true, win: "🚚" },
 ];
 export const STICKERS = [

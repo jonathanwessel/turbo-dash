@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.49.0",
+    pics: [["🚚", "New chase. The Coin Truck"], ["🪙", "Bump it and coins fly out"], ["👑", "Find it on the Boss tab"]],
+    notes: [
+      "A new way to play called Coin Truck. It opens at Rank 14 and is on the Boss tab of every world.",
+      "A truck full of coins drives ahead. Each bump makes coins fly out, and five bumps before the finish win.",
+      "It has its own levels, so it stays close with any car. 15 wins give a new paint called Chocolate.",
+      "The Best car badge is right more often on tracks with snow or mud.",
+      "Not checked on a real tablet yet. Please try one chase on Earth and one in Toy Track World.",
+    ],
+  },
+  {
     v: "1.48.0",
     pics: [["💥", "New race. Last Car Out"], ["👑", "Find it on the Boss tab"], ["🏆", "Win 5 times for a new paint"]],
     notes: [
