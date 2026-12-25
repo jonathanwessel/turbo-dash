@@ -1,6 +1,6 @@
 // Pseudo-3D racing engine: a looping road of short segments (with curves and hills) projected onto the screen.
 import { THEMES, RIVALS, PHYSICS, diffOf, MPH, is3d } from "./data.js";
-import { drawEmojiText } from "./emoji.js";
+import { drawEmojiText, fitWord } from "./emoji.js";
 import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { startPet, tickPet, petCheer } from "./pet.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
@@ -1059,11 +1059,12 @@ export class Race {
     for (const q of this.popups) {
       const s = 1 + Math.min(0.3, q.age * 2);
       ctx.globalAlpha = 1 - q.age;
-      ctx.font = `900 ${Math.round(H * 0.08 * s)}px system-ui,sans-serif`;
+      const fit = fitWord(q.text, H * 0.08 * s, W, q.x * W);
+      ctx.font = `900 ${Math.round(fit.px)}px system-ui,sans-serif`;
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // coin words step to the other side of the road while a rare friend is near: a "+5" lay over the elephant
       const aside = rq && /^\+\d/.test(q.text) ? -this.rare.side * W * 0.22 * clamp((TELL + 14 - rq.ahead) / 10, 0, 1) : 0;   // it slides there, never hops
-      const qx = W / 2 + q.x * W + aside, qy = H * 0.5 - q.age * H * 0.15;
+      const qx = W / 2 + fit.off + aside, qy = H * 0.5 - q.age * H * 0.15;
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     }
     ctx.globalAlpha = 1;

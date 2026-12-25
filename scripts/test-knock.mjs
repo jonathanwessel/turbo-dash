@@ -4,7 +4,8 @@
 // 3. the cars that are out meet nothing and are not drawn, and the replay shows them until they go
 // 4. the levels, the start level of an old save, the tracks taking turns, the pay and the paint
 // 5. a normal race is step for step what it was
-import { CARS, TRACKS, PAINTS, OPEN_RANK, RANK_UNLOCKS, GOALS } from "../src/data.js";
+import { fitWord, WORD_EM } from "../src/emoji.js";
+import { CARS, RIVALS, TRACKS, PAINTS, OPEN_RANK, RANK_UNLOCKS, GOALS } from "../src/data.js";
 import { KNOCK, isOut, isLast, lineAt, nextLine, carsLeft, levelDiff, nextLevel, startLevel, knockLevel, knockTrack, knockPay, rivalPace } from "../src/knock.js";
 import { knockReward } from "../src/rules.js";
 import { statsFor } from "../src/stats.js";
@@ -33,9 +34,9 @@ for (const [id, R] of [["candy", classic], ["crater", classic], ["bedroom", toyR
         const live = [...R.rivals.filter(q => !before.has(q) && q !== c), p];
         check(R.knock.n === k + 1 && live.every(q => q.dist >= line - 1) && dist.get(c) < line, `${id}: ${c.def.name} went out at line ${k + 1} without being the last to it`);
       }
+      for (const q of R.popups) if (!q.seen) { q.seen = true; words.push(q.text); if (/LAST/.test(q.text)) check(isLast(R) || R.state !== "race", `${id}: told to hurry with a car behind`); }
       if (R.state === "race" && nextLine(R) !== null) check(nextLine(R) > p.dist, `${id}: the next line is behind the player`);
     }
-    for (const q of R.popups) words.push(q.text);
     check(!!res, `${id}: the race never ended`); if (!res) continue;
     seen[res.place === 1 ? 1 : "last"]++;
     check(new Set(res.standings).size === 6 && res.standings.indexOf(0) === res.place - 1, `${id}: standings ${res.standings} do not fit place ${res.place}`);
@@ -45,7 +46,7 @@ for (const [id, R] of [["candy", classic], ["crater", classic], ["bedroom", toyR
       check(R.player.dist >= R.finishDist, `${id}: the race was won before the finish line`);
     } else {
       check(res.place >= 5 && outs.length === 6 - res.place && R.player.dist < lineAt(R, outs.length + 1), `${id}: the player was last at line ${outs.length + 1} and came ${res.place}`);
-      check(words.includes("💥 OUT!"), `${id}: no word when the player goes out`);
+      check(words.includes("💥 OUT!") && words.includes("YOU'RE LAST!") && words.filter(q => /LAST/.test(q)).length <= outs.length + 1, `${id}: no word before or when the player goes out, or too many: ${words.join(", ")}`);
     }
     // the race drives on for a second, and its replay still plays and puts everything back
     for (let t = 0; t < 1.2; t += STEP) R.update(STEP);
@@ -85,6 +86,12 @@ check(startLevel(save({})) === 1 && startLevel(save({ bestD: { "space:normal": 1
   check(new Set(ids).size === 4 && ids[0] === ids[4] && !ids.includes("haunted"), `the open tracks do not take turns: ${ids}`);
   check(knockTrack(S, "moon") === null, "a closed world gives a track");
 }
+// every word of the mode fits the picture, its long side or its short side up
+for (const def of RIVALS) for (const [W, H] of [[360, 380], [740, 360], [1280, 800], [800, 700]]) {
+  const text = `💥 ${def.name.toUpperCase()} OUT!`, f = fitWord(text, H * 0.08 * 1.3, W, 0.1 * W), half = f.px * [...text].length * WORD_EM / 2;
+  check(W / 2 + f.off + half <= W && W / 2 + f.off - half >= 0 && f.px >= Math.min(H * 0.104, 20), `"${text}" does not fit ${W}x${H}`);
+}
+check(fitWord("BAM!", 40, 1280, 90).px === 40 && fitWord("BAM!", 40, 1280, 90).off === 90, "a short word is moved or shrunk");
 // the pay, the wins and the paint
 {
   const S = save({ bestD: { "space:normal": 1 } }), t = T("sunny"), blaze = PAINTS.find(p => p.knock), run = place => { const c = S.coins; return { ...knockReward(S, t, { place, coins: 10, stats: {} }, { day: "2027-01-01" }), got: S.coins - c }; };

@@ -560,7 +560,7 @@ window.__sweep = async (only) => {
   {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, knock: td.S.knock, paints: td.S.paints, coins: td.S.coins, stats: td.S.stats, races: td.S.races, wins: td.S.wins, opened: td.S.opened, history: td.S.history, museum: td.S.museum, days: td.S.days, dirt: td.S.dirt });
     const $ = id => document.getElementById(id), seen = el => { const r = el.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!q && (el === q || el.contains(q)); };
-    const tab = async (rank, knock, paints) => { Object.assign(td.S, { rank, world: "earth", knock, paints }); td.openTracks(); await wait(60); document.querySelector('[data-rtab="boss"]').click(); await wait(120); };
+    const tab = async (rank, knock, paints) => { localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), best: 1, kinds: 1 })); Object.assign(td.S, { rank, world: "earth", knock, paints }); td.openTracks(); if (!$("s-rival").hidden) $("rw-ok").click(); await wait(60); document.querySelector('[data-rtab="boss"]').click(); await wait(120); };
     await go("s-tracks:knock-locked", async () => { await tab(10, { lvl: 0, best: 0, wins: 0, races: 0 }, ["stock"]); if (!document.querySelector(".cup-card.knock.locked")) throw new Error("no locked Last Car Out card at Rank 10"); }, "#s-tracks");
     await go("s-tracks:knock", async () => { await tab(11, { lvl: 99, best: 99, wins: 4, races: 1 }, ["stock"]); const c = document.querySelector("[data-knock]"); c.scrollIntoView({ inline: "center", block: "nearest" }); await wait(200);
       if (c.classList.contains("locked") || !seen(c)) throw new Error("the Last Car Out card is not open and on top"); }, "#s-tracks");
@@ -571,7 +571,7 @@ window.__sweep = async (only) => {
         if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if ($("r-faces").hidden || !seen($("btn-next"))) throw new Error("no faces, or Next is not on top"); }, "#s-result");
     await go("hud:knock", async () => { td.startKnock(td.TRACKS.find(t => t.id === "sunny")); await wait(200); const r = td.race; r.state = "race"; r.player.dist = 9000; r.rivals.forEach((c, i) => { c.dist = i ? 9000 + i * 900 : -5e7; }); await wait(300);
       if (document.querySelectorAll("#h-track u").length !== 4) throw new Error("the race bar has no four lines"); if (!document.querySelector(".hud-pos").classList.contains("last") || $("h-pos").textContent !== "5") throw new Error("the last of five is not red");
-      if ([...document.querySelectorAll("#h-track i.out")].length !== 1) throw new Error("the car that is out still shows on the race bar"); }, "#hud");
+      if ([...document.querySelectorAll("#h-track i.out")].length !== 1) throw new Error("the car that is out still shows on the race bar"); }, ".hud-mid");
     Object.assign(td.S, JSON.parse(keep)); td.goHub(); td.openTracks(); await wait(60);
   }
   document.querySelector('[data-rtab="races"]').click();

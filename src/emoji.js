@@ -53,6 +53,13 @@ function coinDot(ctx, x, y, r) {
 }
 /* fillText that draws emoji as the game's pictures. With stroke, text pieces are outlined first (popups);
    fill (optional) is the text color used after the outline. Honors textAlign and textBaseline. */
+/* v1.48 a race word that fits the picture: its size, and how far off the middle it may sit. "SNOWBALL OUT!" ran past both sides of
+   an upright phone. The width is reckoned from the letters (heavy capitals), so nothing is measured in the frame loop. */
+export const WORD_EM = 0.78;
+export function fitWord(text, size, W, off = 0) {
+  const px = Math.min(size, W * 0.94 / ([...text].length * WORD_EM)), room = Math.max(0, (W * 0.97 - px * [...text].length * WORD_EM) / 2);
+  return { px, off: Math.max(-room, Math.min(room, off)) };
+}
 export function drawEmojiText(ctx, text, x, y, stroke = false, fill = null) {
   text = String(text);
   const parts = ANY.test(text) ? splitEmoji(text) : [text];

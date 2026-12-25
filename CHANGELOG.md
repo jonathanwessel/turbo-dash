@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.48.0 — Last Car Out 💥
+
+- **💥 A new way to race.** Four signs stand along the race, and at each one the last car is out. The finish line is the fifth. A place that
+  turns red means the player is last. It is on the Boss tab of every world from Rank 11, with a first card of three pictures.
+- **Levels of its own.** A win goes up a level, second place stays, and a lower place goes down one. The rivals come from the level, not from
+  the track, so the race is close with any car, and a faster car gets to a higher level. An old save starts near the hardest track it won.
+- **A new paint.** The fifth win gives Blaze, which is never sold. Two new goals: win once, and reach Level 30.
+- Polish: a long word in a race shrinks to fit an upright phone.
+- **For the grown-ups:** the bot wins it 3.6 to 3.8 times in 10 and it pays about 90% of a normal race's coins a minute. `npm run career`
+  fails outside 3 to 7 wins, or more than 25% away in pay. The save is version 31. Speeds, prizes and tracks of the other races are the same.
+
 ## v1.47.0 — Friends in every world 🦀
 
 - **👽 Eight more rare friends.** The Moon has an alien and an astronaut, Deep Blue a crab, a dolphin and a seahorse, and Glacier Rink a

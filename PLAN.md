@@ -2354,8 +2354,9 @@ friends, so the next milestone gives the player something new to do. The last ne
   difficulty buttons are hidden there, and the mode has its own levels), a sign over each line (`src/knock-draw.js`), a paint at the 5th win.
   Two things the probe changed: 3D rivals needed quicker pick-up past level 50, and with their whole speed from GO the bot was out at the first
   line in 1 race of 4, so they build it up over the race.
-  Stopped at (2026-12-25): rules, screens and career gate built, `npm test` green. Left: audit steps, pictures and the helper's read, the
-  careers' numbers, the release. Not swept.
+  Stopped at (2026-12-25): all built, release texts in, `npm test` green, the audit steps tried at all 8 sizes. Helper: understood the race from the
+  first card, and four findings are fixed (a win said "last", no word for the last car, the player's car last in the first picture, a level lost in
+  gold). Careers read on 10 seeds. Left: the full sweep, a second read, the check and the release.
 - [ ] **The mode opens:** a first card made of pictures, its button, its result card, a goal or two and a sticker or a prize, and sweep pictures of each.
 - [ ] **Target:** the kid bot wins it 3 to 7 times in 10 with the car a player has when it opens, it pays within 25% of a normal race's coins a minute,
   and Rank 50 comes within 5% of the day it came on v1.47.0. Read by `npm run sim` and `npm run career`.

@@ -139,7 +139,7 @@ const KNOCK_SHARE = +(process.env.CAREER_KNOCK ?? 0.1), knockLog = [];
 let knockCoins = 0, knockSecs = 0, raceCoins = 0, raceSecs = 0;   // coins and seconds, beside the normal races from the same ranks
 function playKnock() {
   const t = knockTrack(S, carWorld()); if (!t) return false;
-  const lvl = knockLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", driver(), S.research, lv("autoSteer"), null, false, null, null, null, { knock: { diff: levelDiff(lvl) } }));
+  const lvl = knockLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", driver(), S.research, lv("autoSteer"), null, false, null, null, rareFor(t, S), { knock: { diff: levelDiff(lvl) } }));
   raceNo++; clock += 75 + 35; stickers(r); knockLog.push([S.rank, lvl, r.place]);
   const before = S.coins, w = knockReward(S, t, r, { day: today(), now: clock * 1000 }); knockCoins += S.coins - before - w.student; knockSecs += r.time + 35;
   if (w.won) gate("out1", "First win in Last Car Out");
@@ -422,14 +422,14 @@ const LONG_GAP = 50;
   globalThis.LONG_READ = by.map(([w, q]) => [w, q || null]);
 }
 
-// 💥 v1.48 the M10 target: Last Car Out, won 3 to 7 times in 10 over the career and in the first ranks it is open, and its coins
+// 💥 v1.48 the M10 target: Last Car Out, won 3 to 7 times in 10 over the career and over its first 40 races (its first ranks hold 15 to 28, too few to read), and its coins
 // a minute within 25% of the bot's normal races from the same day on
 if (S.rank >= OPEN_RANK.knock + 3 && KNOCK_SHARE > 0) {
-  const share = L => 10 * L.filter(q => q[2] === 1).length / Math.max(1, L.length), first = knockLog.filter(q => q[0] < OPEN_RANK.knock + 4), out1 = knockLog.filter(q => q[2] === 6).length / knockLog.length;
+  const share = L => 10 * L.filter(q => q[2] === 1).length / Math.max(1, L.length), first = knockLog.slice(0, 40), out1 = knockLog.filter(q => q[2] === 6).length / knockLog.length;
   const pay = (knockCoins / knockSecs) / (raceCoins / raceSecs), lvls = [OPEN_RANK.knock, 20, 30, 40, 50].map(r => knockLog.find(q => q[0] >= r)).filter(Boolean).map(q => `${q[1]} at Rank ${q[0]}`);
-  console.log(`Last Car Out: ${knockLog.length} races, won ${share(knockLog).toFixed(1)} in 10, ${share(first).toFixed(1)} in 10 in its first ranks (${first.length} races; 3 to 7 allowed), out at the first line ${(100 * out1).toFixed(1)}% (10% at most). Coins a minute ${(100 * pay).toFixed(0)}% of a normal race's (75 to 125% allowed). Level ${lvls.join(", ")}, the highest ${S.knock.best}.`);
+  console.log(`Last Car Out: ${knockLog.length} races, won ${share(knockLog).toFixed(1)} in 10, ${share(first).toFixed(1)} in 10 over its first ${first.length} races (3 to 7 allowed), out at the first line ${(100 * out1).toFixed(1)}% (10% at most). Coins a minute ${(100 * pay).toFixed(0)}% of a normal race's (75 to 125% allowed). Level ${lvls.join(", ")}, the highest ${S.knock.best}.`);
   if (BOT === "kid") {
-    for (const [name, L] of [["over the career", knockLog], ["in its first ranks", first]]) if (!(share(L) >= 3 && share(L) <= 7)) place.push(`Last Car Out was won ${share(L).toFixed(1)} times in 10 ${name} (3 to 7)`);
+    for (const [name, L] of [["over the career", knockLog], ["over its first 40 races", first]]) if (!(share(L) >= 3 && share(L) <= 7)) place.push(`Last Car Out was won ${share(L).toFixed(1)} times in 10 ${name} (3 to 7)`);
     if (!(pay >= 0.75 && pay <= 1.25)) place.push(`Last Car Out pays ${(100 * pay).toFixed(0)}% of a normal race's coins a minute (75 to 125%)`);
     if (out1 > 0.1) place.push(`Last Car Out ends at the first line in ${(100 * out1).toFixed(1)}% of its races (10% at most)`);
   }

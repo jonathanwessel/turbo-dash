@@ -58,7 +58,7 @@ const EXTRA = {
   "s-tracks-earn": `(__td.S.world = "moon", __td.goHub(), ${tap("race")}, true)`,
   "s-garage-earntap": `(document.getElementById("ec-chip").click(), true)`,
   // 💥 v1.48 Last Car Out: its card on the Boss tab, its first card, and its result cards (a win, the paint, out early)
-  "s-tracks-knock": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; delete t.knock; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), Object.assign(__td.S, __mid(), { world: "earth", knock: { lvl: 17, best: 17, wins: 2, races: 5 } }), __td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), document.querySelector("[data-knock]").scrollIntoView({ inline: "center" }), true)`,
+  "s-tracks-knock": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; delete t.knock; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), Object.assign(__td.S, __mid(), { world: "earth", knock: { lvl: 17, best: 17, wins: 2, races: 5 } }), __td.goHub(), ${tap("race")}, !document.getElementById("s-rival").hidden && document.getElementById("rw-ok").click(), document.querySelector('[data-rtab="boss"]').click(), document.querySelector("[data-knock]").scrollIntoView({ inline: "center" }), true)`,
   "s-knocktip": `(document.querySelector("[data-knock]").click(), !document.getElementById("s-knocktip").hidden)`,
   "s-result-knock": `(__td.S.knock = { lvl: 17, best: 17, wins: 2, races: 5 }, __td.knockResult(1), true)`,
   "s-result-knock-paint": `(__td.S.paints = ["stock"], __td.S.knock = { lvl: 17, best: 17, wins: 4, races: 5 }, __td.knockResult(1), true)`,

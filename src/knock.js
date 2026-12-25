@@ -10,7 +10,7 @@
 //     higher level.
 import { TRACKS, trackOpen } from "./data.js";
 
-export const KNOCK = { lines: 5, step: 0.3, max: 99, gentle: 0.75, build: 0.6, pay: 1.5, paint: 5, share: [1, 0.6, 0.4, 0.25, 0.15, 0.1] };
+export const KNOCK = { lines: 5, step: 0.3, max: 99, gentle: 0.75, build: 0.6, warn: 0.07, pay: 1.5, paint: 5, share: [1, 0.6, 0.4, 0.25, 0.15, 0.1] };
 /* how much faster than in a normal race the rivals pick up speed on a level. At the normal rate a fast rival is still speeding
    up when a 26 second race ends, and a Rank 37 garage won 50 of 50 on level 60 in Toy Track World */
 export const rivalPick = diff => 1 + diff / 10;
@@ -54,6 +54,8 @@ export function tickKnock(race) {
   if (!K || race.state !== "race" || p.finished) return false;
   while (K.n < KNOCK.lines - 1) {
     const line = lineAt(race, K.n + 1), live = [...race.rivals.filter(c => !isOut(c)), p];   // the player last: a dead heat goes to them
+    // a word for the last car once for each sign, when the car in front of it is a few seconds from the sign
+    if (K.told !== K.n && isLast(race) && Math.min(...live.filter(c => c !== p).map(c => c.dist)) > line - KNOCK.warn * race.finishDist) { K.told = K.n; race.popup("YOU'RE LAST!", "#ff4d3d"); }
     if (live.filter(c => c.dist >= line).length < live.length - 1) return false;
     const last = live.reduce((a, b) => b.dist < a.dist ? b : a);
     K.n++;

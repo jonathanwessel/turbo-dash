@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { strollAt, STROLL, toyPoint, sampleAt, DS, HW, WALL_H, startArch, startLine, trainAt, trainRolling, RAIL_X, WAGON, TRAIN_CARS, TRAIN_SCALE, RAINBOW, WIND, rainbowX } from "./track.js";
-import { drawEmojiText } from "../emoji.js";
+import { drawEmojiText, fitWord } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
@@ -873,7 +873,7 @@ export class ToyView {
     });
     this.coinFace.color.setScalar(0.86 + 0.14 * Math.max(0, Math.sin(t * 6)));   // coins twinkle (the face is unlit, so its color is the twinkle)
     if (this.gate) {   // 💥 v1.48 it stands over the next line, square to the road there
-      const line = nextLine(race); this.gate.visible = line !== null && line - p.dist < 400;
+      const line = nextLine(race); this.gate.visible = line !== null && (line - p.dist < 400 || race.state === "countdown");   // (drawn once in the countdown, so its shader is built before the race)
       if (this.gate.visible) { const i = sampleAt(T, line), m = new THREE.Matrix4().makeBasis(V(T.rx[i], T.ry[i], T.rz[i]), V(T.ux[i], T.uy[i], T.uz[i]), V(-T.fx[i], -T.fy[i], -T.fz[i])); this.gate.position.set(...toyPoint(T, line, 0, 0)); this.gate.quaternion.setFromRotationMatrix(m); }
     }
     const gg = this.cars.get("g");
@@ -1021,9 +1021,9 @@ export class ToyView {
       const row = race.popups.length - 1 - i; q.lift = q.lift === undefined ? row : q.lift + (row - q.lift) * 0.25;
       // v1.27: solid for most of its second, then a quick fade, so two at once are both readable (they faded from the start)
       const s = 1 + Math.min(0.3, q.age * 2); ctx.globalAlpha = popupAlpha(q.age);
-      ctx.font = `900 ${Math.round(H * 0.08 * s)}px system-ui,sans-serif`; ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
+      const px = fitWord(q.text, H * 0.08 * s, W).px; ctx.font = `900 ${Math.round(px)}px system-ui,sans-serif`; ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // 🌴 v1.45 while a rare friend shows its name, a word slides to the other side of the road ("SPLAT!" lay over one)
-      const hw = q.text.length * H * 0.08 * 0.36, aside = tag ? -race.T.stroll.side * W * 0.2 * tag.a : 0;
+      const hw = q.text.length * px * 0.39, aside = tag ? -race.T.stroll.side * W * 0.2 * tag.a : 0;
       const qx = Math.max(Math.min(hw, W / 2), Math.min(W - Math.min(hw, W / 2), W / 2 + q.x * W + aside)), qy = H * (tag && W < H ? 0.56 : 0.42) - q.age * H * 0.15 - q.lift * H * 0.11;   // an upright phone has no room aside, so there the word waits lower
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     });

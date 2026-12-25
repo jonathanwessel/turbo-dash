@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.48.0 💥 Last Car Out (shipped)
+A new way to race: at each of four signs the last car is out, and the finish line is the fifth. On the Boss tab from Rank 11.
+- How it works: the rules are in `src/knock.js` (both engines call `tickKnock` at the end of a step), the sign in `src/knock-draw.js`, the
+  prizes in `knockReward`. A car that is out waits far behind the start, so nothing meets it and the Replay needs no new number.
+- Lesson: a mode raced against each track's own rivals was won every time, since tracks only open once the garage beats them. A ladder that
+  goes up on a win and down on a loss keeps any garage at the edge. Measuring three rules took minutes and changed the design twice.
+
 ### v1.47.0 🦀 Friends in every world (shipped)
 Rare friends on the Moon, in Deep Blue and on Glacier Rink, so no world has a long empty stretch any more.
 - How it works: they are in `RARE` in `src/rare.js` with a `world` and an `at`, drawn like Earth's. `livesOn` says which tracks a friend lives

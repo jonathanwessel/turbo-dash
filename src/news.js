@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.48.0",
+    pics: [["💥", "New race. Last Car Out"], ["👑", "Find it on the Boss tab"], ["🏆", "Win 5 times for a new paint"]],
+    notes: [
+      "A new way to race called Last Car Out. It opens at Rank 11 and is on the Boss tab of every world.",
+      "Signs stand along the race. At each sign the last car is out, until one car is left.",
+      "A win goes up one level, and the next rivals are faster. Third place or lower goes down one.",
+      "Five wins give a new paint called Blaze. There are two new goals.",
+      "Not checked on a real tablet yet. Please try one race on Earth and one in Toy Track World.",
+    ],
+  },
+  {
     v: "1.47.0",
     pics: [["👽", "Rare friends on the Moon"], ["🦀", "Rare friends in Deep Blue"], ["🦣", "Rare friends on Glacier Rink"], ["📖", "Eight more stickers to find"]],
     notes: [

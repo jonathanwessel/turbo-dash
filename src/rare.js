@@ -57,7 +57,8 @@ export const rareOf = id => RARE.find(f => f.id === id) || null;
 /* The friend this race shows, or null. S: the save (rank, races raced so far, the book). Each friend at home on the
    track has its own chance, better while it is not in the book yet. The luck comes from the track and the number of
    races raced, so leaving a race and starting it again shows the same thing. Every world has them since v1.47. */
-export const RARE_NEW = 1 / 10, RARE_AGAIN = 1 / 30;
+// v1.48: 1 in 5 for one not met yet (it was 1 in 10): with Last Car Out among the races the dinosaur came up to 10 days after its rank
+export const RARE_NEW = 1 / 5, RARE_AGAIN = 1 / 30;
 /* does a friend live on this track? home: themes or tracks of its world. not: the one track where an upright phone hardly sees it */
 export const livesOn = (f, track) => (f.world || "earth") === track.world && f.not !== track.id && (f.home.includes(track.id) || f.home.includes(track.theme));
 const IN = {}; for (const f of [...RARE, ...WILD]) (IN[f.world || "earth"] ||= []).push(f);

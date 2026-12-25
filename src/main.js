@@ -457,7 +457,7 @@ function startRace(track) {
     ? (track.theme === "snow" ? "snow" : RAINY.includes(track.theme) ? "rain" : null) : null;
   raceWeek = isPreview() ? null : weekRivalRace(S, run.kind);   // 🎯 the rival of the week (races and cups)
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
-  const rare = isPreview() || boss || trial || stunt || knock ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races and cup races
+  const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
   race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, knock, diff: knock ? "normal" : S.diff, helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
@@ -970,7 +970,7 @@ function paintBosses() {
 /* ---------- 💥 Last Car Out (v1.48, the rules in src/knock.js): a card on the Boss tab of every world. It has its own level,
    so the difficulty buttons (hidden on this tab) do not touch it ---------- */
 const blaze = PAINTS.find(p => p.knock), paintDot = `<i class="paint-dot" style="background:${blaze.color}"></i>`;
-const outWins = () => `🏆 ${Math.min(KNOCK.paint, S.knock.wins)} / ${KNOCK.paint} ${paintDot}`;   // the wins toward the paint
+const outWins = () => `🏆 ${Math.min(KNOCK.paint, S.knock.wins)} / ${KNOCK.paint} ➜ ${paintDot}`;   // the wins toward the paint
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
   return `<button class="cup-card boss knock ${open ? "" : "locked"}" data-knock style="border-color:#ff7a1a">
@@ -999,13 +999,13 @@ function showKnockResult(r) {
   mode = "result"; setRaceUi(false); engineOff();
   paintRivalRow(null); paintFaces(r.standings); lastMoods = raceMoods(r.standings, RIVALS.length);
   $("r-trophy").textContent = won ? "🏆" : "💥";
-  $("r-title").textContent = won ? "Last one left!" : `${r.place}${suffix(r.place)} place`;
+  $("r-title").textContent = won ? "You win!" : `${r.place}${suffix(r.place)} place`;
   $("r-sub").textContent = won ? "You're the champ, " + who() + "!" : r.place === 2 ? "So close, " + who() + "!" : "Good try, " + who() + "!";
   countUp($("r-prize"), prize + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;
   $("r-unlock").hidden = !paint; if (paint) { $("r-unlock").innerHTML = `${paintDot} ${paint.name} paint!`; $("r-goal").hidden = true; }
   $("r-cup").hidden = false;
-  $("r-cup").innerHTML = `<div class="rc-head">💥 Last Car Out</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me">Level ${to}</span>${S.paints.includes(blaze.id) ? "" : `<span>${outWins()}</span>`}</div>`;
+  $("r-cup").innerHTML = `<div class="rc-head">💥 Last Car Out</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}</span>${S.paints.includes(blaze.id) ? "" : `<span>${outWins()}</span>`}</div>`;
   $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = true; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
   lastRun = null; nextKnock = true; run = RACE();
   show("s-result"); refreshCoins();

@@ -1,5 +1,7 @@
 // 💥 Last Car Out (v1.48): the sign over each line, and the pictures of its first card. The rules are in src/knock.js.
 // The sign is red and white slanted stripes with a burst in its middle, so it never reads as the finish line (checkers).
+import { drawEmojiText } from "./emoji.js";
+
 export function drawOutSign(ctx, x, y, w, h) {
   ctx.save();
   ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, w, h);
@@ -17,7 +19,7 @@ export function burst(ctx, x, y, r) {
     ctx.closePath(); ctx.fill();
   }
 }
-/* one picture of the first card. kind: "line" (cars racing to the sign), "out" (the last car bursts), "win" (one car left) */
+/* one picture of the first card. kind: "line" (cars racing to the sign), "out" (the last car bursts), "win" (one car left, with the trophy) */
 export function drawOutTip(ctx, W, H, kind, me, rivals, drawCar) {
   ctx.fillStyle = "#7fd0ff"; ctx.fillRect(0, 0, W, H * 0.45); ctx.fillStyle = "#5fd068"; ctx.fillRect(0, H * 0.45, W, H);
   ctx.fillStyle = "#6b6f78"; ctx.beginPath(); ctx.moveTo(W * 0.36, H * 0.45); ctx.lineTo(W * 0.64, H * 0.45); ctx.lineTo(W * 1.04, H); ctx.lineTo(-W * 0.04, H); ctx.closePath(); ctx.fill();
@@ -25,11 +27,13 @@ export function drawOutTip(ctx, W, H, kind, me, rivals, drawCar) {
   if (kind === "line") {
     ctx.fillStyle = "#10142a"; ctx.fillRect(W * 0.17, H * 0.1, 6, H * 0.62); ctx.fillRect(W * 0.83 - 6, H * 0.1, 6, H * 0.62);
     drawOutSign(ctx, W * 0.15, H * 0.08, W * 0.7, H * 0.2);
-    car(rivals[0], 0.4, 0.62, 0.17); car(rivals[1], 0.6, 0.66, 0.18); car(me, 0.5, 0.97, 0.36);
+    car(rivals[0], 0.5, 0.58, 0.15); car(me, 0.4, 0.78, 0.25); car(rivals[2], 0.68, 0.98, 0.32);
   } else if (kind === "out") {
-    car(me, 0.32, 0.72, 0.24); car(rivals[0], 0.62, 0.62, 0.18);
-    burst(ctx, W * 0.72, H * 0.72, H * 0.3); car(rivals[3], 0.72, 0.95, 0.26);
+    car(rivals[0], 0.52, 0.56, 0.14); car(me, 0.3, 0.7, 0.24);
+    drawOutSign(ctx, W * 0.3, H * 0.12, W * 0.4, H * 0.12); ctx.fillStyle = "#10142a"; ctx.fillRect(W * 0.31, H * 0.22, 4, H * 0.3); ctx.fillRect(W * 0.69 - 4, H * 0.22, 4, H * 0.3);
+    burst(ctx, W * 0.68, H * 0.72, H * 0.4); car(rivals[2], 0.68, 0.98, 0.32);
   } else {
-    burst(ctx, W * 0.5, H * 0.52, H * 0.46); car(me, 0.5, 0.92, 0.46);
+    ctx.font = `${Math.round(H * 0.42)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    drawEmojiText(ctx, "🏆", W * 0.5, H * 0.27); car(me, 0.5, 0.95, 0.42);
   }
 }
