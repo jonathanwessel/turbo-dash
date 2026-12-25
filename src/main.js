@@ -2,13 +2,15 @@ import { is3d, earnLine, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, 
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
-import { dayKey, chip, museumAdd as logMuseum, grantCar, raceReward, chestValues as rollChests, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, bossPaintNext, trialReward, stuntReward, knockReward, cupOrder as standings, cupEndReward, rankUp, giftInfo as giftFor, claimGift, treat, claimMission, missionsBonus, missionPay, LAPS, lapToday as lapOf, lapBonus, goodStudentPct, activeBoosts, bonusLeft, keepOpens, seasonUnlock, earnCars } from "./rules.js";
+import { dayKey, chip, museumAdd as logMuseum, grantCar, raceReward, chestValues as rollChests, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, bossPaintNext, trialReward, stuntReward, knockReward, chaseReward, cupOrder as standings, cupEndReward, rankUp, giftInfo as giftFor, claimGift, treat, claimMission, missionsBonus, missionPay, LAPS, lapToday as lapOf, lapBonus, goodStudentPct, activeBoosts, bonusLeft, keepOpens, seasonUnlock, earnCars } from "./rules.js";
 import { startEmoji, drawEmojiText } from "./emoji.js";
 startEmoji();   // 🎨 the game's own emoji pictures everywhere (see src/emoji.js)
 import { ToyRace } from "./toy/race.js";
 import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
 import { KNOCK, knockLevel, knockTrack, knockPay, levelDiff, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
+import { CHASE, chaseLevel, chaseTrack, chasePay, truckDef } from "./chase.js";
+import { drawChaseTip } from "./chase-draw.js";
 import { statsFor } from "./stats.js";
 import { chipFor } from "./best.js";
 import { townSVG, SITE_PIPS } from "./town.js";
@@ -256,7 +258,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -271,7 +273,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-knocktip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
+  const bars = id && !["s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -424,7 +426,7 @@ function paintRest() {
   if (left <= 0) { S.restUntil = 0; save(); show("s-title"); }
 }
 /* ---------- the race being played: one object instead of separate cup/boss/trial/preview flags ----------
-   run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "preview" (run.world).
+   run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "chase" (🚚 the Coin Truck) | "preview" (run.world).
    lastRun is what "Again" replays. */
 const RACE = () => ({ kind: "race" });
 let run = RACE(), lastRun = null;
@@ -437,7 +439,7 @@ function startRace(track) {
     if (toyFailed) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); return; }
     if (toyWaiting) return;   // a second tap while it loads
     toyWaiting = true; toast("🧸 Shrinking down to toy size…");
-    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip"].includes(screen)) startRace(track); }); return;
+    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip"].includes(screen)) startRace(track); }); return;
   }
   if (!engineFor(track)) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); engineFor(TRACKS[0]); return; }
   clearTimeout(resultT); tiltZero = null;
@@ -451,14 +453,15 @@ function startRace(track) {
   const boss = run.kind === "boss" && { ...run.boss, def: CARS.find(c => c.id === run.boss.car), speed: bossSpeed(run.boss, bossLevel(S, run.boss)) };   // 👑 faster each round (v1.15)
   const trial = run.kind === "trial", stunt = run.kind === "stunt";   // 🎢 a Stunt Show run is alone, like a Time Trial
   const knock = run.kind === "knock" ? { diff: levelDiff(knockLevel(S)) } : null;   // 💥 v1.48 Last Car Out: its rivals come from its level, not from the track or the Easy, Normal and Hard buttons
+  const chase = run.kind === "chase" ? { diff: levelDiff(chaseLevel(S)) } : null;   // 🚚 v1.49 the Coin Truck: its speed comes from its level
   // 🌧️ about one Earth race in four has weather (never in the very first races, never in Time Trials or boss races)
   const RAINY = ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"];
-  const weather = track.world === "earth" && S.parent.weather && S.rank >= OPEN_RANK.weather && !trial && !boss && !knock && Math.random() < 0.25
+  const weather = track.world === "earth" && S.parent.weather && S.rank >= OPEN_RANK.weather && !trial && !boss && !knock && !chase && Math.random() < 0.25
     ? (track.theme === "snow" ? "snow" : RAINY.includes(track.theme) ? "rain" : null) : null;
   raceWeek = isPreview() ? null : weekRivalRace(S, run.kind);   // 🎯 the rival of the week (races and cups)
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
   const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, knock, diff: knock ? "normal" : S.diff, helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, knock, chase, diff: knock || chase ? "normal" : S.diff, helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -473,7 +476,7 @@ function startRace(track) {
   skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
   show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt);
-  if (trial || stunt || boss || isPreview()) $("btn-auto").hidden = true;
+  if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }
 
@@ -554,6 +557,7 @@ function updateHud(dt) {
   if (ballTip && h.state === "race") { ballTip = false; markTip("balls"); toast("⛄ Steer around the snowballs!"); }
   if (skyTip && h.state === "race") { markTip(skyTip); toast(SKY_TIPS[skyTip]); skyTip = null; }
   if (h.stunt) { setText("h-pos", String(h.points)); setText("h-suffix", "🎢"); }
+  else if (h.chase !== null && h.chase !== undefined) { setText("h-pos", h.chase); setText("h-suffix", "/" + CHASE.bumps); }   // 🚚 the bumps so far
   else if (h.trial) { setText("h-pos", h.time.toFixed(1)); setText("h-suffix", "s"); } else { setText("h-pos", h.pos); setText("h-suffix", suffix(h.pos)); } setText("h-lap", h.lap); setText("h-laps", h.laps); setText("h-coins", h.coins);
   // progress dots move with transform (no page layout every frame), and only when they moved a whole pixel
   if (!trackW) trackW = $("h-track").clientWidth;
@@ -624,7 +628,7 @@ function paintRaceTabs() {
   document.querySelector(".race-tabs").hidden = shown < 2;
   $("track-list").hidden = raceTab !== "races"; $("cup-list").hidden = raceTab !== "cups"; $("boss-list").hidden = raceTab !== "boss"; $("trial-list").hidden = raceTab !== "trial"; $("stunt-list").hidden = raceTab !== "stunt";
   $("diff-bar").style.visibility = raceTab === "trial" || raceTab === "boss" || raceTab === "stunt" ? "hidden" : "";
-  document.querySelector('[data-rtab="boss"]').classList.toggle("fresh", S.rank >= OPEN_RANK.knock && !tipSeen("knock") && raceTab !== "boss");   // 💥 until the first Last Car Out race
+  document.querySelector('[data-rtab="boss"]').classList.toggle("fresh", (S.rank >= OPEN_RANK.knock && !tipSeen("knock") || S.rank >= OPEN_RANK.chase && !tipSeen("chase")) && raceTab !== "boss");   // 💥 🚚 until the first race of each
   // the new Stunts tab glows until its first tap
   document.querySelector('[data-rtab="stunt"]').classList.toggle("fresh", tabHere("stunt") && !tipSeen("stunts"));
   document.querySelector('[data-rtab="build"]').classList.toggle("fresh", tabHere("build") && (!tipSeen("build") || newPieces().length > 0));   // 🔧 until the builder's first visit, and 🔧 v1.33 while the tray has a piece not seen yet
@@ -774,7 +778,7 @@ function openBuildTip() {
     if (kind === "race") { drawPiece(cx, "S", 30, -45, 100, 3, true); drawPiece(cx, "S", 30, 55, 100, 3); drawCar(cx, 80, 104, 70, lookOf(CARS.find(c => c.id === S.car) || CARS[0]), { t: 0 }); }
   });
   markTip("build"); for (const p of newPieces()) markTip("piece" + p);   // a first visit shows the whole tray at once
-  sfx("chest"); show("s-buildtip", "s-knocktip");
+  sfx("chest"); show("s-buildtip");
 }
 $("bt-ok").onclick = () => { sfx("click"); show("s-build"); paintBuild(); };
 /* the board (sized by its box, never read in a frame), the glowing square for the next piece, and the tray */
@@ -965,18 +969,19 @@ function paintBosses() {
       <div class="cc-tracks">${t.icon}</div><div class="cc-best">${"👑".repeat(Math.min(wins, BOSS_ROUNDS.max + 1))}</div>
       ${wins ? `<div class="cc-round">Round ${bossRound(S, b)}</div>` : ""}<div class="cc-car">${prize}</div>
       ${open ? "" : S.rank < b.rank ? `<div class="tc-lock">🔒<small>Rank ${b.rank}</small></div>` : lockLine(t)}</button>`;
-  }).join("") + knockCard() || `<div class="boss-says">No boss here yet!</div>`;
+  }).join("") + knockCard() + chaseCard() || `<div class="boss-says">No boss here yet!</div>`;
 }
 /* ---------- 💥 Last Car Out (v1.48, the rules in src/knock.js): a card on the Boss tab of every world. It has its own level,
    so the difficulty buttons (hidden on this tab) do not touch it ---------- */
-const blaze = PAINTS.find(p => p.knock), paintDot = `<i class="paint-dot" style="background:${blaze.color}"></i>`;
-const outWins = () => `🏆 ${Math.min(KNOCK.paint, S.knock.wins)} / ${KNOCK.paint} ➜ 🎨${paintDot}`;   // the wins toward the paint
+const blaze = PAINTS.find(p => p.knock), choco = PAINTS.find(p => p.chase), paintDot = p => `<i class="paint-dot" style="background:${p.color}"></i>`;
+const winsTo = (p, need, have) => S.paints.includes(p.id) ? "" : `🏆 ${Math.min(need, have)} / ${need} ➜ 🎨${paintDot(p)}`;   // the wins toward a mode's paint ("" once it is won)
+const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins);
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
   return `<button class="cup-card boss knock ${open ? "" : "locked"}" data-knock style="border-color:#ff7a1a">
     <div class="cc-cup">💥</div><div class="cc-name" style="color:#ff9b45">Last Car Out</div>
     <div class="cc-tracks">${t.icon}</div><div class="cc-round">Level ${knockLevel(S)}</div>
-    <div class="cc-car">🪙 ${knockPay(knockLevel(S), 1)}</div>${S.paints.includes(blaze.id) ? "" : `<div class="cc-car">${outWins()}</div>`}
+    <div class="cc-car">🪙 ${knockPay(knockLevel(S), 1)}</div>${outWins() && `<div class="cc-car">${outWins()}</div>`}
     ${open ? "" : `<div class="tc-lock">🔒<small>Rank ${OPEN_RANK.knock}</small></div>`}</button>`;
 }
 function startKnock() { const t = knockTrack(S, S.world); if (!t) return; run = { kind: "knock" }; startRace(t); }
@@ -988,36 +993,61 @@ function openKnockTip() {
   sfx("chest"); show("s-knocktip");
 }
 $("kt-ok").onclick = () => { sfx("click"); markTip("knock"); startKnock(); };
-function showKnockResult(r) {
+/* the result card of the two modes with levels of their own, 💥 Last Car Out and 🚚 the Coin Truck */
+function showLevelResult(r, truck) {
   const t = currentTrack, goalsBefore = claimable().length, chipsBefore = S.chips;
-  const { prize, from, to, won, paint, student } = knockReward(S, t, r, { day: dayKey(new Date()), now: raceStartAt || Date.now() });
+  const { prize, from, to, won, paint, student } = (truck ? chaseReward : knockReward)(S, t, r, { day: dayKey(new Date()), now: raceStartAt || Date.now() }), wins = truck ? truckWins() : outWins();
   chipToast(S.chips > chipsBefore);
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   countRace(r, t.id, dayKey(new Date()), unlocked);
   newCars.push(...earnCars(S, dayKey(new Date())));
   save();
   mode = "result"; setRaceUi(false); engineOff();
-  paintRivalRow(null); paintFaces(r.standings); lastMoods = raceMoods(r.standings, RIVALS.length);
-  $("r-trophy").textContent = won ? "🏆" : "💥";
-  $("r-title").textContent = won ? "You win!" : `${r.place}${suffix(r.place)} place`;
-  $("r-sub").textContent = won ? "You're the champ, " + who() + "!" : r.place === 2 ? "So close, " + who() + "!" : "Good try, " + who() + "!";
+  paintRivalRow(null); paintFaces(truck ? null : r.standings); if (!truck) lastMoods = raceMoods(r.standings, RIVALS.length);
+  $("r-trophy").innerHTML = won ? "🏆" : truck ? truckPic() : "💥";
+  $("r-title").textContent = won ? (truck ? "You got it!" : "You win!") : truck ? `${r.bumps} of ${CHASE.bumps} bumps` : `${r.place}${suffix(r.place)} place`;
+  $("r-sub").textContent = won ? "You're the champ, " + who() + "!" : (truck ? r.bumps === CHASE.bumps - 1 : r.place === 2) ? "So close, " + who() + "!" : "Good try, " + who() + "!";
   countUp($("r-prize"), prize + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;
-  $("r-unlock").hidden = !paint; if (paint) { $("r-unlock").innerHTML = `${paintDot} ${paint.name} paint!`; $("r-goal").hidden = true; }
+  $("r-unlock").hidden = !paint; if (paint) { $("r-unlock").innerHTML = `${paintDot(paint)} ${paint.name} paint!`; $("r-goal").hidden = true; }
   $("r-cup").hidden = false;
-  $("r-cup").innerHTML = `<div class="rc-head">💥 Last Car Out</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}</span>${S.paints.includes(blaze.id) ? "" : `<span>${outWins()}</span>`}</div>`;
+  $("r-cup").innerHTML = `<div class="rc-head">${truck ? "🚚 Coin Truck" : "💥 Last Car Out"}</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}</span>${wins && `<span>${wins}</span>`}</div>`;
   $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = true; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
-  lastRun = null; nextKnock = true; run = RACE();
+  lastRun = null; nextRun = truck ? startChase : startKnock; run = RACE();
   show("s-result"); refreshCoins();
   sfx(won ? "win" : "lose"); if (won) confetti(paint ? 200 : 140);
   if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);
 }
-let nextKnock = false;   // the result card's Next goes to the next Last Car Out race
+let nextRun = null;   // the result card's Next goes to the next race of the same mode
+/* ---------- 🚚 the Coin Truck (v1.49, the rules in src/chase.js): the card next to Last Car Out's, with a level of its own ---------- */
+let truckUrl = "";   // its own drawing, not a stock truck
+const truckPic = () => { if (!truckUrl) { const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240; drawCar(cv.getContext("2d"), 120, 232, 190, truckDef(), { t: 0 }); truckUrl = cv.toDataURL(); } return `<img class="truck-pic" src="${truckUrl}" alt="">`; };
+function chaseCard() {
+  const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
+  return `<button class="cup-card boss chase ${open ? "" : "locked"}" data-chase style="border-color:#b48cff">
+    <div class="cc-cup">${truckPic()}</div><div class="cc-name" style="color:#d9c4ff">Coin Truck</div>
+    <div class="cc-tracks">${t.icon}</div><div class="cc-round">Level ${chaseLevel(S)}</div>
+    <div class="cc-car">🪙 ${chasePay(chaseLevel(S), CHASE.bumps)}</div>${truckWins() && `<div class="cc-car">${truckWins()}</div>`}
+    ${open ? "" : `<div class="tc-lock">🔒<small>Rank ${OPEN_RANK.chase}</small></div>`}</button>`;
+}
+function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
+function openChaseTip() {
+  const rows = [["Catch the truck!", "catch"], ["Bump it! Coins fly out", "bump"], ["5 bumps to win!", "win"]], me = lookOf(CARS.find(c => c.id === S.car) || CARS[0]);
+  $("ct-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => { const cv = $("ct-rows").children[i].querySelector("canvas"); drawChaseTip(cv.getContext("2d"), cv.width, cv.height, kind, me, truckDef(), drawCar); });
+  sfx("chest"); show("s-chasetip");
+}
+$("ct-ok").onclick = () => { sfx("click"); markTip("chase"); startChase(); };
 $("boss-list").addEventListener("click", e => {
   const k = e.target.closest("[data-knock]");
   if (k) {
     if (S.rank < OPEN_RANK.knock) { sfx("nope"); k.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
     sfx("click"); if (tipSeen("knock")) startKnock(); else openKnockTip(); return;
+  }
+  const q = e.target.closest("[data-chase]");
+  if (q) {
+    if (S.rank < OPEN_RANK.chase) { sfx("nope"); q.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+    sfx("click"); if (tipSeen("chase")) startChase(); else openChaseTip(); return;
   }
   const c = e.target.closest("[data-boss]"); if (!c) return;
   const b = BOSSES.find(x => x.id === c.dataset.boss);
@@ -1396,14 +1426,14 @@ function chipToast(got) { if (!got) return; save(); refreshChips(); setTimeout(c
 /* ---------- results + treasure chests ---------- */
 let chestValues = [], chestDone = false, nextTrack = null;
 function showResult(r) {
-  nextKnock = false;
+  nextRun = null;
   if (isPreview()) { showPreviewResult(r); return; }
   replayScr.paint();   // 📺 v1.39
   stickerPop(addStickers(S, r.seen, shown)); save();   // 📖 v1.38: what the race showed goes in the sticker book
   if (run.kind === "built") { showBuiltResult(r); return; }
   if (run.kind === "trial") { showTrialResult(r); return; }
   if (run.kind === "stunt") { showStuntResult(r); return; }
-  if (run.kind === "knock") { showKnockResult(r); return; }
+  if (run.kind === "knock" || run.kind === "chase") { showLevelResult(r, run.kind === "chase"); return; }
   const goalsBefore = claimable().length;
   const ti = TRACKS.indexOf(currentTrack), openBefore = TRACKS.filter(t => trackOpen(S, t));
   const bossRace = run.kind === "boss", chipsBefore = S.chips;
@@ -1481,7 +1511,7 @@ $("btn-again").onclick = () => { sfx("click"); run = lastRun ? { ...lastRun } : 
 $("btn-next").onclick = () => {
   sfx("click");
   if (run.kind === "cup") { if (run.i < 2) { run.i++; startRace(TRACKS.find(t => t.id === run.cup.tracks[run.i])); } else showCupEnd(); return; }
-  if (nextKnock) { startKnock(); return; }
+  if (nextRun) { nextRun(); return; }
   if (nextTrack) startRace(nextTrack);
 };
 $("btn-home").onclick = () => { sfx("click"); if (run.kind === "cup" && run.i >= 2) { showCupEnd(); return; } run = RACE(); menuDemo(); show("s-hub"); };
@@ -2337,7 +2367,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 if (import.meta.env.DEV) import("./dev/audit.js");
 if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
-  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
+  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place
   build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; }, get buildPieces() { return buildPieces; },
   myTracks: () => openMyTracks(), openBuild: () => openBuild(),

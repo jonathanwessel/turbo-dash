@@ -181,23 +181,33 @@ else if (mode === "best") {
   // with no special-car powers fails the 4% line (5.2% slower). The line sits 1.5 points under the real rule, 15 times
   // the spread between groups. BEST_RULE=<module> races another rule (for seeing the gate red).
   const TIE = 0.005, RIGHT = 0.96;
-  if (!process.env.BEST_SEED) {
-    const { spawn } = await import("node:child_process"), seeds = (process.env.BEST_SEEDS || "1,2,3").split(",");
-    const runs = await Promise.all(seeds.map(s => new Promise(done => {
-      const p = spawn(process.execPath, [process.argv[1], "best"], { env: { ...process.env, BEST_SEED: s } });
-      let out = ""; p.stdout.on("data", d => out += d); p.stderr.on("data", d => out += d); p.on("close", code => done({ s, code, out }));
-    })));
-    for (const r of runs) console.log(`garages from seed ${r.s}:\n${r.out.replace(/^json .*$/m, "").trimEnd()}\n`);
-    const bad = runs.filter(r => r.code !== 0).map(r => r.s);
-    // the share of right picks is judged on all seeds together (see TIE below): one seed's garages are too few
-    const counts = runs.map(r => r.out.match(/^json (.*)$/m)).filter(Boolean).map(m => JSON.parse(m[1]));
-    const sum = counts.reduce((a, b) => ({ n: a.n + b.n, tie: a.tie + b.tie, exact: a.exact + b.exact }), { n: 0, tie: 0, exact: 0 });
-    const share = sum.n ? sum.tie / sum.n : 0;
-    console.log(`All ${seeds.length} seeds: the pick is the fastest car or ties it (within ${100 * TIE}%) ${sum.tie} of ${sum.n} times (${(100 * share).toFixed(1)}%, ${100 * RIGHT}% needed), the fastest outright ${(100 * sum.exact / (sum.n || 1)).toFixed(1)}%`);
-    if (bad.length) console.log(`✖ The Best badges fail on the garages from seed ${bad.join(" and ")}`);
-    if (share < RIGHT || counts.length < runs.length) console.log(`✖ The Best badges name the fastest car or a tie only ${(100 * share).toFixed(1)}% of the time (${100 * RIGHT}% needed)`);
-    if (bad.length || share < RIGHT || counts.length < runs.length) process.exit(1);
-    console.log(`✔ The Best badges hold on the garages from all ${seeds.length} seeds`);
+  // 2026-12-25: a seed's picks are split over child processes (BEST_SHARD=i/n), at most LANES at once. Every race pins its own
+  // luck, so the split changes no number: seed 5 read the same 1367 of 1400 and the same miss,.
+  if (!process.env.BEST_SHARD) {
+    const { spawn } = await import("node:child_process"), seeds = (process.env.BEST_SEED || process.env.BEST_SEEDS || "1,2,3").split(","), LANES = +(process.env.BEST_LANES || 10), PARTS = Math.max(4, Math.ceil(LANES / seeds.length));
+    const jobs = seeds.flatMap(s => Array.from({ length: PARTS }, (_, i) => ({ s, i }))), parts = [];
+    await Promise.all(Array.from({ length: LANES }, async () => { for (let j; (j = jobs.shift());) await new Promise(done => {
+      const { s, i } = j, p = spawn(process.execPath, [process.argv[1], "best"], { env: { ...process.env, BEST_SEED: s, BEST_SHARD: `${i}/${PARTS}` } });
+      let out = ""; p.stdout.on("data", d => out += d); p.stderr.on("data", d => out += d);
+      p.on("close", code => { const m = out.match(/^json (.*)$/m); parts.push({ s, i, out, r: code === 0 && m ? JSON.parse(m[1]) : null }); done(); });
+    }); }));
+    const total = { n: 0, tie: 0, exact: 0 }, red = [];
+    for (const s of seeds) {
+      const mine = parts.filter(p => p.s === s).sort((a, b) => a.i - b.i), rs = mine.map(p => p.r).filter(Boolean), sum = k => rs.reduce((a, r) => a + r[k], 0);
+      for (const p of mine) { const miss = p.out.split("\n").filter(l => l.startsWith("MISS ")); if (miss.length) console.log(miss.join("\n")); if (!p.r) console.log(p.out); }
+      const n = sum("n"), tie = sum("tie"), exact = sum("exact"), worst = Math.max(...rs.map(r => r.worst)), worstSwap = Math.max(...rs.map(r => r.worstSwap)), bad = rs.flatMap(r => r.bad);
+      total.n += n; total.tie += tie; total.exact += exact;
+      console.log(`garages from seed ${s}:\n  ${rs[0]?.garages} garages x ${TRACKS.length} tracks: the pick is the fastest car or ties it ${tie} of ${n} times (${(100 * tie / n).toFixed(1)}%, the fastest outright ${(100 * exact / n).toFixed(1)}%), at worst ${(worst * 100).toFixed(1)}% slower. ${sum("swaps")} badges name another car than the one being driven, the worst of them ${worstSwap > 0 ? (worstSwap * 100).toFixed(1) + "% slower" : "still faster"} than it.`);
+      if (bad.length) console.log("\n✖ " + bad.slice(0, 12).join("\n✖ "));
+      if (bad.length || rs.length < PARTS) red.push(s);
+      console.log("");
+    }
+    const share = total.n ? total.tie / total.n : 0;
+    console.log(`All ${seeds.length} seeds: the pick is the fastest car or ties it (within ${100 * TIE}%) ${total.tie} of ${total.n} times (${(100 * share).toFixed(1)}%, ${100 * RIGHT}% needed), the fastest outright ${(100 * total.exact / (total.n || 1)).toFixed(1)}%`);
+    if (red.length) console.log(`✖ The Best badges fail on the garages from seed ${red.join(" and ")}`);
+    if (share < RIGHT) console.log(`✖ The Best badges name the fastest car or a tie only ${(100 * share).toFixed(1)}% of the time (${100 * RIGHT}% needed)`);
+    if (red.length || share < RIGHT) process.exit(1);
+    console.log(`✔ Every Best badge on ${seeds.length} seeds names a car within 4% of the fastest, and never asks for a swap to a car more than 1% slower`);
     process.exit(0);
   }
   const { bestCar } = await import(process.env.BEST_RULE ? (await import("node:url")).pathToFileURL((await import("node:path")).resolve(process.env.BEST_RULE)).href : "../src/best.js");
@@ -215,9 +225,11 @@ else if (mode === "best") {
   const CLOSE = 0.02, MORE = 12, SWAP = 0.01;
   // v1.30: the garages come from scripts/best-garages.mjs, each car drawn from its own seed (a new car changes no
   // other garage), and the probe that scores a rule offline (scripts/probes/best-fit.mjs) uses the same function.
-  const garages = (await import("./best-garages.mjs")).bestGarages(+(process.env.BEST_SEED || 1));
+  const garages = (await import("./best-garages.mjs")).bestGarages(+(process.env.BEST_SEED || 1)), [part, parts] = process.env.BEST_SHARD.split("/").map(Number);
   let n = 0, exact = 0, tie = 0, swaps = 0, worst = 0, worstSwap = -1; const bad = [];
+  let at = 0;
   for (const G of garages) for (const t of TRACKS) {
+    if (at++ % parts !== part) continue;   // by pick, not by garage: a garage of 20 cars takes ten times one of 2
     const upsOf = id => G.ups[id], pick = bestCar(t, G.owned, upsOf, G.lab, G.car);
     const times = new Map(G.owned.map(c => [c.id, timeOf(t, c, upsOf(c.id), G.lab)]));
     const first = Math.min(...times.values()), close = G.owned.filter(c => c === pick || c.id === G.car || times.get(c.id) <= first * (1 + CLOSE));
@@ -231,10 +243,7 @@ else if (mode === "best") {
       if (slower > SWAP) bad.push(`${G.name}, ${t.name}: the badge names ${pick.name}, which is ${(slower * 100).toFixed(1)}% slower than ${CARS.find(c => c.id === G.car).name}`);
     }
   }
-  console.log(`  ${garages.length} garages x ${TRACKS.length} tracks: the pick is the fastest car or ties it ${tie} of ${n} times (${(100 * tie / n).toFixed(1)}%, the fastest outright ${(100 * exact / n).toFixed(1)}%), at worst ${(worst * 100).toFixed(1)}% slower. ${swaps} badges name another car than the one being driven, the worst of them ${worstSwap > 0 ? (worstSwap * 100).toFixed(1) + "% slower" : "still faster"} than it.`);
-  console.log("json " + JSON.stringify({ n, tie, exact }));   // the parent judges the share on every seed together
-  if (bad.length) { console.log("\n✖ " + bad.slice(0, 12).join("\n✖ ")); process.exit(1); }
-  console.log("\n✔ Every Best badge names a car within 4% of the fastest, and never asks for a swap to a car more than 1% slower");
+  console.log("json " + JSON.stringify({ garages: garages.length, n, tie, exact, swaps, worst, worstSwap, bad }));   // the parent judges every part together
 }
 else if (mode === "ladder") {
   // v1.9: wins out of 4 (and the average place) for each car on every Earth track, easiest first, on Normal.

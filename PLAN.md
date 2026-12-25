@@ -2381,12 +2381,40 @@ friends, so the next milestone gives the player something new to do. The last ne
   Found on the way: a rare friend not met yet came by a 1 in 10 chance, and with this mode in the mix one seed waited 30 days before the Moon (28
   at most). The chance is 1 in 5 now: 14 to 20 days on 14 seeds.
 
+### M11. The empty stretch on Earth (v1.49 on, one box per release)
+Planned 2026-12-25, after M10's target, from a seeded kid career (seed 3) read day by day. All of Earth's open tracks are open by day 18, the last cup is
+won by day 23, and from day 45 to day 108 (Rank 13 to the Moon at Rank 21) what comes is a car on day 52, the fire truck on day 55, a pet on day 61
+and Auto Steer levels. Then all eight Moon tracks open within two days (110 and 111). This is where a player is after two months, so it matters more
+than another world at the far end.
+- [ ] **The Coin Truck.** A chase: a truck full of coins drives ahead. Each bump makes coins fly out and it speeds away, and the fifth bump empties it and wins.
+  If it reaches the finish line it is gone. From Rank 14, on the Boss tab of every world, with levels of its own like Last Car Out.
+  The three questions of M10: one picture tells it (a car bumps a truck, coins fly), it works on both roads with one rival like a boss race, and
+  the bots can play it (the kid bot steers at the truck).
+  Measured before anything was drawn (`scripts/probes/chase.mjs`, garages at Ranks 14, 20, 27 and 36, 90 chases each). Five rules were tried. With a speed that
+  holds, 1 chase in 3 ended with no bump at all. A truck that tires after each dash fixed that. "4 bumps stay on the level" settled where 1 in 10 was
+  won, so a win goes up and a loss goes down. On the Moon a fast car sailed over the truck and won 1 in 10, so a truck that was passed comes by in the
+  player's own lane. And a dash that was a share of the car's speed left a Rank 36 car no time for five bumps, so it is a set amount. What ships: 5 in
+  10 on every world at every rank, 4 or 5 bumps in 9 chases of 10.
+  Stopped at (2026-12-25): rules on both roads, levels, pay, save v32, the card, first card, result card, 2 goals, the Chocolate paint, the career's gate, the audit
+  steps and pictures. `test-chase.mjs` seen red on 16 broken copies (the 3D lane slipped through at first). Audit steps green at 740x360 and 360x740.
+  Not swept yet. Left: six careers, the helper's read, the full sweep, the release.
+- [ ] **The Coin Truck as a car to win.** The truck itself, after some number of wins, with a place of its own (a home track, or a kind it is best at), so
+  it is not only for show. Measured with `npm run sim -- best` and the career before it ships.
+- [ ] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
+  the ranks the Moon lasts, with no wait past the 50 days and no Rank later by more than 5%.
+- [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (read first, then set in the open),
+  and the Coin Truck is won 3 to 7 times in 10 and pays within 25% of a normal race's coins a minute. Read by `npm run career`.
+
 ### Found on the way
-- [ ] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best` (take it with M10's first box; the gate reads seeds 1 to 3): garage 21 names
-  Storm Crown, and a car there is 4.5% faster (4% allowed). Not from v1.43.0's cars. Find the car, and give the rule what it misses.
-  Found (2026-12-25): the car is the Digger (Grippy, tires 4). The rule puts the two 0.2% apart, and the Digger catches more boost rings (154
-  against 120 over 12 races). So the rule misses what tires and grip are worth on a Moon track with rings. Next: measure that on the four oldest
-  Moon tracks with one car at tires 0 to 5, then a small term for it, checked on seeds 1 to 6.
+- [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
+  (4% allowed).
+  Notes: closed with v1.49.0. The first guess here (tires and grip on a track with rings) was wrong: tires 0 to 5 move a car by 0.0% on Asteroid Alley.
+  The gap is real (3.4% over 144 races on 12 kinds of luck), but no rule can carry it: over all cars a trait is worth -0.5% to +0.3% there
+  (`scripts/probes/traits.mjs`), while one car swings by 1.5% to 2% with where it comes down after each gap (Moon tracks 0.6% to 2.2%, Earth 0.3% to 0.8%).
+  This pair stands at the two ends of that swing. The 4% line stays, and seeds 1 to 3 hold it. A lone miss under 5% on a Moon track on another seed is this.
+  Found on the way: the Tough number for snow and mud was measured on two cars at +3, and was 2% to 3% too low on Vine Swing and Volcano Night for the
+  others. It is the mean of every car at +1, +3 and +5 now (`best-table.mjs tough`, 20 s): seed 5 went from 97.6% to 98.2% right.
+  The gate's picks are split over child processes, with the same numbers as before.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).

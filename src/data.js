@@ -188,7 +188,7 @@ export const BOSSES = [
    can be won. */
 export const BOSS_ROUNDS = { max: 3, speed: 0.04, prize: [0, 2000, 3000, 4000] };
 /* One place for "opens at Rank N" (keep in step with RANK_UNLOCKS) */
-export const OPEN_RANK = { lab: 2, weather: 2, trial: 4, cups: 5, missions: 7, boss: 9, knock: 11 };
+export const OPEN_RANK = { lab: 2, weather: 2, trial: 4, cups: 5, missions: 7, boss: 9, knock: 11, chase: 14 };
 /* 🏙️ Main Street grows: new buildings open as you rank up. */
 export const BUILDINGS = [
   { id: "bank", name: "Bank", rank: 1 },
@@ -464,7 +464,9 @@ export const PAINTS = [
   { id: "thundercloud", name: "Thundercloud", color: "#7d6bd6", price: null, shiny: true, boss: "nimbus" },
   { id: "dinoskin", name: "Dino Skin", color: "#8aa82e", price: null, shiny: true, boss: "chomp" },
   // 💥 v1.48: won with 5 wins in Last Car Out (never sold)
-  { id: "blaze", name: "Blaze", color: "#ff5a1f", price: null, shiny: true, knock: true },
+  { id: "blaze", name: "Blaze", color: "#ff5a1f", price: null, shiny: true, knock: true, win: "💥" },
+  // 🚚 v1.49: won by catching the Coin Truck 5 times
+  { id: "chocolate", name: "Chocolate", color: "#7b4420", price: null, shiny: true, chase: true, win: "🚚" },
 ];
 export const STICKERS = [
   { id: "none", name: "None", icon: "✖", price: 0 },
@@ -528,6 +530,9 @@ export const GOALS = [
   // 💥 v1.48 Last Car Out (src/knock.js)
   { id: "out1", icon: "💥", name: "Win a Last Car Out race", goal: 1, reward: 2000, have: S => S.knock?.wins || 0 },
   { id: "out30", icon: "💥", name: "Reach Level 30 in Last Car Out", goal: 30, reward: 8000, have: S => S.knock?.best || 0 },
+  // 🚚 v1.49 the Coin Truck (src/chase.js)
+  { id: "truck1", icon: "🚚", name: "Catch the Coin Truck", goal: 1, reward: 2500, have: S => S.chase?.wins || 0 },
+  { id: "truck25", icon: "🚚", name: "Catch the Coin Truck 25 times", goal: 25, reward: 10000, have: S => S.chase?.wins || 0 },
   { id: "school1", icon: "🚦", name: "Finish a Math or Word Lap", goal: 1, reward: 300, have: S => lapsDone(S) },
   { id: "license3", icon: "📚", name: "Finish 20 Math or Word Laps", goal: 20, reward: 2000, have: S => lapsDone(S) },
   { id: "power10", icon: "❓", name: "Use 10 power-ups", goal: 10, reward: 200, have: S => S.stats.powers || 0 },
@@ -556,6 +561,7 @@ export const RANK_UNLOCKS = {
   10: { icon: "🧠", text: "Auto Steer research" },
   11: { icon: "💥", text: "Last Car Out races" },
   12: { icon: "🍦", text: "Ice Cream Shop" },
+  14: { icon: "🚚", text: "Coin Truck chases" },
   15: { icon: "🚒", text: "Fire Station (and a fire truck!) + a 4th lab bench" },
   20: { icon: "🌙", text: "Moon Base (research Moon Tires) + Park" },
   21: { icon: "🏆", text: "Moon Cup" },

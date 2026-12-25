@@ -14,8 +14,9 @@ import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
+import { CHASE, chaseLevel, chaseTrack } from "../src/chase.js";
 import { PETS, petPrice, petsOpen, adoptPet } from "../src/pet.js";
-import { dayKey, knockReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
+import { dayKey, knockReward, chaseReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
 const LAPS_PER_DAY = +(process.argv[4] || 2), PERFECT = 0.6;   // Math/Word Laps a day, and how often one is perfect
 const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 nobank: leave the bank out
 // 🍂 seasonal tracks open on their calendar dates (the career starts on 1 January); "season" opens them on day 1,
@@ -61,7 +62,7 @@ const used = {}, boughtUps = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, labSp
 const S = {
   coins: 0, owned: ["zippy"], car: "zippy", ups: { zippy: NO_UPS() }, best: {}, bestD: {}, research: {}, lab: { benches: [] },
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
-  bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
+  bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
   museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
@@ -132,6 +133,19 @@ function playBoss(b) {
   const r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, { ...b, def: CARS.find(c => c.id === b.car), speed: bossSpeed(b, bossLevel(S, b)) }));
   reward(t, r, "normal", { boss: true });
   if (r.place === 1) { const w = bossReward(S, b, today()); gate("boss:" + b.id + (w.round > 1 ? ":" + w.round : ""), w.round > 1 ? `Won Round ${w.round} against ${b.name}` : `Beat ${b.name}`); if (w.round > 1 && w.round <= 4) rematchWins++; }
+}
+
+/* 🚚 v1.49 the Coin Truck, about one race in ten from its rank on. It has no Auto Steer, so every bot steers it by hand. chaseLog: [rank, level, bumps] */
+const CHASE_SHARE = +(process.env.CAREER_CHASE ?? 0.1), chaseLog = [];
+let chaseCoins = 0, chaseSecs = 0, race14Coins = 0, race14Secs = 0;
+function playChase() {
+  const t = chaseTrack(S, carWorld()); if (!t) return false;
+  const lvl = chaseLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, null, false, null, null, rareFor(t, S), { chase: { diff: levelDiff(lvl) } }));
+  raceNo++; clock += 75 + 35; stickers(r); chaseLog.push([S.rank, lvl, r.bumps]);
+  const before = S.coins, w = chaseReward(S, t, r, { day: today(), now: clock * 1000 }); chaseCoins += S.coins - before - w.student; chaseSecs += r.time + 35;
+  if (w.won) gate("chase", "First caught the Coin Truck");
+  if (w.paint) gate("paint:chocolate", `Won the ${w.paint.name} paint from the Coin Truck`);
+  return true;
 }
 
 /* 💥 v1.48 Last Car Out, about one race in ten once it is open, in the bot's own world. knockLog: [rank, level, place] */
@@ -259,6 +273,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
     const again = !boss && BOSSES.find(b => S.bosses[b.id] >= 1 && S.bosses[b.id] <= 3 && b.world === carWorld());
     if (again && Math.random() < 0.04) { playBoss(again); collectLab(); claimGoals(); rankUps(); spend(); continue; }
     if (S.rank >= OPEN_RANK.knock && Math.random() < KNOCK_SHARE && playKnock()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
+    if (S.rank >= OPEN_RANK.chase && Math.random() < CHASE_SHARE && playChase()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
     const pick = pickRace();
     if (pick.cup) {
       const before = S.cups[pick.cup.id + ":" + pick.diff];
@@ -270,6 +285,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
       const r = race(pick.track, pick.diff), before = S.coins;
       reward(pick.track, r, pick.diff);
       if (S.rank >= OPEN_RANK.knock) { raceCoins += S.coins - before; raceSecs += r.time + 35; }
+      if (S.rank >= OPEN_RANK.chase) { race14Coins += S.coins - before; race14Secs += r.time + 35; }
       if (r.place === 1) fails[pick.track.id] = 0; else fails[pick.track.id] = (fails[pick.track.id] || 0) + 1;
     }
     collectLab(); claimGoals(); rankUps(); spend();
@@ -432,6 +448,19 @@ if (S.rank >= OPEN_RANK.knock + 3 && KNOCK_SHARE > 0) {
     for (const [name, L] of [["over the career", knockLog], ["over its first 40 races", first]]) if (!(share(L) >= 3 && share(L) <= 7)) place.push(`Last Car Out was won ${share(L).toFixed(1)} times in 10 ${name} (3 to 7)`);
     if (!(pay >= 0.75 && pay <= 1.25)) place.push(`Last Car Out pays ${(100 * pay).toFixed(0)}% of a normal race's coins a minute (75 to 125%)`);
     if (out1 > 0.1) place.push(`Last Car Out ends at the first line in ${(100 * out1).toFixed(1)}% of its races (10% at most)`);
+  }
+}
+
+// 🚚 v1.49 the M11 target: the Coin Truck, caught 3 to 7 times in 10 over the career and over its first 40 chases, never without a bump more than 1 time in
+// 50, and its coins a minute within 25% of the bot's normal races from the same rank on
+if (S.rank >= OPEN_RANK.chase + 3 && CHASE_SHARE > 0) {
+  const share = L => 10 * L.filter(q => q[2] >= CHASE.bumps).length / Math.max(1, L.length), first = chaseLog.slice(0, 40), none = chaseLog.filter(q => !q[2]).length / chaseLog.length;
+  const pay = (chaseCoins / chaseSecs) / (race14Coins / race14Secs), lvls = [OPEN_RANK.chase, 20, 30, 40, 50].map(r => chaseLog.find(q => q[0] >= r)).filter(Boolean).map(q => `${q[1]} at Rank ${q[0]}`);
+  console.log(`Coin Truck: ${chaseLog.length} chases, caught ${share(chaseLog).toFixed(1)} in 10, ${share(first).toFixed(1)} in 10 over the first ${first.length} (3 to 7 allowed), ${(chaseLog.reduce((a, q) => a + q[2], 0) / chaseLog.length).toFixed(1)} bumps a chase, none at all in ${(100 * none).toFixed(1)}% (2% at most). Coins a minute ${(100 * pay).toFixed(0)}% of a normal race's (75 to 125% allowed). Level ${lvls.join(", ")}, the highest ${S.chase.best}.`);
+  if (BOT === "kid") {
+    for (const [name, L] of [["over the career", chaseLog], ["over its first 40 chases", first]]) if (!(share(L) >= 3 && share(L) <= 7)) place.push(`the Coin Truck was caught ${share(L).toFixed(1)} times in 10 ${name} (3 to 7)`);
+    if (!(pay >= 0.75 && pay <= 1.25)) place.push(`the Coin Truck pays ${(100 * pay).toFixed(0)}% of a normal race's coins a minute (75 to 125%)`);
+    if (none > 0.02) place.push(`${(100 * none).toFixed(1)}% of the Coin Truck chases end with no bump (2% at most)`);
   }
 }
 

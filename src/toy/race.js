@@ -18,6 +18,7 @@ import { raceStickers } from "../book.js";
 import { wildOf } from "../rare.js";
 import { Tape } from "../replay.js";
 import { tickKnock, rivalPick, rivalPace, isOut, isLast } from "../knock.js";
+import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, tickChase } from "../chase.js";
 
 export const V0 = 26;            // toy-world speed of a starter car (track units per second)
 const G = 30;                    // gravity
@@ -63,6 +64,7 @@ export class ToyRace {
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).x, laneT: 2, knockT: 0, finished: false, air: 0,
       base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
     this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
+    startChase(this, opts, 1, V0 * this.phys.rival, { x: 0, lane: 0 });   // 🚚 v1.49 the Coin Truck (src/chase.js)
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
     if (this.trial || this.stunt) this.rivals = [];
@@ -257,13 +259,13 @@ export class ToyRace {
     this.tickRivals(dt);
     this.timers(dt, racing, p);
 
-    if (racing && !p.finished && (tickKnock(this) || p.dist >= this.finishDist)) {
+    if (racing && !p.finished && (tickKnock(this) || tickChase(this) || !this.chase && p.dist >= this.finishDist)) {
       // 🎢 a jump still in the air at the finish line scores what it has done so far (its air and each whole flip)
       if (this.stunt && p.fly && p.fallT <= 0) { const L = landing(p.airT, p.flipA); if (L.points) { this.points += L.points; this.popup((L.flips ? "FLIP! " : "") + "+" + L.points, "#ffd400"); } }
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, seen: raceStickers(this.track, this.bookOpts) });
     }
     h.engine(p.speed / V0, fast);
   }
@@ -370,6 +372,7 @@ export class ToyRace {
       let target = c.base;
       if (c.boss) { c.btT -= dt; c.bt -= dt; if (c.btT <= 0) { c.bt = 2; c.btT = 8 + this.luck() * 3; } if (c.bt > 0) target *= 1.2; }
       else if (this.state === "demo") target = c.base * 0.95;
+      else if (c.truck) target = truckSpeed(this, c, dt);
       else {
         target *= rubberBand(c.dist - p.dist, this.diff.id);
       }
@@ -378,7 +381,7 @@ export class ToyRace {
       c.knockT -= dt; if (c.knockT > 0) target *= 0.75;
       if (this.knock) target *= rivalPace(this);   // 💥 v1.48
       if ((T.flag[ci] & 64) && !(c.air > 0.3) && this.state !== "demo" && mudAt(T, c.dist, c.x)) target *= MUD.rival;   // 🦕 rivals slow in the mud too
-      c.speed += clamp(target - c.speed, -V0 * dt / 2, V0 * dt / 4 * Math.max(this.phys.rivalAcc || 1, this.knock ? this.knock.pick : 1));   // 🌴 rivalAcc: see PHYSICS.jungle
+      c.speed += clamp(target - c.speed, -V0 * dt / 2 * (c.truck ? TRUCK_SLOW : 1), V0 * dt / 4 * Math.max(this.phys.rivalAcc || 1, this.knock ? this.knock.pick : c.truck ? TRUCK_PICK : 1));   // 🌴 rivalAcc: see PHYSICS.jungle
       c.laneT -= dt;
       if (c.laneT <= 0) { c.lane = [-2.2, 0, 2.2][Math.floor(this.rand() * 3)]; c.laneT = 2 + this.rand() * 4; }
       for (const o of [p, ...this.rivals]) {
@@ -386,6 +389,7 @@ export class ToyRace {
         const g = o.dist - c.dist;
         if (g > 0 && g < 9 && c.speed > o.speed && Math.abs(o.x - c.lane) < 1.8) c.lane = clamp(o.x > 0 ? o.x - 2.3 : o.x + 2.3, -LIMIT, LIMIT);
       }
+      if (c.truck) c.lane = truckLane(this, c, c.lane, p.x);
       c.x += clamp(c.lane - c.x, -1, 1) * dt * 3;
       if (T.bridges.length && !(c.air > 0.3)) { const lim = limitAt(T, c.dist); c.x = clamp(c.x, -lim, lim); }   // 🪵
       for (const o of this.rivals) {
@@ -405,6 +409,7 @@ export class ToyRace {
       if (c.hop > 0) { const u = (c.dist - c.hop) / 24; if (u >= 1) c.hop = 0; else c.air = 2.4 * Math.sin(Math.PI * u); }
       if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); }
       const gap = c.dist - p.dist;
+      if (c.truck) { if (p.fallT <= 0 && Math.abs(gap) < 3 && Math.abs(p.air - c.air) < 3 && Math.abs(p.x - c.x) < 2 && bumpTruck(this, c)) this.fx.push({ type: "spark", dist: c.dist, x: c.x, t: this.t }); continue; }   // 🚚 never a wall, and a near miss counts
       if (this.state !== "demo" && p.fallT <= 0 && Math.abs(p.air - c.air) < 1.5 && Math.abs(gap) < 2.6 && Math.abs(p.x - c.x) < 1.6) {
         if (fast || this.shieldT > 0) {
           if (c.knockT <= 0) { c.x = clamp(c.x + (c.x >= p.x ? 1 : -1) * 2.4, -LIMIT, LIMIT); c.lane = c.x; c.knockT = 1; this.popup("BAM!", "#ff6b3d"); this.hooks.sfx("bam"); this.shake = 0.2; this.runStats.bams++; this.fx.push({ type: "spark", dist: c.dist, x: c.x, t: this.t }); }
@@ -430,6 +435,7 @@ export class ToyRace {
       state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.fly && p.fallT <= 0,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.L) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed * 10), mph: Math.max(0, Math.round(p.speed / V0 * MPH)),
+      chase: this.chase ? this.chase.bumps : null,   // 🚚 v1.49
       knock: !!this.knock, last: !!this.knock && this.state === "race" && isLast(this),   // 💥 v1.48
       progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week, out: isOut(r) })),
     };

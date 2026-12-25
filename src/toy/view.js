@@ -13,6 +13,7 @@ import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { isOut, nextLine } from "../knock.js";
 import { drawOutSign } from "../knock-draw.js";
+import { heapOf } from "../chase-draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
 import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
@@ -189,13 +190,21 @@ export function carMesh(def) {
   if (type === "patrol") { extra.red = add(new THREE.BoxGeometry(0.4, 0.14, 0.3), std("#ff2a2a", { emissive: "#ff0000", emissiveIntensity: 1 }), -0.22, ride + 1.07, 0.18); extra.blue = add(new THREE.BoxGeometry(0.4, 0.14, 0.3), std("#2a6cff", { emissive: "#0040ff", emissiveIntensity: 1 }), 0.22, ride + 1.07, 0.18); }
   if (type === "rover") { add(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 6), silver, 0.5, ride + 1.2, 0.5); add(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), silver, 0.5, ride + 1.45, 0.5, Math.PI, 0, 0); }
   if (type === "galaxy") for (const [x, z] of [[-0.5, -0.8], [0.4, 0.9], [-0.3, 1.1], [0.55, -0.4]]) add(new THREE.SphereGeometry(0.06, 8, 6), std(def.accent, { emissive: def.accent, emissiveIntensity: 1 }), x, ride + 0.61, z);
+  if (def.load != null) {   // 🚚 v1.49 the Coin Truck: a box on its back, and its coins in five parts that go one by one
+    const box = std("#6a28d9", { roughness: 0.4 }), white = std("#ffffff"), gold = std("#ffd400", { roughness: 0.3, emissive: "#a06a00", emissiveIntensity: 0.55 });
+    for (const x of [-0.92, 0.92]) add(new THREE.BoxGeometry(0.12, 0.7, 1.7), box, x, ride + 0.95, 0.72);
+    for (const z of [-0.1, 1.54]) add(new THREE.BoxGeometry(1.94, 0.7, 0.12), box, 0, ride + 0.95, z);
+    add(new THREE.BoxGeometry(1.98, 0.1, 0.16), white, 0, ride + 1.28, 1.54); add(new THREE.BoxGeometry(1.8, 0.06, 1.6), dark, 0, ride + 0.98, 0.72);
+    add(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 18), gold, 0, ride + 0.94, 1.62, Math.PI / 2);
+    extra.loads = [0, 1, 2, 3, 4].map(k => { const g = new THREE.Group(); for (const [i, [x, y]] of heapOf(5).slice(k * 3, k * 3 + 3).entries()) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), gold); m.scale.y = 0.75; m.position.set(x * 1.7, ride + 1.2 + y * 1.7, 0.72 + (i - 1) * 0.4 * (k % 2 ? 1 : -1)); g.add(m); } body.add(g); return g; });
+  }
   extra.flames = [-0.42, 0.42].map(x => { const m = add(new THREE.ConeGeometry(0.17, 0.9, 10), new THREE.MeshBasicMaterial({ color: "#ffb02e", transparent: true, opacity: 0.9 }), x, ride + 0.3, 1.95, Math.PI / 2); m.castShadow = false; m.visible = false; return m; });
   // a soft round shadow right under the toy (grounds it on the plastic track)
   const blob = new THREE.Mesh(new THREE.CircleGeometry(1.7, 24), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, opacity: 0.55 }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; blob.scale.set(1, 1.6, 1); g.add(blob);
   if (def.pet) { extra.pet = petMesh(def.pet); extra.pet.position.set(0, ["racer", "sport", "galaxy"].includes(type) ? ride + 0.97 : ride + 0.6, 1.24); body.add(extra.pet); posePet(extra.pet, 0, 0); }
   // every part that doesn't move on its own: one mesh per material
-  const used = mergeStatic(body, new Set([...extra.flames, extra.prop, extra.red, extra.blue, extra.pet].filter(Boolean)));
+  const used = mergeStatic(body, new Set([...extra.flames, extra.prop, extra.red, extra.blue, extra.pet, ...(extra.loads || [])].filter(Boolean)));
   g.userData = { wheels, wr, extra, paint: used.get(paint) || paint, rainbow: !!def.rainbow, body, spring: { y: 0, v: 0, pitch: 0, pv: 0 }, blob };
   return g;
 }
@@ -867,6 +876,7 @@ export class ToyView {
       const gap = p.dist - c.dist, way = phCam ? inPhotoWay(g.position.clone().addScaledVector(fr.up, PHOTO_AIM)) : gap > 0.4 && gap < CAM_BACK + 1.5 && p.fallT <= 0;
       g.visible = !(phCam && way) && !isOut(c);   // 📷 a car in the way of the photo camera is left out (see-through, it read as a glitch in a still picture)
       this.fadeCar(g, way && !phCam ? 0.2 : 1, this.shot ? 1 : dt);
+      if (g.userData.extra.loads) g.userData.extra.loads.forEach((q, i) => { q.visible = i < c.def.load; });   // 🚚
       if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !this.shot && !(c.mood && faceShow(race) > 0); }   // the face shows first; 📷 a photo has no badge
       const up = g.userData.wasAir > 0.3 && !(c.air > 0.3); g.userData.wasAir = c.air || 0;
       this.bounce(g, dt, up ? 8 : 0, c.speed, 0);

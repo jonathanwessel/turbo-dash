@@ -63,6 +63,12 @@ const EXTRA = {
   "s-result-knock": `(__td.S.knock = { lvl: 17, best: 17, wins: 2, races: 5 }, __td.knockResult(1), true)`,
   "s-result-knock-paint": `(__td.S.paints = ["stock"], __td.S.knock = { lvl: 17, best: 17, wins: 4, races: 5 }, __td.knockResult(1), true)`,
   "s-result-knock-out": `(__td.S.paints = ["stock"], __td.S.knock = { lvl: 17, best: 17, wins: 2, races: 5 }, __td.knockResult(4), true)`,
+  // 🚚 v1.49 the Coin Truck: the same pictures
+  "s-tracks-chase": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; t.knock = 1; delete t.chase; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), Object.assign(__td.S, __mid(), { world: "earth", chase: { lvl: 27, best: 27, wins: 2, races: 5 } }), __td.goHub(), ${tap("race")}, !document.getElementById("s-rival").hidden && document.getElementById("rw-ok").click(), document.querySelector('[data-rtab="boss"]').click(), document.querySelector("[data-chase]").scrollIntoView({ inline: "center" }), true)`,
+  "s-chasetip": `(document.querySelector("[data-chase]").click(), !document.getElementById("s-chasetip").hidden)`,
+  "s-result-chase": `(__td.S.chase = { lvl: 27, best: 27, wins: 2, races: 5 }, __td.chaseResult(5), true)`,
+  "s-result-chase-paint": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 4, races: 5 }, __td.chaseResult(5), true)`,
+  "s-result-chase-lost": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 2, races: 5 }, __td.chaseResult(4), true)`,
   // v1.28: Toy Track World's Stunts tab glowing before its first tap, the Stunts list with medals and best points, and the
   // Stunt Show result card with a new medal (a copy of the Rank 16 save in Toy World, put back by the next picture's reload)
   "s-tracks-stunttab": `(Object.assign(__td.S, __mid(), { rank: 37, world: "toy" }), __td.S.research = { ...__td.S.research, shrinkRay: 1 }, __td.S.opened = { ...__td.S.opened, bedroom: 1, double: 1, blocks: 1 }, (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.stunts; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.querySelector('[data-rtab="stunt"]').hidden)`,
@@ -360,6 +366,8 @@ async function main() {
     // 💥 v1.48 puts the cars near the next line of Last Car Out: "sign" before it, "gone" just past it with the last rival behind, "last" with every rival ahead
     const outShot = kind => `(() => { const r = __td.race, p = r.player, toy = "x" in p, u = toy ? 0.13 : 200, line = r.finishDist / 5, at = line - (toy ? 26 : 200 * 26); p.dist = ${kind === "gone"} ? line + 10 * u : at; if (toy) { p.x = 0; r.prevIdx = Math.floor((p.dist % r.T.L) / 0.5) % r.T.N; if (__td.toyView) __td.toyView.snapCam = true; } else { p.offset = 0; r.prevIdx = r.segAt(p.dist).index; } p.speed = toy ? 26 : 9000;
       r.rivals.forEach((c, i) => { c.dist = ${kind === "gone"} && i === 4 ? line - 300 * u : p.dist + (i + 1) * (toy ? 5 : 1100); if (${kind === "sign"} && i > 1) c.dist = p.dist - i * 60 * u; c.speed = p.speed; }); return !!r.knock; })()`;
+    // 🚚 v1.49 the Coin Truck `gap` road pieces ahead with this load left. bump: the car touches it now, so the words and sparks show
+    const truckShot = (gap, load, bump = false) => `(() => { const r = __td.race, p = r.player, c = r.rivals[0], toy = "x" in p; if (!r.chase) return false; r.state = "race"; p.dist = toy ? 60 : 30000; if (toy) { p.x = 0; c.x = ${bump ? 0 : 1.4}; r.prevIdx = Math.floor((p.dist % r.T.L) / 0.5) % r.T.N; if (__td.toyView) __td.toyView.snapCam = true; } else { p.offset = 0; c.offset = ${bump ? 0.1 : 0.4}; r.prevIdx = r.segAt(p.dist).index; } p.speed = c.speed = toy ? 26 : 9000; c.dist = p.dist + ${gap} * r.chase.u; r.chase.bumps = 5 - ${load}; c.def.load = ${load}; r.chase.safeT = ${bump ? 0 : 9}; return true; })()`;
     const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
@@ -378,6 +386,10 @@ async function main() {
       // 💥 v1.48 Last Car Out: the sign ahead with two cars before it, a rival going out behind the player, the player last (red), in 3D and on phones
       ["out-sign", "earth", played + " __td.knock = true;", "candy", outShot("sign"), 120], ["out-gone", "earth", played + " __td.knock = true;", "sunny", outShot("gone"), 350], ["out-last", "moon", played + " __td.knock = true;", "crater", outShot("last"), 250], ["out-toy", "toy", played + " __td.knock = true;", "bedroom", outShot("sign"), 120], ["out-jungle-night", "jungle", wild + " __td.knock = true;", "volcano", outShot("sign"), 120],
       ["out-phone", "earth", played + " __td.knock = true;", "beach", outShot("last"), 250, [740, 360]], ["out-upright", "earth", played + " __td.knock = true;", "beach", outShot("gone"), 350, [360, 740]],
+      // 🚚 v1.49 the Coin Truck: full and near, a bump, nearly empty and farther off, in 3D, at night and on phones
+      ["truck-full", "earth", played + " __td.chase = true;", "candy", truckShot(5, 5), 120], ["truck-bump", "earth", played + " __td.chase = true;", "sunny", truckShot(0.8, 4, true), 260], ["truck-low", "ocean", played + " __td.chase = true;", "kelp", truckShot(9, 1), 120],
+      ["truck-toy", "toy", played + " __td.chase = true;", "bedroom", truckShot(7, 4), 120], ["truck-toy-bump", "toy", played + " __td.chase = true;", "bedroom", truckShot(2, 3, true), 260], ["truck-night", "jungle", wild + " __td.chase = true;", "volcano", truckShot(8, 5), 120],
+      ["truck-phone", "earth", played + " __td.chase = true;", "beach", truckShot(5, 3), 120, [740, 360]], ["truck-upright", "earth", played + " __td.chase = true;", "beach", truckShot(5, 3), 120, [360, 740]],
       // v1.29: Cloud Kingdom (still hidden from players, started here by its track): the rainbow just ahead, the car
       // bouncing off a cloud in its lane, the car in a side wind, and Whirlwind Way with all three
       ["cloud-rainbow", "cloud", sky, "rainbow", toyNear("T.rainbows[0].s0 - 7")], ["cloud-bounce", "cloud", sky, "bounce", cloudBounce, 560],
@@ -441,7 +453,7 @@ async function main() {
       else {
         const find = trackId ? `x.id === ${JSON.stringify(trackId)}` : `x.world === ${JSON.stringify(world)}`;
         // v1.31: "built:<pieces>" races a track made in the builder
-        const start = trackId?.startsWith("built:") ? `__td.show("s-build"); __td.startBuilt(${JSON.stringify(trackId.slice(6))});` : `__td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else if (__td.knock) __td.startKnock(t); else __td.startRace(t);`;
+        const start = trackId?.startsWith("built:") ? `__td.show("s-build"); __td.startBuilt(${JSON.stringify(trackId.slice(6))});` : `__td.show("s-tracks"); if (__td.stunt) __td.startStunt(t); else if (__td.knock) __td.startKnock(t); else if (__td.chase) __td.startChase(t); else __td.startRace(t);`;
         await js(`(() => { ${prep} const t = __td.TRACKS.find(x => ${find}); if (!${JSON.stringify(prep)}) __td.S.rank = 40; ${start} return true; })()`);
         await wait(["toy", "cloud", "jungle"].includes(world) ? 9000 : 6000);   // the countdown, and the 3D engine loading for Toy World (and Cloud Kingdom)
         if (post && !(await js(post))) { console.log(`race ${name.padEnd(10)} ✖ its new thing is not on the track`); report["race " + name] = { start: ["its new thing is not on the track"] }; continue; }

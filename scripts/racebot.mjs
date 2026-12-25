@@ -2,6 +2,7 @@
 import { Race } from "../src/engine.js";
 import { statsFor } from "../src/stats.js";
 import { ToyRace } from "../src/toy/race.js";
+import { LIMIT } from "../src/toy/track.js";
 import { PACE, is3d } from "../src/data.js";
 
 const canvas = { getContext: () => null, width: 1, height: 1 };
@@ -28,7 +29,10 @@ export function runRace(track, car, ups, diff = "normal", bot = "kid", lab = {},
   for (let t = 0; !res && t < 400; t += STEP) {
     const p = race.player, edge = bot === "good" ? 0.25 : 0.7;
     if (bot === "hands") { race.update(STEP); continue; }
-    if (bot !== "none") { race.input.left = p.offset > edge; race.input.right = p.offset < -edge; }
+    // 🚚 in a Coin Truck chase the bot steers at the truck once it is near, as loosely as it steers at all
+    const c = race.chase && race.rivals[0], aim = c && Math.abs(c.dist - p.dist) < 30 * race.chase.u ? c.offset ?? c.x / LIMIT : null, off = bot === "good" ? 0.1 : 0.22;
+    if (aim !== null && bot !== "none") { race.input.left = p.offset > Math.max(-0.8, aim) + off; race.input.right = p.offset < Math.min(0.8, aim) - off; }
+    else if (bot !== "none") { race.input.left = p.offset > edge; race.input.right = p.offset < -edge; }
     if (bot === "good" || Math.random() < 0.6 * STEP) race.useNitro();
     if (race.power && Math.random() < 1.2 * STEP) race.usePower();
     race.update(STEP);

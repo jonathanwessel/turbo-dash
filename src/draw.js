@@ -1,6 +1,7 @@
 // Procedural art: cars, roadside things, coins and the sky. No image files, so it loads instantly and works offline.
 import { STAMP_R } from "./paint.js";
 import { drawPet, PET_H } from "./pet.js";
+import { drawLoad } from "./chase-draw.js";
 
 const shadeCache = new Map();
 export function shade(hex, amt) {
@@ -161,6 +162,8 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     poly(ctx, [-w * 0.5, top + bh * 0.55, -w * 0.3, top + bh * 0.25, -w * 0.25, top + bh * 0.55]);
     poly(ctx, [w * 0.5, top + bh * 0.55, w * 0.3, top + bh * 0.25, w * 0.25, top + bh * 0.55]);
   }
+
+  if (def.load != null) drawLoad(ctx, w, top, def.load);   // 🚚 v1.49 the Coin Truck's box, over its cabin
 
   // lights, plate, bumper
   ctx.fillStyle = o.brake ? "#ff6060" : "#d81818";
@@ -385,6 +388,7 @@ export function drawCarPic(ctx, x, yb, w, def, steer, flat) {
   if (w > CAR_PIC_MAX || w < 4 || def.rainbow || !picMaker) return false;
   let id = carKeys.get(def); if (!id) carKeys.set(def, id = "car" + ++carN);
   const st = steer < -0.33 ? -1 : steer > 0.33 ? 1 : 0, B = w <= 16 ? 16 : w <= 28 ? 28 : 48;
+  if (def.load != null) id += "L" + def.load;   // 🚚 one picture for each load
   const p = picture(id + B + "." + st + (flat ? "f" : ""), B, CAR_TOP, 0.8, (g, x0, y0) => drawCar(g, x0, y0, B, def, { road: true, t: 0, steer: st, lean: st * 0.5, flat }), 0.75);
   if (!p) return false;
   ctx.drawImage(p.c, x - p.ox * w, yb - p.oy * w, p.w * w, p.h * w);

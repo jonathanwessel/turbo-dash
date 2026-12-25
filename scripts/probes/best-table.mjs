@@ -2,11 +2,12 @@
 //   PERK_PACE: what each special car's power is worth on each track of its world, on an early garage (+3, no Lab)
 //              and a full one, 16 seeded races each (scripts/probes/perk.mjs, eight runs at once).
 //   TOUGH_ICE: how much faster a Tough car is on each Glacier track than the rest of the rule says (it feels half of
-//              each snowbank). Snow Cat and Frost Runner each raced as Tough and as Grippy (+3, no Lab, 16 seeded
-//              races), and the number is the average of the two cars. v1.43: the same for mud on each Dino Jungle track, with
-//              the Dino Digger and the Raptor Racer.
+//              each snowbank), and the same for mud on each Dino Jungle track (v1.43). 2026-12-25: every car without a power,
+//              at +1, +3 and +5, raced as Tough and as Fast and Grippy, and the number is the mean. It was two cars at +3, and
+//              read Vine tracks 2% to 3% too low for the other cars.
 // scripts/test-best.mjs fails when a track of a special car's world or a Glacier track has no number, so a new track
 // is measured before it ships.   node scripts/probes/best-table.mjs   (about three minutes)
+//   node scripts/probes/best-table.mjs tough   -> only the Tough numbers, the powers stay as they are (under a minute)
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -20,22 +21,26 @@ const child = (args, env = {}) => new Promise((done, fail) => {
 });
 
 if (process.argv[2] === "ice") {
-  // one Glacier or jungle track: each car as Tough and as Grippy, time x base pace (the rule without TOUGH_ICE). The ratio
-  // of the two is what being Tough is worth there beyond the rule.
+  // one Glacier or jungle track: each car as Tough, Fast and Grippy, time x base pace (the rule without TOUGH_ICE). The ratio
+  // is what being Tough is worth there beyond the rule.
   const { rng } = await import("../../src/physics-common.js"), { pinRaces, runRace } = await import("../racebot.mjs"), { basePace } = await import("../../src/best.js");
-  const t = TRACKS.find(x => x.id === process.argv[3]), u = { engine: 3, turbo: 3, tires: 3, magnet: 0 };
-  const px = c => { let s = 0; for (let k = 0; k < 16; k++) { pinRaces(k); Math.random = rng(1000 + k); s += runRace(t, c, u, "normal", "kid", {}, 0, null, true).time; } return s / 16 * basePace(c, u, t); };
-  const gains = (t.world === "jungle" ? ["digger", "raptor"] : ["snowcat", "frost"]).map(id => { const c = CARS.find(x => x.id === id); return px({ ...c, trait: "grippy" }) / px({ ...c, trait: "tough" }); });
+  const t = TRACKS.find(x => x.id === process.argv[3]), gains = [];
+  for (const c of CARS.filter(x => !x.perk)) for (const n of [1, 3, 5]) {
+    const u = { engine: n, turbo: n, tires: n, magnet: 0 };
+    const px = trait => { const k = { ...c, trait }; let s = 0; for (let i = 0; i < 6; i++) { pinRaces(i); Math.random = rng(1000 + i); s += runRace(t, k, u, "normal", "kid", {}, 0, null, true).time; } return s * basePace(k, u, t); };
+    const tough = px("tough"); gains.push(px("grippy") / tough, px("fast") / tough);
+  }
   console.log("json " + JSON.stringify({ track: t.id, gain: +(gains.reduce((a, b) => a + b) / gains.length).toFixed(3) }));
   process.exit(0);
 }
 
 const specials = CARS.filter(c => PERKS[c.perk]), glacier = TRACKS.filter(t => t.world === "glacier" || t.world === "jungle");
+const keep = process.argv[2] === "tough" ? (await import("../../src/best-table.js")).PERK_PACE : null;
 const [perks, ice] = await Promise.all([
-  Promise.all(specials.flatMap(c => [true, false].map(early => child([perkProbe, c.id, early ? "early" : "full"], { RACES: "16" })))),
+  keep ? [] : Promise.all(specials.flatMap(c => [true, false].map(early => child([perkProbe, c.id, early ? "early" : "full"], { RACES: "16" })))),
   Promise.all(glacier.map(t => child([me, "ice", t.id]))),
 ]);
-const table = {};
+const table = keep || {};
 for (const r of perks) for (const [t, v] of Object.entries(r.per)) ((table[r.perk] ||= {})[t] ||= [0, 0])[r.early ? 0 : 1] = v;
 const perkLines = Object.entries(table).map(([perk, tr]) => `  ${perk}: { ${Object.entries(tr).map(([t, [e, f]]) => `${t}: [${e}, ${f}]`).join(", ")} },`);
 const iceLine = `  ${ice.map(r => `${r.track}: ${r.gain}`).join(", ")},`;

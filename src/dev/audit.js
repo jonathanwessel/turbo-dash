@@ -579,6 +579,27 @@ window.__sweep = async (only) => {
     if (!$("hud").hidden) { $("btn-pause").click(); await wait(250); $("btn-quit").click(); await wait(300); }
     Object.assign(td.S, JSON.parse(keep)); td.goHub(); td.openTracks(); await wait(60);
   }
+  // 🚚 v1.49 the Coin Truck: the same steps (locked, at its longest, the first card, the result cards, the race bar)
+  {
+    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, knock: td.S.knock, chase: td.S.chase, paints: td.S.paints, coins: td.S.coins, stats: td.S.stats, races: td.S.races, wins: td.S.wins, opened: td.S.opened, history: td.S.history, museum: td.S.museum, days: td.S.days, dirt: td.S.dirt, owned: td.S.owned, ups: td.S.ups });
+    td.S.stats = Object.fromEntries(Object.keys(td.S.stats).map(k => [k, 0]));
+    td.newCar("rover"); document.getElementById("nc-ok").click();
+    const $ = id => document.getElementById(id), seen = el => { const r = el.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!q && (el === q || el.contains(q)); };
+    const tab = async (rank, chase, paints) => { localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), best: 1, kinds: 1, knock: 1 })); Object.assign(td.S, { rank, world: "earth", chase, paints }); td.openTracks(); if (!$("s-rival").hidden) $("rw-ok").click(); await wait(60); document.querySelector('[data-rtab="races"]').click(); };
+    const boss = async () => { document.querySelector('[data-rtab="boss"]').click(); await wait(120); };
+    await go("s-tracks:chase-locked", async () => { await tab(10, { lvl: 0, best: 0, wins: 0, races: 0 }, ["stock"]); await boss(); if (document.querySelector("[data-chase]")) throw new Error("two locked cards at Rank 10"); await tab(13, { lvl: 0, best: 0, wins: 0, races: 0 }, ["stock"]); await boss(); if (!document.querySelector(".cup-card.chase.locked")) throw new Error("no locked Coin Truck card at Rank 13"); }, "#s-tracks");
+    await go("s-tracks:chase", async () => { forgetTip("chase"); await tab(14, { lvl: 99, best: 99, wins: 4, races: 1 }, ["stock"]); if (!document.querySelector('[data-rtab="boss"]').classList.contains("fresh")) throw new Error("the Boss tab does not glow before the first chase"); await boss(); const c = document.querySelector("[data-chase]"); c.scrollIntoView({ inline: "center", block: "nearest" }); await wait(200);
+      if (c.classList.contains("locked") || !seen(c)) throw new Error("the Coin Truck card is not open and on top"); }, "#s-tracks");
+    await go("s-chasetip", async () => { document.querySelector("[data-chase]").click(); await wait(300); if ($("s-chasetip").hidden || !seen($("ct-ok"))) throw new Error("the first tap did not open the first card with Race! on top"); }, "#s-chasetip");
+    for (const [k, bumps, chase, paints] of [["win", 5, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["paint", 5, { lvl: 12, best: 12, wins: 4, races: 9 }, ["stock"]], ["lost", 3, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["close", 4, { lvl: 12, best: 12, wins: 9, races: 9 }, ["stock", "chocolate"]]])
+      await go("s-result:chase-" + k, async () => { Object.assign(td.S, { rank: 14, world: "earth", chase: { ...chase }, paints: [...paints] }); td.chaseResult(bumps, 140); await wait(900);
+        const lv = $("r-cup").querySelector(".kn-lvl .me").textContent; if (lv !== "Level " + td.S.chase.lvl) throw new Error("the card says " + lv + " and the save level " + td.S.chase.lvl);
+        if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if (!$("r-faces").hidden) throw new Error("a row of faces with no rivals"); if (!seen($("btn-next"))) throw new Error("Next is under " + (document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".screen")?.id || "something")); }, "#s-result");
+    await go("hud:chase", async () => { $("btn-next").click(); await wait(300); if (!td.race.chase) throw new Error("Next did not start the next chase"); const r = td.race; r.state = "race"; r.chase.bumps = 4; r.player.dist = 9000; r.rivals[0].dist = 12000; await wait(300);
+      if ($("h-pos").textContent !== "4" || $("h-suffix").textContent !== "/5") throw new Error("the race bar shows " + $("h-pos").textContent + $("h-suffix").textContent + " and not 4/5"); if (!$("btn-auto").hidden) throw new Error("Auto Steer shows in a chase"); }, ".hud-mid");
+    if (!$("hud").hidden) { $("btn-pause").click(); await wait(250); $("btn-quit").click(); await wait(300); }
+    Object.assign(td.S, JSON.parse(keep)); td.goHub(); td.openTracks(); await wait(60);
+  }
   document.querySelector('[data-rtab="races"]').click();
   // 🎢 v1.28: Toy Track World's Stunts tab (glowing before its first tap, then a list with medals and best points),
   // and the Stunt Show result card, filled in (a first run with a new medal, then a run under the best)

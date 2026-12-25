@@ -12,6 +12,7 @@ import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
 import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knock.js";
 import { drawOutSign } from "./knock-draw.js";
+import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, tickChase } from "./chase.js";
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
@@ -338,6 +339,7 @@ export class Race {
     // 👑 boss race: just you and the boss (who fires Turbo every few seconds)
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).offset, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0 }];
+    startChase(this, opts, SEG, BASE_MAX * this.phys.top * (this.phys.rival || 1), { offset: 0, lane: 0 });   // 🚚 v1.49: just you and the Coin Truck (src/chase.js)
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
@@ -625,6 +627,7 @@ export class Race {
       if (this.state !== "demo" && this.rivals.some(o => o !== c && o.dist - c.dist > SEG && o.dist - c.dist < 8 * SEG && Math.abs(o.offset - c.offset) < CAR_W && !o.air && !c.air)) target *= 1.03;
       if (c.boss) { c.btT -= dt; c.bt -= dt; if (c.btT <= 0) { c.bt = 2; c.btT = 8 + this.luck() * 3; } if (c.bt > 0) target *= 1.2; }
       else if (this.state === "demo") target = c.base * 0.95;
+      else if (c.truck) target = truckSpeed(this, c, dt);
       else {
         const gap = (c.dist - p.dist) / SEG;
         target *= gap > 0 && this.wildT > 0 ? 1 : rubberBand(gap, this.diff.id, d);
@@ -633,7 +636,7 @@ export class Race {
       if (this.track.layout === "blocks" && this.state !== "demo") { const cs = this.segAt(c.dist + 6 * SEG); if (Math.abs(cs.curve) > BLOCK_CURVE * 0.5 || Math.abs(this.segAt(c.dist).curve) > BLOCK_CURVE * 0.5) target *= 0.92; }
       if (c.knockT > 0) target *= 0.75;
       if (this.knock) target *= rivalPace(this);   // 💥 v1.48
-      c.speed += clamp(target - c.speed, -BASE_MAX * dt / 2, BASE_MAX * dt / 4 * (this.knock ? this.knock.pick : 1));
+      c.speed += clamp(target - c.speed, -BASE_MAX * dt / 2 * (c.truck ? TRUCK_SLOW : 1), BASE_MAX * dt / 4 * (this.knock ? this.knock.pick : c.truck ? TRUCK_PICK : 1));
       if (c.air <= 0 && this.state !== "demo") { const hill = slopeOf(this.segAt(c.dist)) * HILL * dt; if (hill) c.speed = Math.max(Math.min(c.speed, BASE_MAX * 0.2), c.speed - hill); }
       c.laneT -= dt;
       if (c.laneT <= 0) { c.lane = [-0.6, 0, 0.6][Math.floor(this.rand() * 3)]; c.laneT = 2 + this.rand() * 4; }
@@ -642,6 +645,7 @@ export class Race {
         const g = o.dist - c.dist;
         if (g > 0 && g < 8 * SEG && c.speed > o.speed && Math.abs(o.offset - c.lane) < CAR_W * 1.2) c.lane = clamp(o.offset > 0 ? o.offset - 0.62 : o.offset + 0.62, -0.8, 0.8);
       }
+      if (c.truck) c.lane = truckLane(this, c, c.lane, clamp(p.offset, -0.8, 0.8));
       c.offset += clamp(c.lane - c.offset, -1, 1) * dt * 1.6;
       for (const o of this.rivals) {
         if (o === c || Math.abs(o.dist - c.dist) > SEG * 0.9 || Math.abs((o.air || 0) - (c.air || 0)) > 250) continue;
@@ -663,6 +667,8 @@ export class Race {
 
       // bumping into each other
       const g = c.dist - p.dist;
+      // 🚚 the truck is never a wall, and a near miss counts: on the Moon the car flies half the way
+      if (c.truck) { if (Math.abs(g) < SEG * 1.1 && Math.abs(p.air - c.air) < 900 && Math.abs(p.offset - c.offset) < CAR_W * 1.2 && bumpTruck(this, c)) this.sparks(0.5, 0.78, 22, "#ffd400"); continue; }
       if (this.state !== "demo" && Math.abs(p.air - c.air) < 250 && Math.abs(g) < SEG * 0.9 && overlap(p.offset, CAR_W, c.offset, CAR_W * 0.9)) {
         if (fast || this.shieldT > 0) {
           if (c.knockT <= 0) {
@@ -684,12 +690,12 @@ export class Race {
       }
     }
 
-    if (racing && (tickKnock(this) || p.dist >= this.finishDist)) {
+    if (racing && (tickKnock(this) || tickChase(this) || !this.chase && p.dist >= this.finishDist)) {
       p.finished = true; this.state = "done"; this.order.push(p);
       // everyone's place: finishers in order, then the rest by how far they got. 0 = player, 1-5 = rivals
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, rec: this.trial ? this.rec : null, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, seen: raceStickers(this.track, this.bookOpts) });
     }
     this.inTunnel = !!this.segAt(p.dist).tunnel;
     h.engine(p.speed / BASE_MAX, fast, this.inTunnel);
@@ -816,6 +822,7 @@ export class Race {
       state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.length) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed / 50), mph: Math.max(0, Math.round(p.speed / BASE_MAX * MPH)),
+      chase: this.chase ? this.chase.bumps : null,   // 🚚 v1.49
       knock: !!this.knock, last: !!this.knock && this.state === "race" && isLast(this),   // 💥 v1.48
       progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week, out: isOut(r) })),
     };
@@ -1058,7 +1065,7 @@ export class Race {
     }
     for (const q of this.popups) {
       const s = 1 + Math.min(0.3, q.age * 2);
-      ctx.globalAlpha = this.knock ? Math.min(1, (1 - q.age) * 3) : 1 - q.age;   // 💥 v1.48 solid for most of its second: faded from the start, "YOU'RE LAST!" could not be read over the sign
+      ctx.globalAlpha = this.knock || this.chase ? Math.min(1, (1 - q.age) * 3) : 1 - q.age;   // 💥 v1.48 solid for most of its second: faded from the start, "YOU'RE LAST!" could not be read over the sign
       const fit = fitWord(q.text, H * 0.08 * s, W, q.x * W);
       ctx.font = `900 ${Math.round(fit.px)}px system-ui,sans-serif`;
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";

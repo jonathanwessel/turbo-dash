@@ -1752,6 +1752,10 @@ body.on-pause #controls { visibility: hidden; }
 .cup-card.boss.knock { background: linear-gradient(160deg, #8a2a0a, #2a0e12); }
 .cup-card.knock .cc-round { margin-bottom: 4px; }
 .cup-card.knock .cc-car + .cc-car { margin-top: 4px; }
+.truck-pic { height: 1.15em; width: auto; vertical-align: middle; }
+.cup-card.boss.chase { background: linear-gradient(160deg, #5a2ab8, #1c0a44); }
+.cup-card.chase .cc-round { margin-bottom: 4px; }
+.cup-card.chase .cc-car + .cc-car { margin-top: 4px; }
 .kn-lvl { align-items: center; }
 .standings.kn-lvl span.me.down { background: #dfe6f2; color: #10142a; }
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.kn-lvl) .rc-head { display: none; } .r-lines + .r-unlock:has(.paint-dot) { margin: 0; } .card.result:has(.kn-lvl) .trophy { font-size: 38px; } }   /* a short phone: every line and both buttons with no scroll */

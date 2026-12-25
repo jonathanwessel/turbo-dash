@@ -14,5 +14,5 @@ export const PERK_PACE = {
 // How much faster a Tough car is on each Glacier and Dino Jungle track than the rest of the rule says: it feels half of
 // each snowbank, and half of the mud.
 export const TOUGH_ICE = {
-  icecave: 1.023, icebridge: 1.017, frozenlake: 1.007, snowball: 1.008, aurora: 1.033, penguins: 1.013, vines: 1.009, stampede: 1.026, logs: 1.021, volcano: 1.009, summit: 1.017, snowstorm: 1.006,
+  icecave: 1.024, icebridge: 1.022, frozenlake: 1.014, snowball: 1.021, aurora: 1.027, penguins: 1.029, vines: 1.037, stampede: 1.028, logs: 1.029, volcano: 1.029, summit: 1.015, snowstorm: 1.015,
 };
