@@ -24,7 +24,7 @@ const BANK = process.argv[5] !== "nobank";   // npm run career -- 12 1000 2 noba
 const SEASON = process.argv[6] || "calendar";
 import {
   OPEN_RANK, CARS, TRACKS, CUPS, DIFFS, UPGRADES, UPGRADE_MAX, GOALS, FRONTS, RESEARCH, DEVICE, shown, rankCap,
-  upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle,
+  upgradeCost, trackOpen, worldOpen, BOSSES, rankNeeds, diffOf, researchCost, researchTime, researchChips, researchRank, benchesFor, rankTitle, rankUnlock, PACE,
 } from "../src/data.js";
 
 const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 1200);   // v1.43: 1200, it was 1000 with the cap at Rank 45
@@ -66,16 +66,22 @@ const S = {
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
   museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
+// ⏱️ v1.52 CAREER_HOUR=60 plays the first minutes of a new save in one sitting and prints them by the minute (scripts/first-hour.mjs). A minute here is
+// a real one: the race's own seconds at the game's pace, and 35 seconds of cards and menus after each race
+const HOUR = +process.env.CAREER_HOUR || 0, hourRaces = [], hourNew = [];
+let hourSecs = 0;
+const seenNew = (k, at = hourSecs) => { if (HOUR) hourNew.push([k, at / 60]); };
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
 const gates = [], bestDay = {}, closest = {}, placeDays = {};
-const gate = (key, text) => { if (gates.some(g => g.key === key)) return; gates.push({ key, text, day, race: raceNo }); };
+const gate = (key, text) => { if (gates.some(g => g.key === key)) return; gates.push({ key, text, day, race: raceNo }); if (/^(open|car|pet|paint):|^boss:[a-z]+$/.test(key)) seenNew(key); };
 const lv = id => S.research[id] || 0;
 
 function rankUps() {
   while (S.rank < RANK_CAP && FRONTS.every(f => f.have(S) >= rankNeeds(S.rank, S)[f.id])) {
     rankUp(S, today(), rankTitle(S.rank + 1));
     gate("rank" + S.rank, `Rank ${S.rank}`); lastRankDay = day;
+    if (rankUnlock(S.rank)) seenNew("rank:" + rankUnlock(S.rank).text);
   }
 }
 function claimGoals() {
@@ -84,7 +90,7 @@ function claimGoals() {
 
 // 📖 v1.38 the sticker book: what each race showed (the race code's own `seen`), and the day each sticker was found
 const stickerDay = [];
-function stickers(r) { for (const id of addStickers(S, r.seen, shown)) stickerDay.push([id, day]); }
+function stickers(r) { for (const id of addStickers(S, r.seen, shown)) { stickerDay.push([id, day]); seenNew("sticker:" + sticker(id).name); } }
 function reward(track, r, diff, opts = {}) {
   raceNo++; clock += 75 + 35; stickers(r);
   if (r.place === 1 && !opts.boss) gate("gold:" + track.id + ":" + diff, `First ${diffOf(diff).icon} win on ${track.name}`);
@@ -107,11 +113,11 @@ function driveOn(track) {
   }
   return fast.id;
 }
-const driver = () => STRAT.hands && lv("autoSteer") >= STRAT.hands ? "none" : "kid";
+const driver = () => HOUR ? "new" : STRAT.hands && lv("autoSteer") >= STRAT.hands ? "none" : "kid";
 function drive(track, run) {
   const keep = S.car; S.car = driveOn(track);
   used[S.car] = (used[S.car] || 0) + 1;
-  try { return run(carOf()); } finally { S.car = keep; }
+  try { const r = run(carOf()); hourSecs += r.time / PACE + 35; hourRaces.push([hourSecs / 60, track.id, r.place]); return r; } finally { S.car = keep; }
 }
 // weather like the game: about a quarter of Earth races (from Rank 2) have rain or snow
 const weatherFor = t => t.world === "earth" && S.rank >= 2 && Math.random() < 0.25 ? (t.theme === "snow" ? "snow" : ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"].includes(t.theme) ? "rain" : null) : null;
@@ -265,8 +271,8 @@ for (day = 1; day <= MAX_DAYS; day++) {
   for (let k = 0; k < LAPS_PER_DAY; k++) { const kind = k % 2 ? "word" : "math"; S.school[kind].laps++; lapBonus(S, kind, Math.random() < PERFECT, 5, today(), clock * 1000); }
   if (lapsDone(S) >= GOOD_STUDENT.patrolLaps && grantCar(S, "patrol")) gate("car:patrol", "Earned the School Resource Officer car");
   let trialToday = false;
-  for (let n = 0; n < RACES_PER_DAY; n++) {
-    if (!trialToday && n === 3) { trialToday = true; if (playTrial()) { collectLab(); claimGoals(); rankUps(); spend(); continue; } }
+  for (let n = 0; n < RACES_PER_DAY && !(HOUR && hourSecs > HOUR * 60); n++) {
+    if (!trialToday && n === 3 && !(HOUR && S.rank < OPEN_RANK.trial)) { trialToday = true; if (playTrial()) { collectLab(); claimGoals(); rankUps(); spend(); continue; } }
     const boss = BOSSES.find(b => !S.bosses[b.id] && S.rank >= b.rank && trackOpen(S, TRACKS.find(t => t.id === b.track)));
     if (boss && Math.random() < 0.15) { playBoss(boss); collectLab(); claimGoals(); rankUps(); spend(); continue; }
     // 👑 v1.15: now and then a rematch against a beaten boss (Rounds 2 to 4), on that boss's world
@@ -314,6 +320,10 @@ for (day = 1; day <= MAX_DAYS; day++) {
   if (lv("autoSteer") >= 2 * (RANK_CAP - 9) && S.rank >= RANK_CAP) { gate("done", "Everything currently reachable is done"); break; }
 }
 
+if (HOUR) {   // its own short report, and no gate of the long career
+  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned }) + "\n");
+  process.exit(0);
+}
 const months = d => d < 60 ? `day ${d}` : `day ${d} (~${(d / 30).toFixed(1)} months)`;
 console.log(`\nCareer: ${RACES_PER_DAY} races a day (${Math.round(RACES_PER_DAY * 75 / 60)} min), rank cap ${RANK_CAP}${DEVICE.no3d ? " (a device with no 3D)" : ""}\n`);
 for (const g of gates) console.log(`  ${months(g.day).padEnd(24)} race ${String(g.race).padStart(5)}  ${g.text}`);

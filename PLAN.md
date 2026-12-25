@@ -2456,17 +2456,25 @@ than another world at the far end.
   career with no seed only prints it, since luck could take one run past a line this near. Seen red on a copy without the pets (15 and 16 days).
   Full sweep clean at 8 sizes in 1576 s (eight lanes, alone on the machine).
   Helper: every pet named right, also the smallest. Found by looking first: on a short phone the second row was cut, so cards are smaller there. Left, look only: a chick still to come is olive, the Garage does not show the player's own rank beside "Rank 19", a yellow chick before a gold coin in 3D. Not checked on a real tablet.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 972 s: the
+  longest wait from Rank 13 to the Moon on kid seeds 1 to 6 is 10, 7, 10, 12, 10 and 8 days, Rank 50 on day 951 (moon 97, ocean 167, glacier 257, toy 373, cloud 541,
+  jungle 749), no 3D Rank 35 on day 356, strategy bots +16%, +6%, +2%, +0%. Last Car Out pays 79% in the no-3D career, as before.
 
 ### M12. The first hour (v1.53 on, one box per release)
 Planned 2026-12-25, after M11's target. The waits from the second week to the last rank are read and gated now, but nothing has ever read the first hour, in minutes. The
 rules for every game ask for no more than about 3 minutes there with nothing to do and nothing new to see, and for a newcomer bot. Turbo Dash has neither.
-- [ ] **A newcomer and a clock.** A bot that steers later than the kid bot, misses Turbo and uses only what is on screen, played from a new save on six seeds. It prints
+- [x] **A newcomer and a clock.** A bot that steers later than the kid bot, misses Turbo and uses only what is on screen, played from a new save on six seeds. It prints
   the first 60 minutes: each race with its place and length, each new thing with its minute (counted as `newThings` counts, plus each first card and each button
   that opens), and the longest stretch with nothing new. Only the reader and a probe, no change to the game.
-- [ ] **Fix what it shows.** The longest stretch, and any run of losses past what a young child sits through. Ideas wait until the reading is in.
+  Notes: done 2026-12-25, a tool only, with no release (nothing in `src` changed). `node scripts/first-hour.mjs` (2 s) plays `scripts/career.mjs` with `CAREER_HOUR` and a "new" driver in
+  `scripts/racebot.mjs` (sees the road 0.35 s late, a third of the kid's Turbo and power-ups). A minute is a real one: race seconds at the game's pace, and 35 s of cards
+  after each race, which is a guess. First cards and first upgrades are not counted yet, and the bot buys as the career's bot does.
+  **Read on six seeds:** 36 races in the hour, the first win at minute 4 or 5, 12 to 17 wins, up to 8 losses in a row, Rank 3 at the end. The longest stretch with nothing new is
+  13 to 24 minutes on every seed (3 is the rule), always after about minute 26, once Earth's first tracks have opened. Before that the longest is 5 to 12.
+- [ ] **Fix what it shows.** (First look: which gauge holds Ranks 3 and 4 back after minute 26, turning one thing at a time, and count first cards and first upgrades.) The longest stretch, and any run of losses past what a young child sits through. Ideas wait until the reading is in.
 - [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
-- [ ] **Target:** on six newcomer seeds, no stretch in the first hour longer than 3 minutes of play with nothing new, and a race won within the first 15 minutes. Both are
+- [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 3 minutes of play with nothing new, and a race won within the first 15 minutes. Both are
   guesses until the first box has read them. Read by a tool in `npm run check`.
 
 ### Found on the way
@@ -3227,3 +3235,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   the rest was two chances that can fall late together, so the filler is tied to ranks again. A price has to be raced too: the first guess at a dearer ladder
   put the pets off by days and brought the waits back. An audit step had the number of pets written in it (3), the second time after v1.49.0's count of wins: a check reads
   how many there are from the page or the rules. Planned M12 around the first hour, which nothing has measured.
+- 2026-12-25 (after v1.52.0): M12's first box, **A newcomer and a clock**. The first reading of the first hour is far from the rule: 13 to 24 minutes with nothing new, against 3. Every
+  milestone since M7 filled waits of days, where the career's bot counts in days and cannot see this. A stretch the player meets first is read first.
