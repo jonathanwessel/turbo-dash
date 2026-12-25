@@ -7,7 +7,7 @@
 - **One in each rank from 46 to 49.** Each arrives part of the way to the next rank, in the longest waits the last ranks had, and
   lives on three of the four tracks.
 - Polish: a boss whose track is still locked shows which win opens it ("Win 🪵 first!"). It said "Open Volcano Night", which reads as
-  a button.
+  a button. On an upright phone the sticker book shows seven in a row and stays below the coin counter.
 - **For the grown-ups:** one list of shapes makes both the 3D animal and its sticker, so the two cannot drift apart. Where a friend
   runs is picked by what the race's camera can see, on a wide and on an upright screen, with the road's raised edge counted. No save
   change, and no change to speeds, prizes or tracks (the coins and boxes lie where they did).

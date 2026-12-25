@@ -8,7 +8,7 @@ import { WILD } from "../src/rare.js";
 import { SHAPES, tip } from "../src/toy/wild.js";
 
 const INK = "#2b1b12", n = v => String(Math.round(v * 10) / 10);
-const VIEW = { trike: [1, 0.1], ptero: [0.45, 1], monkey: [0.45, 0.05], egg: [0.45, 0.1] };   // turned to the side, seen from above (radians)
+const VIEW = { trike: [1, 0.1], ptero: [1.05, 0.55], monkey: [0.45, 0.05], egg: [0.45, 0.1] };   // turned to the side, seen from above (radians)
 export const fileOf = f => new URL(`../public/emoji/${f.icon.codePointAt(0).toString(16)}.svg`, import.meta.url);
 /* the outside corners of a cloud of points */
 function hull(pts) {
@@ -40,7 +40,7 @@ export function svgOf(f) {
     return s.pts ? `<polygon points="${s.pts.map(q => n(q[0] * k + ox) + "," + n(q[1] * k + oy)).join(" ")}" ${pen}/>` : `<ellipse cx="${n(s.o[0] * k + ox)}" cy="${n(s.o[1] * k + oy)}" rx="${n(s.o[2] * k)}" ry="${n(s.o[3] * k)}" transform="rotate(${n(s.o[4])} ${n(s.o[0] * k + ox)} ${n(s.o[1] * k + oy)})" ${pen}/>`; };
   // each group is outlined as a whole, the far ones first, so a leg stands out from the body and an eye has no thick rim
   const near = gi => { const g = shapes.filter(s => s.gi === gi); return g.reduce((a, s) => a + s.d, 0) / g.length; };
-  const order = SHAPES[f.id].groups.map((g, gi) => [gi, g.move === "head" ? 99 : near(gi)]).sort((a, b) => a[1] - b[1]);
+  const order = SHAPES[f.id].groups.map((g, gi) => [gi, g.over ? 100 : g.move === "head" ? 99 : near(gi)]).sort((a, b) => a[1] - b[1]);
   const body = order.map(([gi]) => { const g = shapes.filter(s => s.gi === gi).sort((a, b) => a.d - b.d); return g.map(s => draw(s, true)).join("") + g.map(s => draw(s, false)).join(""); }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 104"><g stroke-linejoin="round">${body}</g></svg>\n`;
 }

@@ -12,6 +12,8 @@ const both = fn => [-1, 1].flatMap(fn);
 const INK = "#1b1b22", WHITE = "#ffffff";
 const eyes = (x, y, z, r) => both(s => [o(s * x, y, z, r * 0.8, r, r * 0.8, WHITE), o(s * (x + r * 0.22), y, z + r * 0.5, r * 0.5, r * 0.62, r * 0.45, INK)]);
 
+const rim = front => Array.from({ length: 10 }, (_, k) => (k + 0.5) / 10 * Math.PI * 2).filter(a => Math.cos(a) > -0.2 === front).map(a => c(Math.sin(a) * 1.02, 3, Math.cos(a) * 1.02, 0.44, 0.9, "#fff3d6"));
+
 export const SHAPES = {
   // three horns and a big yellow collar
   trike: { up: 0, groups: [
@@ -37,12 +39,12 @@ export const SHAPES = {
     { at: [0, 3.2, 0.15], move: "head", parts: [o(0, 0.5, 0, 1.08, 0.98, 0.92, "#9a5a2c"), ...both(s => [o(s * 1.12, 0.6, -0.05, 0.42, 0.46, 0.24, "#9a5a2c"), o(s * 1.14, 0.6, 0.1, 0.26, 0.3, 0.18, "#ffb8a0")]),
       ...both(s => [o(s * 0.34, 0.66, 0.6, 0.42, 0.42, 0.4, "#ffd9a8")]), o(0, 0.2, 0.62, 0.72, 0.48, 0.52, "#ffd9a8"), o(0, 0.1, 1.08, 0.34, 0.1, 0.1, "#8a2b2b"), o(0, 0.4, 1.12, 0.14, 0.09, 0.08, INK), ...eyes(0.34, 0.74, 0.86, 0.25), o(0, 1.5, 0, 0.24, 0.3, 0.24, "#7a4420")] },
   ] },
-  // a spotted egg on two legs, with a baby dinosaur looking out of its top and a piece of shell for a hat
+  // a spotted egg on two legs, with a baby dinosaur looking out of its broken top and a bit of shell on its head
   egg: { up: 0, groups: [
-    { at: [0, 0, 0], parts: [o(0, 2.3, 0, 1.4, 1.6, 1.4, "#fff3d6"), ...[[-0.75, 2.7, 1.0], [0.7, 1.9, 1.08], [1.22, 2.7, 0.25], [-1.28, 2, 0.2], [0.1, 2.95, 1.2], [-0.8, 2.6, -1], [0.75, 2, -1.1]].map(([x, y, z]) => o(x, y, z, 0.32, 0.36, 0.32, "#3cb4e8")),
-      ...Array.from({ length: 9 }, (_, k) => k / 9 * Math.PI * 2).map(a => c(Math.sin(a) * 0.88, 3.3, Math.cos(a) * 0.88, 0.36, 0.62, "#fff3d6"))] },
+    { at: [0, 0, 0], parts: [o(0, 2.3, 0, 1.4, 1.6, 1.4, "#fff3d6"), ...[[-0.75, 2.7, 1.0], [0.7, 1.9, 1.08], [1.22, 2.7, 0.25], [-1.28, 2, 0.2], [0.1, 2.95, 1.2], [-0.8, 2.6, -1], [0.75, 2, -1.1]].map(([x, y, z]) => o(x, y, z, 0.32, 0.36, 0.32, "#3cb4e8")), ...rim(false)] },
+    { at: [0, 0, 0], over: true, parts: rim(true) },   // the front of the broken edge, before the baby's chin (the sticker draws it last)
     ...both(s => [{ at: [s * 0.6, 1.15, 0], move: "leg", side: s, parts: [o(0, -0.45, 0, 0.32, 0.62, 0.34, "#2fae5a"), o(0, -0.98, 0.25, 0.42, 0.2, 0.62, "#ff9a2e")] }]),
-    { at: [0, 3.6, 0], move: "head", parts: [o(0, 0.45, 0.05, 0.86, 0.85, 0.86, "#4fce74"), o(0, 0.25, 0.75, 0.6, 0.44, 0.52, "#a8f0b4"), ...both(s => [o(s * 0.22, 0.42, 1.2, 0.07, 0.07, 0.06, INK)]), ...eyes(0.42, 0.78, 0.62, 0.32), o(0, 1.22, -0.12, 0.8, 0.42, 0.8, "#fff3d6", -0.12), o(0.3, 1.5, 0.2, 0.2, 0.12, 0.2, "#3cb4e8")] },
+    { at: [0, 3.6, 0], move: "head", parts: [o(0, 0.45, 0.05, 0.86, 0.85, 0.86, "#4fce74"), o(0, 0.25, 0.75, 0.6, 0.44, 0.52, "#a8f0b4"), ...both(s => [o(s * 0.22, 0.42, 1.2, 0.07, 0.07, 0.06, INK)]), ...eyes(0.42, 0.78, 0.62, 0.32), c(0, 1.12, -0.15, 0.5, 0.55, "#e9cf96", -0.25, 0.2), ...[-0.35, 0.05, 0.45].map(q => c(0, 0.95 - q * 0.9, -0.62 - Math.abs(q) * 0.1, 0.2, 0.42, "#ff9a2e", -0.9 - q))] },
   ] },
 };
 
