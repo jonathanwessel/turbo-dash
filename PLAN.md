@@ -99,6 +99,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **Beside the road is not yet in view** (v1.45.0). The outer edge of a banked road, a booster gate or a pop-up word can stand before a thing the
   geometry puts in the picture. A check of a new roadside thing in 3D asks `strollSeen` (or the like) with the road's edge counted, and its
   frame is looked at with the car's own words showing.
+- **A picture shows the screen its name says** (v1.47.0). A sweep picture of a tab or a card first closes or marks as seen every card that can open over it,
+  and the run that adds it looks at it once. The boss tab's picture showed the Best car card from v1.17.0 to v1.46.0.
+- **A counter is checked at its longest** (v1.46.0). A chip or a cell with a count is filled by the audit with the longest count it can reach, never
+  with a new save's 0: the special car's chip broke a phone's track list only once it held a word more.
 - **A date comes from progress, not from a chance** (v1.45.0). A new thing meant to fill a wait arrives when the player is a set part of the way to
   the next rank (`rankShare`), and its chance per race is high until it is found. A small chance per race moved it by weeks.
 - **Luck that must differ between visits hangs on the save** (v1.41.0). The race counter `raceSeq` starts over each time
@@ -2307,18 +2311,38 @@ Lab projects are not in that count (M8's reader counts them), so the first box m
   commit in 1014 s: Rank 50 on day 977 (moon 110, ocean 186, glacier 275, toy 397, cloud 578, jungle 770), no 3D Rank 35 on day 363, the longest
   wait in Toy Track World 27 days and in Cloud Kingdom 36, a friend's frame 3.9 and 4.2 ms (line 16.7), strategy bots +16%, +4%, +1%, +0%. No save,
   speed, prize or price change. Not checked on a real tablet.
-- [ ] **The same for the Moon, Deep Blue and Glacier Rink,** on the classic road, with the drawings of `src/rare.js`.
+- [x] **The same for the Moon, Deep Blue and Glacier Rink,** on the classic road, with the drawings of `src/rare.js`.
   Working on (2026-12-25, v1.47.0): an alien and an astronaut (Ranks 23 and 24), a crab, a dolphin and a seahorse (27 to 29), a seal, a yeti and a
   mammoth (32 to 34), drawn like Earth's and arriving by `rankShare`. On 6 seeds the longest wait falls to 20 or 21 days on the Moon, 19 or 20
   in Deep Blue and 26 or 27 on Glacier Rink.
   Stopped at (2026-12-25, v1.47.0's build): all built, `npm test` and the picture guard green, the release texts in. Seen red on broken copies: a
   friend before its time, the track an upright phone hardly sees one on, a sticker in another color. Found on the way: the sweep's picture of the
-  boss tab showed the Best car card (fixed). Left: the helper's read, the full sweep, the check, the release.
-- [ ] **Target:** no wait for something new longer than N days anywhere in the career, N set in the open from the first box's reading and what a
+  boss tab showed the Best car card (fixed).
+  Notes: done in v1.47.0. Swept clean at 8 sizes in 856 s (eight lanes). Helper: nothing stuck or wrong, all named but the seahorse, which read as a
+  bird with one boot (one body with a curled tail now, looked at in its two race pictures), and the mammoth's trunk read as a fifth leg (curled up
+  now). Left, look only: a lamp post or a sign can stand over a friend, a yeti may read as a purple monster, and on a phone a far friend is small.
+- [x] **Target:** no wait for something new longer than N days anywhere in the career, N set in the open from the first box's reading and what a
   rank takes there. Read and gated by `npm run career`.
+  Notes: ticked with v1.47.0. **N is 50.** The longest wait of the whole career was 90 to 98 days before M9 and is 31 to 45 now (12 seeds for Toy Track
+  World and Cloud Kingdom, 6 for the rest). A rank takes 30 to 50 days in the late worlds, and luck moves a friend by up to 20, so a lower line
+  would go red by luck. Seen red with v1.46.0's friends taken out: 82 and 98 days.
+
+### M10. A new way to race (v1.48 on, one box per release)
+Planned 2026-12-25, after M9's target. The last three releases (v1.45.0 to v1.47.0) were all things to see. The book has 60 stickers and every world has
+friends, so the next milestone gives the player something new to do. The last new ways to play were the Stunt Show (v1.28) and the track builder
+(v1.31). The track list's tab row is full, so a new way opens from a tab that is there.
+- [ ] **Look before building.** Write here, in one line each, three ways to race the game does not have, and pick one by three questions: can a child
+  tell from one picture what to do, does it work on the classic road and in 3D with the race code there is, and can the bots play it. First
+  ideas: a team race (three cars in the player's color against three others, the places add up), a treasure race (find the
+  chests on the road before the lap ends), and a last-car-out race (each lap the last car drops out). Say what it pays, measured
+  against a normal race's coins a minute, so it is neither the only thing to play nor a waste of time.
+- [ ] **The rules, hidden,** in the race code with a node test for each, and the kid bot and the four strategy bots playing it in `npm run career`.
+- [ ] **The mode opens:** a first card made of pictures, its button, its result card, a goal or two and a sticker or a prize, and sweep pictures of each.
+- [ ] **Target:** the kid bot wins it 3 to 7 times in 10 with the car a player has when it opens, it pays within 25% of a normal race's coins a minute,
+  and Rank 50 comes within 5% of the day it came on v1.47.0. Read by `npm run sim` and `npm run career`.
 
 ### Found on the way
-- [ ] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best` (the gate reads seeds 1 to 3): garage 21 names
+- [ ] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best` (take it with M10's first box; the gate reads seeds 1 to 3): garage 21 names
   Storm Crown, and a car there is 4.5% faster (4% allowed). Not from v1.43.0's cars. Find the car, and give the rule what it misses.
 
 ### Small delights (take one as the "Polish" piece of any release)
@@ -2382,7 +2406,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   🏠 on its own dot. Left in this box: the spoiler bar from behind (the race's own drawing, a picture guard change).
 - [ ] **v1.44.0 picture review leftovers** (older than v1.44.0, on every world's boss tab). A locked boss's line "Open Volcano Night" reads
   as a button to tap and does not say how: name the race that opens it. The special car's chip said neither what to collect
-  nor what it wins (done in v1.46.0). A mystery car's ❓ is dark red on purple and sits off to one side.
+  nor what it wins (done in v1.46.0). A mystery car's ❓ is dark red on purple and sits off to one side (done in v1.47.0).
 - [ ] **v1.37.0 picture review leftovers** (new in v1.37.0). While the album's first card is open on an upright screen,
   the wall above it is dimmed like the rest of the room, so "here" points at a dark wall (lift the wall over the dim
   layer and light it while the card is open, upright only). The wall keeps the hidden ◀'s place, an empty gap before the
@@ -3040,3 +3064,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   was going to be filled by luck: three settings were raced before the friend was tied to the player's progress, so that is a rule too. The
   target's 28 was a guess and moved to 38 in the open. A look at the whole career, not only the box's stretch, found waits of about 100 days in
   its middle, which nothing had printed, so M9 is about them. Next is **One reader for the whole career**.
+- 2026-12-25 (v1.46.0 and v1.47.0): all of M9: **One reader for the whole career**, rare friends in the five worlds that had none, and the **Target** (50 days,
+  read 31 to 45). What came back: the pictures needed a second read again, but only for one or two drawings of eight, since the stickers were looked
+  at on one sheet before any race picture. A place beside the road was measured before anything was drawn (`scripts/probes/stroll.mjs`), and showed
+  that five Toy tracks cannot show a friend on an upright phone, so the plane flies over the road. The full sweep found one fault that a probe
+  at one size had missed. Building the next box in a copy while the sweep and the check ran saved about an hour. Rules added: a picture
+  shows the screen its name says, a counter is checked at its longest. Three releases in a row were things to see, so M10 is a new thing to do.
