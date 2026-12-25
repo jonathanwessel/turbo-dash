@@ -1,7 +1,7 @@
 // Procedural art: cars, roadside things, coins and the sky. No image files, so it loads instantly and works offline.
 import { STAMP_R } from "./paint.js";
 import { drawPet, PET_H } from "./pet.js";
-import { drawLoad } from "./chase-draw.js";
+import { drawLoad, boxColors, truckTall } from "./chase-draw.js";
 
 const shadeCache = new Map();
 export function shade(hex, amt) {
@@ -40,11 +40,13 @@ export function backPanel(w, def) {
 }
 
 /* 🦖 how wide a car may be drawn at (x, yb) on this picture: the Chomper's spikes stand 1.06 of its width over the ground and
-   its tail reaches 0.73 to the right, past the room the cards leave for a car, so there it is drawn a little smaller (v1.44) */
+   its tail reaches 0.73 to the right, past the room the cards leave for a car, so there it is drawn a little smaller (v1.44). 🚚 The Coin
+   Truck's coins stand up to 1.27 over the ground (v1.50) */
 export function carFit(ctx, x, yb, w, def) {
-  if (!def.dino || !(ctx.canvas?.width > 0)) return w;
+  if (!(def.dino || def.load != null) || !(ctx.canvas?.width > 0)) return w;
+  const [tall, side] = def.dino ? [1.07, 0.74] : [truckTall(def.load) + 0.01, 0.53];
   const m = ctx.getTransform?.() || { a: 1, d: 1, e: 0, f: 0 };
-  return Math.max(4, Math.min(w, (m.d * yb + m.f - 2) / (1.07 * m.d), (ctx.canvas.width - 2 - m.a * x - m.e) / (0.74 * m.a)));
+  return Math.max(4, Math.min(w, (m.d * yb + m.f - 2) / (tall * m.d), (ctx.canvas.width - 2 - m.a * x - m.e) / (side * m.a)));
 }
 
 /* A car seen from behind. (x, yb) = middle of the ground under it, w = width in pixels. */
@@ -163,7 +165,7 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
     poly(ctx, [w * 0.5, top + bh * 0.55, w * 0.3, top + bh * 0.25, w * 0.25, top + bh * 0.55]);
   }
 
-  if (def.load != null) drawLoad(ctx, w, top, def.load);   // 🚚 v1.49 the Coin Truck's box, over its cabin
+  if (def.load != null) { const [box, dark] = boxColors(def, shade); drawLoad(ctx, w, top, def.load, [def.roofRainbow || (def.rainbow && !def.roof) ? rainbowFill(ctx, w) : box, dark]); }   // 🚚 v1.49 the Coin Truck's box, over its cabin (v1.50: in the paint of the roof, or of the body)
 
   // lights, plate, bumper
   ctx.fillStyle = o.brake ? "#ff6060" : "#d81818";
@@ -192,7 +194,7 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
   }
   // 🎨 a painted roof also gets a cap on top of the cabin, above a spoiler: on most cars the window and the wing hide
   // all but a thin frame of the cabin, and a child's new roof read as no change (the v1.35 picture review)
-  if (def.roof && w > 16) { ctx.fillStyle = def.roofRainbow ? rainbowFill(ctx, w) : def.roof; rr(ctx, -w * 0.27 + cx, top - ch - w * 0.045, w * 0.54, w * 0.075, w * 0.03); }
+  if (def.roof && w > 16 && def.load == null) { ctx.fillStyle = def.roofRainbow ? rainbowFill(ctx, w) : def.roof; rr(ctx, -w * 0.27 + cx, top - ch - w * 0.045, w * 0.54, w * 0.075, w * 0.03); }
   if (type === "fire" && w > 20) {
     ctx.fillStyle = "#c9ced8"; ctx.fillRect(-w * 0.36 + cx, top - ch - w * 0.06, w * 0.72, w * 0.035); ctx.fillRect(-w * 0.36 + cx, top - ch - w * 0.13, w * 0.72, w * 0.035);
     for (let i = 0; i < 6; i++) ctx.fillRect(-w * 0.34 + cx + i * w * 0.13, top - ch - w * 0.13, w * 0.025, w * 0.105);
@@ -338,7 +340,7 @@ export const SPRITES = {
    checks it). The road skips a thing whose top is still below a hill crest: it would paint nothing (v1.10). */
 const SPRITE_TOP = { tree: 1.3, bush: 0.7, flower: 1.15, cactus: 1.3, rock: 0.6, palm: 1.8, pine: 1.45, snowman: 1.45, lollipop: 1.55, candycane: 1.1, cupcake: 1.05, volcanorock: 0.75, lavaflame: 1.4, planet: 1.6, crystal: 1.1, ufo: 1.7, sign: 0.75, lamp: 2.65, shop: 0.85, house: 1.1, building: 1.5, chevronL: 1, chevronR: 1, dumptruck: 0.65, roadclosed: 0.8, cone: 0.8, trafficlight: 3, moonrock: 0.65, crater: 0.55, dish: 1.25, dome: 0.65, autumnTree: 1.3, umbrella: 1.4, sandcastle: 0.95, surfboard: 1.3, pumpkin: 0.75, hay: 0.55, mushroom: 0.95, kelp: 1.8, coral: 0.85, shellrock: 0.5, jelly: 1.9, treasure: 0.9, anemone: 0.55, barn: 0.9, cow: 0.75, windmill: 1.25, corn: 1.1, pirateship: 1.05, barrel: 0.8, parrot: 1.9, cannon: 0.4, cattail: 1.15, duck: 0.8, canoe: 0.4, coveredbridge: 0.65, tent: 1.1, balloons: 1.8, cottoncandy: 1.55, ghost: 1.4, jackolantern: 0.95, spookytree: 1.1, hauntedhouse: 1.35, gear: 1.05, robot: 1.3, crate: 0.7, smokestack: 2.7, glowshroom: 0.85, stalagmite: 1.1, minecart: 0.7, icepine: 1.45, icecrystal: 1.05, igloo: 0.55, penguin: 0.95, snowfort: 0.95 };
 for (const k in SPRITES) SPRITES[k].top = (SPRITE_TOP[k] ?? 3) + 0.05;
-export const COIN_TOP = 0.55, RING_TOP = 0.7, PEARL_TOP = 0.8, BOX_TOP = 0.78, CAR_TOP = 1.2;
+export const COIN_TOP = 0.55, RING_TOP = 0.7, PEARL_TOP = 0.8, BOX_TOP = 0.78, CAR_TOP = 1.28;
 
 /* small things come from little pictures drawn once (v1.10): a tree 10 px wide costs one drawImage instead of 30
    canvas calls. Pictures are made at 16, 32, 48, 64 or 96 px and shrunk to fit. Things that move or blink (flames, ghosts,

@@ -61,6 +61,10 @@ export const CARS = [
   // src/toy/view.js on the monster's body and big wheels). 1.27, not a full step up: at 1.3 it took every track the Jungle
   // Jeep was the best pick on, by the career's end
   { id: "chomper", name: "Chomper", price: null, boss: "chomp", world: "jungle", toy: true, body: "#c92a2a", accent: "#fff0c9", type: "monster", dino: true, speed: 1.27, accel: 1.16, grip: 0.84 },
+  // 🚚 the Coin Truck itself (v1.50), won by catching it 24 times (src/chase.js): the middle of the longest wait before the Moon.
+  // load: 2 of the 5 parts of a full box (src/chase-draw.js), since a full heap hid the road ahead of the player. At the end, so every older
+  // car keeps its upgrade prices
+  { id: "coinTruck", name: "Coin Truck", price: null, earn: { stat: "trucks", goal: 24 }, tier: 8, body: "#8a3cff", accent: "#ffd400", type: "monster", load: 2, speed: 0.3, accel: 0.3, grip: 0.28 },
 ];
 
 /* 🌟 Special cars' powers (v1.19). The rules are in statsFor (src/stats.js), so the game, the sim and the career run
@@ -93,8 +97,9 @@ export const PERKS = {
 };
 export const perkOf = car => PERKS[car?.perk] || null;
 /* what a special car's earn counter shows: the picture of the thing to collect */
-export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops: "🎢", bounces: "☁️", swings: "🪢" };
-export const earnHave = (S, car) => Math.min(car.earn.goal, S.stats?.[car.earn.stat] || 0);
+export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops: "🎢", bounces: "☁️", swings: "🪢", trucks: "🚚" };
+/* trucks: the chases won, which the save keeps with the Coin Truck's level and not with the race counters */
+export const earnHave = (S, car) => Math.min(car.earn.goal, (car.earn.stat === "trucks" ? S.chase?.wins : S.stats?.[car.earn.stat]) || 0);
 /* the counter's words, one source for the Garage and the track list's chip (v1.20): "⭕ 137 / 500" */
 export const earnLine = (S, car) => `${EARN_ICON[car.earn.stat]} ${earnHave(S, car)} / ${car.earn.goal}`;
 /* the special car still to win in a world (null when there is none or it is already the player's): the track list
@@ -125,6 +130,7 @@ const TRAIT_OF = {
   hopper: "fast", diver: "grippy", snowcat: "tough", buggy: "tough",
   glider: "grippy", skyStreak: "fast", stormCrown: "tough", puff: "tough",
   digger: "grippy", raptor: "fast", jeep: "tough", chomper: "tough",
+  coinTruck: "tough",
 };
 for (const c of CARS) c.trait = TRAIT_OF[c.id];
 export const traitOf = car => TRAITS[car?.trait] || null;
@@ -132,7 +138,7 @@ export const traitOf = car => TRAITS[car?.trait] || null;
    bonus a world's cars get in their world (homeBonus in physics-common.js). They arrive with no upgrades after the
    garage's main car has many, so without it they were never the best pick anywhere (PLAN.md, M2 "Side cars have a
    place"). Each home fits the car's story and, where it can, its kind. */
-const HOME_OF = { shark: "beach", greenMachine: "desert", barnstormer: "autumn", goldRush: "pirate", firetruck: "factory", patrol: "night", rocket: "fair" };
+const HOME_OF = { shark: "beach", greenMachine: "desert", barnstormer: "autumn", goldRush: "pirate", firetruck: "factory", patrol: "night", rocket: "fair", coinTruck: "caves" };
 for (const c of CARS) if (HOME_OF[c.id]) c.home = HOME_OF[c.id];
 
 // Opponent looks (they race with their own speeds, set by the track). says: what they shout as the rival of the

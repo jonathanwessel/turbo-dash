@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.50.0 🚚 Win the Coin Truck (shipped)
+The truck from the chase as a car, at the 24th catch, in the middle of Earth's longest wait.
+- How it works: an `earn` car whose count is `S.chase.wins` (`earnHave` in `src/data.js`), so `earnCars` gives it after a race and on load. Its
+  drawing is the chase's (`src/chase-draw.js`). `truckDef(car)` paints the truck to chase red for a player who drives this one.
+- Lesson: a car that is fine as a rival can be too tall as the player's own. With the chase's full heap it hid the road ahead.
+
 ### v1.49.0 🚚 The Coin Truck (shipped)
 A chase: bump a truck full of coins five times before the finish line. On the Boss tab from Rank 14, the start of Earth's empty stretch.
 - How it works: the rules are in `src/chase.js` (both engines call `startChase`, `truckSpeed`, `bumpTruck` and `tickChase`), the load and the flying coins

@@ -3,16 +3,22 @@ import { drawEmojiText } from "./emoji.js";
 
 const coin = (ctx, x, y, r) => { for (const [c, k] of [["#8a5a00", 1.14], ["#ffd400", 1], ["#fff0a0", 0.5]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, r * k, r * k, 0, 0, Math.PI * 2); ctx.fill(); } };
 /* the places of the coins in the truck, in truck widths from the middle of its box's rim: 3 for each part of the load */
-export const HEAP = [[-0.3, 0.02], [0, 0.03], [0.3, 0.02], [-0.16, 0.09], [0.16, 0.09], [-0.36, 0.05], [0.36, 0.05], [0, 0.13], [-0.25, 0.14], [0.25, 0.14], [-0.1, 0.19], [0.12, 0.2], [-0.2, 0.22], [0.22, 0.22], [0, 0.27]];
+export const HEAP = [[-0.3, 0.02], [0, 0.03], [0.3, 0.02], [-0.16, 0.09], [0.16, 0.09], [0, 0.13], [-0.36, 0.05], [0.36, 0.05], [0, 0.17], [-0.25, 0.14], [0.25, 0.14], [0.01, 0.2], [-0.13, 0.21], [0.12, 0.22], [0, 0.27]];
 export const heapOf = load => HEAP.slice(0, Math.max(0, load) * 3);
+/* how far a truck's highest coin (or its rim) stands over the ground, in truck widths: 0.6 to the top of its body, 0.3 to the rim */
+export const truckTall = load => 0.9 + Math.max(0.02, ...heapOf(load).map(q => q[1] + 0.1));
+/* the box's color: the roof's paint, or a shade of the car's own paint (v1.50, a truck the player owns can be painted). shade: from src/draw.js,
+   which reads this file */
+export const BOX = "#6a28d9", BOX_DARK = "#4c17a8", TRUCK_BODY = "#8a3cff";
+export const boxColors = (def, shade) => def.roof ? [def.roof, shade(def.roof, -0.35)] : def.body === TRUCK_BODY ? [BOX, BOX_DARK] : [shade(def.body, -0.22), shade(def.body, -0.45)];
 /* the box on the truck's back and what is left in it. top: the top of the body (0 is the ground, up is less) */
-export function drawLoad(ctx, w, top, load) {
+export function drawLoad(ctx, w, top, load, [box, dark] = [BOX, BOX_DARK]) {
   const rim = top - w * 0.3, bw = w * 0.52;
   ctx.fillStyle = "#2b1650"; ctx.fillRect(-bw, rim - w * 0.02, bw * 2, w * 0.1);
   for (const [x, y] of heapOf(load)) coin(ctx, x * w, rim - y * w + w * 0.02, w * 0.105);
-  ctx.fillStyle = "#6a28d9"; ctx.fillRect(-bw, rim + w * 0.03, bw * 2, w * 0.31);
+  ctx.fillStyle = box; ctx.fillRect(-bw, rim + w * 0.03, bw * 2, w * 0.31);
   ctx.fillStyle = "#ffffff"; ctx.fillRect(-bw, rim + w * 0.03, bw * 2, w * 0.045);
-  if (w > 20) { ctx.fillStyle = "#4c17a8"; for (const x of [-0.5, 0.44]) ctx.fillRect(x * w, rim + w * 0.075, w * 0.06, w * 0.265); coin(ctx, 0, rim + w * 0.2, w * 0.1); }
+  if (w > 20) { ctx.fillStyle = dark; for (const x of [-0.5, 0.44]) ctx.fillRect(x * w, rim + w * 0.075, w * 0.06, w * 0.265); coin(ctx, 0, rim + w * 0.2, w * 0.1); }
 }
 /* the coins that fly out of the truck after a bump, on both roads. (x, y): the truck's box on the screen, w: the truck's width there, age: race
    seconds since the bump. Each coin has its own way up and out, and falls */

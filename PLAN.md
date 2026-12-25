@@ -2411,6 +2411,11 @@ than another world at the far end.
   it is not only for show. Measured with `npm run sim -- best` and the career before it ships.
   Read first (v1.49.0, six kid seeds): the longest wait left from Rank 13 to the Moon runs from about day 76 to day 93. 15 wins come on day 66 to 73, so
   about 24 wins puts the car near day 85, in the middle of it.
+  Working on (2026-12-25, v1.50.0): the car `coinTruck` in `src/data.js`, earned by `S.chase.wins` at 24 through `earnCars` (so old saves get it
+  on load), a home track picked by the career probe, its own box in paints and with a pet, the count on the chase's card once the paint is won.
+  Measured first: six home tracks on 12 kid seeds to day 130 (`scripts/probes/places.mjs`). The truck holds a track for 13 to 14 days at the fewest on a
+  Fast or Grippy one (farm, candy, river, lava) and 39 on a Tough one (Crystal Caves, Sunny Hills). Crystal Caves it is. It comes on day 81 to 92.
+  Stopped at: car, cards, drawings, tests, audit steps and sweep frames in, release texts written. Full sweep, helper and check still to run.
 - [ ] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
   the ranks the Moon lasts, with no wait past the 50 days and no Rank later by more than 5%.
 - [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),

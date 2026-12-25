@@ -6,12 +6,13 @@
 // 5. the levels, the tracks taking turns, the pay, the paint, the goals and the rank that opens it
 import { CARS, TRACKS, PAINTS, OPEN_RANK, RANK_UNLOCKS, GOALS } from "../src/data.js";
 import { CHASE, truckDef, chaseLevel, chaseTrack, chaseNext, chasePay, truckSpeed, truckLane, bumpTruck } from "../src/chase.js";
-import { heapOf, drawSpill, SPILL } from "../src/chase-draw.js";
+import { heapOf, drawSpill, SPILL, boxColors, truckTall } from "../src/chase-draw.js";
 import { levelDiff, startLevel } from "../src/knock.js";
 import { chaseReward } from "../src/rules.js";
 import { statsFor } from "../src/stats.js";
 import { rng } from "../src/physics-common.js";
 import { Replay } from "../src/replay.js";
+import { shade, carFit, drawCar } from "../src/draw.js";
 import { race as classic, toyRace, runRace, pinRaces, STEP } from "./racebot.mjs";
 
 let failed = 0, n = 0;
@@ -69,6 +70,18 @@ classic.setup(T("sunny"), "race", car, statsFor(car, ups, {}), { diff: "normal" 
 { pinRaces(1); Math.random = rng(3); const r = runRace(T("sunny"), car, ups, "normal", "kid"); check(r.bumps === undefined && r.standings.length === 6, "a normal race counts bumps"); }
 // the drawing: fewer coins with every bump, none in an empty truck
 check([0, 1, 2, 3, 4, 5].every(k => heapOf(k).length === k * 3) && truckDef() !== truckDef() && truckDef().load === CHASE.bumps, "the truck's load is drawn wrong, or two chases share one truck");
+// 🚚 v1.50 the truck the player won: a low heap the player can see over, still tall enough that a card must make room, and never the same color as the one it chases
+{
+  const own = CARS.find(c => c.id === "coinTruck"), T0 = id => TRACKS.find(t => t.id === id);
+  check(own.load === 2 && truckTall(own.load) < 1.14 && truckTall(5) > truckTall(2) && own.type === truckDef().type && own.body === truckDef().body && own.accent === truckDef().accent, "the car is not the truck the player chased");
+  for (const [id, R] of [["sunny", classic], ["bedroom", toyRace]]) for (const c of [own, car]) { R.hooks = { sfx() {}, engine() {}, onFinish() {} }; R.setup(T0(id), "race", c, statsFor(c, ups, {}), { diff: "normal", chase: { diff: 5 } }); check((R.rivals[0].def.body === own.body) === (c !== own), `${id}: driving ${c.name}, the truck ahead is ${R.rivals[0].def.body}`); }
+  const at = (w, H) => carFit({ canvas: { width: 240, height: H } }, 120, H - 6, w, own);
+  check(at(168, 150) * truckTall(own.load) < 144 && at(60, 150) === 60, `a card cuts the truck's coins off (${at(168, 150)})`);
+  // the box wears the roof's paint, or a shade of the body's
+  const [a] = boxColors(own, shade), [b] = boxColors({ ...own, body: "#2fbf3a" }, shade), [r] = boxColors({ ...own, roof: "#ffffff" }, shade); check(a === "#6a28d9" && b !== a && r === "#ffffff", `the box's colors ${[a, b, r]}`);
+  const fills = d => { const L = []; let now = ""; const o = { fillRect: (...q) => L.push([now, ...q]) }; drawCar(new Proxy(o, { get: (q, k) => k === "fillStyle" ? now : k in q ? q[k] : () => String(k).startsWith("x") ? 0 : { addColorStop() {} }, set: (q, k, v) => (k === "fillStyle" ? now = v : q[k] = v, true) }), 0, 0, 100, d, { road: true }); return L.map(q => q[0]); };
+  check(fills({ ...own, roof: "#12ab34" }).includes("#12ab34") && fills(own).includes("#6a28d9"), "a painted roof does not paint the truck's box");
+}
 // the coins fly for a moment after a bump, and only then, each on the picture near the truck
 {
   const at = []; const ctx = { save() {}, restore() {}, beginPath() {}, fill() {}, globalAlpha: 1, ellipse: (x, y) => at.push([x, y]) };

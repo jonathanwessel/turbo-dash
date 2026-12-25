@@ -14,8 +14,9 @@ import { startLevel, levelDiff } from "./knock.js";
 export const CHASE = { bumps: 5, max: 99, lead: 14, safe: 1.3, dash: 1.1, kick: 0.5, tire: 0.06, slow: 0.5, spill: 5, pay: 1.35, share: [0.1, 0.18, 0.28, 0.4, 0.55, 1], paint: 15 };
 /* the truck picks up speed this much faster than a rival does, so a bump is followed by a real dash */
 export const TRUCK_PICK = 3, TRUCK_SLOW = 3;
-/* the truck the player chases. load: the coins still in it (0 to 5), which the drawing reads */
-export const truckDef = () => ({ id: "coinTruck", name: "Coin Truck", body: "#8a3cff", accent: "#ffd400", type: "monster", load: CHASE.bumps });
+/* the truck the player chases. load: the coins still in it (0 to 5), which the drawing reads. A player who drives the Coin Truck they won
+   (v1.50) chases a red one, so the two are never mixed up. spills: its coins go one part at a time (in 3D each part is a mesh of its own) */
+export const truckDef = mine => ({ id: "chaseTruck", name: "Coin Truck", body: mine?.id === "coinTruck" ? "#e8262b" : "#8a3cff", accent: "#ffd400", type: "monster", load: CHASE.bumps, spills: true });
 
 /* the first chase starts this many levels over Last Car Out's first one: the truck tires, so the same garage holds a higher level (without it
    the first 30 chases were nearly all won) */
@@ -31,10 +32,10 @@ export const chaseNext = (lvl, bumps) => Math.max(1, Math.min(CHASE.max, lvl + (
 export const chasePay = (lvl, bumps) => Math.round((150 + levelDiff(lvl) * 120) * CHASE.pay * CHASE.share[bumps] / 5) * 5;
 
 /* the chase of a race that is being set up: u is one road piece, v one starter car's top speed, slot the truck's place across the road */
-export function startChase(race, opts, u, v, slot) {
+export function startChase(race, opts, u, v, slot, car) {
   race.chase = opts.chase ? { bumps: 0, u, v, safeT: 0, dashT: 0, restT: 0, over: false, hitAt: -9 } : null;
   if (!race.chase) return;
-  race.rivals = [{ def: truckDef(), name: "Coin Truck", ...slot, dist: CHASE.lead * u, speed: 0, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0, truck: true,
+  race.rivals = [{ def: truckDef(car), name: "Coin Truck", ...slot, dist: CHASE.lead * u, speed: 0, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0, truck: true,
     base: v * rivalBase(opts.chase.diff, 0) }];
 }
 /* how fast the truck wants to go now */

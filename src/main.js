@@ -1,4 +1,4 @@
-import { is3d, earnLine, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
+import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
@@ -475,7 +475,7 @@ function startRace(track) {
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
   skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
-  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(CHASE.bumps)})`);
+  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
   if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }
@@ -975,7 +975,9 @@ function paintBosses() {
    so the difficulty buttons (hidden on this tab) do not touch it ---------- */
 const blaze = PAINTS.find(p => p.knock), choco = PAINTS.find(p => p.chase), paintDot = p => `<i class="paint-dot" style="background:${p.color}"></i>`;
 const winsTo = (p, need, have) => S.paints.includes(p.id) ? "" : `🏆 ${Math.min(need, have)} / ${need} ➜ 🎨${paintDot(p)}`;   // the wins toward a mode's paint ("" once it is won)
-const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins);
+const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckCar = CARS.find(c => c.earn?.stat === "trucks");
+/* 🚚 the paint first, then the truck itself (v1.50), shown as its own picture */
+const truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins) || (S.owned.includes(truckCar.id) ? "" : `🏆 ${earnHave(S, truckCar)} / ${truckCar.earn.goal} ➜ ${truckPrize()}`);
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
   return `<button class="cup-card boss knock ${open ? "" : "locked"}" data-knock style="border-color:#ff7a1a">
@@ -1020,9 +1022,10 @@ function showLevelResult(r, truck) {
 }
 let nextRun = null;   // the result card's Next goes to the next race of the same mode
 /* ---------- 🚚 the Coin Truck (v1.49, the rules in src/chase.js): the card next to Last Car Out's, with a level of its own ---------- */
-const truckUrls = [];   // its own drawing, not a stock truck, with this much of its load
-const truckUrl = load => { if (!truckUrls[load]) { const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240; drawCar(cv.getContext("2d"), 120, 232, 190, { ...truckDef(), load }, { t: 0 }); truckUrls[load] = cv.toDataURL(); } return truckUrls[load]; };
-const truckPic = (load = CHASE.bumps) => `<img class="truck-pic" src="${truckUrl(load)}" alt="">`;
+const truckUrls = {};   // its own drawing, not a stock truck, with this much of its load, in the color of the truck this car chases (red for the player's own Coin Truck)
+const truckUrl = def => truckUrls[def.body + def.load] ||= (() => { const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240; drawCar(cv.getContext("2d"), 120, 232, 190, def, { t: 0 }); return cv.toDataURL(); })();
+const chased = (load = CHASE.bumps) => ({ ...truckDef({ id: S.car }), load });
+const truckPic = load => `<img class="truck-pic" src="${truckUrl(chased(load))}" alt="">`, truckPrize = () => `<img class="truck-pic prize" src="${truckUrl(truckCar)}" alt="">`;
 function chaseCard() {
   const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
   return `<button class="cup-card boss chase ${open ? "" : "locked"}" data-chase style="border-color:#b48cff">

@@ -340,7 +340,7 @@ export class Race {
     // 👑 boss race: just you and the boss (who fires Turbo every few seconds)
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).offset, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0 }];
-    startChase(this, opts, SEG, BASE_MAX * this.phys.top * (this.phys.rival || 1), { offset: 0, lane: 0 });   // 🚚 v1.49: just you and the Coin Truck (src/chase.js)
+    startChase(this, opts, SEG, BASE_MAX * this.phys.top * (this.phys.rival || 1), { offset: 0, lane: 0 }, car);   // 🚚 v1.49: just you and the Coin Truck (src/chase.js)
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };

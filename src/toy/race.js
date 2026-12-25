@@ -64,7 +64,7 @@ export class ToyRace {
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).x, laneT: 2, knockT: 0, finished: false, air: 0,
       base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
     this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
-    startChase(this, opts, 1, V0 * this.phys.rival, { x: 0, lane: 0 });   // 🚚 v1.49 the Coin Truck (src/chase.js)
+    startChase(this, opts, 1, V0 * this.phys.rival, { x: 0, lane: 0 }, car);   // 🚚 v1.49 the Coin Truck (src/chase.js)
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
     if (this.trial || this.stunt) this.rivals = [];

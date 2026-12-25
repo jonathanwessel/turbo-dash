@@ -68,6 +68,12 @@ const EXTRA = {
   "s-chasetip": `(document.querySelector("[data-chase]").click(), !document.getElementById("s-chasetip").hidden)`,
   "s-result-chase": `(__td.S.chase = { lvl: 27, best: 27, wins: 2, races: 5 }, __td.chaseResult(5), true)`,
   "s-result-chase-paint": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 14, races: 25 }, __td.chaseResult(5), true)`,
+  // v1.50: the count toward the truck itself, the win that gives it, its card, the Garage with it, and as a mystery
+  "s-tracks-chase-car": `(Object.assign(__td.S, __mid(), { world: "earth", paints: ["stock", "chocolate"], chase: { lvl: 41, best: 43, wins: 16, races: 35 } }), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), document.querySelector('[data-rtab="boss"]').click(), document.querySelector("[data-chase]").scrollIntoView({ inline: "center" }), true)`,
+  "s-garage-truck-mystery": `(__td.goHub(), ${tap("garage")}, __td.garage.open("coinTruck"), true)`,
+  "s-newcar-truck": `(__td.S.owned.push("coinTruck"), __td.goHub(), __td.newCar("coinTruck"), true)`,
+  "s-garage-truck": `(document.getElementById("nc-drive").click(), __td.goHub(), ${tap("garage")}, true)`,
+  "s-result-chase-car": `(__td.S.owned = __td.S.owned.filter(id => id !== "coinTruck"), __td.S.car = "zippy", __td.S.paints = ["stock", "chocolate"], __td.S.chase = { lvl: 41, best: 43, wins: 20, races: 45 }, __td.chaseResult(5), true)`,
   "s-result-chase-lost": `(__td.S.paints = ["stock"], __td.S.chase = { lvl: 27, best: 27, wins: 2, races: 5 }, __td.chaseResult(4), true)`,
   // v1.28: Toy Track World's Stunts tab glowing before its first tap, the Stunts list with medals and best points, and the
   // Stunt Show result card with a new medal (a copy of the Rank 16 save in Toy World, put back by the next picture's reload)
@@ -389,6 +395,9 @@ async function main() {
       // 🚚 v1.49 the Coin Truck: full and near, a bump, nearly empty and farther off, in 3D, at night and on phones
       ["truck-full", "earth", played + " __td.chase = true;", "candy", truckShot(5, 5), 120], ["truck-bump", "earth", played + " __td.chase = true;", "sunny", truckShot(0.8, 4, true), 260], ["truck-low", "ocean", played + " __td.chase = true;", "kelp", truckShot(9, 1), 120],
       ["truck-toy", "toy", played + " __td.chase = true;", "bedroom", truckShot(7, 4), 120], ["truck-toy-bump", "toy", played + " __td.chase = true;", "bedroom", truckShot(2, 3, true), 350], ["truck-night", "jungle", wild + " __td.chase = true;", "volcano", truckShot(8, 5), 120],
+      // v1.50: the truck as the player's own car, on its home track, with a pet, painted, behind the red one, and in 3D
+      ["mytruck", "earth", played + riding("", "coinTruck"), "caves"], ["mytruck-pet", "earth", played + riding("puppy", "coinTruck"), "sunny"], ["mytruck-phone", "earth", played + riding("", "coinTruck"), "sunny", undefined, 250, [740, 360]], ["mytruck-chase", "earth", played + riding("", "coinTruck") + " __td.chase = true;", "candy", truckShot(5, 4), 120],
+      ["mytruck-toy", "toy", played + riding("", "coinTruck"), "bedroom"], ["mytruck-toy-pet", "toy", played + riding("bunny", "coinTruck") + " __td.chase = true;", "bedroom", truckShot(7, 4), 120], ["mytruck-painted", "earth", played + painted("coinTruck"), "sunny"],
       ["truck-phone", "earth", played + " __td.chase = true;", "beach", truckShot(5, 3), 120, [740, 360]], ["truck-upright", "earth", played + " __td.chase = true;", "beach", truckShot(5, 3), 120, [360, 740]],
       // v1.29: Cloud Kingdom (still hidden from players, started here by its track): the rainbow just ahead, the car
       // bouncing off a cloud in its lane, the car in a side wind, and Whirlwind Way with all three

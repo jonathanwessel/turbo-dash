@@ -7,13 +7,13 @@ globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), 
 globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, hidden: false };
 
-const { CARS, PERKS, EARN_ICON, earnHave, GOALS, shown } = await import("../src/data.js");
-const { earnCars, raceReward } = await import("../src/rules.js");
+const { CARS, PERKS, EARN_ICON, earnHave, earnLine, earnCarIn, GOALS, shown } = await import("../src/data.js");
+const { earnCars, raceReward, chaseReward } = await import("../src/rules.js");
 const saveMod = await import("../src/save.js");
 
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
-const specials = CARS.filter(c => c.earn);
+const specials = CARS.filter(c => c.earn && c.perk), truck = CARS.find(c => c.id === "coinTruck");   // 🚚 v1.50: the Coin Truck is earned too, by chases won, with a home track in place of a power
 const fresh = stats => ({ owned: ["zippy"], car: "zippy", ups: { zippy: { engine: 0, turbo: 0, tires: 0, magnet: 0 } }, stats, museum: [] });
 
 check(specials.length === 6, `six special cars, found ${specials.length}`);
@@ -32,6 +32,22 @@ for (const c of specials) {
   check(S.car === "zippy", `${c.id}: earning a car changed the car being driven`);
   check(!earnCars(S, "2027-01-01").length && S.owned.filter(id => id === c.id).length === 1, `${c.id}: earned twice`);
   S.stats[c.earn.stat] += 5000; check(earnHave(S, c) === c.earn.goal, `${c.id}: the counter goes past the goal`);
+}
+// 🚚 v1.50: the Coin Truck comes with the 24th chase won, counted by the save's own chase record, also for a save that is past it already
+{
+  check(CARS.filter(c => c.earn && !c.perk).length === 1 && truck.earn.stat === "trucks" && truck.home === "caves" && !truck.world && EARN_ICON.trucks, "the Coin Truck is not the one car earned by chases, with a home track on Earth");
+  const G = truck.earn.goal, S = { ...fresh({}), chase: { lvl: 9, best: 9, wins: G - 1, races: 50 } };
+  check(!earnCars(S, "2027-01-01").length && earnLine(S, truck) === `🚚 ${G - 1} / ${G}`, "the truck comes a win early, or its count is wrong");
+  S.chase.wins = G; const got = earnCars(S, "2027-01-01");
+  check(got.length === 1 && got[0] === truck && S.ups.coinTruck?.engine === 0 && S.museum[0]?.text === "Earned the Coin Truck" && !earnCars(S, "2027-01-01").length, "the truck does not come once at its win");
+  check(!earnCars({ ...fresh({}) }, "").length && !earnCars(fresh({ trucks: 500 }), "").length, "a save with no chases got the truck");
+  // the real thing: the 24th win pays it, and a save written by v1.49 that is past it gets it when it loads
+  store.clear(); store.set("turbodash.save", JSON.stringify({ v: 32, coins: 900, owned: ["zippy"], car: "zippy", rank: 18, races: 900, best: { space: 1 }, bestD: { "space:normal": 1 }, paints: ["stock", "chocolate"], chase: { lvl: 40, best: 44, wins: G - 1, races: 60 } }));
+  saveMod.load(); const T = saveMod.S; check(!earnCars(T, "").length, "a save one win short got the truck");
+  chaseReward(T, { id: "sunny", name: "Sunny Hills", icon: "🌳", diff: 0, world: "earth" }, { place: 1, bumps: 5, coins: 10, stats: {} }, { day: "2027-01-02" });
+  check(earnCars(T, "2027-01-02").map(c => c.id).join() === "coinTruck", "the win that reaches the goal does not give the truck");
+  store.set("turbodash.save", JSON.stringify({ v: 32, coins: 900, owned: ["zippy"], car: "zippy", rank: 18, races: 900, chase: { lvl: 40, best: 44, wins: G + 7, races: 90 } }));
+  saveMod.load(); check(earnCars(saveMod.S, "").map(c => c.id).join() === "coinTruck" && !earnCarIn(saveMod.S, "earth"), "an old save past the goal does not get the truck on load");
 }
 // ☁️ v1.30: a race's cloud bounces count toward the Cloud Puff, like the pearls below
 {
@@ -67,7 +83,7 @@ for (const c of specials) {
 }
 // 🌟 v1.20: the track list's chip names the world's special car still to win, and its words are the Garage's
 {
-  const { earnLine, earnCarIn, WORLDS } = await import("../src/data.js");
+  const { WORLDS } = await import("../src/data.js");
   const S = fresh({ rings: 137, pearls: 0 });
   check(!earnCarIn(S, "earth"), "Earth has a special car chip");
   for (const w of WORLDS.filter(x => x.id !== "earth" && !x.soon)) {

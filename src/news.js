@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.50.0",
+    pics: [["🚚", "Win the Coin Truck"], ["🏆", "Catch it 24 times"], ["✨", "It is fast in Crystal Caves"]],
+    notes: [
+      "The Coin Truck is now a car to win. Catching it 24 times gives it, and catches from before count.",
+      "It is a Tough car and is faster on Crystal Caves. It can be painted, and a pet can ride on it.",
+      "The card on the Boss tab shows how many catches are left. A player who drives it chases a red truck.",
+      "The top coin of a truck far ahead is no longer cut off.",
+      "Not checked on a real tablet yet. Please check that the road is easy to see over the truck.",
+    ],
+  },
+  {
     v: "1.49.0",
     pics: [["🚚", "New chase. The Coin Truck"], ["🪙", "Bump it and coins fly out"], ["👑", "Find it on the Boss tab"]],
     notes: [

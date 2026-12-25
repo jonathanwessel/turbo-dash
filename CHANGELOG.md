@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.50.0 — Win the Coin Truck 🚚
+
+- **A new car to win, the Coin Truck.** The 24th catch gives it. Catches from before this version count, so a save past 24 gets it when the game opens.
+- It is a Tough car with a home track, Crystal Caves, where it is the best car a player has for weeks. Its box takes the paint of the roof, or a shade
+  of the body's, and a pet rides on it.
+- Once the Chocolate paint is won, the chase's card and the win card count toward the truck, shown as its own picture.
+- A player who drives it chases a red truck, on the road, on the race bar and on the cards.
+- Fixed: the top coin of a truck far ahead was cut off.
+- Tools: the picture guard's Garage reads 14 Earth cars, on purpose.
+- Polish: something new to see, the red truck. Something new to use, the car.
+
 ## v1.49.0 — The Coin Truck 🚚
 
 - **New way to play, the Coin Truck.** A truck full of coins drives ahead. Each bump makes coins fly out and it speeds away, and the fifth bump empties it

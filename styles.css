@@ -1753,6 +1753,7 @@ body.on-pause #controls { visibility: hidden; }
 .cup-card.knock .cc-round { margin-bottom: 4px; }
 .cup-card.knock .cc-car + .cc-car { margin-top: 4px; }
 .truck-pic { height: 1em; width: auto; vertical-align: -.12em; }
+.truck-pic.prize { height: 1.5em; margin: -.25em 0; vertical-align: -.3em; }   /* v1.50: at the text's height the prize was a 12 px speck */
 #hud.chase .hud-pos { white-space: nowrap; }
 #hud.chase .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* the big number's shadow ran into the small one */
 #hud.chase .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: var(--truck) center / contain no-repeat; vertical-align: -.12em; }   /* the truck beside the bumps: a bare 2/5 read as second of five */
