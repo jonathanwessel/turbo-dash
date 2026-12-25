@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.46.0",
+    pics: [["🐎", "Four rare friends in Toy Track World"], ["🐉", "Four that fly in Cloud Kingdom"], ["📖", "Eight new stickers to find"]],
+    notes: [
+      "Eight new rare friends. Each one goes along with the car for a few seconds and is a new sticker.",
+      "Toy Track World has a rocking horse, a toy soldier, a jumping frog and a toy plane.",
+      "Cloud Kingdom has a flying pig, a butterfly, a sky whale and a dragon.",
+      "They come where a player waited longest for something new. Old saves past there find them soon.",
+      "Not checked on a real tablet yet. Please look for one on Playroom Grand Prix or Rainbow Bridge.",
+    ],
+  },
+  {
     v: "1.45.0",
     pics: [["🐒", "Four rare friends in Dino Jungle"], ["🐣", "Look for the egg that runs"], ["📖", "Each one is a new sticker"]],
     notes: [

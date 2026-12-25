@@ -4,8 +4,9 @@
 // a handful of draw calls.
 import * as THREE from "three";
 import { std, canvasTex, rng, mergeStatic } from "./view.js";
-import { toyPoint, DS, HW, VINE, LOGS, HERD, LIMIT, CAR_HW, limitAt, swingAt, herdAt, strollAt, STROLL } from "./track.js";
-import { SHAPES } from "./wild.js";
+import { toyPoint, DS, HW, VINE, LOGS, HERD, LIMIT, CAR_HW, limitAt, swingAt, herdAt, strollAt, strollBase, strollX, STROLL } from "./track.js";
+import { SHAPES, reach } from "./wild.js";
+import { wildOf } from "../rare.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
 export const JUNGLE_BG = "#aee9f5", JUNGLE_NIGHT = "#2a2358";
@@ -200,7 +201,7 @@ export function wildMesh(id, night = false) {
     }
     mergeStatic(grp); g.add(grp); if (q.move) moving.push({ g: grp, move: q.move, side: q.side || 1 });
   }
-  g.userData = { up: S.up, moving, id }; g.scale.setScalar(WILD_SIZE * (S.size || 1));
+  g.userData = { up: S.up, gait: S.gait, lean: S.lean || 0.32, foot: reach(id)[0] * WILD_SIZE - (S.lean > 0.6 ? 2.5 : 0), top: Math.max(S.up ? 3.5 : 7.8, reach(id)[1] * WILD_SIZE + 0.6 + (S.gait === "hop" ? 1.5 : 0)), moving, id }; g.scale.setScalar(WILD_SIZE * (S.size || 1));
   return g;
 }
 export const WILD_SIZE = 1.5;
@@ -208,21 +209,29 @@ const wP = V(), wQ = V();
 /* it waits and looks at the car, then runs along with its side to the player and its head turned to them */
 export function placeWild(g, T, race, t) {
   const p = race.player, h = strollAt(T, p.dist), side = T.stroll.side, on = h.ahead < 190 && h.ahead > -40; g.visible = on; if (!on) return;
-  const go = h.going, d = g.userData, w = t * (d.id === "trike" ? 11 : 15), k = go ? Math.min(1, h.u / 10) : h.u > 0 ? 1 : 0;   // k: how far it has turned from the car to the road ahead
-  const at = toyPoint(T, h.s, side * STROLL.x, 0), next = toyPoint(T, h.s + 2, side * STROLL.x, 0);
-  const y = d.up ? d.up + 0.5 * Math.sin(t * 2.4) : go ? 0.5 * Math.abs(Math.cos(w)) : 0;
+  const go = h.going, d = g.userData, w = t * (d.gait === "hop" ? 6 : d.gait === "march" ? 9 : d.id === "trike" ? 11 : 15), k = go ? Math.min(1, h.u / 10) : h.u > 0 ? 1 : 0;   // k: how far it has turned from the car to the road ahead
+  const me = wildOf(d.id), x = strollX(me), at = toyPoint(T, h.s, side * x, 0), next = toyPoint(T, h.s + 2, side * x, 0);
+  const lift = d.gait === "hop" ? 2.6 * Math.abs(Math.sin(w)) : d.gait === "rock" ? 0 : (d.gait === "march" ? 0.25 : 0.5) * Math.abs(Math.cos(w));
+  const y = strollBase(T, h.s, me) + (d.up ? d.up + 0.5 * Math.sin(t * 2.4) : go ? lift : 0);
   g.position.set(at[0], y, at[2]); g.lookAt(wQ.set(next[0], y, next[2]));
   g.rotateY(side * (Math.PI - 0.35 - (Math.PI - 1.35) * k));   // from facing the car to half across the road
-  if (d.up) { g.rotateZ(-side * 0.32 * k); g.rotateX(0.55 * (1 - k)); }   // the flying one leans, so its wings show and not only their edge
+  if (d.up) { g.rotateZ(-side * d.lean * k); g.rotateX(0.55 * (1 - k)); }   // the flying one leans, so its wings show and not only their edge
+  if (d.gait === "rock") g.rotateX(0.24 * Math.sin(t * (go ? 8 : 3)));   // on its rockers, a little while it waits too
   for (const m of d.moving) {
-    if (m.move === "leg") m.g.rotation.x = go ? Math.sin(w) * m.side * 0.95 : 0;
+    if (m.move === "spin") m.g.rotation.z = t * 22;
+    else if (m.move === "tail") m.g.rotation.x = 0.4 * Math.sin(t * 5);
+    else if (m.move === "spout") m.g.scale.setScalar(0.8 + 0.3 * Math.sin(t * 6));
+    else if (m.move === "leg" && d.gait === "hop") m.g.rotation.x = go ? 0.7 * m.side * Math.abs(Math.sin(w)) : 0;
+    else if (m.move === "leg") m.g.rotation.x = go ? Math.sin(w) * m.side * 0.95 : 0;
     else if (m.move === "arm") m.g.rotation.x = go ? -Math.sin(w) * m.side * 0.9 : m.side > 0 ? -2.6 + 0.35 * Math.sin(t * 7) : 0;   // it waves while it waits
     else if (m.move === "wing") m.g.rotation.z = m.side * (0.12 + 0.55 * Math.sin(t * 8));
-    else m.g.rotation.y = side * (d.id === "trike" ? 0.95 : 1.35) * k;
+    else m.g.rotation.y = side * (["trike", "frog", "pig"].includes(d.id) ? 0.95 : 1.35) * k;
   }
 }
 /* where its name goes, over its head */
-export const wildTop = (g, out = wP) => out.copy(g.position).setY(g.position.y + (g.userData.up ? 3.5 : 7.8));
+export const wildTop = (g, out = wP) => out.copy(g.position).setY(g.position.y + g.userData.top);
+
+export const wildFoot = (g, out = wP) => out.copy(g.position).setY(g.position.y + g.userData.foot);
 
 /* a friendly long-necked dinosaur, about as tall as the trees, facing +z */
 function longNeck(col, belly) {

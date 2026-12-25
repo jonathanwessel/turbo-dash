@@ -5,6 +5,7 @@
 // The track is a list of evenly spaced samples (every DS units). Each sample has a position, a forward
 // direction, an "up" direction (tilted on banked curves, pointing to the middle inside a loop) and a "right"
 // direction. A car is placed by distance along the track (s) and sideways offset (x, 0 = middle).
+import { WILD } from "../rare.js";
 
 export const DS = 0.5;          // spacing between samples
 export const HW = 4;            // half the track width (walls at ±HW)
@@ -101,6 +102,10 @@ export function limitAt(T, dist) {
 export const HERD = { gap: 36, run: 170, n: 6, x: [6.6, 11], back: 3.6, len: 206 }, HERD_RUN = HERD;
 // 🌴 v1.45 a jungle track's rare friend (src/rare.js WILD) runs the same way, on its own stretch (T.stroll), x from the middle
 export const STROLL = { gap: 48, run: 90, len: 139, x: 8.6, pow: 4 };
+/* what the friend's height is counted from: the ground, or in the sky (where there is none) and for one that flies over the
+   road, the middle of the road beside it. f: the friend (src/rare.js), or none for the world's usual */
+export const strollBase = (T, s, f = null) => T.track.world === "cloud" || f?.road ? toyPoint(T, s, 0, 0)[1] : 0;
+export const strollX = f => f?.x ?? STROLL.x;
 export const strollAt = (T, dist) => herdAt(T, dist, T.stroll, STROLL);
 /* where the herd is for a car at race distance dist: { ahead (of the car, along the track), s (its first dinosaur), going } */
 export function herdAt(T, dist, h = T.herd, HERD = HERD_RUN) {
@@ -395,7 +400,6 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
     }
     T.herd = { s0: best.a * DS, s1: (best.a + n) * DS, side: best.side, bad: best.bad };
   }
-  T.stroll = track.world === "jungle" ? findStroll(T) : null;   // 🌴 v1.45
   // 🚆 the toy train's rail: the first stretch of RAIL_LEN with no loop or gap on it and only gentle curves, on the
   // inside of those curves, well clear of the start line. v1.27: the inside is where the chase camera looks as the
   // track turns (on the outside the train hid behind the track's edge), and the outside came within 3.4 of another
@@ -410,6 +414,8 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
       T.train = { s0: a * DS, s1: (a + n) * DS, side: turn > 0 ? 1 : -1 };   // k > 0 turns right: the inside is the right
     }
   }
+
+  T.stroll = WILD.some(f => f.home.includes(track.id)) && !track.built ? findStroll(T) : null;   // 🌴 v1.45, after the train's rail
 
   // coins: rows down the straights, a ring of coins around each loop, and an arc of coins over each gap
   const coins = [];
@@ -451,9 +457,11 @@ function finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hil
 /* 🌴 v1.45 can the race's camera, for a car at s, see the point h over the ground beside the road at sf? The road's own edge
    (its wall, lifted on the outside of a banked bend) may stand in between. Returns how far aside it is (sideways over ahead)
    or null when it is hidden */
-export function strollSeen(T, s, sf, side, h) {
-  const cam = toyPoint(T, s - 7, 0, 3), i = sampleAt(T, s), l = Math.hypot(T.fx[i], T.fz[i]) || 1, fx = T.fx[i] / l, fz = T.fz[i] / l;
-  const p = toyPoint(T, sf, side * STROLL.x, 0), dx = p[0] - cam[0], dz = p[2] - cam[2], ahead = dx * fx + dz * fz; if (ahead < 2) return null;
+// aim (v1.46): measured from where the camera really looks, a little into the bend, not straight ahead from the car
+export function strollSeen(T, s, sf, side, h, aim = false, x = STROLL.x) {
+  const cam = toyPoint(T, s - 7, 0, 3), i = sampleAt(T, s), to = aim ? toyPoint(T, s + 8, 0, 1) : null, ax = aim ? to[0] - cam[0] : T.fx[i], az = aim ? to[2] - cam[2] : T.fz[i], l = Math.hypot(ax, az) || 1, fx = ax / l, fz = az / l;
+  const p = toyPoint(T, sf, side * x, 0), dx = p[0] - cam[0], dz = p[2] - cam[2], ahead = dx * fx + dz * fz; if (ahead < 2) return null;
+  if (aim && ((h - cam[1]) / ahead - (to[1] - cam[1]) / l) / 0.6 > 0.72) return null;   // behind the lap counter at the top of the screen (0.6: half the camera's height of view)
   let last = null;
   for (let q = s - 5; q < sf + 8; q += 2) {   // where the line of sight crosses the edge, and how high the edge is there
     const e = toyPoint(T, q, side * HW, WALL_H), cross = (e[0] - cam[0]) * dz - (e[2] - cam[2]) * dx;
@@ -465,13 +473,15 @@ export function strollSeen(T, s, sf, side, h) {
 /* the stretch and side where the friend is seen the longest, on an upright phone and on a wide screen: no loop, gap or booster
    gate, no river or vine tree, away from the herd and from every other piece of the track */
 function findStroll(T) {
-  const n = STROLL.len, over = (list, a, b, s) => list.some(q => q.s0 - b < s + n && (q.s1 ?? q.s0) + a > s); let best = null;
+  const sky = T.track.world === "cloud", toy = T.track.world === "toy", over1 = WILD.find(f => f.road && f.home.includes(T.track.id)), n = STROLL.len, over = (list, a, b, s) => list.some(q => q.s0 - b < s + n && (q.s1 ?? q.s0) + a > s); let best = null;
   for (let s = 60; s + n < T.L - 30; s += 5) for (const side of [-1, 1]) {
     let up = 0, wide = 0, bad = 0;
-    if (T.herd && over([T.herd], 10, 20, s)) bad += 3; if (over(T.boosts, 4, 6, s)) bad += 2; if (over(T.bridges, 6, 6, s)) bad += 2; if (over(T.gaps, 4, 4, s)) bad += 4; if (over(T.loops, 10, 4, s)) bad += 4;
+    if (T.herd && over([T.herd], 10, 20, s)) bad += 3; if (over(T.boosts, 4, 6, s)) bad += toy || sky ? 4 : 2; if (over(T.bridges, 6, 6, s)) bad += 2; if (over(T.gaps, 4, 4, s)) bad += 4; if (over(T.loops, 10, 4, s)) bad += 4;
+    if (T.train && side === T.train.side && over([T.train], 10, 10, s)) bad += 3;   // 🚆 never on the toy train's rail
+    if (sky && over(T.winds, 2, 2, s)) bad += 1; if (sky && over(T.clouds, 30, 4, s)) bad += 1;   // 💨 the wind's flags stood in front of a friend, and a bounce hid one behind the car
     for (const v of T.vines) if (v.s0 + VINE.reach / 2 > s - 4 && v.s0 + VINE.reach / 2 < s + n + 4) bad += 1;
     for (let q = s; q < s + n; q += 5) { const p = toyPoint(T, q, side * STROLL.x, 0); for (let j = 0; j < T.N; j += 5) if (Math.hypot(T.px[j] - p[0], T.pz[j] - p[2]) < 6.8) { bad += 0.5; break; } }
-    for (let u = 0; u < STROLL.run; u += 7) { const at = strollAt({ L: T.L, stroll: { s0: s } }, s + u), k = strollSeen(T, s + u, at.s, side, 2.8); if (k !== null) { if (k < 0.27) up += 7; if (k < 1) wide += 7; } }
+    for (let u = 0; u < STROLL.run; u += 7) { const at = strollAt({ L: T.L, stroll: { s0: s } }, s + u), k = strollSeen(T, s + u, at.s, side, sky || over1 ? strollBase(T, at.s, over1) + 7 : 2.8, toy || sky, strollX(over1)); if (k !== null) { if (k < 0.27) up += 7; if (k < 1) wide += 7; } }
     const score = 2 * Math.min(up, 65) + Math.min(wide, 90) - bad * 60; // more than long enough on one screen does not make up for the other
     if (!best || score > best.score) best = { s0: s, s1: s + n, side, score };
   }

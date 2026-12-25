@@ -13,7 +13,7 @@ import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp } from "../draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
-import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
+import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -256,7 +256,9 @@ export function playroom(scene, T) {
   for (const [w, h, x, y] of [[340, 14, -150, 320], [340, 14, -150, 120], [14, 214, -320, 220], [14, 214, 20, 220], [10, 200, -150, 220], [340, 8, -150, 220]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, 6), std("#ffffff")); f.position.set(x, y, -696); room.add(f); }
   // giant toys, scattered where the track isn't
   // 🚆 nothing stands on the toy train's rail either
-  const rail = []; if (T.train) for (let s = T.train.s0; s <= T.train.s1; s += 8) rail.push(toyPoint(T, s, T.train.side * RAIL_X, 0));
+  // (v1.46: nor on the stretch the rare friend runs along)
+  const rail = []; if (T.stroll) for (let s = T.stroll.s0; s <= T.stroll.s1; s += 8) rail.push(toyPoint(T, s, T.stroll.side * STROLL.x, 0));
+  if (T.train) for (let s = T.train.s0; s <= T.train.s1; s += 8) rail.push(toyPoint(T, s, T.train.side * RAIL_X, 0));
   const r = rng(T.track.seed * 31), near = (x, z, pad) => { for (let i = 0; i < T.N; i += 20) if (Math.hypot(T.px[i] - x, T.pz[i] - z) < pad) return true; return rail.some(q => Math.hypot(q[0] - x, q[2] - z) < pad - 6); };
   const spot = pad => { for (let k = 0; k < 60; k++) { const x = (r() - 0.5) * 900, z = (r() - 0.5) * 700; if (!near(x, z, pad)) return [x, z]; } return null; };
   const letters = "ABCTURBO123";
@@ -936,7 +938,8 @@ export class ToyView {
     if (!this.wild?.visible) return null;
     const u = strollAt(race.T, race.player.dist).u, a = Math.min(1, (u + 12) / 6, (STROLL.run * 0.9 - u) / 8); if (a <= 0) return null;
     const v = wildTop(this.wild).clone().project(this.camera); if (v.z > 1 || Math.abs(v.x) > 1.05) return null;
-    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, a };
+    const x = (v.x + 1) / 2, y = (1 - v.y) / 2, low = wildFoot(this.wild).project(this.camera);
+    return { x, y, low: (1 - low.y) / 2, a };
   }
   /* 2D things on top: speed lines, the toy hand, Auto Steer robot, popups */
   overlay(race, W, H, t, fast, falling) {
@@ -993,7 +996,7 @@ export class ToyView {
     if (tag) {
       const px = Math.round(Math.min(H * 0.07, W * 0.06)), half = race.rare.f.word.length * px * 0.36;
       ctx.globalAlpha = tag.a; ctx.font = `900 ${px}px system-ui,sans-serif`; ctx.lineWidth = px * 0.18; ctx.strokeStyle = "rgba(0,0,0,0.75)";
-      drawEmojiText(ctx, race.rare.f.word, Math.max(half + 4, Math.min(W - half - 4, tag.x * W)), Math.max(H * 0.2, tag.y * H - px * 0.7), true, "#ffffff");
+      const at = tagSpot(tag, W, H, px, half); drawEmojiText(ctx, race.rare.f.word, at.x, at.y, true, "#ffffff");
     }
     ctx.globalAlpha = 1;
     race.popups.forEach((q, i) => {
@@ -1004,11 +1007,17 @@ export class ToyView {
       ctx.font = `900 ${Math.round(H * 0.08 * s)}px system-ui,sans-serif`; ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // 🌴 v1.45 while a rare friend shows its name, a word slides to the other side of the road ("SPLAT!" lay over one)
       const hw = q.text.length * H * 0.08 * 0.36, aside = tag ? -race.T.stroll.side * W * 0.2 * tag.a : 0;
-      const qx = Math.max(Math.min(hw, W / 2), Math.min(W - Math.min(hw, W / 2), W / 2 + q.x * W + aside)), qy = H * 0.42 - q.age * H * 0.15 - q.lift * H * 0.11;
+      const qx = Math.max(Math.min(hw, W / 2), Math.min(W - Math.min(hw, W / 2), W / 2 + q.x * W + aside)), qy = H * (tag && W < H ? 0.56 : 0.42) - q.age * H * 0.15 - q.lift * H * 0.11;   // an upright phone has no room aside, so there the word waits lower
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     });
     ctx.globalAlpha = 1;
   }
+}
+/* 🌴 v1.46 where a friend's name goes: over its head, or under its feet when it is too high on the screen for that (the name lay
+   over a dragon), and beside the speedometer, never under it. px: the letters' size, half: half the name's width */
+export function tagSpot(tag, W, H, px, half) {
+  const over = tag.y * H - px * 0.7, y = over >= H * 0.23 ? over : Math.max(H * 0.23, tag.low * H + px), left = y < H * 0.4 ? Math.min(W, H) * 0.27 : 4;
+  return { x: Math.max(half + left, Math.min(W - half - 4, tag.x * W)), y };
 }
 /* how solid a popup is at its age (it lives one second): solid until 0.65 s, then it fades out */
 export const popupAlpha = age => Math.max(0, Math.min(1, (1 - age) / 0.35));

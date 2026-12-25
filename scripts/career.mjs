@@ -317,7 +317,7 @@ const WORLD_DAYS = 7;
 const lasts = worlds.map((w, i) => [w, (i + 1 < worlds.length ? opened(worlds[i + 1]) : at("cap") ?? Infinity) - opened(w)]);
 for (const [w, d] of lasts) if (!(d >= WORLD_DAYS)) place.push(`${w} lasts ${d} days (at least ${WORLD_DAYS})`);
 // CAREER_JSON=<file> writes the run's numbers for scripts/bots.mjs
-const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), placeDays, closest, endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null }) + "\n"); };
+const report = ok => { if (process.env.CAREER_JSON) writeFileSync(process.env.CAREER_JSON, JSON.stringify({ bot: BOT, seed: process.env.CAREER_SEED || null, ok, rank: S.rank, cap: at("cap") || null, worlds: Object.fromEntries(worlds.map(w => [w, opened(w)])), used, boughtUps, labSpent, everBest: LIVE_CARS.length - never.length, no3d: DEVICE.no3d, never: never.map(c => c.id), placeDays, closest, endTop, gates: gates.map(g => [g.key, g.day, g.race]), why: place, book: globalThis.BOOK_READ || null, long: globalThis.LONG_READ || null }) + "\n"); };
 
 // 📖 v1.38 the M6 target (PLAN.md), read here from the race code's own stickers: the first sticker on its first day;
 // while Earth opens (to the day Big Bruno is raced) a new one at least every BOOK_GAP days; each world past Earth gives
@@ -372,16 +372,38 @@ const NEW_GAP = 28;
 // With them, arriving in the middle of a rank (src/rare.js), 26 to 35 on seeds 1 to 12: a rank there takes 31 to 47 days. Also read
 // here: every track of the newest world is won on Normal by the cap
 const LAST_GAP = 38;
+// v1.46 one list of what is new, for this reading and the whole career's below: [name, day], in order
+const newThings = (() => {
+  const isNew = k => /^(open|car|pet):/.test(k) || /^boss:[a-z]+(:2)?$/.test(k) || /^cup:/.test(k), cups = new Set();
+  const labs = RESEARCH.filter(shown).map(r => ["lab:" + r.id, r.rank <= 1 ? 1 : at("rank" + r.rank)]).filter(([, d]) => d != null);
+  const once = gates.filter(g => isNew(g.key)).sort((a, b) => a.day - b.day).filter(g => { const c = g.key.startsWith("cup:") && g.key.split(":")[1]; return !c || (!cups.has(c) && cups.add(c)); });
+  return [...stickerDay, ...once.map(g => [g.key, g.day]), ...labs].sort((a, b) => a[1] - b[1]);
+})();
+/* the waits between new things from one day to another, in order: { gap, from, to, k: what ends it } */
+function waitsIn(from, end) {
+  const waits = []; let last = from;
+  for (const [k, d] of [...newThings.filter(([, d]) => d >= from && d <= end), ["the end", end]]) { if (d > last) waits.push({ gap: d - last, from: last, to: d, k }); last = d; }
+  return waits;
+}
 if (!DEVICE.no3d) {
-  const from = at("rank" + LAST_FROM) ?? day, end = at("cap") ?? day, isNew = k => /^(open|car|pet):/.test(k) || /^boss:[a-z]+(:2)?$/.test(k) || /^cup:/.test(k);
-  const labs = RESEARCH.filter(r => shown(r) && r.rank > LAST_FROM).map(r => ["lab:" + r.id, at("rank" + r.rank)]).filter(([, d]) => d != null), cups = new Set();
-  const things = [...stickerDay, ...gates.filter(g => isNew(g.key)).sort((a, b) => a.day - b.day).filter(g => { const c = g.key.startsWith("cup:") && g.key.split(":")[1]; return !c || (!cups.has(c) && cups.add(c)); }).map(g => [g.key, g.day]), ...labs].filter(([, d]) => d >= from && d <= end).sort((a, b) => a[1] - b[1]);
-  const waits = []; let last = from; for (const [k, d] of [...things, ["cap", end]]) { if (d > last) waits.push({ gap: d - last, from: last, to: d, k }); last = d; }
+  const from = at("rank" + LAST_FROM) ?? day, end = at("cap") ?? day, things = newThings.filter(([, d]) => d >= from && d <= end), waits = waitsIn(from, end);
   waits.sort((a, b) => b.gap - a.gap);
   console.log(`From Rank ${LAST_FROM} (day ${from}) to the cap (day ${end}): the longest waits for something new are ${waits.slice(0, 4).map(w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`).join(", ")}. New there: ${things.map(([k, d]) => `${k} ${d}`).join(", ")}. (${LAST_GAP} days at most)`);
   const unwon = LIVE_TRACKS.filter(t => t.world === LAST_WORLD && S.bestD[t.id + ":normal"] !== 1).map(t => t.name);
   if (BOT === "kid" && !(waits[0]?.gap <= LAST_GAP)) place.push(`a wait of ${waits[0]?.gap} days for something new, day ${waits[0]?.from} to ${waits[0]?.to} (${LAST_GAP} at most from Rank ${LAST_FROM} to the cap)`);
   if (BOT === "kid" && unwon.length) place.push(`never won on Normal in the newest world: ${unwon.join(", ")}`);
+}
+
+// 🗺️ v1.46 the M9 reading: the same count over the whole career, day 1 to the cap, and which world each wait falls in (the
+// newest world open when it starts). MID_GAP: the most days in the worlds that have their own rare friends since v1.46. Without them
+// Toy Track World read 78 to 82 days and Cloud Kingdom 90 to 98 (kid seeds 1 to 8), with them 28 to 40 and 30 to 45 (seeds 1 to 12)
+const MID_GAP = { toy: 50, cloud: 50 };
+{
+  const end = at("cap") ?? day, all = waitsIn(1, end), worldOn = d => worlds.filter(w => opened(w) <= d).at(-1) || "earth", tell = w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`;
+  const long = [...all].sort((a, b) => b.gap - a.gap), by = ["earth", ...worlds].map(w => [w, long.find(q => worldOn(q.from) === w)]);
+  console.log(`The whole career: the longest waits for something new are ${long.slice(0, 6).map(w => worldOn(w.from) + " " + tell(w)).join(", ")}. The longest in each world: ${by.map(([w, q]) => w + " " + (q ? tell(q) : "none") + (MID_GAP[w] ? `, ${MID_GAP[w]} at most` : "")).join(", ")}.`);
+  if (BOT === "kid") for (const [w, q] of by) if (q && q.gap > MID_GAP[w]) place.push(`a wait of ${tell(q)} in ${w} (${MID_GAP[w]} days at most)`);
+  globalThis.LONG_READ = by.map(([w, q]) => [w, q || null]);
 }
 
 // v1.11.2: a gate that never opens fails the run (exit 1), so `npm run check` stops: a STUCK rank, or the rank

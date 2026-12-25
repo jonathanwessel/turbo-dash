@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.46.0 — Toy and sky friends 🐉
+
+- **🐎 Four rare friends in Toy Track World.** A rocking horse, a toy soldier and a frog that jumps go along beside the road, and a toy
+  plane flies over it. **🐉 Four more in Cloud Kingdom,** and all of them fly: a pig, a butterfly, a whale and a dragon. Each is a new
+  sticker in the book. A friend is only to see: it never changes the race.
+- **They come where the wait was the longest.** From Major Wind-Up to Cloud Kingdom, and from Queen Nimbus to Dino Jungle, nothing new
+  came for about 80 and 95 days on the career run. Now the longest wait there is about 40 days.
+- Polish: the chip that counts toward a special car says what to collect and shows the car it wins ("137 / 500 rings", then the car). It
+  was a bare count. A friend's name never lies over the friend or under the speedometer.
+- **For the grown-ups:** the career run prints the longest waits for something new over the whole career and in each world, and one
+  list counts them for every reading. No save change, and no change to speeds, prizes or the coins on a track. A few toys on the
+  playroom floor moved out of the friends' way.
+
 ## v1.45.0 — Jungle friends 🐒
 
 - **🐒 Four rare friends in Dino Jungle.** A triceratops, a flying dino, a monkey and a running egg wait beside the road, then run

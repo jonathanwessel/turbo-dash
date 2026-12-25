@@ -47,7 +47,7 @@ for (const f of RARE) {
   }
   let same = true; for (let k = 0; k < 300; k++) if (rareFor(earth[1], S(20, k)) !== rareFor(earth[1], S(20, k))) same = false;
   check(same, "the same race asked twice shows another friend");
-  for (const t of TRACKS.filter(t => t.world !== "earth" && t.world !== "jungle")) for (let k = 0; k < 200; k++) if (rareFor(t, S(45, k))) { check(false, `${t.name}: a rare friend outside Earth and the jungle`); break; }
+  for (const t of TRACKS.filter(t => ["moon", "ocean", "glacier"].includes(t.world))) for (let k = 0; k < 200; k++) if (rareFor(t, S(45, k))) { check(false, `${t.name}: a rare friend on a world with none`); break; }
 }
 
 // 3. seen for long enough, from the race's own render

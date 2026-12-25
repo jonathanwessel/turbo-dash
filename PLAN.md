@@ -2282,9 +2282,23 @@ Jungle after 91 to 99, Toy Track World after 66 to 71, Queen Nimbus after 64 to 
 Lab projects are not in that count (M8's reader counts them), so the first box makes one count for all.
 - [ ] **One reader for the whole career.** `npm run career` prints the longest waits for something new from day 1 to the cap, counted as M8's
   reader counts (Lab projects too), and says which world each falls in. The gates at the start (28) and the end (38) stay.
+  Working on (2026-12-25, v1.46.0): `newThings()` in `scripts/career.mjs`, one list for both readings (the end's gate reads it too), with the
+  longest waits from day 1 to the cap and each world's own longest. Read on eight kid seeds before the next box is built.
+  Read (v1.45.0, 8 seeds, Lab projects counted): Cloud Kingdom 90 to 98 days (Queen Nimbus to Dino Jungle), Toy Track World 78 to 82 (Major
+  Wind-Up to Cloud Kingdom), Glacier Rink 49 to 55, Deep Blue 42 to 48, the Moon 23 to 33, Dino Jungle 30 to 34, Earth 15 to 20. In every world the
+  longest wait is the one before the next world's kit.
 - [ ] **Something new in the middle of Toy Track World and Cloud Kingdom.** First idea: rare friends there too, arriving by `rankShare` like the
   jungle's (`src/toy/wild.js` holds the shapes and `findStroll` finds a place, so a 3D world's friend is mostly its shapes). A cloud track
   has no ground, so its friends fly or sit on a cloud.
+  Stopped at (2026-12-25, v1.46.0's build): eight friends built. Toy: a rocking horse (Rank 37), a toy soldier (38), a jumping frog and a toy plane
+  (39). Cloud: a flying pig (42), a butterfly (43), a sky whale and a dragon (44). On 12 seeds the longest wait is 28 to 40 days in Toy Track World
+  and 30 to 45 in Cloud Kingdom, and `npm run career` gates both at 50. `npm test` green, the book and the chip tried at all 8 sizes. Seen red on broken
+  copies: a sky friend counted from the ground, a horse that does not rock, a name over the friend's face, the bends and the top bar not
+  counted, a friend before its time.
+  Found on the way: on the Toy tracks that bend all the time an upright phone sees a friend beside the road for 0.0 to 0.4 s wherever it stands
+  (`scripts/probes/stroll.mjs`), so the plane flies over the road there. Helper, first read: the pig's white wings read as clouds (yellow now), the
+  butterfly as a bee (round wings now), flags crossed the whale (its stretch keeps away from the wind). Second read: all eight named, small on a
+  phone and as stickers. Left: the full sweep, the check, the release.
 - [ ] **The same for the Moon, Deep Blue and Glacier Rink,** on the classic road, with the drawings of `src/rare.js`.
 - [ ] **Target:** no wait for something new longer than N days anywhere in the career, N set in the open from the first box's reading and what a
   rank takes there. Read and gated by `npm run career`.

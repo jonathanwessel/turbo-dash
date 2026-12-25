@@ -751,12 +751,12 @@ window.__sweep = async (only) => {
       press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
       if (!want || got !== want) throw new Error(`the race should show ${want}, it has ${got}`);
     } finally { Object.assign(td.S, keep); } }, "#s-hub");
-  // 🌴 v1.45 the same in Dino Jungle, whose friends the 3D race draws
-  if (shown(td.TRACKS.find(x => x.id === "logs"))) await go("s-hub:wild", async () => { const t = td.TRACKS.find(x => x.id === "logs"), keep = { races: td.S.races, rank: td.S.rank, research: td.S.research, world: td.S.world }; let want = null;
-    td.S.rank = Math.max(keep.rank, 50); td.S.research = { ...td.S.research, mudTires: 1 }; for (let k = 50; k < 400 && !want; k++) { td.S.races = k; want = rareFor(t, td.S); }
-    try { td.goHub(); await wait(60); td.startRace(t); for (let i = 0; i < 100 && !td.toyView?.wild; i++) await wait(100); const got = td.race?.rare?.f.id || null, drawn = td.toyView?.wildId;
+  // 🌴 v1.45 the same in each 3D world, whose friends the 3D race draws (v1.46: Toy Track World and Cloud Kingdom too)
+  for (const id of ["grandprix", "storm", "logs"]) if (shown(td.TRACKS.find(x => x.id === id))) await go("s-hub:wild-" + id, async () => { const t = td.TRACKS.find(x => x.id === id), keep = { races: td.S.races, rank: td.S.rank, research: td.S.research, world: td.S.world }; let want = null;
+    td.S.rank = Math.max(keep.rank, 50); td.S.research = { ...td.S.research, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }; for (let k = 50; k < 400 && !want; k++) { td.S.races = k; want = rareFor(t, td.S); }
+    try { td.goHub(); await wait(60); td.startRace(t); for (let i = 0; i < 100 && !(td.toyView?.wild && td.toyView.wildId === want); i++) await wait(100); const got = td.race?.rare?.f.id || null, drawn = td.toyView?.wildId;
       press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
-      if (!want || got !== want || drawn !== want) throw new Error(`the jungle race should show ${want}, it has ${got} and draws ${drawn}`);
+      if (!want || got !== want || drawn !== want) throw new Error(`the race on ${t.name} should show ${want}, it has ${got} and draws ${drawn}`);
     } finally { Object.assign(td.S, keep); } }, "#s-hub");
   // 📖 the stickers a race found pop up beside its result card: all of them shown, on the screen, never over the card
   await go("s-result:sticker", async () => { if (!await window.__bookResult()) throw new Error("no sticker pop after a race that found new stickers");

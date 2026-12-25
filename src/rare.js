@@ -17,11 +17,23 @@ export const RARE = [
   { id: "dino", icon: "🦕", name: "Dinosaur", word: "A DINOSAUR!", from: 18, home: ["desert", "lava", "caves", "beach", "river"], w: 2700, top: 1.1, up: 0, x: 1.9 },
   { id: "unicorn", icon: "🦄", name: "Unicorn", word: "A UNICORN!", from: 20, home: ["candy", "space", "night", "snow", "fair"], w: 1800, top: 1.35, up: 0, x: 1.65 },
 ];
-/* 🌴 v1.45 Dino Jungle's own friends, one in each of its last ranks, where little else new opens. Each comes when the
+/* 🌴 v1.45 The 3D worlds' own friends (v1.46: not only Dino Jungle's), in the ranks where little else new opens. Each comes when the
    player is a part of the way (`at`) from its rank to the next: a rank there takes 30 to 48 days on the career, and a
    friend at its start left the rest empty. Then it shows soon (WILD_NEW), so luck does not move it far. home: the tracks each
    lives on. Their shapes are 3D (src/toy/wild.js), and the race runs them along a stretch the track keeps clear (T.stroll). */
 export const WILD = [
+  // 🧸 v1.46 Toy Track World: nothing new opened from Major Wind-Up's day to Cloud Kingdom's, 78 to 82 days (Ranks 38 and 39).
+  // The plane flies over the road itself (x: how far from its middle, road: its height is counted from the road), on the tracks
+  // that bend too soon for an upright phone to see a friend beside them
+  { id: "horse", icon: "🐎", name: "Rocking horse", word: "A ROCKING HORSE!", from: 37, at: 0.5, home: ["bedroom", "blocks", "kitchen", "grandprix"], world: "toy" },
+  { id: "soldier", icon: "💂", name: "Toy soldier", word: "A TOY SOLDIER!", from: 38, at: 0.4, home: ["bedroom", "blocks", "kitchen", "grandprix"], world: "toy" },
+  { id: "frog", icon: "🦎", name: "Jumping frog", word: "A JUMPING FROG!", from: 39, at: 0.1, home: ["bedroom", "blocks", "kitchen", "grandprix"], world: "toy" },
+  { id: "plane", icon: "🛩️", name: "Toy plane", word: "A TOY PLANE!", from: 39, at: 0.5, home: ["double", "toybox", "choochoo", "bedtime"], world: "toy", x: 1.8, road: true },
+  // ☁️ v1.46 Cloud Kingdom: the same from Queen Nimbus to Dino Jungle, 90 to 98 days (Ranks 43 and 44)
+  { id: "pig", icon: "🐖", name: "Flying pig", word: "A FLYING PIG!", from: 42, at: 0.5, home: ["rainbow", "bounce", "windy"], world: "cloud" },
+  { id: "butterfly", icon: "🦋", name: "Butterfly", word: "A BUTTERFLY!", from: 43, at: 0.5, home: ["rainbow", "bounce", "storm"], world: "cloud" },
+  { id: "whale", icon: "🐡", name: "Sky whale", word: "A SKY WHALE!", from: 44, at: 0, home: ["rainbow", "windy", "storm"], world: "cloud" },
+  { id: "dragon", icon: "🐉", name: "Dragon", word: "A DRAGON!", from: 44, at: 0.4, home: ["bounce", "windy", "storm"], world: "cloud" },
   { id: "trike", icon: "🐂", name: "Triceratops", word: "A TRICERATOPS!", from: 46, at: 0.5, home: ["stampede", "logs", "volcano"], world: "jungle" },
   { id: "ptero", icon: "🦅", name: "Flying dino", word: "A FLYING DINO!", from: 47, at: 0.55, home: ["vines", "stampede", "logs"], world: "jungle" },
   { id: "monkey", icon: "🐒", name: "Monkey", word: "A MONKEY!", from: 48, at: 0.5, home: ["vines", "logs", "volcano"], world: "jungle" },
@@ -34,10 +46,11 @@ export const rareOf = id => RARE.find(f => f.id === id) || null;
 
 /* The friend this race shows, or null. S: the save (rank, races raced so far, the book). Each friend at home on the
    track has its own chance, better while it is not in the book yet. The luck comes from the track and the number of
-   races raced, so leaving a race and starting it again shows the same thing. Earth's own tracks and the jungle's have them. */
+   races raced, so leaving a race and starting it again shows the same thing. Earth's own tracks and the 3D worlds' have them. */
 export const RARE_NEW = 1 / 10, RARE_AGAIN = 1 / 30;
-export function rareFor(track, S, share = track.world === "jungle" ? rankShare(S) : 0) {
-  const wild = track.world === "jungle", list = wild ? WILD : RARE;
+const WILD_IN = Object.fromEntries([...new Set(WILD.map(f => f.world))].map(w => [w, WILD.filter(f => f.world === w)]));
+export function rareFor(track, S, share = WILD_IN[track.world] ? rankShare(S) : 0) {
+  const wild = !!WILD_IN[track.world], list = wild ? WILD_IN[track.world] : RARE;
   if ((track.world !== "earth" && !wild) || track.built) return null;
   const luck = rng(strSeed("rare:" + track.id) + (S.races || 0) * 7919), got = S.book?.got || [];
   luck();

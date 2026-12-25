@@ -1,4 +1,4 @@
-// 🌴 The jungle friends' pictures in public/emoji/ (v1.45), made from the 3D animals' own shapes (src/toy/wild.js), seen from
+// 🌴 The 3D worlds' friends' pictures in public/emoji/ (v1.45), made from the 3D animals' own shapes (src/toy/wild.js), seen from
 // the front and a little to the side. An oval in 3D is an oval on paper from any side, so nothing is drawn twice.
 // They wear codes nothing else in the game uses (src/rare.js WILD).
 //   node scripts/wild-pics.mjs   -> writes the pictures (then npm run emoji lists them)
@@ -8,7 +8,8 @@ import { WILD } from "../src/rare.js";
 import { SHAPES, tip } from "../src/toy/wild.js";
 
 const INK = "#2b1b12", n = v => String(Math.round(v * 10) / 10);
-const VIEW = { trike: [1, 0.1], ptero: [1.05, 0.55], monkey: [0.45, 0.05], egg: [0.45, 0.1] };   // turned to the side, seen from above (radians)
+const VIEW = { trike: [1, 0.1], ptero: [1.05, 0.55], monkey: [0.45, 0.05], egg: [0.45, 0.1],
+  horse: [1.05, 0.1], soldier: [0.4, 0.05], frog: [0.6, 0.3], plane: [0.75, 0.3], pig: [0.85, 0.2], butterfly: [0.3, -0.95], whale: [1.2, 0.2], dragon: [1.05, 0.3] };   // turned to the side, seen from above (radians)
 export const fileOf = f => new URL(`../public/emoji/${f.icon.codePointAt(0).toString(16)}.svg`, import.meta.url);
 /* the outside corners of a cloud of points */
 function hull(pts) {

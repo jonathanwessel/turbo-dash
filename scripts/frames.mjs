@@ -57,6 +57,8 @@ const CASES = [
   // 🌴 v1.45 a rare friend running beside the car, the one with the most shapes, by day and by night
   { name: "friend default (light)", world: "jungle", track: "logs", car: "digger", tier: "light", lite: false, sky: true, near: "friend", rare: "trike", line: { median: 16.7, p90: 25, script: 16 } },
   { name: "friend low (min, Simple)", world: "jungle", track: "volcano", car: "digger", tier: "min", lite: true, sky: true, near: "friend", rare: "egg", line: { median: 16.7, p90: 25, script: 13 } },
+  { name: "toy friend (light)", world: "toy", track: "grandprix", car: "toyRacer", tier: "light", lite: false, sky: true, near: "friend", rare: "horse", line: { median: 16.7, p90: 25, script: 16 } },   // v1.46
+  { name: "cloud friend (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, sky: true, near: "friend", rare: "dragon", line: { median: 16.7, p90: 25, script: 16 } },
   { name: "volcano low (min, Simple)", world: "jungle", track: "volcano", car: "digger", tier: "min", lite: true, sky: true, near: "herd", line: { median: 16.7, p90: 25, script: 13 } },
   // 📺 v1.39 the Replay: the race's own 3D draw with a moment of the tape put back on it each frame
   { name: "replay, toy default", world: "toy", car: "toyRacer", tier: "light", lite: false, replay: true, line: { median: 16.7, p90: 25, script: 16 } },

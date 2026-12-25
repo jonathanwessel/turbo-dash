@@ -383,6 +383,13 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.46.0 🐉 Toy and sky friends (shipped)
+Four rare friends in Toy Track World and four in Cloud Kingdom, each a sticker, in the longest waits of the whole career.
+- How it works: the same as v1.45's. A friend in the sky counts its height from the road (`strollBase`), and the toy plane flies over the
+  road itself (`road` and `x` in `src/rare.js`). `newThings` and `waitsIn` in `scripts/career.mjs` read the waits of the whole career.
+- Lesson: on a track that bends all the time, nothing beside the road stays in an upright phone's narrow view. What must be seen there
+  goes over the road, and `scripts/probes/stroll.mjs` shows how long each place is seen before anything is drawn.
+
 ### v1.45.0 🐒 Jungle friends (shipped)
 Four rare friends beside Dino Jungle's roads, one in each rank from 46 to 49, each a sticker.
 - How it works: `WILD` in `src/rare.js` says who comes when, `src/toy/wild.js` holds the shapes, `findStroll` in `src/toy/track.js` picks
