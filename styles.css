@@ -1401,7 +1401,8 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 .ec-chip { border-color: #3cf2ff; font-size: clamp(15px, 4vmin, 20px); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ec-chip[hidden] { display: none; }
 #ec-chip-car { width: 56px; height: 32px; }
-@media (max-height: 430px) and (orientation: landscape) { #ec-chip-car { width: 46px; height: 26px; } }
+#ec-chip-n i { font-style: normal; }
+@media (max-height: 430px) and (orientation: landscape) { #ec-chip-car { width: 36px; height: 20px; } #ec-chip-n i { display: none; } .ec-chip { gap: 4px; padding-inline: 6px; font-size: 13px; letter-spacing: -.2px; } }   /* v1.46: "0 / 80 loops" and the car, so a short phone keeps the chips in as few rows */
 /* v1.20: three world chips in the Garage were 4 px wider than an upright 360 px phone, so the Garage scrolled sideways */
 @media (max-width: 420px) { .g-worlds { gap: 4px; flex-wrap: wrap; } .g-worlds button { padding: 3px 8px; } .g-worlds button.on { transform: none; } }
 /* v1.20: on an upright phone three long words ("carrot parrot carpet") were cut off at both sides: they wrap now */

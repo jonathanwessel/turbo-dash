@@ -559,8 +559,8 @@ window.__sweep = async (only) => {
   // 🎢 v1.28: Toy Track World's Stunts tab (glowing before its first tap, then a list with medals and best points),
   // and the Stunt Show result card, filled in (a first run with a new medal, then a run under the best)
   {
-    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research, opened: td.S.opened, stunts: td.S.stunts, stuntMedals: td.S.stuntMedals, coins: td.S.coins, stats: td.S.stats });
-    const toy = () => { Object.assign(td.S, { rank: Math.max(td.S.rank, 37), world: "toy" }); td.S.research = { ...td.S.research, shrinkRay: 1 }; td.S.opened = { ...td.S.opened, bedroom: 1, double: 1, blocks: 1 }; };
+    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research, opened: td.S.opened, stunts: td.S.stunts, stuntMedals: td.S.stuntMedals, coins: td.S.coins, stats: td.S.stats, owned: td.S.owned });
+    const toy = () => { Object.assign(td.S, { rank: Math.max(td.S.rank, 37), world: "toy" }); td.S.research = { ...td.S.research, shrinkRay: 1 }; td.S.stats = { ...td.S.stats, loops: 79 }; td.S.owned = td.S.owned.filter(id => id !== "buggy"); td.S.opened = { ...td.S.opened, bedroom: 1, double: 1, blocks: 1 }; };   // v1.46: 79 of 80 loops, the longest the counter chip gets
     await go("s-tracks:stunt-tab", async () => { forgetTip("stunts"); toy(); td.openTracks(); await wait(60); if (document.querySelector('[data-rtab="stunt"]').hidden) throw new Error("no Stunts tab in Toy Track World"); }, "#s-tracks");
     await go("s-tracks:stunt", async () => { td.S.stunts = { bedroom: 1240, double: 860 }; td.S.stuntMedals = { bedroom: 3, double: 2 }; document.querySelector('[data-rtab="stunt"]').click(); await wait(60); }, "#s-tracks");
     await go("s-result:stunt", async () => { td.S.stunts = {}; td.S.stuntMedals = {}; td.stuntResult("bedroom", 870); await wait(900); }, "#s-result");

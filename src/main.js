@@ -1190,7 +1190,7 @@ $("rw-chip").onclick = () => { sfx("click"); openRivalCard(); };
    Garage on that car. */
 function paintEarnChip() {
   const car = earnCarIn(S, S.world), el = $("ec-chip"); el.hidden = !car; el.dataset.car = car?.id || ""; if (!car) return;
-  $("ec-chip-n").textContent = `${earnLine(S, car)} ${car.earn.stat} →`;   // v1.46 "137 / 500 rings → the car": a bare count said neither what to collect nor what it wins
+  $("ec-chip-n").innerHTML = earnLine(S, car).replace(/^\S+/, i => `<i>${i}</i>`) + ` ${car.earn.stat} <i>→</i>`;   // v1.46 "137 / 500 rings → the car": a bare count said neither what to collect nor what it wins
   const cv = $("ec-chip-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height);
   drawCarOrMystery(cx, cv.width / 2, cv.height - 4, cv.width * 0.62, car, { t: 0 });
 }
