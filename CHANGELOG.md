@@ -9,7 +9,7 @@
 - **A new paint.** The fifth win gives Blaze, which is never sold. Two new goals: win once, and reach Level 30.
 - Polish: a long word in a race shrinks to fit an upright phone.
 - **For the grown-ups:** the bot wins it 3.6 to 3.8 times in 10 and it pays about 90% of a normal race's coins a minute. `npm run career`
-  fails outside 3 to 7 wins, or more than 25% away in pay. The save is version 31. Speeds, prizes and tracks of the other races are the same.
+  fails outside 3 to 7 wins, or more than 25% away in pay. The save is version 31. The picture guard's track list has the Boss tab lit, on purpose. Speeds, prizes and tracks of the other races are the same.
 
 ## v1.47.0 — Friends in every world 🦀
 
