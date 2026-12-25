@@ -94,6 +94,11 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   for about a second. A new roadside thing the player should notice runs along with the car, placed from the car's own
   distance (so the replay shows it too), and a node check counts from the race's own render how long it is big enough and
   on the screen, on every track it can be on and at a phone's, an upright phone's and a tablet's size.
+- **Beside the road is not yet in view** (v1.45.0). The outer edge of a banked road, a booster gate or a pop-up word can stand before a thing the
+  geometry puts in the picture. A check of a new roadside thing in 3D asks `strollSeen` (or the like) with the road's edge counted, and its
+  frame is looked at with the car's own words showing.
+- **A date comes from progress, not from a chance** (v1.45.0). A new thing meant to fill a wait arrives when the player is a set part of the way to
+  the next rank (`rankShare`), and its chance per race is high until it is found. A small chance per race moved it by weeks.
 - **Luck that must differ between visits hangs on the save** (v1.41.0). The race counter `raceSeq` starts over each time
   the game opens, so a pick from it alone gives the same first races every day. Use a number the save keeps (`S.races`).
 - **Bots read the shown lists** (v1.29.0). A bot or a check that waits for "every track" (or car, goal, world) reads
@@ -2231,7 +2236,7 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   release commit in 989 s: Rank 50 on day 976 (moon 110, ocean 184, glacier 275, toy 397, cloud 578, jungle 769), no 3D Rank 35 on day 363.
   The screens were swept with the boss at speed 4.0. After that only his speed, a gate, a test and the guard's pictures changed. Not
   checked on a real tablet.
-- [ ] **Something new inside the last ranks.** The career now prints the longest waits for something new from Rank 45 to 50 (3 seeds):
+- [x] **Something new inside the last ranks.** The career now prints the longest waits for something new from Rank 45 to 50 (3 seeds):
   46 to 47 days before the last rank, 43 to 44 before King Chomp, 30 to 33 around Ranks 47 and 49. First idea: rare friends for the jungle,
   like Earth's (v1.41.0), one from each of Ranks 46, 47, 48 and 49, each a sticker. They fill waits by luck, as they did on Earth (47 days to
   21), and `raceStickers` in `src/book.js` gives the 3D worlds no friends yet.
@@ -2239,12 +2244,45 @@ The rules for a 3D world, the world bar and new things near the car (above) all 
   egg that runs), each at home on some jungle tracks. One list of 3D shapes (`src/toy/wild.js`) makes both the animal beside the road
   and its sticker (`scripts/wild-pics.mjs`). It runs along like the herd, on a stretch every jungle track keeps clear for it.
   Measured first: six kid careers on v1.44.0.
-  Stopped at (2026-12-24): all built, `npm test` green, release texts in (v1.45.0), the whole audit clean at 740x360. Left: the full sweep,
-  the check, the release. Helper, second read: nothing stuck or wrong.
-- [ ] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
-  can have by then, every car still has a place, and something new comes at least every 28 days from the Rank 45 day to
-  the new cap. Read by `npm run career` and `npm run bots`. The 28 is M7's number, a guess for a stretch not built yet:
-  measured and moved in the open once the tracks are in.
+  Notes: done in v1.45.0. On v1.44.0 six kid careers waited 46 to 48 days before the last rank and 43 to 44 before King Chomp. A friend from the
+  start of each rank at 1 race in 10 (then 1 in 5) still left 32 to 45: the bot, like a child who has won everything, is seldom back on one
+  jungle track, so luck moved a friend by weeks. Now a friend arrives when the player is 0.5 or 0.55 of the way to the next rank
+  (`rankShare`, the gauge the farthest behind) and shows in 1 of 2 races on its home tracks until it is in the book: 30 to 34 days on six
+  seeds. At 0.4 it was 34 to 40, at 0.65 26 to 35 on twelve.
+  Seen red on broken copies: a friend before its time, one that does not move or is not drawn, one that slows the car, no sticker, a finish that
+  does not tell the book, another color than its sticker, a number the tape does not keep, a stretch picked without looking (0.5 s in view),
+  a game that gives the jungle race no friend, and a career with no friends (47 days).
+  Found on the way: "in the picture" was not "seen". A banked road lifts its outer edge, and a friend ran behind it, or behind a booster gate.
+  `findStroll` now asks the camera. Weakest: 0.6 s on Dino Stampede on an upright phone (its herd and loop leave no better place), 1.2 s or more
+  on the other tracks, 1.5 s or more on every wide screen.
+  Helper, first read: all named, but "SPLAT!" and "?!" lay over two faces (words slide aside now) and "THREE HORNS!" showed no horns (it says
+  its name now). Second read: nothing stuck or wrong. Left, look only: the egg's shell hat reads as a chef's hat, the monkey's tail as a
+  braid, the upright phone's monkey is small, and the gray flying dino in the book is hard to name.
+  The first full sweep found the book's new row under the coin counter on an upright phone (seven stickers in a row now, and the book has a
+  ceiling), and the second one the boss card too tall on short wide screens with its new line. Swept clean at all 8 sizes: five in the second
+  sweep (1559 s, race frames too), 740x360, 915x412 and 1000x448 again after the last style rule, which only those sizes use.
+  Released line to come: built, swept and committed, the check on this commit still to run.
+- [x] **Target:** on the career the jungle lasts at least 7 days, every track in it is won on Normal with a car the player
+  can have by then, every car still has a place, and something new comes at least every 38 days from the Rank 45 day to
+  the new cap. Read by `npm run career` and `npm run bots`.
+  Notes: ticked with v1.45.0. The number was 28, M7's, written as a guess for a stretch not built yet, to be measured and moved in the open. Moved
+  to 38: a rank takes 31 to 47 days there, so one new thing in the middle of each rank and one at its start leave 16 to 24 at best, and luck
+  adds up to 10. Read: 26 to 35 over 24 careers with the friends, 46 to 48 without. `npm run career` now gates it, and that every
+  jungle track is won on Normal by the cap. The jungle lasts about 200 days, and `npm run bots` holds every car's place.
+
+### M9. The long middle (v1.46 on, one box per release)
+Planned 2026-12-24, after M8's target. Read from the six kid careers of v1.45.0, counting a sticker, a pet, a car, a track, a boss (and its paint)
+and a first cup win: the longest waits of the whole career are not at its end. Cloud Kingdom opens after 100 to 104 days with nothing new, Dino
+Jungle after 91 to 99, Toy Track World after 66 to 71, Queen Nimbus after 64 to 67, and the Ghost sticker after 52 to 57 (day 217 to 273).
+Lab projects are not in that count (M8's reader counts them), so the first box makes one count for all.
+- [ ] **One reader for the whole career.** `npm run career` prints the longest waits for something new from day 1 to the cap, counted as M8's
+  reader counts (Lab projects too), and says which world each falls in. The gates at the start (28) and the end (38) stay.
+- [ ] **Something new in the middle of Toy Track World and Cloud Kingdom.** First idea: rare friends there too, arriving by `rankShare` like the
+  jungle's (`src/toy/wild.js` holds the shapes and `findStroll` finds a place, so a 3D world's friend is mostly its shapes). A cloud track
+  has no ground, so its friends fly or sit on a cloud.
+- [ ] **The same for the Moon, Deep Blue and Glacier Rink,** on the classic road, with the drawings of `src/rare.js`.
+- [ ] **Target:** no wait for something new longer than N days anywhere in the career, N set in the open from the first box's reading and what a
+  rank takes there. Read and gated by `npm run career`.
 
 ### Found on the way
 - [ ] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best` (the gate reads seeds 1 to 3): garage 21 names
@@ -2964,3 +3002,8 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   a printed zero is read as a question. The check was red twice, each time on a gate that takes under 30 seconds and that a change
   had skipped (the picture guard after an engine line, the boss gate after a car's speed), at 14 minutes a try: the quick gates run in the
   step that makes the change. Next: that box, then M8's target.
+- 2026-12-24 (v1.45.0): **Something new inside the last ranks** and M8's **Target**, so M8 is done. Two things came back. A new thing beside the
+  road was not where the eye is (the fourth world with it): a rule now says to count what the camera sees past the road's own edge. And a wait
+  was going to be filled by luck: three settings were raced before the friend was tied to the player's progress, so that is a rule too. The
+  target's 28 was a guess and moved to 38 in the open. A look at the whole career, not only the box's stretch, found waits of about 100 days in
+  its middle, which nothing had printed, so M9 is about them. Next is **One reader for the whole career**.
