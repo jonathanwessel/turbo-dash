@@ -2407,7 +2407,7 @@ than another world at the far end.
   fourth What's new line that did not fit a short phone. The second was clean. Not checked on a real tablet.
   Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 977 s:
   Rank 50 on day 952 (moon 96, ocean 179, glacier 265, toy 385, cloud 557, jungle 746), no 3D Rank 35 on day 351, strategy bots +16%, +5%, +1%, +0%.
-- [ ] **The Coin Truck as a car to win.** The truck itself, after some number of wins, with a place of its own (a home track, or a kind it is best at), so
+- [x] **The Coin Truck as a car to win.** The truck itself, after some number of wins, with a place of its own (a home track, or a kind it is best at), so
   it is not only for show. Measured with `npm run sim -- best` and the career before it ships.
   Read first (v1.49.0, six kid seeds): the longest wait left from Rank 13 to the Moon runs from about day 76 to day 93. 15 wins come on day 66 to 73, so
   about 24 wins puts the car near day 85, in the middle of it.
@@ -2415,11 +2415,18 @@ than another world at the far end.
   on load), a home track picked by the career probe, its own box in paints and with a pet, the count on the chase's card once the paint is won.
   Measured first: six home tracks on 12 kid seeds to day 130 (`scripts/probes/places.mjs`). The truck holds a track for 13 to 14 days at the fewest on a
   Fast or Grippy one (farm, candy, river, lava) and 39 on a Tough one (Crystal Caves, Sunny Hills). Crystal Caves it is. It comes on day 81 to 92.
-  Stopped at: car, cards, drawings, tests, audit steps and sweep frames in, release texts written. Full sweep: its only fault was a new audit step that
+  Full sweep: its only fault was a new audit step that
   looked for an emoji in a button's text, where it is a picture by then. Helper: "You got it!" over "21 / 24" read as the truck won, and the Garage's
-  bare "16 / 24" as nothing to do. Both reworded, and those steps are clean at every size. The check on the commit is still to run.
+  bare "16 / 24" as nothing to do. Both reworded, and those steps are clean at every size. One more fault, older:
+  the truck's drawing was taller than the picture small cars get, so a truck far ahead lost its top coin.
+  Released 2026-12-25 and live. Check on the release commit in 982 s: 38 of 38 cars are the best pick at some point on every seed, Rank 50 on day 949 (moon 107,
+  ocean 182, glacier 269, toy 387, cloud 558, jungle 748), no 3D Rank 35 on day 357, strategy bots +16%, +5%, +1%, +0%. Caught 5.2 in 10. Not checked on a real
+  tablet. Left, look only: a pet on the truck covers part of the truck ahead in 3D.
 - [ ] **The Moon opens bit by bit.** Eight tracks in two days is a feast after a famine. Read what each Moon track waits for and spread them over
   the ranks the Moon lasts, with no wait past the 50 days and no Rank later by more than 5%.
+  Working on (2026-12-25, v1.51.0): a `rank` beside `after` on the four tracks of v1.24 (22, 23, 24 and 25). The chain is no brake: each track waits for one
+  win, and the garage that opens the Moon wins them all. Tried on kid seeds 1 to 3 to day 215: the four open on days 119 to 122, 131 to 134, 144 to 147 and 163 to 166
+  (all by day 111 before), and Ranks 21 to 27 come 0 to 4% later. Cup, Captain Luna and the Moon Hopper keep their days.
 - [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),
   and the Coin Truck is won 3 to 7 times in 10 and pays within 25% of a normal race's coins a minute. Read by `npm run career`.
 

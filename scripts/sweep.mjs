@@ -117,6 +117,8 @@ const EXTRA = {
   // 🌴 v1.43 Dino Jungle's track list (its special car's counter part way), its Lab projects, its preview card while locked,
   // and its cars' "New car!" cards
   "s-tracks-jungle": `(__td.S.stats.swings = 23, __td.S.world = "jungle", __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-tracks").hidden)`,
+  // 🌙 v1.51: a Moon track that waits for a rank
+  "s-tracks-rank-lock": `(Object.assign(__td.S, __mid(), { rank: 21, world: "moon" }), __td.S.research = { ...__td.S.research, moonTires: 1 }, __td.S.bestD = { ...__td.S.bestD, "crater:normal": 1, "moonbase:normal": 1, "asteroid:normal": 1, "earthrise:normal": 1 }, __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), document.querySelector('[data-rtab="races"]').click(), document.querySelector("#track-list .locked").scrollIntoView({ inline: "center" }), true)`,
   // 👑 v1.44 King Chomp's card on the boss tab, his intro (first, and Round 2 with the paint), and the card for his car won
   "s-tracks-chomp": `(document.querySelector('[data-rtab="boss"]').click(), !!document.querySelector('#boss-list [data-boss="chomp"]'))`,
   "s-boss-chomp": `(__td.bossIntro("chomp", 0), true)`, "s-boss-chomp-again": `(__td.bossIntro("chomp", 1), true)`, "s-result-chomp": `(delete __td.S.bosses.chomp, __td.S.owned = __td.S.owned.filter(c => c !== "chomper"), __td.bossResult("chomp", 1), true)`,

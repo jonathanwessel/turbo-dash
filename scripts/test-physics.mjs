@@ -557,15 +557,22 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
 /* ---------- 🌙 four more Moon tracks, one new thing each (v1.24) ---------- */
 {
   const { STAR_BOOST, BIG_JUMP, rocketLift, starHeight, STAR_LAND } = await import("../src/engine.js");
-  const { THEMES, GOALS, trackOpen } = await import("../src/data.js");
+  const { THEMES, GOALS, trackOpen, rankWait, nextLockedIn, RANK_UNLOCKS } = await import("../src/data.js");
   const at = i => i * SEG - (15 * SEG + SEG * 0.5) + 1;   // a segment index as a race distance (START = 15)
   const moon = TRACKS.filter(t => t.world === "moon").sort((a, b) => a.diff - b.diff);
   check("the Moon has eight tracks, each a small step harder than the one before", moon.length === 8 && moon.every((t, i) => !i || (t.diff > moon[i - 1].diff && t.diff - moon[i - 1].diff <= 0.16)),
     moon.map(t => t.id + " " + t.diff).join(", "));
   check("each new Moon track opens with a win on a Moon track", ["meteor", "launch", "bigcrater", "darkside"].every(id => track(track(id).after)?.world === "moon"), "");
   {
-    const S = { rank: 20, research: { moonTires: 1 }, best: {}, bestD: { "crater:normal": 1 }, opened: {}, parent: {} };
+    const S = { rank: 22, research: { moonTires: 1 }, best: {}, bestD: { "crater:normal": 1 }, opened: {}, parent: {} };
     check("a win on Crater Hop opens Meteor Shower", trackOpen(S, track("meteor")) && !trackOpen(S, track("launch")), "");
+    // v1.51: one of the four for each of the Moon's ranks, and the old chain waits for no rank
+    const NEW = { meteor: 22, launch: 23, bigcrater: 24, darkside: 25 }, all = Object.fromEntries(moon.map(t => [t.id + ":normal", 1])), M = r => ({ ...S, rank: r, bestD: all });
+    check("each new Moon track opens at its own rank", Object.entries(NEW).every(([id, r]) => !trackOpen(M(r - 1), track(id)) && rankWait(M(r - 1), track(id)) === r && trackOpen(M(r), track(id)) && !rankWait(M(r), track(id)) && RANK_UNLOCKS[r].text.includes(track(id).name)) && TRACKS.filter(t => t.rank).length === 4, "");
+    check("the first Moon tracks wait for no rank", ["crater", "moonbase", "asteroid", "earthrise"].every(id => trackOpen(M(20), track(id))), "");
+    check("a Moon track that is open stays open below its rank", trackOpen({ ...S, rank: 20, opened: { darkside: 1 } }, track("darkside")) && trackOpen({ ...S, rank: 20, best: { launch: 3 } }, track("launch")), "");
+    check("a lock says the win first, then the rank", !rankWait({ ...S, rank: 20, bestD: {} }, track("meteor")) && rankWait({ ...S, rank: 20 }, track("meteor")) === 22, "");
+    check("the list shows the track a win opens before one that waits for a rank", nextLockedIn({ ...S, rank: 20 }, "moon").id === "asteroid" && nextLockedIn(M(20), "moon")?.id === "meteor" && nextLockedIn(M(23), "moon")?.id === "bigcrater" && nextLockedIn(M(25), "moon") === null, [nextLockedIn({ ...S, rank: 20 }, "moon")?.id, nextLockedIn(M(20), "moon")?.id].join(" "));
     S.best.meteor = 1;
     check("the Moon goal counts a win on a new Moon track", GOALS.find(g => g.id === "moon1").have(S) === 1, "");
   }

@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.51.0",
+    pics: [["🌙", "Moon tracks open one by one"], ["⭐", "Rank up to open the next"]],
+    notes: [
+      "The Moon opens bit by bit. Four of its eight tracks now open at Ranks 22, 23, 24 and 25.",
+      "Before, all eight opened within two days, and then nothing new came for two weeks.",
+      "Tracks a player has already opened stay open.",
+      "Nothing here needs a check on a real tablet.",
+    ],
+  },
+  {
     v: "1.50.0",
     pics: [["🚚", "Win the Coin Truck"], ["🏆", "Catch it 24 times"], ["✨", "It is fast in Crystal Caves"]],
     notes: [

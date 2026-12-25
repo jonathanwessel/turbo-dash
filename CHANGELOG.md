@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.51.0 — The Moon bit by bit 🌙
+
+- **The Moon opens over its whole stay.** Meteor Shower opens at Rank 22, Rocket Launch at 23, Big Crater Jump at 24 and Dark Side Dash at 25, each with the
+  win it needed before. Until now a player who got there won all eight tracks in two days. A track that is open in a save stays open.
+- A locked track says the rank it waits for, and Racer Rank promises each track at its rank. The track list shows a track a win opens before one that waits for a rank.
+- Polish: something new to see, a rank on a track's lock. Something new to use, a track to rank up for.
+
 ## v1.50.0 — Win the Coin Truck 🚚
 
 - **A new car to win, the Coin Truck.** The 24th catch gives it. Catches from before this version count, so a save past 24 gets it when the game opens.

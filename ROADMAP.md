@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.51.0 🌙 The Moon bit by bit (shipped)
+Four Moon tracks wait for Ranks 22 to 25, one each, so the Moon has something new about every two weeks.
+- How it works: a track may carry a `rank` beside its `after`. `trackOpen`, `rankWait` (the lock's words) and `nextLockedIn` (the one locked card
+  the list shows) are in `src/data.js`.
+- Lesson: a chain of wins only paces a player whose car is at the edge. One who arrives with a strong garage runs down the chain in a day.
+
 ### v1.50.0 🚚 Win the Coin Truck (shipped)
 The truck from the chase as a car, at the 24th catch, in the middle of Earth's longest wait.
 - How it works: an `earn` car whose count is `S.chase.wins` (`earnHave` in `src/data.js`), so `earnCars` gives it after a race and on load. Its

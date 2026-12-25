@@ -244,13 +244,15 @@ export const TRACKS = [
   { id: "crater",   name: "Crater Hop",     icon: "🌑", diff: 7.4, laps: 2, seed: 101, theme: "moon", world: "moon" },
   // 🌙 v1.24: four more Moon tracks, each with one new thing to see, between the first four in difficulty. Each opens
   // with a win on the Moon track just below it, so the Cup, Captain Luna and the old chain stay as they were.
-  { id: "meteor",   name: "Meteor Shower",  icon: "🌠", diff: 7.55, laps: 2, seed: 103, theme: "moon", world: "moon", after: "crater", stars: true },
+  // v1.51: and from a rank of its own (rank), one for each rank the Moon lasts. A player comes here with a garage that wins them all, and saw
+  // all eight in two days and then nothing new for two weeks
+  { id: "meteor",   name: "Meteor Shower",  icon: "🌠", diff: 7.55, laps: 2, seed: 103, theme: "moon", world: "moon", after: "crater", rank: 22, stars: true },
   { id: "moonbase", name: "Moonbase Loop",  icon: "🛰️", diff: 7.7, laps: 2, seed: 113, theme: "moon", world: "moon", after: "crater" },
-  { id: "launch",   name: "Rocket Launch",  icon: "🚀", diff: 7.85, laps: 2, seed: 109, theme: "moon", world: "moon", after: "moonbase", rockets: true },
+  { id: "launch",   name: "Rocket Launch",  icon: "🚀", diff: 7.85, laps: 2, seed: 109, theme: "moon", world: "moon", after: "moonbase", rank: 23, rockets: true },
   { id: "asteroid", name: "Asteroid Alley", icon: "☄️", diff: 8.0, laps: 2, seed: 127, theme: "moon", world: "moon", after: "moonbase" },
-  { id: "bigcrater", name: "Big Crater Jump", icon: "🕳️", diff: 8.15, laps: 2, seed: 137, theme: "moon", world: "moon", after: "asteroid", bigJump: true },
+  { id: "bigcrater", name: "Big Crater Jump", icon: "🕳️", diff: 8.15, laps: 2, seed: 137, theme: "moon", world: "moon", after: "asteroid", rank: 24, bigJump: true },
   { id: "earthrise", name: "Earthrise Run", icon: "🌍", diff: 8.3, laps: 2, seed: 131, theme: "moon", world: "moon", after: "asteroid" },
-  { id: "darkside", name: "Dark Side Dash", icon: "🔦", diff: 8.45, laps: 2, seed: 139, theme: "moondark", world: "moon", after: "earthrise" },
+  { id: "darkside", name: "Dark Side Dash", icon: "🔦", diff: 8.45, laps: 2, seed: 139, theme: "moondark", world: "moon", after: "earthrise", rank: 25 },
   { id: "kelp",   name: "Kelp Forest",    icon: "🌿", diff: 8.6, laps: 2, seed: 149, theme: "ocean", world: "ocean" },
   // 🌊 v1.25: four more Ocean tracks, each with one new thing to see, between the first four in difficulty (and one
   // after Deep Trench). Each opens with a win on the Ocean track just below it, so the Cup, Captain Kraken and the old
@@ -336,8 +338,12 @@ export const inSeason = (season, date = new Date()) => {
   const md = (date.getMonth() + 1) * 100 + date.getDate(), a = season.from[0] * 100 + season.from[1], b = season.to[0] * 100 + season.to[1];
   return a <= b ? md >= a && md <= b : md >= a || md <= b;   // a window may wrap past New Year
 };
-export const trackOpen = (S, t) => (t.world === "earth" || worldOpen(S, t.world)) && (!!S.opened?.[t.id] || !!S.best[t.id] || (!t.season &&
-  (!t.after || S.bestD[t.after + ":normal"] === 1 || S.bestD[t.after + ":hard"] === 1 || (easyCounts(S) && S.bestD[t.after + ":easy"] === 1))));
+const wonBefore = (S, t) => !t.after || S.bestD[t.after + ":normal"] === 1 || S.bestD[t.after + ":hard"] === 1 || (easyCounts(S) && S.bestD[t.after + ":easy"] === 1);
+export const trackOpen = (S, t) => (t.world === "earth" || worldOpen(S, t.world)) && (!!S.opened?.[t.id] || !!S.best[t.id] || (!t.season && S.rank >= (t.rank || 0) && wonBefore(S, t)));
+/* v1.51 the rank a locked track still waits for, once the win it needs is there (0: it waits for something else, or is open) */
+export const rankWait = (S, t) => !trackOpen(S, t) && worldOpen(S, t.world) && !t.season && wonBefore(S, t) && S.rank < (t.rank || 0) ? t.rank : 0;
+/* the one locked track of a world the track list shows: one a win opens now, before one that waits for a rank */
+export const nextLockedIn = (S, world) => { const L = TRACKS.filter(t => t.world === world && !t.season && !trackOpen(S, t)); return L.find(t => !rankWait(S, t) && S.rank >= (t.rank || 0)) || L.find(t => rankWait(S, t)) || L[0] || null; };
 /* A world opens at its rank once its World Kit research is done (Earth is always open). */
 export const worldOpen = (S, id) => { const w = WORLDS.find(x => x.id === id); return !!w && !(DEVICE.no3d && w.nextGen) && (!w.rank || (S.rank >= w.rank && (!w.kit || (S.research?.[w.kit] || 0) >= 1))); };
 /* 🧸 v1.28.1 A device that cannot show 3D (no WebGL at all, or even the simplest 3D look kept crashing): the 3D
@@ -572,8 +578,10 @@ export const RANK_UNLOCKS = {
   15: { icon: "🚒", text: "Fire Station (and a fire truck!) + a 4th lab bench" },
   20: { icon: "🌙", text: "Moon Base (research Moon Tires) + Park" },
   21: { icon: "🏆", text: "Moon Cup" },
-  23: { icon: "👩‍🚀", text: "Boss: Captain Luna" },
-  25: { icon: "🌊", text: "Deep Blue (research Snorkel Seals)" },
+  22: { icon: "🌠", text: "Meteor Shower on the Moon" },
+  23: { icon: "👩‍🚀", text: "Boss: Captain Luna + Rocket Launch" },
+  24: { icon: "🕳️", text: "Big Crater Jump on the Moon" },
+  25: { icon: "🌊", text: "Deep Blue (research Snorkel Seals) + Dark Side Dash" },
   26: { icon: "🏆", text: "Ocean Cup" },
   28: { icon: "🐙", text: "Boss: Captain Kraken" },
   30: { icon: "🧊", text: "Glacier Rink (research Ice Studs)" },

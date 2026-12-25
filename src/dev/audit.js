@@ -579,6 +579,18 @@ window.__sweep = async (only) => {
     if (!$("hud").hidden) { $("btn-pause").click(); await wait(250); $("btn-quit").click(); await wait(300); }
     Object.assign(td.S, JSON.parse(keep)); td.goHub(); td.openTracks(); await wait(60);
   }
+  // 🌙 v1.51 a Moon track that waits for a rank says so on its lock, in the race list and the trials, and the win lock still comes first
+  {
+    const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research, best: td.S.best, bestD: td.S.bestD, opened: td.S.opened });
+    const locks = async (tab, won) => { const all = JSON.parse(keep), moon = td.TRACKS.filter(t => t.world === "moon").map(t => t.id), rid = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !moon.includes(k.split(":")[0])));
+      Object.assign(td.S, { rank: 21, world: "moon", research: { ...all.research, moonTires: 1 }, best: rid(all.best), opened: rid(all.opened), bestD: { ...rid(all.bestD), ...Object.fromEntries(won.map(id => [id + ":normal", 1])) } });
+      td.openTracks(); if (!document.getElementById("s-rival").hidden) document.getElementById("rw-ok").click(); await wait(60); document.querySelector('[data-rtab="' + tab + '"]').click(); await wait(120);
+      return [...document.querySelectorAll(tab === "races" ? "#track-list .tc-lock" : "#trial-list .tc-lock")].map(e => e.textContent.replace(/[^\w ]/g, "").trim()); };
+    await go("s-tracks:rank-lock", async () => { const L = await locks("races", ["crater", "moonbase", "asteroid", "earthrise"]); if (L.join() !== "Rank 22") throw new Error("the locked Moon card says " + L.join()); document.querySelector("#track-list .locked").scrollIntoView({ inline: "center", block: "nearest" }); await wait(100); }, "#s-tracks");
+    await go("s-tracks:rank-lock-win", async () => { const L = await locks("races", ["crater"]); if (L.length !== 1 || !/^Win/.test(L[0])) throw new Error("a rank lock hides the track a win opens (" + L.join() + ")"); }, "#s-tracks");
+    await go("s-tracks:rank-lock-trials", async () => { const L = await locks("trial", ["crater", "moonbase", "asteroid", "earthrise"]); if (L.join() !== "Rank 22,Rank 23,Rank 24,Rank 25") throw new Error("the locked trials say " + L.join()); }, "#s-tracks");
+    Object.assign(td.S, JSON.parse(keep)); document.querySelector('[data-rtab="races"]').click(); td.goHub(); td.openTracks(); await wait(60);
+  }
   // 🚚 v1.49 the Coin Truck: the same steps (locked, at its longest, the first card, the result cards, the race bar)
   {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, knock: td.S.knock, chase: td.S.chase, paints: td.S.paints, coins: td.S.coins, stats: td.S.stats, races: td.S.races, wins: td.S.wins, opened: td.S.opened, history: td.S.history, museum: td.S.museum, days: td.S.days, dirt: td.S.dirt, owned: td.S.owned, ups: td.S.ups });

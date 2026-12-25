@@ -1,4 +1,4 @@
-import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
+import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, rankWait, nextLockedIn, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
@@ -642,7 +642,7 @@ function paintRaceTabs() {
 }
 /* 🔒 a locked card's line: the track to win first on a badge in its colors (v1.31: Trials and Stunts cards said "Open
    this track first" where a race card said "Win 🧱 first!") */
-const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after ? ' class="need"' : ""}>${t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> first!` : none}</small></div>`;
+const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> first!` : none}</small></div>`;
 /* ---------- ⏱️ Time Trials: alone against the clock and your own ghost ---------- */
 function paintTrials() {
   $("trial-list").innerHTML = TRACKS.map((t, i) => {
@@ -1169,7 +1169,7 @@ function openTracks() {
   paintRivalChip(); paintEarnChip();
   paintWorlds(); paintDiffBar(); paintRaceTabs();
   const list = $("track-list");
-  const nextLocked = TRACKS.findIndex((t, i) => (t.world || "earth") === S.world && !t.season && !unlocked(i));   // only the next locked track shows
+  const nextLocked = TRACKS.indexOf(nextLockedIn(S, S.world));   // only the next locked track shows
   // 🏆 v1.17: on an open track where another of the player's cars is clearly faster, a Best chip shows that car
   // (src/best.js, the same rule as the Garage's Best chip)
   const bestOf = t => chipFor(S, t);
