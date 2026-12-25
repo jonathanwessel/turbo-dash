@@ -2440,7 +2440,7 @@ than another world at the far end.
   Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 968 s: the four
   open on days 118, 130, 144 and 162, the longest wait on the Moon is 19 days, Rank 50 on day 956 (949 on v1.50.0), worlds on days 102, 181, 271, 391, 564 and
   752, no 3D Rank 35 on day 364, strategy bots +16%, +5%, +1%, +0%.
-- [ ] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),
+- [x] **Target:** on six kid seeds, from Rank 13 to the Moon no wait for something new is longer than 14 days (v1.49.0 reads 14 to 17, and 16 to 19 without the chase),
   and the Coin Truck is won 3 to 7 times in 10 and pays within 25% of a normal race's coins a minute. Read by `npm run career`.
   Read first (2026-12-25, 12 kid seeds with the truck as a car): the longest wait is 11 to 16 days, and on 9 of 12 it is the last one, from Rank 20 (day 92 to 96) to
   the Moon (day 101 to 109). That wait is the bot's, not the game's: it starts a Lab project only with twice its price saved (`cost <= S.coins * 0.5` in
@@ -2448,7 +2448,26 @@ than another world at the far end.
   the longest wait on seeds 1 to 6 is 12, 12, 11, 15, 12 and 13 days by the same count. A child buys the key to a new world the day it can. So: make that
   change in the bot, read what it does to every later world's day (each opens sooner, and the lines were set with the old bot), then look at seed 4's 15
   days from the Chocolate paint (day 66) to the truck (day 81), and add the gate, seen red.
-  Working on (2026-12-25, v1.52.0): the kits' rule in `spend` of `scripts/career.mjs`, then the wait read on 12 seeds, what still waits filled in the game, then the gate.
+  Notes: ticked with v1.52.0. The bot buys a world's kit the day it can pay for it. That alone, on seeds 1 to 6 played to the end: the Moon on day 93 to 97 (101 to 109
+  before), every later world 3 to 30 days sooner, Rank 50 on day 942 to 953 (952 to 960). Ten of 12 seeds were under the line then. Seeds 4 and 7 still read 15 and
+  16, around Ranks 17 to 19, where luck sets the days of the dinosaur and the truck. So two pets come with a rank, a panda at 17 and a chick at 19 (a date
+  comes from progress, not from a chance). Two price ladders were raced: at 75,000 and 90,000 the bot could not pay when they came and four seeds read 15 or 16,
+  at 60,000 and 65,000 all 12 read 7 to 13. The gate is in `scripts/career.mjs` for seeded kid runs, which `npm run bots` plays (seeds 1 to 6). Decision: the check's
+  career with no seed only prints it, since luck could take one run past a line this near. Seen red on a copy without the pets (15 and 16 days).
+  Full sweep clean at 8 sizes in 1576 s (eight lanes, alone on the machine).
+  Helper: every pet named right, also the smallest. Found by looking first: on a short phone the second row was cut, so cards are smaller there. Left, look only: a chick still to come is olive, the Garage does not show the player's own rank beside "Rank 19", a yellow chick before a gold coin in 3D. Not checked on a real tablet.
+
+### M12. The first hour (v1.53 on, one box per release)
+Planned 2026-12-25, after M11's target. The waits from the second week to the last rank are read and gated now, but nothing has ever read the first hour, in minutes. The
+rules for every game ask for no more than about 3 minutes there with nothing to do and nothing new to see, and for a newcomer bot. Turbo Dash has neither.
+- [ ] **A newcomer and a clock.** A bot that steers later than the kid bot, misses Turbo and uses only what is on screen, played from a new save on six seeds. It prints
+  the first 60 minutes: each race with its place and length, each new thing with its minute (counted as `newThings` counts, plus each first card and each button
+  that opens), and the longest stretch with nothing new. Only the reader and a probe, no change to the game.
+- [ ] **Fix what it shows.** The longest stretch, and any run of losses past what a young child sits through. Ideas wait until the reading is in.
+- [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
+  picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
+- [ ] **Target:** on six newcomer seeds, no stretch in the first hour longer than 3 minutes of play with nothing new, and a race won within the first 15 minutes. Both are
+  guesses until the first box has read them. Read by a tool in `npm run check`.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -3204,3 +3223,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   a picture 1.2 widths high, and the truck was 1.27. An audit step looked for an emoji in a button's text, where it is a picture by then: a check of words
   reads the words. The sims beside the sweep doubled its time, so it runs alone. Three rules added. Next is M11's **Target**, whose cause is
   found and written in its box, and then a plan for M12.
+- 2026-12-25 (v1.52.0): M11's **Target**, with a panda and a chick, so M11 is done. What came back: the bot's own rule was most of the last wait, as its box said, and
+  the rest was two chances that can fall late together, so the filler is tied to ranks again. A price has to be raced too: the first guess at a dearer ladder
+  put the pets off by days and brought the waits back. An audit step had the number of pets written in it (3), the second time after v1.49.0's count of wins: a check reads
+  how many there are from the page or the rules. Planned M12 around the first hour, which nothing has measured.
