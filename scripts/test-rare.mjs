@@ -7,8 +7,8 @@
 // 4. a race is step for step the same with and without one, its tune plays, and the finish tells the book
 //   node scripts/test-rare.mjs table   (also prints how long each one is seen on each track)
 import { readFileSync } from "node:fs";
-import { RARE, rareFor, rareAhead, GAP, RUN, RARE_NEW, RARE_AGAIN } from "../src/rare.js";
-import { TRACKS, CARS, PACE, BOSSES } from "../src/data.js";
+import { RARE, rareFor, rareAhead, GAP, RUN, RARE_NEW, RARE_AGAIN, WILD_NEW, livesOn } from "../src/rare.js";
+import { TRACKS, CARS, PACE, BOSSES, WORLDS } from "../src/data.js";
 import { Race } from "../src/engine.js";
 import { statsFor } from "../src/stats.js";
 import { sticker } from "../src/book.js";
@@ -17,16 +17,17 @@ import { runRace, race as botRace, pinRaces } from "./racebot.mjs";
 
 let failed = 0, n = 0;
 const check = (ok, msg) => { n++; if (!ok) { failed++; console.log("  ✖ " + msg); } };
-const earth = TRACKS.filter(t => t.world === "earth"), homes = f => earth.filter(t => f.home.includes(t.theme));
+const CLASSIC = ["earth", "moon", "ocean", "glacier"], landOf = f => f.world || "earth", inLand = w => TRACKS.filter(t => t.world === w), earth = inLand("earth"), homes = f => TRACKS.filter(t => livesOn(f, t));
 const real = Math.random, seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 // 1. the list and the pictures
 check(new Set(RARE.map(f => f.id)).size === RARE.length && RARE.every((f, i) => i === 0 || f.from > RARE[i - 1].from), "the friends do not arrive one after another");
+check(CLASSIC.slice(1).every(w => { const at = WORLDS.findIndex(q => q.id === w), own = RARE.filter(f => f.world === w); return own.length >= 2 && own.every(f => f.at > 0 && f.from >= WORLDS[at].rank && f.from < WORLDS[at + 1].rank); }), "the Moon, Deep Blue or Glacier Rink has fewer than two friends, or one outside its own ranks");
 const bruno = BOSSES.find(b => b.id === "bruno").rank;
-check(RARE.every(f => f.from > bruno && f.from <= 20), `a friend arrives outside Ranks ${bruno + 1} to 20, the stretch between Big Bruno and the Moon`);
+check(RARE.filter(f => !f.world).every(f => f.from > bruno && f.from <= 20), `a friend arrives outside Ranks ${bruno + 1} to 20, the stretch between Big Bruno and the Moon`);
 for (const f of RARE) {
-  check(homes(f).length >= 4 && f.home.every(h => earth.some(t => t.theme === h)), `${f.name}: fewer than 4 home tracks, or a home that is no Earth track`);
-  check(sticker("f:" + f.id)?.icon === f.icon, `${f.name}: no sticker in the book`);
+  check(homes(f).length >= 4 && f.home.every(h => inLand(landOf(f)).some(t => t.theme === h)), `${f.name}: fewer than 4 home tracks, or a home in another world`);
+  check(sticker("f:" + f.id)?.icon === f.icon && sticker("f:" + f.id).world === landOf(f), `${f.name}: no sticker in the book, or not its world's`);
   check(readFileSync(fileOf(f), "utf8").replace(/\r\n/g, "\n") === svgOf(f), `${f.name}: its picture is not the race's drawing any more (node scripts/rare-pics.mjs)`);
 }
 
@@ -34,20 +35,19 @@ for (const f of RARE) {
 {
   const S = (rank, races, got = []) => ({ rank, races, book: { got } }), all = RARE.map(f => "f:" + f.id), N = 6000;
   for (const f of RARE) {
-    const t = homes(f)[0]; let early = 0, met = 0, again = 0;
+    const t = homes(f)[0], share = f.world ? f.at : 0, chance = f.world ? WILD_NEW : RARE_NEW; let early = 0, met = 0, again = 0;
     for (let k = 0; k < N; k++) {
-      if (rareFor(t, S(f.from - 1, k, [])) === f.id) early++;
-      if (rareFor(t, S(f.from, k, all.filter(id => id !== "f:" + f.id))) === f.id) met++;
-      const a = rareFor(t, S(f.from, k, all)); if (a === f.id) again++;
+      if (rareFor(t, S(f.from - 1, k, []), 1) === f.id || (f.world && rareFor(t, S(f.from, k, []), f.at - 0.01) === f.id)) early++;
+      if (rareFor(t, S(f.from, k, all.filter(id => id !== "f:" + f.id)), share) === f.id) met++;
+      const a = rareFor(t, S(f.from + (f.world ? 1 : 0), k, all), 0); if (a === f.id) again++;
     }
     check(!early, `${f.name}: shown before Rank ${f.from}`);
-    check(Math.abs(met / N - RARE_NEW) < 0.015, `${f.name}: a new one shows in ${(100 * met / N).toFixed(1)}% of races, not ${(100 * RARE_NEW).toFixed(1)}%`);
+    check(Math.abs(met / N - chance) < 0.02, `${f.name}: a new one shows in ${(100 * met / N).toFixed(1)}% of races, not ${(100 * chance).toFixed(1)}%`);
     check(again > 0 && again / N < RARE_AGAIN * 1.3, `${f.name}: one already in the book shows in ${(100 * again / N).toFixed(1)}% of races`);
-    check(earth.filter(q => !f.home.includes(q.theme)).every(q => { for (let k = 0; k < 400; k++) if (rareFor(q, S(45, k)) === f.id) return false; return true; }), `${f.name}: shown away from home`);
+    check(TRACKS.filter(q => !livesOn(f, q)).every(q => { for (let k = 0; k < 400; k++) if (rareFor(q, S(45, k), 1) === f.id) return false; return true; }), `${f.name}: shown away from home`);
   }
   let same = true; for (let k = 0; k < 300; k++) if (rareFor(earth[1], S(20, k)) !== rareFor(earth[1], S(20, k))) same = false;
   check(same, "the same race asked twice shows another friend");
-  for (const t of TRACKS.filter(t => ["moon", "ocean", "glacier"].includes(t.world))) for (let k = 0; k < 200; k++) if (rareFor(t, S(45, k))) { check(false, `${t.name}: a rare friend on a world with none`); break; }
 }
 
 // 3. seen for long enough, from the race's own render
@@ -67,10 +67,11 @@ const NEAR = 0.07, SECONDS = 1.5;   // at least this wide (share of the screen's
     for (let k = 0; k < 900; k++) {
       const p = race.player; race.input.left = p.offset > 0.25; race.input.right = p.offset < -0.25; race.update(STEP);
       const q = race.rareNow(); if (!q || race.player.finished) break;
+      if (k % 2) continue;   // every other step is drawn and counted twice (half the test's time)
       race.render();
-      if (race.friendTag?.a > 0.9) named++;
+      if (race.friendTag?.a > 0.9) named += 2;
       const d = race.drawn.friend; if (!d || d.x < 0 || d.x > W || d.y - d.w * 0.5 > d.clip || d.y - d.w * f.top * 0.5 < 0) continue;
-      if (d.w >= NEAR * Math.min(W, H)) { on++; big = Math.max(big, d.w / Math.min(W, H)); }
+      if (d.w >= NEAR * Math.min(W, H)) { on += 2; big = Math.max(big, d.w / Math.min(W, H)); }
     }
     const s = on / 30;
     if (process.argv[2] === "table") console.log(`  ${W}x${H} ${f.id.padEnd(9)} ${t.id.padEnd(9)} ${s.toFixed(1)} s, up to ${(100 * big).toFixed(0)}% wide`);

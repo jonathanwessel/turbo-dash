@@ -36,7 +36,8 @@ const EXTRA = {
   "s-pets-new": petShot("new", "window.__petCoins = S.coins; S.coins = 1400; S.pets = []; S.pet = '';"),
   "s-pets-ride": petShot("ride", "S.pets = ['bunny', 'puppy']; S.pet = 'bunny'; S.coins = 1400;"),
   "s-pets-off": `(() => { const S = __td.S; S.pets = []; S.pet = ''; if (window.__petCoins != null) S.coins = window.__petCoins; document.querySelector('[data-gtab="up"]').click(); return true; })()`,
-  "s-tracks-boss": `(__td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), true)`,
+  // v1.47: with the Best car card seen, which opened over the tab, so no picture ever showed it
+  "s-tracks-boss": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), true)`,
   "s-boss-again": `(__td.bossIntro("bruno", 1), true)`,
   "s-result-boss": `(__td.bossResult("bruno", 1), true)`,
   // v1.17: the Best chip's card and the chips, from the same save driving Zippy (it drives its fastest car otherwise),
@@ -403,6 +404,11 @@ async function main() {
       ["rare-deer", "earth", played, "farm", friend("deer")], ["rare-hotair", "earth", played, "river", friend("hotair")], ["rare-owl", "earth", played, "autumn", friend("owl")],
       ["rare-elephant", "earth", played, "desert", friend("elephant")], ["rare-dino", "earth", played, "caves", friend("dino")], ["rare-unicorn", "earth", played, "candy", friend("unicorn")],
       ["rare-word", "earth", played, "sunny", friend("deer", 145), 500], ["rare-word-phone", "earth", played, "beach", friend("elephant", 145), 500, [740, 360]], ["rare-upright", "earth", played, "farm", friend("hotair", 170), 250, [360, 740]],
+      // 🌙 🌊 🧊 v1.47 the Moon's, Deep Blue's and Glacier Rink's, on the dark and stormy tracks too, and on two phone sizes
+      ["rare-alien", "moon", played, "moonbase", friend("alien")], ["rare-astronaut", "moon", played, "earthrise", friend("astronaut")], ["rare-alien-dark", "moon", played, "darkside", friend("alien")],
+      ["rare-crab", "ocean", played, "kelp", friend("crab")], ["rare-dolphin", "ocean", played, "trench", friend("dolphin")], ["rare-seahorse", "ocean", played, "wreck", friend("seahorse")], ["rare-seahorse-dark", "ocean", played, "midnight", friend("seahorse")],
+      ["rare-seal", "glacier", played, "icebridge", friend("seal")], ["rare-yeti", "glacier", played, "icecave", friend("yeti")], ["rare-mammoth", "glacier", played, "summit", friend("mammoth")], ["rare-yeti-storm", "glacier", played, "snowstorm", friend("yeti")],
+      ["rare-dolphin-phone", "ocean", played, "sunken", friend("dolphin", 145), 500, [740, 360]], ["rare-astronaut-phone", "moon", played, "meteor", friend("astronaut", 145), 500, [740, 360]], ["rare-mammoth-upright", "glacier", played, "summit", friend("mammoth", 110), 250, [360, 740]],
       // 🌴 v1.45 each of the jungle's rare friends running along with the car, by day and by night, and at two phone sizes
       ["wild-trike", "jungle", wild, "logs", stroll("trike", 45)], ["wild-ptero", "jungle", wild, "stampede", stroll("ptero", 45)], ["wild-monkey", "jungle", wild, "logs", stroll("monkey", 45)], ["wild-egg", "jungle", wild, "volcano", stroll("egg", 45)],
       ["wild-egg-day", "jungle", wild, "vines", stroll("egg", 45)], ["wild-trike-night", "jungle", wild, "volcano", stroll("trike", 45)], ["wild-phone", "jungle", wild, "stampede", stroll("trike", 20), 250, [740, 360]], ["wild-upright", "jungle", wild, "logs", stroll("monkey", 5), 250, [360, 740]],

@@ -5,7 +5,7 @@ import { BOOK, BOOK_ROWS, sticker, raceStickers, trackFriends, addStickers, book
 import { TRACKS, THEMES, BOSSES, WORLDS, DEVICE, shown, is3d } from "../src/data.js";
 import { buildTrack } from "../src/engine.js";
 import { runRace } from "./racebot.mjs";
-import { RARE, WILD } from "../src/rare.js";
+import { RARE, WILD, livesOn } from "../src/rare.js";
 import { PETS } from "../src/pet.js";
 import { CARS } from "../src/data.js";
 
@@ -67,7 +67,7 @@ const T = id => TRACKS.find(t => t.id === id);
   const can = new Set(PETS.map(p => petSticker(p.id)));   // 🐾 v1.42: these come with a pet (the audit buys one and looks in the book)
   for (const t of TRACKS) {
     for (const id of raceStickers(t)) can.add(id);
-    for (const f of RARE) if (t.world === "earth" && f.home.includes(t.theme)) for (const id of raceStickers(t, { rare: f.id })) can.add(id);
+    for (const f of RARE) if (livesOn(f, t)) for (const id of raceStickers(t, { rare: f.id })) can.add(id);
     for (const f of WILD) if (f.home.includes(t.id)) for (const id of raceStickers(t, { rare: f.id })) can.add(id);
     if (t.world === "earth" && RAINY.includes(t.theme)) for (const id of raceStickers(t, { weather: "rain" })) can.add(id);
     if (t.world === "earth" && t.theme === "snow") for (const id of raceStickers(t, { weather: "snow" })) can.add(id);
@@ -75,7 +75,7 @@ const T = id => TRACKS.find(t => t.id === id);
   for (const b of BOSSES) for (const id of raceStickers(T(b.track), { boss: b })) can.add(id);
   const never = BOOK.filter(k => !can.has(k.id));
   check("every sticker can be found in a race or comes with a pet", !never.length, never.map(k => k.icon + " " + k.id).join(", "));
-  check("every sticker is found in its own world", BOOK.filter(k => !k.id.startsWith("p:")).every(k => TRACKS.some(t => t.world === k.world && (raceStickers(t, { weather: "rain" }).includes(k.id) || raceStickers(t, { weather: "snow" }).includes(k.id) || RARE.some(f => f.home.includes(t.theme) && raceStickers(t, { rare: f.id }).includes(k.id)) || WILD.some(f => f.home.includes(t.id) && raceStickers(t, { rare: f.id }).includes(k.id)) || BOSSES.some(b => b.track === t.id && raceStickers(t, { boss: b }).includes(k.id))))));
+  check("every sticker is found in its own world", BOOK.filter(k => !k.id.startsWith("p:")).every(k => TRACKS.some(t => t.world === k.world && (raceStickers(t, { weather: "rain" }).includes(k.id) || raceStickers(t, { weather: "snow" }).includes(k.id) || RARE.some(f => livesOn(f, t) && raceStickers(t, { rare: f.id }).includes(k.id)) || WILD.some(f => f.home.includes(t.id) && raceStickers(t, { rare: f.id }).includes(k.id)) || BOSSES.some(b => b.track === t.id && raceStickers(t, { boss: b }).includes(k.id))))));
 }
 
 // 5. keeping them: new ones once, in order, the fresh list, and a hidden world's sticker never counts

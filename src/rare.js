@@ -16,6 +16,16 @@ export const RARE = [
   { id: "elephant", icon: "🐘", name: "Elephant", word: "AN ELEPHANT!", from: 16, home: ["desert", "fair", "beach", "pirate", "farm"], w: 2300, top: 1, up: 0, x: 1.8 },
   { id: "dino", icon: "🦕", name: "Dinosaur", word: "A DINOSAUR!", from: 18, home: ["desert", "lava", "caves", "beach", "river"], w: 2700, top: 1.1, up: 0, x: 1.9 },
   { id: "unicorn", icon: "🦄", name: "Unicorn", word: "A UNICORN!", from: 20, home: ["candy", "space", "night", "snow", "fair"], w: 1800, top: 1.35, up: 0, x: 1.65 },
+  // 🌙 🌊 🧊 v1.47 the Moon's, Deep Blue's and Glacier Rink's, in the longest wait each world had (the one before the next world's
+  // kit). They come like the 3D worlds' friends below: a part of the way (`at`) into their rank, and then soon
+  { id: "alien", icon: "👽", name: "Alien", word: "AN ALIEN!", from: 23, at: 0.4, world: "moon", home: ["moon", "moondark"], not: "bigcrater", w: 1700, top: 1.35, up: 0, x: 1.65 },
+  { id: "astronaut", icon: "👾", name: "Astronaut", word: "AN ASTRONAUT!", from: 24, at: 0.35, world: "moon", home: ["moon", "moondark"], w: 1700, top: 1.25, up: 0, x: 1.65 },
+  { id: "crab", icon: "🦀", name: "Crab", word: "A CRAB!", from: 27, at: 0.5, world: "ocean", home: ["ocean", "oceandark"], w: 2100, top: 0.85, up: 0, x: 1.75 },
+  { id: "dolphin", icon: "🐬", name: "Dolphin", word: "A DOLPHIN!", from: 28, at: 0.6, world: "ocean", home: ["ocean", "oceandark"], not: "reef", w: 2300, top: 0.75, up: 650, x: 1.8 },
+  { id: "seahorse", icon: "🦐", name: "Seahorse", word: "A SEAHORSE!", from: 29, at: 0.4, world: "ocean", home: ["ocean", "oceandark"], w: 1700, top: 1.35, up: 450, x: 1.65 },
+  { id: "seal", icon: "🦭", name: "Seal", word: "A SEAL!", from: 32, at: 0.5, world: "glacier", home: ["glacier", "glacierstorm"], not: "aurora", w: 2000, top: 1.15, up: 0, x: 1.7 },
+  { id: "yeti", icon: "🐨", name: "Yeti", word: "A YETI!", from: 33, at: 0.6, world: "glacier", home: ["glacier", "glacierstorm"], not: "snowball", w: 1900, top: 1.3, up: 0, x: 1.7 },
+  { id: "mammoth", icon: "🦣", name: "Mammoth", word: "A MAMMOTH!", from: 34, at: 0.4, world: "glacier", home: ["glacier", "glacierstorm"], not: "snowball", w: 2400, top: 1, up: 0, x: 1.8 },
 ];
 /* 🌴 v1.45 The 3D worlds' own friends (v1.46: not only Dino Jungle's), in the ranks where little else new opens. Each comes when the
    player is a part of the way (`at`) from its rank to the next: a rank there takes 30 to 48 days on the career, and a
@@ -46,15 +56,17 @@ export const rareOf = id => RARE.find(f => f.id === id) || null;
 
 /* The friend this race shows, or null. S: the save (rank, races raced so far, the book). Each friend at home on the
    track has its own chance, better while it is not in the book yet. The luck comes from the track and the number of
-   races raced, so leaving a race and starting it again shows the same thing. Earth's own tracks and the 3D worlds' have them. */
+   races raced, so leaving a race and starting it again shows the same thing. Every world has them since v1.47. */
 export const RARE_NEW = 1 / 10, RARE_AGAIN = 1 / 30;
-const WILD_IN = Object.fromEntries([...new Set(WILD.map(f => f.world))].map(w => [w, WILD.filter(f => f.world === w)]));
-export function rareFor(track, S, share = WILD_IN[track.world] ? rankShare(S) : 0) {
-  const wild = !!WILD_IN[track.world], list = wild ? WILD_IN[track.world] : RARE;
-  if ((track.world !== "earth" && !wild) || track.built) return null;
+/* does a friend live on this track? home: themes or tracks of its world. not: the one track where an upright phone hardly sees it */
+export const livesOn = (f, track) => (f.world || "earth") === track.world && f.not !== track.id && (f.home.includes(track.id) || f.home.includes(track.theme));
+const IN = {}; for (const f of [...RARE, ...WILD]) (IN[f.world || "earth"] ||= []).push(f);
+export function rareFor(track, S, share = track.world !== "earth" ? rankShare(S) : 0) {
+  const list = IN[track.world], wild = track.world !== "earth";   // past Earth a friend comes by the way to the next rank
+  if (!list || track.built) return null;
   const luck = rng(strSeed("rare:" + track.id) + (S.races || 0) * 7919), got = S.book?.got || [];
   luck();
-  const open = list.map(f => ({ f, roll: luck(), fresh: !got.includes("f:" + f.id) })).filter(q => (wild ? wildOpen(q.f, S.rank, share) : S.rank >= q.f.from) && q.f.home.includes(wild ? track.id : track.theme));
+  const open = list.map(f => ({ f, roll: luck(), fresh: !got.includes("f:" + f.id) })).filter(q => (wild ? wildOpen(q.f, S.rank, share) : S.rank >= q.f.from) && livesOn(q.f, track));
   return open.filter(q => q.roll < (q.fresh ? wild ? WILD_NEW : RARE_NEW : RARE_AGAIN)).sort((a, b) => b.fresh - a.fresh)[0]?.f.id || null;
 }
 
@@ -169,13 +181,95 @@ const LOOK = {
     for (const [x, y, c] of [[24, -105, "#ff5fa8"], [17, -92, "#ffb000"], [12, -78, "#3cc8ff"], [8, -66, "#b06bff"]]) pen.o(x, y, 8, 9.5, c, 0.5);
     pen.o(37, -100, 3.6, 4.4, INK, 0, 0); pen.o(38.2, -101.6, 1.4, 1.4, "#fff", 0, 0); pen.o(48, -92, 1.5, 1.8, INK, 0, 0);
   },
+  alien(pen, leg) {
+    pen.l([-9, -26, -9 - leg * 10, -5], 10, "#3fae4a"); pen.l([10, -26, 10 + leg * 10, -5], 10, "#5fd35a");
+    pen.o(-9 - leg * 10 + 3, -4, 9, 5, "#8a3ce0"); pen.o(10 + leg * 10 + 3, -4, 9, 5, "#8a3ce0");
+    pen.l([-14, -44, -32, -36 + leg * 6], 8, "#3fae4a");
+    pen.o(0, -38, 19, 21, "#5fd35a"); pen.o(4, -34, 11, 13, "#c9f7a8", 0, 0);
+    pen.l([15, -46, 33, -62 - leg * 8], 8, "#5fd35a"); pen.o(35, -65 - leg * 8, 6, 6, "#5fd35a");
+    for (const s of [-1, 1]) { pen.l([s * 13 + 3, -98, s * 20 + 3, -120], 4, "#3fae4a"); pen.o(s * 20 + 3, -123, 6.5, 6.5, "#ffd400"); }
+    pen.o(3, -80, 33, 26, "#5fd35a");
+    for (const [x, r] of [[-8, 9.5], [17, 11]]) { pen.o(x, -84, r, r * 1.2, "#ffffff"); pen.o(x + 3, -83, r * 0.52, r * 0.66, INK, 0, 0); pen.o(x + 4.5, -86, 1.9, 1.9, "#fff", 0, 0); }
+    pen.l([-2, -64, 6, -61, 15, -64], 3, INK, 0);
+  },
+  astronaut(pen, leg) {
+    pen.l([-8, -30, -8 - leg * 11, -8], 14, "#c9d3e6"); pen.o(-8 - leg * 11 + 4, -5, 11, 6, "#ff8a1f");
+    pen.p([-32, -72, -14, -72, -14, -34, -32, -34], "#8d9bb3");
+    pen.l([-12, -60, -26, -42 + leg * 8], 11, "#c9d3e6");
+    pen.o(0, -48, 22, 25, "#ffffff"); pen.p([-4, -52, 14, -52, 14, -40, -4, -40], "#1f8cff", 0); pen.o(1, -46, 3, 3, "#ffd400", 0, 0); pen.o(9, -46, 3, 3, "#ff3d3d", 0, 0);
+    pen.l([8, -30, 8 + leg * 11, -8], 14, "#ffffff"); pen.o(8 + leg * 11 + 4, -5, 11, 6, "#ff8a1f");
+    pen.l([15, -60, 34, -66 - leg * 8], 11, "#ffffff"); pen.o(37, -67 - leg * 8, 7, 7, "#ff8a1f");
+    pen.o(2, -92, 28, 27, "#ffffff"); pen.o(9, -91, 20, 18, "#25407a", 0, 1);
+    pen.o(10, -89, 13, 12, "#ffcfa3", 0, 0); pen.o(6, -91, 2.6, 3.4, INK, 0, 0); pen.o(16, -91, 2.6, 3.4, INK, 0, 0); pen.l([6, -83.5, 11, -81.5, 16, -83.5], 2, INK, 0);
+    pen.o(-1, -103, 5, 2.6, "rgba(255,255,255,0.75)", -0.5, 0);
+  },
+  crab(pen, leg) {
+    for (const s of [-1, 1]) for (const k of [0, 1, 2]) pen.l([s * 22, -24 + k * 4, s * (41 - k * 5), -27 + k * 8, s * (45 - k * 9) + leg * (k % 2 ? 5 : -5), -3], 5.5, "#d63d1c");
+    for (const s of [-1, 1]) {
+      pen.l([s * 27, -38, s * 40, -52], 7, "#ff5a36");
+      pen.o(s * 41, -64 - s * leg * 3, 11.5, 13, "#ff5a36", s * 0.2); pen.p([s * 41 - 4, -75 - s * leg * 3, s * 41 + 4, -75 - s * leg * 3, s * 41, -60 - s * leg * 3], "#8a1f10", 0);
+      pen.l([s * 9, -46, s * 11, -62], 4.5, "#d63d1c"); pen.o(s * 11, -67, 8.5, 9, "#ffffff"); pen.o(s * 11 + 2.5, -66, 4.4, 5.4, INK, 0, 0); pen.o(s * 11 + 4, -68.5, 1.6, 1.6, "#fff", 0, 0);
+    }
+    pen.o(0, -32, 33, 20, "#ff5a36"); pen.o(0, -25, 23, 10, "#ffb38a", 0, 0); pen.o(-14, -42, 5, 3, "#ff8f6a", -0.4, 0);
+    pen.l([-8, -31, 0, -27, 8, -31], 3, INK, 0);
+  },
+  dolphin(pen, leg) {
+    pen.p([-34, -34, -50, -52 + leg * 8, -46, -36 + leg * 4, -52, -20 + leg * 8, -34, -26], "#5f86f5");
+    pen.p([-8, -46, -10, -70, 12, -48], "#5f86f5");
+    pen.o(0, -34, 38, 17, "#7ba0ff", -0.08); pen.o(6, -27, 28, 9, "#ffffff", -0.1, 0);
+    pen.o(26, -40, 17, 14, "#7ba0ff"); pen.o(43, -34, 10, 5, "#7ba0ff", 0.12); pen.o(27, -32, 13, 6, "#ffffff", 0.05, 0);
+    pen.p([0, -26, -9, -8 - leg * 5, 13, -24], "#5f86f5");
+    pen.o(30, -43, 3.8, 4.8, INK, 0, 0); pen.o(31.3, -44.8, 1.5, 1.5, "#fff", 0, 0); pen.l([32, -33, 40, -32, 48, -34], 2.2, INK, 0);
+  },
+  seahorse(pen, leg) {
+    pen.l([2, -40, -4, -24, 6, -10, 16, -14, 13, -23, 6, -21], 9, "#ff9a2e");
+    pen.p([-10, -66, -30, -72 - leg * 6, -32, -52 - leg * 3, -12, -46], "#ff5fa8");
+    pen.o(1, -56, 17, 24, "#ffc93c", 0.1); for (const y of [-68, -58, -48]) pen.l([4, y, 15, y + 1], 3, "#ff9a2e", 0);
+    pen.l([-2, -74, 0, -94], 17, "#ffc93c");
+    pen.p([-12, -106, -14, -126, -3, -115, 4, -130, 9, -114, 19, -121, 15, -104], "#ff5fa8");
+    pen.l([18, -96, 42, -91], 9, "#ffc93c"); pen.o(43, -91, 5, 7, "#ff9a2e", 0.1);
+    pen.o(6, -98, 18, 15, "#ffc93c"); pen.o(11, -101, 6.5, 7.5, "#ffffff"); pen.o(13, -100.5, 3.6, 4.6, INK, 0, 0); pen.o(14.2, -102.4, 1.4, 1.4, "#fff", 0, 0);
+  },
+  seal(pen, leg) {
+    pen.p([-30, -18, -50, -30 + leg * 4, -47, -14 + leg * 2, -52, -2, -28, -5], "#4d5f8c");
+    pen.p([-38, -6, -30, -24, -6, -40, 8, -66, 34, -64, 34, -30, 22, -5], "#6d83b8"); pen.o(14, -26, 14, 21, "#dbe4fa", 0.1, 0);
+    pen.p([2, -20, -14, -2 - leg * 3, 10, -1 - leg * 3, 14, -16], "#4d5f8c");
+    pen.o(22, -68, 19, 16, "#6d83b8"); pen.o(35, -63, 10, 7.5, "#dbe4fa"); pen.o(42, -67, 4, 3.2, INK, 0, 0);
+    pen.l([33, -60, 22, -56], 1.6, INK, 0); pen.l([33, -62, 21, -61], 1.6, INK, 0);
+    pen.o(26, -73, 3.8, 4.8, INK, 0, 0); pen.o(27.3, -74.7, 1.5, 1.5, "#fff", 0, 0);
+    pen.o(38, -88 - Math.abs(leg) * 7, 14, 14, "#ff3d3d"); pen.o(38, -88 - Math.abs(leg) * 7, 5.5, 14, "#ffd400", 0.3, 0);
+  },
+  yeti(pen, leg) {
+    pen.l([-13, -26, -13 - leg * 9, -8], 17, "#5a4fd0"); pen.o(-13 - leg * 9 + 4, -5, 13, 6, "#f4d9c0");
+    pen.l([-24, -66, -40, -46 + leg * 8], 14, "#5a4fd0");
+    pen.o(0, -48, 31, 33, "#8076f2"); pen.o(5, -42, 19, 21, "#b9b2ff", 0, 0);
+    pen.l([13, -26, 13 + leg * 9, -8], 17, "#8076f2"); pen.o(13 + leg * 9 + 4, -5, 13, 6, "#f4d9c0");
+    pen.l([24, -66, 41, -88 - leg * 6], 14, "#8076f2"); pen.o(42, -92 - leg * 6, 8.5, 8.5, "#f4d9c0");
+    for (const s of [-1, 1]) pen.p([s * 19 - 5, -108, s * 27, -127, s * 19 + 7, -106], "#fff3d6");
+    pen.p([-9, -116, -5, -129, 1, -119, 8, -130, 12, -115], "#8076f2"); pen.o(1, -95, 29, 24, "#8076f2"); pen.o(6, -91, 20, 16, "#f4d9c0", 0, 0);
+    for (const x of [-2, 15]) { pen.o(x, -96, 5, 6, "#ffffff", 0, 0); pen.o(x + 1.6, -95.5, 3, 4, INK, 0, 0); }
+    pen.o(8, -84, 8, 4.5, "#8a2b2b", 0, 0); pen.p([3, -88, 7, -88, 5, -83], "#ffffff", 0); pen.p([10, -88, 14, -88, 12, -83], "#ffffff", 0);
+  },
+  mammoth(pen, leg) {
+    const legs = (x, s, c) => { pen.l([x, -34, x + s * 8, -7], 16, c); };
+    legs(-24, -leg, "#6b3f22"); legs(12, leg, "#6b3f22");
+    pen.l([-38, -54, -47, -38, -45, -28], 4, "#6b3f22");
+    pen.o(-8, -52, 34, 27, "#9a5f34"); for (const x of [-34, -23, -12, -1, 10]) pen.p([x - 6, -36, x + 7, -36, x - 1, -19], "#9a5f34", 0);
+    legs(-16, leg, "#9a5f34"); legs(20, -leg, "#9a5f34");
+    pen.l([36, -58, 42, -42, 39, -22, 46, -13 - leg * 3], 11, "#9a5f34");
+    pen.o(24, -68, 20, 22, "#9a5f34"); pen.o(22, -91, 15, 8, "#6b3f22", -0.1); pen.o(34, -86, 8, 7, "#6b3f22", 0.5, 0);
+    pen.o(9, -64, 10, 14, "#7d4a29", 0.15);
+    pen.l([30, -49, 34, -35, 44, -31, 51, -39], 6.5, "#fff3d6");
+    pen.o(31, -70, 3.8, 4.8, INK, 0, 0); pen.o(32.3, -71.8, 1.5, 1.5, "#fff", 0, 0);
+  },
 };
+const SLOW = new Set(["elephant", "dino", "mammoth", "yeti", "astronaut", "seal"]), SWIM = new Set(["dolphin", "seahorse"]);
 export const shapes = (id, pen, leg = 0.55, fire = 0.6) => LOOK[id](pen, leg, fire);
 
 /* (x, yb) is the ground (or the bottom of its flight) under it, w its width on the screen, face 1 looks right */
 export function drawRare(ctx, id, x, yb, w, t, face = 1) {
   if (w < 2) return;
-  const k = w / 100, still = id === "hotair", leg = Math.sin(t * (id === "owl" ? 9 : id === "elephant" || id === "dino" ? 8 : 12)), hop = still ? Math.sin(t * 1.6) * 5 : id === "owl" ? leg * 4 : Math.abs(Math.cos(t * (id === "elephant" || id === "dino" ? 8 : 12))) * 5;
+  const k = w / 100, still = id === "hotair", leg = Math.sin(t * (SWIM.has(id) ? 5 : id === "owl" ? 9 : SLOW.has(id) ? 8 : 12)), hop = still ? Math.sin(t * 1.6) * 5 : id === "owl" || SWIM.has(id) ? leg * 4 : Math.abs(Math.cos(t * (SLOW.has(id) ? 8 : 12))) * 5;
   const edge = Math.max(2.4, 1.2 / k), lines = w > 14;
   ctx.save(); ctx.translate(x, yb - hop * k); ctx.scale(k * face, k); ctx.lineCap = "round"; ctx.lineJoin = "round";
   const path = pts => { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); };

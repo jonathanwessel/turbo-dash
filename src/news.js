@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.47.0",
+    pics: [["👽", "Rare friends on the Moon"], ["🦀", "Rare friends in Deep Blue"], ["🦣", "Rare friends on Glacier Rink"], ["📖", "Eight more stickers to find"]],
+    notes: [
+      "Eight more rare friends, so every world has some now. Each one is a new sticker.",
+      "The Moon has an alien and an astronaut. Deep Blue has a crab, a dolphin and a seahorse.",
+      "Glacier Rink has a seal with a ball, a yeti and a mammoth.",
+      "A car that is still a mystery shows a big white question mark now.",
+      "Not checked on a real tablet yet. Please look for one on any Moon track from Rank 23.",
+    ],
+  },
+  {
     v: "1.46.0",
     pics: [["🐎", "Four rare friends in Toy Track World"], ["🐉", "Four that fly in Cloud Kingdom"], ["📖", "Eight new stickers to find"]],
     notes: [

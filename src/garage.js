@@ -33,7 +33,7 @@ export function drawCarOrMystery(ctx, x, yb, w, car, o = {}) {
   drawCar(c, x, yb, w, { ...car, stamps: [], dirt: 0 }, { ...o, noShadow: true, nitro: false });
   c.globalCompositeOperation = "source-atop"; c.fillStyle = MYSTERY; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over";
   ctx.drawImage(off, 0, 0);
-  ctx.font = `${Math.round(w * 0.32)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; drawEmojiText(ctx, "❓", x + w * 0.42, yb - w * 0.62);
+  ctx.font = `900 ${Math.round(w * 0.42)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = w * 0.07; ctx.strokeStyle = "#1b1433"; ctx.strokeText("?", x, yb - w * 0.3); ctx.fillStyle = "#ffffff"; ctx.fillText("?", x, yb - w * 0.3);   // v1.47: big and white in the middle of the shape (a dark red one hung off to its side)
 }
 
 // which world a car belongs to: its own world, or the world of the cup that gives it (Earth otherwise)

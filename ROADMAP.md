@@ -383,6 +383,12 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.47.0 🦀 Friends in every world (shipped)
+Rare friends on the Moon, in Deep Blue and on Glacier Rink, so no world has a long empty stretch any more.
+- How it works: they are in `RARE` in `src/rare.js` with a `world` and an `at`, drawn like Earth's. `livesOn` says which tracks a friend lives
+  on. `npm run career` gates the longest wait of the whole career (`LONG_GAP`).
+- Lesson: a sweep picture can show another screen than its name says. The boss tab's picture had shown the Best car card for 30 releases.
+
 ### v1.46.0 🐉 Toy and sky friends (shipped)
 Four rare friends in Toy Track World and four in Cloud Kingdom, each a sticker, in the longest waits of the whole career.
 - How it works: the same as v1.45's. A friend in the sky counts its height from the road (`strollBase`), and the toy plane flies over the

@@ -359,7 +359,7 @@ const NEW_GAP = 28;
   const widest = (list, from, to) => { let last = from, best = { gap: 0, from, to: from }; for (const d of [...list, to]) { if (d - last > best.gap) best = { gap: d - last, from: last, to: d }; last = d; } return best; };
   const all = widest(things.map(q => q[1]), 1, isFinite(moonDay) ? moonDay : day), icons = RARE.map(f => f.icon), bare = widest(things.filter(q => !icons.includes(q[0])).map(q => q[1]), 1, isFinite(moonDay) ? moonDay : day), b0 = at("boss:bruno") ?? 1;
   const st = widest(stickerDay.map(q => q[1]).filter(d => d > b0 && d <= moonDay), b0, isFinite(moonDay) ? moonDay : day);
-  const rare = RARE.map(f => `${f.icon} ${stickerDay.find(([id]) => id === "f:" + f.id)?.[1] ?? "never"} (Rank ${f.from} on day ${at("rank" + f.from) ?? "never"})`);
+  const rare = RARE.filter(f => !f.world).map(f => `${f.icon} ${stickerDay.find(([id]) => id === "f:" + f.id)?.[1] ?? "never"} (Rank ${f.from} on day ${at("rank" + f.from) ?? "never"})`);
   console.log(`Something new: the longest wait from day 1 to the Moon is ${all.gap} days (day ${all.from} to ${all.to}; ${NEW_GAP} at most, ${bare.gap} without the rare friends). A new sticker after Big Bruno (day ${b0}): ${st.gap} days at most (day ${st.from} to ${st.to}). Rare friends found: ${rare.join(", ")}.`);
   if (BOT === "kid" && all.gap > NEW_GAP) place.push(`a wait of ${all.gap} days for something new, day ${all.from} to ${all.to} (${NEW_GAP} at most before the Moon opens)`);
   globalThis.NEW_READ = { gap: all.gap, from: all.from, to: all.to, sticker: st.gap };
@@ -395,14 +395,15 @@ if (!DEVICE.no3d) {
 }
 
 // 🗺️ v1.46 the M9 reading: the same count over the whole career, day 1 to the cap, and which world each wait falls in (the
-// newest world open when it starts). MID_GAP: the most days in the worlds that have their own rare friends since v1.46. Without them
-// Toy Track World read 78 to 82 days and Cloud Kingdom 90 to 98 (kid seeds 1 to 8), with them 28 to 40 and 30 to 45 (seeds 1 to 12)
-const MID_GAP = { toy: 50, cloud: 50 };
+// newest world open when it starts). LONG_GAP: the M9 target (v1.47), the most days
+// anywhere. Before the rare friends of v1.46 and v1.47 (kid seeds 1 to 8) Glacier Rink read 49 to 55 days, Toy Track World 78 to 82 and
+// Cloud Kingdom 90 to 98. With them the longest of all is 31 to 45: a rank there takes 30 to 50 days, and luck moves a friend by up to 20
+const LONG_GAP = 50;
 {
   const end = at("cap") ?? day, all = waitsIn(1, end), worldOn = d => worlds.filter(w => opened(w) <= d).at(-1) || "earth", tell = w => `${w.gap} days (day ${w.from} to ${w.to}, then ${w.k})`;
   const long = [...all].sort((a, b) => b.gap - a.gap), by = ["earth", ...worlds].map(w => [w, long.find(q => worldOn(q.from) === w)]);
-  console.log(`The whole career: the longest waits for something new are ${long.slice(0, 6).map(w => worldOn(w.from) + " " + tell(w)).join(", ")}. The longest in each world: ${by.map(([w, q]) => w + " " + (q ? tell(q) : "none") + (MID_GAP[w] ? `, ${MID_GAP[w]} at most` : "")).join(", ")}.`);
-  if (BOT === "kid") for (const [w, q] of by) if (q && q.gap > MID_GAP[w]) place.push(`a wait of ${tell(q)} in ${w} (${MID_GAP[w]} days at most)`);
+  console.log(`The whole career: the longest waits for something new are ${long.slice(0, 6).map(w => worldOn(w.from) + " " + tell(w)).join(", ")}. The longest in each world: ${by.map(([w, q]) => w + " " + (q ? tell(q) : "none")).join(", ")}. (${LONG_GAP} days at most)`);
+  if (BOT === "kid") for (const [w, q] of by) if (q && q.gap > LONG_GAP) place.push(`a wait of ${tell(q)} in ${w} (${LONG_GAP} days at most)`);
   globalThis.LONG_READ = by.map(([w, q]) => [w, q || null]);
 }
 

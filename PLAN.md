@@ -2303,7 +2303,17 @@ Lab projects are not in that count (M8's reader counts them), so the first box m
   Toy Track World's cards together. The chip is slim there now, the audit fills it with its longest count (it only ever saw 0 of 80), and all 8
   sizes swept clean again. The new gate was seen red with the friends taken out (82 and 98 days). Left, look only: the ? boxes can stand in
   front of a friend's feet, and the small dragon sticker is busy.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release
+  commit in 1014 s: Rank 50 on day 977 (moon 110, ocean 186, glacier 275, toy 397, cloud 578, jungle 770), no 3D Rank 35 on day 363, the longest
+  wait in Toy Track World 27 days and in Cloud Kingdom 36, a friend's frame 3.9 and 4.2 ms (line 16.7), strategy bots +16%, +4%, +1%, +0%. No save,
+  speed, prize or price change. Not checked on a real tablet.
 - [ ] **The same for the Moon, Deep Blue and Glacier Rink,** on the classic road, with the drawings of `src/rare.js`.
+  Working on (2026-12-25, v1.47.0): an alien and an astronaut (Ranks 23 and 24), a crab, a dolphin and a seahorse (27 to 29), a seal, a yeti and a
+  mammoth (32 to 34), drawn like Earth's and arriving by `rankShare`. On 6 seeds the longest wait falls to 20 or 21 days on the Moon, 19 or 20
+  in Deep Blue and 26 or 27 on Glacier Rink.
+  Stopped at (2026-12-25, v1.47.0's build): all built, `npm test` and the picture guard green, the release texts in. Seen red on broken copies: a
+  friend before its time, the track an upright phone hardly sees one on, a sticker in another color. Found on the way: the sweep's picture of the
+  boss tab showed the Best car card (fixed). Left: the helper's read, the full sweep, the check, the release.
 - [ ] **Target:** no wait for something new longer than N days anywhere in the career, N set in the open from the first box's reading and what a
   rank takes there. Read and gated by `npm run career`.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.47.0 — Friends in every world 🦀
+
+- **👽 Eight more rare friends.** The Moon has an alien and an astronaut, Deep Blue a crab, a dolphin and a seahorse, and Glacier Rink a
+  seal with a ball, a yeti and a mammoth. Now every world has some, 26 in all, each a sticker in the book. A friend is only to see: it
+  never changes the race.
+- **No more long waits.** They come where each of these worlds had its longest stretch with nothing new. That was up to 55 days on the
+  career run, and is now under 30.
+- Polish: a car that is still a mystery wears a big white ? in its middle. A small dark red one hung off its side.
+- **For the grown-ups:** the career run now fails on any wait of more than 50 days for something new, anywhere from day 1 to the last
+  rank (the longest was 98 before v1.46.0). The sweep's picture of the boss tab shows the tab again. Another card had lain over it. No
+  save change, and no change to speeds, prizes or tracks.
+
 ## v1.46.0 — Toy and sky friends 🐉
 
 - **🐎 Four rare friends in Toy Track World.** A rocking horse, a toy soldier and a frog that jumps go along beside the road, and a toy
