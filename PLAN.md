@@ -2321,6 +2321,10 @@ Lab projects are not in that count (M8's reader counts them), so the first box m
   Notes: done in v1.47.0. Swept clean at 8 sizes in 856 s (eight lanes). Helper: nothing stuck or wrong, all named but the seahorse, which read as a
   bird with one boot (one body with a curled tail now, looked at in its two race pictures), and the mammoth's trunk read as a fifth leg (curled up
   now). Left, look only: a lamp post or a sign can stand over a friend, a yeti may read as a purple monster, and on a phone a far friend is small.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release
+  commit in 1009 s: Rank 50 on day 977 (moon 110, ocean 185, glacier 277, toy 402, cloud 583, jungle 773), no 3D Rank 35 on day 363. The longest
+  waits: Earth 17 days, the Moon 20, Deep Blue 19, Glacier Rink 26, Toy Track World 28, Cloud Kingdom 33, Dino Jungle 32. Strategy bots +16%, +4%,
+  +1%, +0%. No save, speed, prize or price change. Not checked on a real tablet.
 - [x] **Target:** no wait for something new longer than N days anywhere in the career, N set in the open from the first box's reading and what a
   rank takes there. Read and gated by `npm run career`.
   Notes: ticked with v1.47.0. **N is 50.** The longest wait of the whole career was 90 to 98 days before M9 and is 31 to 45 now (12 seeds for Toy Track
