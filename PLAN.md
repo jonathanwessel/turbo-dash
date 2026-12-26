@@ -2561,9 +2561,13 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Helper: a duck alone in the Garage read as a pet, so the button has a little 📯 on it. Left, look only: the horn button is close to the steering arrow in a race, as before.
   The first full sweep was red: five older steps of the gift's card (a rule above now), and the little 📯 lay over the duck on the two short phones (smaller there now).
   Full sweep clean at 8 sizes in 839 s (12 lanes, 760 steps a size). Not checked on a real tablet.
-  Stopped at: swept clean, release commit made. Left: the check on it, then the release.
-- [ ] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by about visit 10, and visits 10 to 14 read 13 to 17 minutes with nothing new again, while Rank 4 to Rank 5 (Cups) takes from
+  Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 986 s: the first hour 3.7 minutes at most, the first week 6.8, Rank 50 on
+  day 958 (moon 98, ocean 170, glacier 262, toy 379, cloud 545, jungle 753), no 3D Rank 35 on day 356.
+- [ ] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by visit 8 or 9, and visits 9 to 14 read about 15 minutes with nothing new again (17 at most), while Rank 4 to Rank 5 (Cups) takes from
   visit 6 to visit 12 or so on wins alone (40). Find what holds it by turning one thing at a time (the wins asked, the price of the Shark Fin, more to find in the gifts), then fix that. More of the same in the gifts is the last choice, not the first.
+  Turned already (2026-12-26, 12 seeds, one thing at a time in a copy): 30% fewer wins asked brings Rank 5 at visit 8 and helps visits 9 and 10 (9 and 11 minutes in the middle), then 15 to 16 again from visit 11. The Shark Fin at 5000
+  coins moves nothing much. A horn every fifth quiet race makes the horns last to visit 11 but visits 7 to 11 read 10 minutes. So the first weeks lack things to find, not speed. Not read yet: the bot's Cups are
+  tied to Rank 5 in `scripts/career.mjs` (a number of its own, not `OPEN_RANK.cups`), so turning that rank in the game moved nothing. Make the bot read the game's number first, then try Cups at Rank 4.
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
   Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
   closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.
@@ -3352,3 +3356,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   fault of all (a rule now). A line that was true (Rank 7 opens Missions) misled beside another true one (win 3 races), and only a reader of the whole screen saw it. A probe given three sizes in one browser hung for 5 minutes,
   though its own first lines say one size each, so `sizes.mjs` now refuses more than one. M12's **Target** passed in the same check, so M12 is done. An edit of anything on
   the track list, the Garage or Main Street runs `npm run guard` before the release commit (15 s), since a red one there costs a second release check. Next is M13, the first week.
+- 2026-12-26 (v1.56.0): M13's **Read the first seven visits** and **Funny horns in the gifts**. The first reading blamed the game for two habits of the bot (a track it could not win, coins it never spent), the third time a bot's own
+  rule stood in front of the game's (v1.51.0, v1.52.0). Turned one at a time in seconds, both were real habits, and the empty visits were still there without them. What came back: a changed rule broke older audit steps that stood on a
+  late save, found by a red sweep and not by the minute of `sizes.mjs` before it (a rule now). Next is **The second week**, whose first turns are read already.
