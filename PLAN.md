@@ -124,6 +124,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A number that sets how hard something is, is turned both ways first** (v1.43.0). Before a new track, boss or world is tuned, the
   same race runs at a much lower and a much higher number, and the wins must move. Past difficulty 14 the 3D rivals never reached
   the speed their number asked for, and every track from 15 to 19 played alike.
+- **OK never stands beside a button that does something** (v1.53.0). A child reads it as yes. The second button says what it does (Later, No). Cards from before are on the polish list.
+- **A check near its time limit says so** (v1.53.0). The sweep prints each size's audit time and warns from three quarters of the limit. A new audit step is one case with the longest content, not
+  one for each thing in a list that shares the same card: every step runs on three saves at eight sizes.
 - **A list that opens again opens at its top** (v1.43.0). A screen that scrolls sets its scroll to the top each time it opens.
 - **A sticker is the thing's own drawing** (v1.42.0, seen twice: v1.41.0's rare friends, then the pets). A thing the game
   draws itself gets its book picture from that same drawing, by a script with a test, never from a stock emoji.
@@ -2484,6 +2487,8 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   Helper: read the card right at once. It took OK for "yes, put it on", so that button says Later. Left, look only: the flames on the car are small on a phone.
   Full sweep clean at 8 sizes in 1005 s (eight lanes, alone on the machine). Not checked on a real tablet.
   Bots on the change: Rank 50 on day 949 to 954 on six kid seeds, 38 of 38 cars have a place, the wait from Rank 13 to the Moon is 8 to 12 days, strategy bots +17%, +5%, +1%, +0%.
+  Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 912 s: the first hour 3.7 minutes at most,
+  Rank 50 on day 952 (moon 97, ocean 164, glacier 256, toy 372, cloud 538, jungle 748), no 3D Rank 35 on day 359.
 - [ ] **Runs of losses.** The newcomer loses up to 8 races in a row on two of 12 seeds (3 to 6 on the others). Read already, turning only the bot's pick: it goes for the hardest open track again and again. Going to a
   track it has won after two losses, or to Easy on the same track, gives 2 to 5 losses in a row on 12 seeds and 0 to 6 more wins. So the way out is there, and the game never shows it. The result card says
   "Make your car faster" with no way there. Show one after the second loss in a row, with a picture and one tap, and gate the streak with a bot that takes it. Keep "winning is earned".
@@ -2528,6 +2533,8 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.53.0 picture review leftovers** (older than v1.53.0). The New car! card's OK beside Drive it! can be read as "yes, drive it", as OK on the gift's card was (Later there now). In What's new, "Find it on
+  the Boss tab" stands twice with the same crown when several releases show at once, and "it" names nothing. "Win 5 times for a new paint" does not say at what.
 - [ ] **v1.51.0 picture review leftovers** (all older than v1.51.0). A "Rank 22" lock says no way to rank up, on a track, a boss and a mode alike (a ⭐ before
   it is what the Racer Rank button wears). A locked track card on an upright phone reads as two cards, light and dark. A mystery car in the Garage
   has empty bars and locked prices under it.
