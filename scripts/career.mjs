@@ -15,7 +15,7 @@ import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
-import { easierRace } from "../src/ways.js";
+import { easierRace, goalTrack } from "../src/ways.js";
 import { CHASE, chaseLevel, chaseTrack } from "../src/chase.js";
 import { PETS, petPrice, petsOpen, petHere, adoptPet } from "../src/pet.js";
 import { dayKey, knockReward, chaseReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
@@ -66,13 +66,15 @@ const S = {
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
   bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
-  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
+  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
 // ⏱️ v1.52 CAREER_HOUR=60 plays the first minutes of a new save in one sitting and prints them by the minute (scripts/first-hour.mjs). A minute here is
 // a real one: the race's own seconds at the game's pace, and 35 seconds of cards and menus after each race
-const HOUR = +process.env.CAREER_HOUR || 0, hourRaces = [], hourNew = [];
-let hourSecs = 0;
-const seenNew = (k, at = hourSecs) => { if (HOUR) hourNew.push([k, at / 60]); };
+// v1.56 CAREER_VISITS=7 plays that many days of CAREER_HOUR minutes each, and writes each visit's own numbers (scripts/first-week.mjs)
+const HOUR = +process.env.CAREER_HOUR || 0, VISITS = +process.env.CAREER_VISITS || 0, hourRaces = [], hourNew = [], hourBuys = [], visits = [];
+let hourSecs = 0, visitFrom = 0;
+const bought = (kind, id, cost) => { if (HOUR) hourBuys.push([day, kind, id, cost]); };
+const seenNew = (k, at = hourSecs) => { if (HOUR) hourNew.push([k, at / 60, day]); };
 const surprises = [];
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
@@ -123,7 +125,7 @@ function drive(track, run) {
   surpriseBefore(S);
   const keep = S.car; S.car = driveOn(track);
   used[S.car] = (used[S.car] || 0) + 1;
-  try { const r = run(carOf()); hourSecs += r.time / PACE + 35; hourRaces.push([hourSecs / 60, track.id, r.place]); return r; } finally { S.car = keep; }
+  try { const r = run(carOf()); hourSecs += r.time / PACE + 35; hourRaces.push([hourSecs / 60, track.id, r.place, day, lastPick?.track === track ? lastPick.diff : ""]); return r; } finally { S.car = keep; }
 }
 // weather like the game: about a quarter of Earth races (from Rank 2) have rain or snow
 const weatherFor = t => t.world === "earth" && S.rank >= 2 && Math.random() < 0.25 ? (t.theme === "snow" ? "snow" : ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"].includes(t.theme) ? "rain" : null) : null;
@@ -196,8 +198,12 @@ const LAST_WORLD = "jungle", LAST_FROM = 45;
 let fails = {}, lastPick = null;
 // 🐢 v1.54 the newcomer taps the result card's green button when it offers an easier race (src/ways.js). CAREER_WAYS=0 plays without it
 const WAYS_ON = process.env.CAREER_WAYS !== "0";
+// 🎯 v1.56 half the newcomer's races are on the track with the gold frame, as Main Street's sign says, and it upgrades the car it drives before the others.
+// Without the first it raced Candy Land 190 times in seven visits for 12 wins, and without the second it sat on 3000 coins (CAREER_GOAL, CAREER_MAIN)
+const GOAL_SHARE = +(process.env.CAREER_GOAL ?? 0.5), OWN_FIRST = process.env.CAREER_MAIN !== "0";
 function pickRace() {
   const way = HOUR && WAYS_ON && lastPick?.track && easierRace(S, lastPick.track, lastPick.diff); if (way) return way;
+  const goal = HOUR && GOAL_SHARE && Math.random() < GOAL_SHARE && goalTrack({ ...S, world: "earth" }); if (goal) return { track: goal.track, diff: "normal" };
   // v1.29: only the tracks the player can see (a world still coming soon has tracks no one can win yet)
   const main = S.rank >= 3 && LIVE_TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t)) || (t.world === LAST_WORLD && !worldOpen(S, t.world))) ? "hard" : "normal";
   const diffs = ["easy", "normal"].concat(S.rank >= 3 ? ["hard"] : []);
@@ -228,7 +234,7 @@ const KITS = ["mudTires", "skyBalloon", "shrinkRay", "iceStuds", "snorkel", "moo
 const labOrder = [...LAB_ORDER.filter(id => KITS.includes(id)), ...STRAT.lab, ...LAB_ORDER.filter(id => !KITS.includes(id) && !STRAT.lab.includes(id))];
 function spend() {
   // 🐾 v1.40 a pet as soon as the coins cover it (a child wants the pet first)
-  for (let p; petsOpen(S) && (p = PETS.find(q => !S.pets.includes(q.id) && petHere(S, q))) && S.coins >= petPrice(S);) { S.coins -= petPrice(S); adoptPet(S, p.id); stickers({ seen: [petSticker(p.id)] }); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
+  for (let p; petsOpen(S) && (p = PETS.find(q => !S.pets.includes(q.id) && petHere(S, q))) && S.coins >= petPrice(S);) { bought("pet", p.id, petPrice(S)); S.coins -= petPrice(S); adoptPet(S, p.id); stickers({ seen: [petSticker(p.id)] }); gate("pet:" + S.pets.length, `Bought pet ${S.pets.length}`); }
   // lab first when it's cheap compared with savings, then the next car, then the cheapest upgrade
   for (const b of benches()) {
     if (b.p) continue;
@@ -237,14 +243,14 @@ function spend() {
       if (!shown(r) || l >= r.max || S.rank < researchRank(r, l) || (r.needs || []).some(n => lv(n) < 1) || benches().some(x => x.p === id)) continue;
       const cost = researchCost(r, l), chips = researchChips(r, l);
       if (S.coins >= cost && S.chips >= chips && (id === "autoSteer" || id.startsWith("rb") || STRAT.lab.includes(id) || KITS.includes(id) /* v1.52: a child buys the key to a new world the day it can */ || cost <= S.coins * 0.5)) {
-        S.coins -= cost; S.chips -= chips; b.p = id; b.end = clock + researchTime(r, l); labSpent[id] = (labSpent[id] || 0) + cost; break;
+        bought("lab", id, cost); S.coins -= cost; S.chips -= chips; b.p = id; b.end = clock + researchTime(r, l); labSpent[id] = (labSpent[id] || 0) + cost; break;
       }
     }
   }
-  for (let bought = true; bought;) {
-    bought = false;
+  for (let more = true; more;) {
+    more = false;
     const next = CARS.find(c => c.price != null && (!c.world || worldOpen(S, c.world)) && !S.owned.includes(c.id));
-    if (next && S.coins >= next.price) { S.coins -= next.price; S.owned.push(next.id); S.car = next.id; S.ups[next.id] = NO_UPS(); gate("car:" + next.id, `Bought ${next.name}`); bought = true; continue; }
+    if (next && S.coins >= next.price) { S.coins -= next.price; S.owned.push(next.id); S.car = next.id; S.ups[next.id] = NO_UPS(); bought("car", next.id, next.price); gate("car:" + next.id, `Bought ${next.name}`); more = true; continue; }
     // drive the fastest car owned (its speed plus its engine upgrades)
     const pace = id => { const c = CARS.find(x => x.id === id); return c.speed + 0.06 * (S.ups[id]?.engine || 0); };
     S.car = [...S.owned].sort((a, b) => pace(b) - pace(a))[0];
@@ -253,13 +259,13 @@ function spend() {
     const opts = [];
     for (const id of S.owned) for (const u of UPGRADES) if (S.ups[id][u.id] < UPGRADE_MAX) opts.push({ id, u: u.id, real: upgradeCost(id, S.ups[id][u.id], lv("pitCrew")), cost: upgradeCost(id, S.ups[id][u.id], lv("pitCrew")) * (id === S.car ? 1 : 1.6) * (STRAT.ups[u.id] || 1) });
     opts.sort((a, b) => a.cost - b.cost);
-    const o = opts[0];
-    if (o && S.coins >= o.real * (o.id === S.car ? 1 : 1.6) && (!next || S.coins - o.real * (o.id === S.car ? 1 : 1.6) >= next.price * 0.3 || o.id === S.car)) { S.coins -= o.real; S.ups[o.id][o.u]++; boughtUps[o.u]++; bought = true; }
+    const o = (HOUR && OWN_FIRST && opts.find(q => q.id === S.car)) || opts[0];
+    if (o && S.coins >= o.real * (o.id === S.car ? 1 : 1.6) && (!next || S.coins - o.real * (o.id === S.car ? 1 : 1.6) >= next.price * 0.3 || o.id === S.car)) { S.coins -= o.real; S.ups[o.id][o.u]++; boughtUps[o.u]++; bought("up", o.id + " " + o.u, o.real); more = true; }
   }
 }
 
 for (day = 1; day <= MAX_DAYS; day++) {
-  clock = day * 86400;
+  clock = day * 86400; visitFrom = hourSecs;
   if (SEASON !== "noseason") for (const t of seasonUnlock(S, SEASON === "season" ? new Date(2027, 9, 1) : new Date(2027, 0, 1 + day))) gate("open:" + t.id, `Opened ${t.name} (seasonal)`);
   keepOpens(S);
   // the bank pays overnight; he takes it all out to go shopping (put back in at the end of the day)
@@ -280,7 +286,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
   for (let k = 0; k < LAPS_PER_DAY; k++) { const kind = k % 2 ? "word" : "math"; S.school[kind].laps++; lapBonus(S, kind, Math.random() < PERFECT, 5, today(), clock * 1000); }
   if (lapsDone(S) >= GOOD_STUDENT.patrolLaps && grantCar(S, "patrol")) gate("car:patrol", "Earned the School Resource Officer car");
   let trialToday = false;
-  for (let n = 0; n < RACES_PER_DAY && !(HOUR && hourSecs > HOUR * 60); n++) {
+  for (let n = 0; n < RACES_PER_DAY && !(HOUR && hourSecs - visitFrom > HOUR * 60); n++) {
     if (!trialToday && n === 3 && !(HOUR && S.rank < OPEN_RANK.trial)) { trialToday = true; if (playTrial()) { collectLab(); claimGoals(); rankUps(); spend(); continue; } }
     const boss = BOSSES.find(b => !S.bosses[b.id] && S.rank >= b.rank && trackOpen(S, TRACKS.find(t => t.id === b.track)));
     if (boss && Math.random() < 0.15) { playBoss(boss); collectLab(); claimGoals(); rankUps(); spend(); continue; }
@@ -304,6 +310,12 @@ for (day = 1; day <= MAX_DAYS; day++) {
       if (r.place === 1) fails[pick.track.id] = 0; else fails[pick.track.id] = (fails[pick.track.id] || 0) + 1;
     }
     collectLab(); claimGoals(); rankUps(); spend();
+  }
+  if (VISITS) {   // what the player had and was close to when the visit ended
+    const next = CARS.find(c => c.price != null && (!c.world || worldOpen(S, c.world)) && !S.owned.includes(c.id)), need = rankNeeds(S.rank, S);
+    visits.push({ from: visitFrom / 60, to: hourSecs / 60, rank: S.rank, coins: S.coins, bars: FRONTS.map(f => [f.id, f.have(S), need[f.id]]), unlock: rankUnlock(S.rank + 1)?.text || "", car: next ? [next.id, next.price] : null,
+      left: TRACKS.filter(t => trackOpen(S, t) && S.bestD[t.id + ":normal"] !== 1 && S.bestD[t.id + ":hard"] !== 1).map(t => t.id), open: TRACKS.filter(t => trackOpen(S, t)).length, lab: S.lab.benches.map(b => b.p).filter(Boolean) });
+    if (day >= VISITS) break;
   }
   // whatever wasn't spent goes in the bank, up to its limit
   if (BANK) { const n = Math.min(S.coins, Math.max(0, bankMax(S.rank) - S.bank.bal)); bankDeposit(S.bank, n, day * BANK_DAY); S.coins -= n; }
@@ -330,7 +342,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
 }
 
 if (HOUR) {   // its own short report, and no gate of the long career
-  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned }) + "\n");
+  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned, visits, buys: hourBuys }) + "\n");
   process.exit(0);
 }
 const months = d => d < 60 ? `day ${d}` : `day ${d} (~${(d / 30).toFixed(1)} months)`;

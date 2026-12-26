@@ -8,6 +8,15 @@ export const HORN = {
   voices: 6,       // rival voices horn1 .. horn6 in audio.js
 };
 
+/* 📯 v1.56 the player's own horns. Everyone starts with the first, and the others come in gifts (src/surprise.js). Only the sound and the picture on the horn button
+   change. Each has a sound of its own in src/audio.js, by its id */
+export const MY_HORNS = [
+  { id: "classic", name: "Horn", icon: "📯" }, { id: "duck", name: "Duck", icon: "🦆" }, { id: "cow", name: "Cow", icon: "🐮" }, { id: "train", name: "Train", icon: "🚆" },
+  { id: "bell", name: "Bell", icon: "🔔" }, { id: "frog", name: "Frog", icon: "🐸" }, { id: "robot", name: "Robot", icon: "🤖" }, { id: "ship", name: "Ship", icon: "🚢" },
+  { id: "elephant", name: "Elephant", icon: "🐘" }, { id: "ufo", name: "UFO", icon: "🛸" }, { id: "ghost", name: "Ghost", icon: "👻" },
+];
+export const hornOf = id => MY_HORNS.find(h => h.id === id) || MY_HORNS[0];
+
 /* which rivals answer, and when: the closest ones within `range` (about one second of driving), nearest first */
 export function hornReplies(player, rivals, range, rnd = Math.random) {
   return rivals.map((c, i) => ({ i, gap: Math.abs(c.dist - player.dist) }))
@@ -31,14 +40,14 @@ export function honk(race, range, rnd = Math.random) {
 
 /* the little horn over a rival: a white round bubble with a dark rim and a tail down to the car, so it reads on
    snow and on pale toy tracks. (x, y) is the tip of the tail; r the bubble's radius. Shared by both engines. */
-export function drawHornBubble(ctx, x, y, r, drawEmoji) {
+export function drawHornBubble(ctx, x, y, r, drawEmoji, icon = "📯") {
   const cy = y - r * 1.5;
   ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#10142a"; ctx.lineWidth = Math.max(2, r * 0.14);
   ctx.beginPath(); ctx.moveTo(x - r * 0.35, cy + r * 0.8); ctx.lineTo(x, y); ctx.lineTo(x + r * 0.35, cy + r * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - r * 0.35, cy + r * 0.8); ctx.lineTo(x + r * 0.35, cy + r * 0.8); ctx.strokeStyle = "#ffffff"; ctx.stroke();
   ctx.font = Math.round(r * 1.25) + "px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  drawEmoji(ctx, "📯", x, cy);
+  drawEmoji(ctx, icon, x, cy);
 }
 
 /* every frame: play the answers that are due, and let the little horns fade */

@@ -1,6 +1,6 @@
 // 📯 The horn: who honks back, when, and that it never touches the race itself.
 import assert from "node:assert/strict";
-import { HORN, hornReplies, honk, tickHonks } from "../src/horn.js";
+import { HORN, MY_HORNS, hornOf, hornReplies, honk, tickHonks } from "../src/horn.js";
 
 const fixed = () => 0.5;
 const fake = (dists, mode = "race") => {
@@ -50,5 +50,25 @@ assert.equal(hornReplies({ dist: 0 }, [], 1000, fixed).length, 0, "time trial: n
 
 // the menu demo drive never honks
 { const { race, heard } = fake([300], "demo"); assert.equal(honk(race, 1000, fixed), false); assert.equal(heard.length, 0); }
+
+// 📯 v1.56 the player's own horns: each has a sound that no other has, short enough to honk again, and the horn button plays the one picked
+{
+  let made = []; const param = v => ({ value: v, setValueAtTime(x) { this.value = x; }, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const node = more => ({ connect() {}, start() {}, stop() {}, frequency: param(0), gain: param(0), delayTime: param(0), ...more });
+  globalThis.document = { addEventListener() {}, hidden: false };
+  globalThis.window = { AudioContext: class { currentTime = 0; sampleRate = 100; state = "running"; destination = {}; createGain() { return node(); } createBiquadFilter() { return node(); } createDelay() { return node(); }
+    createBuffer() { return { getChannelData: () => new Float32Array(100) }; }
+    createOscillator() { const o = node(); o.start = t => { made.push([o.type, Math.round(o.frequency.value), +(t || 0).toFixed(2)]); }; o.stop = t => { made.at(-1).push(t); }; return o; }
+    createBufferSource() { return node({ start(t) { made.push(["noise", +(t || 0).toFixed(2)]); } }); } } };
+  const audio = await import("../src/audio.js"), keep = globalThis.setInterval; globalThis.setInterval = () => 0; audio.initAudio(); globalThis.setInterval = keep;
+  const heard = name => { made = []; audio.sfx(name); return made; }, seen = new Map();
+  for (const h of MY_HORNS) {
+    const s = heard("honk-" + h.id), k = JSON.stringify(s); assert.ok(s.length, h.id + " has no sound"); assert.ok(!seen.has(k), `${h.id} sounds like ${seen.get(k)}`); seen.set(k, h.id);
+    assert.ok(Math.max(...s.map(q => q[3] || 0)) < 1.2, h.id + " honks for too long"); audio.setHorn(h.id); assert.equal(JSON.stringify(heard("horn")), k, "the horn button does not play " + h.id);
+    assert.notEqual(JSON.stringify(heard("horn1")), k, "a rival answers with the player's own horn");
+  }
+  audio.setHorn("trombone"); assert.equal(seen.get(JSON.stringify(heard("horn"))), "classic", "an unknown horn is the first one"); assert.equal(hornOf("trombone").id, "classic");
+  assert.equal(new Set(MY_HORNS.map(h => h.icon)).size, MY_HORNS.length);
+}
 
 console.log("Horn: closest two answer, button always honks, no change to the race");

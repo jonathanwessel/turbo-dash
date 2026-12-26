@@ -1790,3 +1790,19 @@ body.on-pause #controls { visibility: hidden; }
 #r-btns:has(#btn-faster:not([hidden]), #btn-way:not([hidden])) .big-btn { font-size: clamp(18px, 4.6vmin, 30px); padding: .4em .7em; }
 /* 🔑 v1.54.1 a lock with two pictures ("Win 🌳 on 🚗") keeps to its card on a short screen */
 @media (max-height: 620px) and (orientation: landscape) { .track-card .tc-lock small.need:has(.tc-need ~ .tc-need) { font-size: clamp(15px, 3.4vmin, 20px); padding: 0; } .track-card .tc-lock small.need:has(.tc-need ~ .tc-need) .tc-need { margin: 0; } }
+
+/* 📯 v1.56 the horns: a button beside ✔ Driving in the Garage once there are two, and the card to pick one. A horn still to find is a dim gift, flat, so it does not look like a button */
+.g-act { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
+.g-horn { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; font-size: 26px; display: grid; place-items: center; background: #1f2a4d; border: 3px solid #ffd84d; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink); }
+.g-horn { position: relative; } .g-horn small { position: absolute; right: -9px; bottom: -7px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+.g-horn:active { transform: translateY(3px); }
+.g-horn[hidden] { display: none; }
+.horns-card { max-width: 640px; }
+.hn-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 8px 0 12px; }
+.hn { min-width: 0; height: 84px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px; background: #2f4470; border: 3px solid #8fa3d8; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink); color: #fff; }
+.hn i { font-style: normal; font-size: 34px; line-height: 1.1; } .hn b { font-size: 14px; line-height: 1.1; }
+.hn:active { transform: translateY(3px); }
+.hn.on { background: #1d7a3a; border-color: #ffd84d; }
+.hn.far { background: none; border: 2px dashed rgba(255,255,255,.3); box-shadow: none; } .hn.far i { opacity: .45; font-size: 26px; } .hn.far b { color: #aab4d4; }
+@media (max-height: 430px) and (orientation: landscape) { .hn { height: 66px; } .hn i { font-size: 28px; } .hn b { font-size: 12px; } .g-horn { width: 44px; height: 44px; font-size: 22px; } }
+@media (orientation: portrait) and (max-width: 600px) { .hn-grid { grid-template-columns: repeat(4, 1fr); } .hn b { font-size: 12px; } }

@@ -11,8 +11,9 @@ import { fillBook, petStickers, sticker } from "./book.js";
 import { petOf } from "./pet.js";
 import { KNOCK } from "./knock.js";
 import { CHASE } from "./chase.js";
+import { MY_HORNS } from "./horn.js";
 
-export const SAVE_VERSION = 33;
+export const SAVE_VERSION = 34;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -41,6 +42,7 @@ const DEFAULTS = () => ({
   knock: { lvl: 0, best: 0, wins: 0, races: 0 },   // 💥 v31 (1.48): Last Car Out (src/knock.js): the level now (0: not raced yet), the highest level a win reached, wins and races
   chase: { lvl: 0, best: 0, wins: 0, races: 0 },   // 🚚 v32 (1.49): the Coin Truck (src/chase.js), the same four numbers
   gifts: { n: 0, quiet: 0 },   // 🎁 v33 (1.53): the surprise in the gift (src/surprise.js): how many things the player had after the last race, and the races in a row with nothing new
+  horns: ["classic"], horn: "classic",   // 📯 v34 (1.56): the player's horns (MY_HORNS in src/horn.js), and the one on the horn button
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -209,6 +211,9 @@ export function port(d) {
   s.knock = levels(obj(d.knock), KNOCK.max);
   s.chase = levels(obj(d.chase), CHASE.max);   // 🚚 v32 (1.49): the Coin Truck, the same
   s.gifts = (g => ({ n: Math.round(num(g.n, 0, 0, 1e6)), quiet: Math.round(num(g.quiet, 0, 0, 99)) }))(obj(d.gifts));   // 🎁 v33 (1.53). An older save starts counting with its next race
+  // 📯 v34 (1.56): funny horns. An older save has the first one, and finds the others in its gifts
+  s.horns = [...new Set(["classic", ...arr(d.horns).filter(id => MY_HORNS.some(h => h.id === id))])];
+  s.horn = s.horns.includes(d.horn) ? d.horn : "classic";
   s.v = SAVE_VERSION;
   return s;
 }

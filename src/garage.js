@@ -135,7 +135,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     const far = car.world && !worldOpen(S, car.world) && !owned, buyable = car.price != null && !far;
     // ✔ Driving only shows a state, so it is a flat mark, not a sign that looks like a button (v1.15.1 review)
     btn.className = "big-btn " + (driving ? "state" : owned ? "go" : buyable && S.coins >= car.price ? "gold" : "");
-    btn.textContent = howToGet(car);
+    btn.textContent = howToGet(car); $("g-horn").hidden = !driving || S.horns.length < 2;   // 📯 v1.56 beside the car that honks it
     document.querySelectorAll("[data-gtab]").forEach(b => b.classList.toggle("on", b.dataset.gtab === tab));
     $("g-ups").hidden = tab !== "up"; $("g-paint").hidden = tab !== "paint"; $("g-pets").hidden = tab !== "pets";
     { const b = document.querySelector('[data-gtab="pets"]'); b.hidden = !petsOpen(S); b.classList.toggle("fresh", !b.hidden && !!petsNew?.()); b.parentElement.classList.toggle("three", !b.hidden); }

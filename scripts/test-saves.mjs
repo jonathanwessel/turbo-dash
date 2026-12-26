@@ -57,6 +57,9 @@ const FIXTURES = {
   "v1.37 (before the sticker book: raced Earth, the Moon and Turtle Cove, beat Bruno)": { v: 27, coins: 90000, owned: ["zippy", "rover"], car: "rover", rank: 26, races: 900, best: { sunny: 1, farm: 1, meteor: 2, turtles: 3 }, bestD: { "sunny:normal": 1, "farm:hard": 1, "meteor:normal": 2, "turtles:easy": 3 }, bosses: { bruno: 2 }, seen: { "w:moon": true, "w:ocean": true }, world: "ocean" },
   "v1.38 (sticker book, an unknown sticker and a fresh one not got)": { v: 28, coins: 500, owned: ["zippy"], rank: 3, races: 20, book: { got: ["w:earth", "f:bird", "f:cow", "f:nosuch", "f:cow", 7], fresh: ["f:cow", "x:rain", "f:nosuch"] } },
   "v1.39 (before pets)": { v: 28, coins: 700, owned: ["zippy"], rank: 3, races: 20, book: { got: ["w:earth"], fresh: [] } },
+  "v1.55 (before the funny horns)": { v: 33, coins: 700, owned: ["zippy", "bolt"], car: "bolt", rank: 30, races: 900, gifts: { n: 60, quiet: 2 } },
+  "v1.56 (horns, an unknown one, one twice, and one picked that is not the player's)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["duck", "trombone", "cow", "duck", 7], horn: "ghost" },
+  "v1.56 (a horn picked)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["classic", "duck"], horn: "duck" },
   "v1.40 (pets, an unknown one and one twice)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny", "dragon", "puppy", "bunny", 7], pet: "puppy" },
   "v1.40 (a pet riding that is not the player's)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny"], pet: "kitten" },
   "v1.34 (paint and one sticker per car)": { v: 26, coins: 52000, owned: ["zippy", "bolt", "monster", "toyRacer"], car: "bolt", rank: 30, paints: ["stock", "red", "gold", "rainbow"], stickers: ["none", "flames", "checker", "one"], look: { zippy: { paint: "red", sticker: "flames" }, bolt: { paint: "gold", sticker: "none" }, monster: { paint: "rainbow", sticker: "checker" }, toyRacer: { paint: "blue", sticker: "stars" } } },
@@ -98,6 +101,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
     check(name, S.school.earned === raw.school.earned, "earned count lost"); check(name, S.school.log.length === raw.school.log.length, "activity log lost"); if (raw.school.math) check(name, JSON.stringify(S.school.math) === JSON.stringify(raw.school.math) && S.school.mathMax === raw.school.mathMax && S.school.capT === raw.school.capT, "math school progress lost"); if (raw.school.word) check(name, JSON.stringify(S.school.word) === JSON.stringify(raw.school.word) && S.school.wordMax === raw.school.wordMax, "word lap progress lost"); }
   // v33 (1.53): the surprise in the gift counts in whole numbers, from 0 on an older save, and keeps what the player has
   check(name, Number.isInteger(S.gifts?.n) && S.gifts.n >= 0 && Number.isInteger(S.gifts.quiet) && S.gifts.quiet >= 0, `bad gift count ${JSON.stringify(S.gifts)}`);
+  // v34 (1.56): everyone has the first horn, only known ones once, and the picked one is the player's
+  check(name, S.horns.join() === (name.includes("one twice, and") ? "classic,duck,cow" : name.includes("a horn picked") ? "classic,duck" : "classic") && S.horn === (name.includes("a horn picked") ? "duck" : "classic"), `horns ${S.horns} and ${S.horn}`);
   if (name.startsWith("v1.52")) check(name, S.gifts.n === 0 && S.gifts.quiet === 0 && S.paints.includes("red") && S.stickers.includes("stars"), "an old save's paints, stickers or gift count is wrong");
   check(name, !("license" in S.parent), "the old License gauge switch should be gone");
   // v23 (1.13): the rival of the week is always a whole week number and a level from 0 to the cap

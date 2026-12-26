@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.56.0 — Funny horns 🦆
+
+- **Ten horns in the gifts.** A duck, a cow, a train, a bell, a frog, a robot, a ship, an elephant, a UFO and a ghost, each with a sound of its own. They come from Rank 4 on, or sooner when the
+  gifts have no paint or car sticker left to give, after the third race in a row with nothing new. A save from before finds them too.
+- **Pick one.** Use it! on the card puts the horn on the race's horn button, picture and sound. In the Garage, a button beside ✔ Driving opens a card with all of them, where a tap honks. A gift
+  stands for each one still to find.
+- **For the grown-ups:** a new check plays a newcomer's first seven visits, 15 minutes each, on 12 seeds. It fails when a visit has nothing new, or 7 minutes pass in one without. Before the horns
+  the fifth to seventh visits read up to 16.6 minutes. The newcomer bot now follows the gold frame half the time and upgrades the car it drives first. Save v34.
+- Polish: something new to see, the horn button's picture. Something new to use, the horns.
+
 ## v1.55.0 — Every lock shows the way 🔒
 
 - **Rank locks lead somewhere.** A tap on a track, cup, boss, tab, level or building that waits for a rank opens Racer Rank, which says what that rank opens and to fill the bars. Before, most

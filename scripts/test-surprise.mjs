@@ -4,8 +4,10 @@ import { readFileSync } from "node:fs";
 import { CARS, PAINTS, STICKERS } from "../src/data.js";
 import { MAX_STAMPS } from "../src/paint.js";
 import { POOL, SURPRISE, newCount, surpriseAfter, surpriseBefore, takeSurprise, wearSurprise } from "../src/surprise.js";
+import { MY_HORNS } from "../src/horn.js";
+const ALL_HORNS = MY_HORNS.map(h => h.id);
 let fails = 0, checks = 0; const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
-const save = o => ({ car: "zippy", owned: ["zippy"], pets: [], paints: ["stock"], stickers: ["none"], book: { got: [], fresh: [] }, bosses: {}, rank: 1, races: 0, best: {}, bestD: {}, opened: {}, research: {}, look: {}, gifts: { n: 0, quiet: 0 }, ...o });
+const save = o => ({ car: "zippy", owned: ["zippy"], pets: [], paints: ["stock"], stickers: ["none"], horns: ["classic"], horn: "classic", book: { got: [], fresh: [] }, bosses: {}, rank: 1, races: 0, best: {}, bestD: {}, opened: {}, research: {}, look: {}, gifts: { n: 0, quiet: 0 }, ...o });
 // one race as the game plays it: `won` changes the save as the race's own prizes do. Returns what its gift held
 const race = (S, won) => { surpriseBefore(S); S.races++; won?.(S); const q = surpriseAfter(S); if (q) takeSurprise(S, q); return q; };
 
@@ -17,12 +19,18 @@ const race = (S, won) => { surpriseBefore(S); S.races++; won?.(S); const q = sur
   check(!race(S), "one quiet race gave a surprise"); S.owned.push("bolt"); check(!race(S), "a car bought between two races did not count as new"); check(race(S), "the race after it had no surprise");
 }
 { // rarer from SURPRISE.rank on, and the pool ends: every one once, none given that the player has
-  const S = save({ rank: SURPRISE.rank }); let k = 0; do k++; while (!race(S) && k < 50); check(k === SURPRISE.later, `from Rank ${SURPRISE.rank} the surprise came after ${k} quiet races, not ${SURPRISE.later}`);
+  const S = save({ rank: SURPRISE.rank, horns: ALL_HORNS }); let k = 0; do k++; while (!race(S) && k < 50); check(k === SURPRISE.later, `from Rank ${SURPRISE.rank} the surprise came after ${k} quiet races, not ${SURPRISE.later}`);
   for (let seed = 0; seed < 40; seed++) {
-    const T = save({ races: seed * 13, paints: seed % 2 ? ["stock", "blue"] : ["stock"] }), got = []; for (let i = 0; i < 80; i++) { const q = race(T); if (q) { got.push(q.kind + q.id); if (got.length === 1) check(q.kind === "paint" || seed % 2, "the first surprise is not a paint"); } if (i === 60) T.car = "monster"; }
+    const T = save({ races: seed * 13, paints: seed % 2 ? ["stock", "blue"] : ["stock"] }), got = []; for (let i = 0; i < 80; i++) { const q = race(T); if (q) { if (q.kind === "horn") check(POOL.every(p => p.kind === "horn" || p.color === CARS.find(c => c.id === T.car).body || (p.kind === "paint" ? T.paints : T.stickers).includes(p.id)), `seed ${seed}: a horn came before the paints and stickers were gone`); got.push(q.kind + q.id); if (got.length === 1) check(q.kind === "paint" || seed % 2, "the first surprise is not a paint"); } if (i === 60) T.car = "monster"; }
     check(new Set(got).size === got.length && !(seed % 2 && got.includes("paintblue")), `seed ${seed}: a surprise the player had already`);
-    check(POOL.every(q => (q.kind === "paint" ? T.paints : T.stickers).includes(q.id)), `seed ${seed}: some surprise never came`);
+    check(POOL.every(q => (q.kind === "paint" ? T.paints : q.kind === "horn" ? T.horns : T.stickers).includes(q.id)), `seed ${seed}: some surprise never came`);
   }
+}
+{ // 📯 v1.56 the horns: from SURPRISE.rank on they come first, every third quiet race, and a red car's Red paint does not hold them up at a lower rank
+  const S = save({ rank: SURPRISE.rank, races: 900 }), got = []; for (let i = 0; i < 33; i++) { const q = race(S); if (q) got.push([i, q.kind]); }
+  check(got.slice(0, 10).every(([i, k], n) => k === "horn" && i === got[0][0] + n * SURPRISE.horn) && S.horns.length === ALL_HORNS.length && S.horn === "classic", `an older save's horns came as ${JSON.stringify(got)}`);
+  const T = save({ rank: 3, paints: ["stock", ...POOL.filter(q => q.kind === "paint" && q.id !== "red").map(q => q.id)], stickers: ["none", ...POOL.filter(q => q.kind === "sticker").map(q => q.id)] }); race(T); race(T); race(T); const q = race(T) || {};
+  check(T.horns.length === 2 || q.kind === "horn", "Zippy's own Red paint holds up the horns");
 }
 { // a paint the car has as its own color shows nothing, so it is not given to that car
   for (const car of CARS.filter(c => POOL.some(q => q.color === c.body))) { const S = save({ car: car.id, owned: [car.id] }); for (let i = 0; i < 90; i++) { const q = race(S); check(!q || q.color !== car.body, `${car.name} got the paint it already wears`); } }
@@ -40,7 +48,7 @@ const race = (S, won) => { surpriseBefore(S); S.races++; won?.(S); const q = sur
   check(wearSurprise({ ...look, stamps: Array(MAX_STAMPS).fill(look.stamps[0]) }, st) === null, "a full car took one more sticker"); check(wearSurprise(undefined, st).stamps.length === 1, "a car never painted takes no sticker");
 }
 // the dear paints stay things to save up for, and paints won or made in the Lab are never given away
-check(POOL.length === 14 && ["chrome", "gold", "rainbow", "neonPink", "bronze", "blaze", "stock"].every(id => !POOL.some(q => q.id === id)) && STICKERS.length === POOL.filter(q => q.kind === "sticker").length + 1, `the gifts hold ${POOL.map(q => q.id).join()}`);
+check(POOL.length === 24 && POOL.filter(q => q.kind === "horn").length === 10 && new Set(POOL.map(q => q.id)).size === 24 && ["chrome", "gold", "rainbow", "neonPink", "bronze", "blaze", "stock"].every(id => !POOL.some(q => q.id === id)) && STICKERS.length === POOL.filter(q => q.kind === "sticker").length + 1, `the gifts hold ${POOL.map(q => q.id).join()}`);
 { // connected: the game counts before a race, asks after it and gives at the pick, and the career plays by the same three
   const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), career = readFileSync(new URL("./career.mjs", import.meta.url), "utf8");
   check(/surpriseBefore\(S\);   \/\/ 🎁/.test(main) && /surprise = surpriseAfter\(S\); save\(\)/.test(main) && /takeSurprise\(S, got\)/.test(main), "the game does not use the rules");

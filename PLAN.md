@@ -2545,8 +2545,26 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
 
 ### M13. The first week (planned after M12, one box per release)
 Planned 2026-12-26. The first hour is read in minutes and the career in days. Nothing reads the visits between them, when a new player decides to come back.
-- [ ] **Read the first seven visits.** The newcomer bot of `scripts/first-hour.mjs` plays seven visits of 15 minutes on 12 seeds. It prints for each visit what was new, what was bought, the races won and what the player was close to
+- [x] **Read the first seven visits.** The newcomer bot of `scripts/first-hour.mjs` plays seven visits of 15 minutes on 12 seeds. It prints for each visit what was new, what was bought, the races won and what the player was close to
   when the visit ended. A tool only, no change to the game. Then write the boxes for what it shows, and this milestone's target with its number.
+  Notes: done 2026-12-26. `node scripts/first-week.mjs` (4 s), with `CAREER_VISITS` in the career. Two habits of the bot were turned first (`CAREER_GOAL`, `CAREER_MAIN`). It raced Candy Land 190 times for 12 wins and never
+  tried Farm Fields on Normal, so half its races are now on the track with the gold frame. And it sat on 3000 coins, because its cheapest upgrade was for a car it did not drive, so its own car comes first now.
+  **Read:** visits 1 to 4 have 4 to 14 new things each and 3.7 minutes at most without one. From visit 5 the 14 paints and stickers in the gifts are gone, Rank 5 needs 40 wins and the next car costs 9000 coins: up to 16.6
+  minutes with nothing new, and visit 7 has nothing new at all on most seeds, with every setting of the two habits.
+- [x] **Funny horns in the gifts.** Ten horns (`MY_HORNS` in `src/horn.js`) as a third kind of surprise, a card to pick one from the Garage, and the race's horn button wears it.
+  Notes: done in v1.56.0. From Rank 4, or once no paint or sticker can be given, every third quiet race. Read on 24 seeds: 6.8 minutes at most with nothing new in the first seven visits, and at least 2 new things in each.
+  The first try left visits empty at Rank 3: a red car is never given Red paint, so "all gone" never came true. Save v34 (`horns`, `horn`), three fixtures. 13 broken copies seen red by the node tests and the week's gate, and 4
+  broken screens by the audit's six new steps. The step for a name wider than its tile was red on its own first run (Spaceship on an upright phone, now UFO).
+  Decisions: the button stands beside ✔ Driving, since on the car's stage it lay over the arrow on a phone. No explainer card: the gift's card shows the car honking. The sounds are made in code and nobody has listened to them.
+  Helper: a duck alone in the Garage read as a pet, so the button has a little 📯 on it. Left, look only: the horn button is close to the steering arrow in a race, as before.
+  Stopped at: built, node tests, picture guard and the new audit steps at all 8 sizes green. Left: the full sweep, the check, the release.
+- [ ] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by about visit 10, and visits 10 to 14 read 13 to 17 minutes with nothing new again, while Rank 4 to Rank 5 (Cups) takes from
+  visit 6 to visit 12 or so on wins alone (40). Find what holds it by turning one thing at a time (the wins asked, the price of the Shark Fin, more to find in the gifts), then fix that. More of the same in the gifts is the last choice, not the first.
+- [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
+  Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
+  closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.
+- [ ] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
+  7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster

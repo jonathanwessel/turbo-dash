@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.56.0 🦆 Funny horns (shipped)
+Ten horns (`MY_HORNS` in `src/horn.js`, their sounds in `src/audio.js`) are a third kind of surprise in the gifts, and `scripts/first-week.mjs` gates a newcomer's first seven visits.
+- Lesson: the first reading blamed the game for two habits of the bot. The empty visits were still there once both were turned, so the fix aimed at the right thing.
+
 ### v1.55.0 🔒 Every lock shows the way (shipped)
 A rank lock opens Racer Rank on what waits there (`lockTap`, `rankLine`), and its bars go to where they are filled (`FRONT_GO`). The gold frame and Main Street's sign share one rule (`goalTrack` in `src/ways.js`).
 - Lesson: the walk through the first screens had never been taken on an upright phone, where RACE! was out of view.

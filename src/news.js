@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.56.0",
+    pics: [["🦆", "Find funny horns in your gifts"], ["🐮", "Pick your horn in the Garage"]],
+    notes: [
+      "Gifts now hold ten funny horns, such as a duck, a cow and a robot. Most come from Rank 4 on.",
+      "The horn button in a race shows the picked horn. A button beside Driving in the Garage changes it.",
+      "By the fifth visit a new player could go 16 minutes with nothing new. Now it is 7 at most.",
+      "Not checked on a real tablet yet. Nobody has listened to the horn sounds, so please try a few.",
+    ],
+  },
+  {
     v: "1.55.0",
     pics: [["🔒", "Tap a lock to see its rank"], ["⭐", "Tap a rank bar to go fill it"], ["🌳", "The gold frame is the track to win next"]],
     notes: [

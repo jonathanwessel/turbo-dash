@@ -62,6 +62,22 @@ function noise(dur, vol = 0.3, freq = 1000, when = 0, sweep = 0) {
 
 let lastCoin = 0, coinPitch = 0;
 const HORNS = [{ f: 330, n: 2, w: "square" }, { f: 587, n: 1, w: "square" }, { f: 247, n: 1, w: "sawtooth" }, { f: 698, n: 3, w: "triangle" }, { f: 440, n: 2, w: "sawtooth" }, { f: 196, n: 2, w: "square" }];
+/* 📯 v1.56 the player's own horns, by the ids of MY_HORNS in src/horn.js. sfx("horn") plays the one picked, and sfx("honk-duck") any of them (scripts/test-horn.mjs) */
+const HONKS = {
+  classic: () => { tone(392, 0.32, "square", 0.11); tone(494, 0.32, "square", 0.09); },   // two notes at once
+  duck: () => [0, 0.19].forEach(d => { tone(470, 0.15, "sawtooth", 0.13, d, 0.62); noise(0.12, 0.14, 1300, d, 0.6); }),
+  cow: () => { tone(150, 0.3, "sawtooth", 0.14, 0, 1.35); tone(202, 0.65, "sawtooth", 0.14, 0.26, 0.6); },
+  train: () => [[0, 0.22], [0.3, 0.6]].forEach(([d, n]) => [466, 554, 698].forEach(f => tone(f, n, "triangle", 0.12, d))),
+  bell: () => [0, 0.16, 0.32].forEach(d => { tone(1760, 0.4, "sine", 0.14, d); tone(2637, 0.22, "sine", 0.07, d); }),
+  frog: () => [0, 0.06, 0.12, 0.3, 0.36, 0.42].forEach((d, i) => tone(i < 3 ? 190 : 260, 0.06, "square", 0.13, d, 1.5)),
+  robot: () => [880, 440, 1175, 587].forEach((f, i) => tone(f, 0.09, "square", 0.1, i * 0.1)),
+  ship: () => { tone(110, 0.95, "sawtooth", 0.16); tone(165, 0.95, "sawtooth", 0.12); tone(220, 0.95, "triangle", 0.12); },
+  elephant: () => { tone(330, 0.2, "sawtooth", 0.12, 0, 2.2); tone(740, 0.45, "sawtooth", 0.12, 0.18, 0.75); noise(0.5, 0.12, 1500, 0.15, 1.4); },
+  ufo: () => [0, 0.16, 0.32, 0.48].forEach((d, i) => tone(i % 2 ? 1100 : 500, 0.16, "sine", 0.15, d, i % 2 ? 0.45 : 2.2)),
+  ghost: () => { tone(330, 0.45, "sine", 0.18, 0, 1.6); tone(528, 0.6, "sine", 0.18, 0.4, 0.5); },
+};
+let myHorn = "classic";
+export const setHorn = id => { myHorn = HONKS[id] ? id : "classic"; };
 export function sfx(name) {
   if (!ac || !opts.sfx) return;
   switch (name) {
@@ -98,8 +114,8 @@ export function sfx(name) {
     case "pet-chick": [0, 0.09, 0.22, 0.31].forEach((d, i) => tone(1900 + (i % 2) * 260, 0.05, "sine", 0.1, d, 0.8)); break;
     case "pet-bunny": [0, 0.1, 0.2].forEach((d, i) => tone(1250 + i * 160, 0.07, "sine", 0.11, d, 1.25)); break;
     case "friend": [880, 1175, 1480, 1760].forEach((f, i) => tone(f, 0.16, "sine", 0.13, i * 0.07)); break;   // 🦌 a rare friend comes near (v1.41)
-    case "horn": tone(392, 0.32, "square", 0.11); tone(494, 0.32, "square", 0.09); break;   // 📯 the player's horn: two notes at once
-    default: if (name.startsWith("horn")) {                                                  // horn1..horn6: each rival's own voice
+    case "horn": HONKS[myHorn](); break;   // 📯 the player's horn
+    default: if (name.startsWith("honk-")) HONKS[name.slice(5)]?.(); else if (name.startsWith("horn")) {                                                  // horn1..horn6: each rival's own voice
       const v = HORNS[(+name.slice(4) - 1) % HORNS.length] || HORNS[0];
       for (let k = 0; k < v.n; k++) { tone(v.f, 0.16, v.w, 0.08, k * 0.2); tone(v.f * 1.26, 0.16, v.w, 0.06, k * 0.2); }
     }

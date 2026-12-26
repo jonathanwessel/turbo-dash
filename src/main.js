@@ -28,9 +28,9 @@ import { MISSIONS_RANK, todaysMissions, missionText, countRace, missionsReady } 
 import { unseen, fullest } from "./news.js";
 import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
-import { HORN } from "./horn.js";
+import { HORN, MY_HORNS, drawHornBubble, hornOf } from "./horn.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
-import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, setEngineVoice, setRain } from "./audio.js";
+import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, setEngineVoice, setHorn, setRain } from "./audio.js";
 import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whenSaveFails, hasBefore, restoreBefore, loadGhost, saveGhost } from "./save.js";
 import { cloudReady, cloudWhy, cloudLinked, cloudSignIn, cloudSignOut, syncNow, cloudSaved, cloudWake, onCloudStatus, cloudStatus } from "./cloud.js";
 import { confetti, coinBurst } from "./fx.js";
@@ -261,7 +261,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-horns", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -276,7 +276,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
+  const bars = id && !["s-horns", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -471,7 +471,7 @@ function startRace(track) {
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
-  nitroToldAt = 0; coach = S.races === 0 && !isPreview() ? { t: 0, l: 0, r: 0, stage: "steer" } : !isPreview() && !tipSeen("horn") ? { t: 0, stage: "hwait" } : null;
+  paintHorn(); nitroToldAt = 0; coach = S.races === 0 && !isPreview() ? { t: 0, l: 0, r: 0, stage: "steer" } : !isPreview() && !tipSeen("horn") ? { t: 0, stage: "hwait" } : null;
   // 🎢 the first Stunt Show runs: a hand points at 🚀 each time the car flies, until a flip lands (or after 4 jumps)
   powerBack = null; powerTip = !isPreview() && !tipSeen("power") && !S.stats.powers;
   if (stunt && !tipSeen("flip")) coach = { t: 0, stage: "fwait", jumps: 0 };
@@ -534,7 +534,7 @@ function paintCoach() {
   if (el.hidden) return;
   const steer = coach.stage === "steer", turbo = coach.stage === "turbo", horn = coach.stage === "horn", flip = coach.stage === "flip";
   $("ct-l").hidden = $("ct-r").hidden = !steer; $("ct-t").hidden = !turbo && !flip; $("ct-h").hidden = !horn; $("ct-p").hidden = !power;
-  $("ct-say").innerHTML = power ? `Tap <span class="ph-chip pow">${POWER_ICON[race.power]}</span> to use it!` : steer ? "Hold ◀ or ▶ to steer!" : horn ? "Tap 📯 to honk!" : flip ? "Tap 🚀 to flip!" : "Tap 🚀 for a Turbo boost!";
+  $("ct-say").innerHTML = power ? `Tap <span class="ph-chip pow">${POWER_ICON[race.power]}</span> to use it!` : steer ? "Hold ◀ or ▶ to steer!" : horn ? `Tap ${hornOf(S.horn).icon} to honk!` : flip ? "Tap 🚀 to flip!" : "Tap 🚀 for a Turbo boost!";
   // each hand sits just above its button, wherever the buttons are on this screen
   for (const [hand, btn] of [["ct-l", "btn-left"], ["ct-r", "btn-right"], ["ct-t", "btn-nitro"], ["ct-h", "btn-horn"], ["ct-p", "btn-power"]]) {
     const b = $(btn).getBoundingClientRect(), hEl = $(hand); if (!b.width) continue;
@@ -1558,16 +1558,29 @@ $("btn-faster").onclick = () => { sfx("click"); run = RACE(); menuDemo(); openGa
 let suItem = null, dueNext = false;   // dueNext: a check asked for a surprise in the next result (window.__td)
 function openSurprise(q) {
   suItem = q;
-  const car = CARS.find(c => c.id === S.car), wear = wearSurprise(S.look[car.id], q), cv = $("su-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height);
+  const horn = q.kind === "horn", car = CARS.find(c => c.id === S.car), wear = horn ? null : wearSurprise(S.look[car.id], q), cv = $("su-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height);
   const glow = cx.createRadialGradient(120, 126, 6, 120, 126, 112); glow.addColorStop(0, "rgba(255,255,255,0.55)"); glow.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = glow; cx.fillRect(0, 0, cv.width, cv.height);
   drawCar(cx, cv.width / 2, cv.height - 6, cv.width * 0.7, { ...applyLook(car, wear || S.look[car.id], PAINTS), dirt: 0 }, { t: 0.4 });
-  $("su-head").textContent = q.kind === "paint" ? "New paint!" : "New car sticker!"; $("su-name").textContent = q.name;
+  if (horn) drawHornBubble(cx, 176, 100, 38, drawEmojiText, q.icon);   // 📯 v1.56 the car honks its new horn
+  $("su-head").textContent = horn ? "New horn!" : q.kind === "paint" ? "New paint!" : "New car sticker!"; $("su-name").textContent = q.name;
   $("su-icon").innerHTML = q.kind === "paint" ? `<i class="paint-dot" style="background:${q.color}"></i>` : q.icon;
-  $("su-wear").hidden = !wear;   // a car with all the stickers it can hold keeps them
+  $("su-icon").hidden = horn;   // it is in the bubble
+  $("su-wear").hidden = !wear && !horn; $("su-wear").textContent = horn ? "Use it!" : "Put it on!";   // a car with all the stickers it can hold keeps them
   sfx("chest"); confetti(90); show("s-surprise");
+  if (horn) setTimeout(() => { if (screen === "s-surprise" && suItem === q) sfx("honk-" + q.id); }, 700);   // after the gift's own sound
 }
-$("su-wear").onclick = () => { const w = suItem && wearSurprise(S.look[S.car], suItem); if (w) { S.look[S.car] = w; save(); } sfx("buy"); show("s-result"); };
+$("su-wear").onclick = () => { if (suItem?.kind === "horn") { useHorn(suItem.id); sfx("horn"); show("s-result"); return; } const w = suItem && wearSurprise(S.look[S.car], suItem); if (w) { S.look[S.car] = w; save(); } sfx("buy"); show("s-result"); };
 $("su-ok").onclick = () => { sfx("click"); show("s-result"); };
+/* 📯 v1.56 the horn the player picked: its sound, and its picture on the race's horn button and the Garage's */
+function paintHorn() { const h = hornOf(S.horn); setHorn(h.id); $("btn-horn").textContent = h.icon; $("g-horn").innerHTML = h.icon + (h.id === "classic" ? "" : "<small>📯</small>"); }   // the Garage's has a little 📯 on it: a duck alone read as a pet
+function useHorn(id) { if (!S.horns.includes(id)) return; S.horn = id; save(); paintHorn(); }
+/* the card with all the horns: the player's own to tap, and a gift for each one still to find */
+function paintHorns() {
+  $("hn-grid").innerHTML = MY_HORNS.map(h => S.horns.includes(h.id) ? `<button class="hn${h.id === S.horn ? " on" : ""}" data-horn="${h.id}"><i>${h.icon}</i><b>${h.name}</b></button>` : `<span class="hn far"><i>🎁</i><b>?</b></span>`).join("");
+}
+$("g-horn").onclick = () => { sfx("horn"); paintHorns(); show("s-horns"); };
+$("hn-grid").addEventListener("click", e => { const b = e.target.closest("[data-horn]"); if (!b) return; useHorn(b.dataset.horn); sfx("horn"); buzz(15); paintHorns(); });
+$("hn-ok").onclick = () => { sfx("click"); show("s-garage"); garage.render(); };
 $("btn-again").onclick = () => { sfx("click"); run = lastRun ? { ...lastRun } : RACE(); startRace(currentTrack); };
 $("btn-next").onclick = () => {
   sfx("click");
@@ -1998,7 +2011,7 @@ $("ptt-ok").onclick = () => { sfx("click"); show("s-paint"); painter.paint(); };
 const TRAIT_CARS = { fast: "zippy", grippy: "bolt", tough: "monster" };
 /* ⚡🛞💪 v1.21: the round track sign as it looks on a track card, for the lines that name it */
 const kindDot = kind => TRAITS[kind] ? `<i class="kind-dot" data-kind="${kind}">${TRAITS[kind].icon}</i>` : "";
-function openGarage(id) { garage.open(id); show("s-garage"); if (!tipSeen("traits")) openTraits(CARS.find(c => c.id === S.car), $("g-trait")); }
+function openGarage(id) { paintHorn(); garage.open(id); show("s-garage"); if (!tipSeen("traits")) openTraits(CARS.find(c => c.id === S.car), $("g-trait")); }
 /* spot: the thing that glows after OK (the Garage's trait pill, or a track card's kind badge, v1.21), back: the
    screen OK goes back to */
 let traitSpot = null, traitBack = "s-garage";
