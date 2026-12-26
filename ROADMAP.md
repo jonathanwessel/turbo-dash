@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.54.1 🚗 After a win on Easy (shipped)
+An Easy win opens no track, so the green button goes on to the same track on Normal (`keyRace` in `src/ways.js`), and the lock says so (`heldByEasy`).
+- Lesson: a new way into a state (Easier) needs a look at every way out of it. The rule tests, the audit and the sweep were green, and a walk through a new player's screens in order found it.
+
 ### v1.54.0 🐢 A way out of lost races (shipped)
 After two races in a row without a win, the result card's green button goes to an easier race (`src/ways.js`), and 🔧 Faster car opens the Garage.
 - How it works: a race from that button carries its level in `run.diff`, read by `runDiff` in `src/main.js`, so the player's own pick (`S.diff`) stays.

@@ -1780,3 +1780,5 @@ body.on-pause #controls { visibility: hidden; }
 .way-pic em { display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #fff; font-style: normal; font-size: .85em; line-height: 1; text-shadow: none; }
 .way-pic em[hidden] { display: none; }
 #r-btns:has(#btn-faster:not([hidden]), #btn-way:not([hidden])) .big-btn { font-size: clamp(18px, 4.6vmin, 30px); padding: .4em .7em; }
+/* 🔑 v1.54.1 a lock with two pictures ("Win 🌳 on 🚗") keeps to its card on a short screen */
+@media (max-height: 620px) and (orientation: landscape) { .track-card .tc-lock small.need:has(.tc-need ~ .tc-need) { font-size: clamp(15px, 3.4vmin, 20px); padding: 0; } .track-card .tc-lock small.need:has(.tc-need ~ .tc-need) .tc-need { margin: 0; } }

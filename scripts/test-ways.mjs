@@ -2,7 +2,7 @@
 //   node scripts/test-ways.mjs   (part of npm test)
 import { readFileSync } from "node:fs";
 import { BONUS_TRACKS, CARS, DIFFS, TRACKS, UPGRADES, UPGRADE_MAX, playableDiffs, trackOpen, upgradeCost } from "../src/data.js";
-import { WAYS, canGoFaster, easierRace, lossRun } from "../src/ways.js";
+import { WAYS, canGoFaster, easierRace, heldByEasy, keyRace, lossRun } from "../src/ways.js";
 let fails = 0, checks = 0; const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
 const T = id => TRACKS.find(t => t.id === id), row = p => ({ p }), ups = n => Object.fromEntries(UPGRADES.map(u => [u.id, n]));
 const save = o => ({ car: "zippy", owned: ["zippy"], ups: { zippy: ups(0) }, coins: 0, rank: 1, research: {}, opened: {}, best: {}, bestD: {}, parent: { diffs: ["easy", "normal", "hard"] }, history: [row(4), row(3)], ...o });
@@ -30,6 +30,17 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
   for (const t of [...TRACKS, ...BONUS_TRACKS]) for (const [i, d] of DIFFS.entries()) { const w = easierRace(S, t, d.id); if (!w) { check(i === 0, `${t.id} ${d.id} has no way out`); continue; }
     check(w.diff === d.id ? w.track.diff < t.diff && S.bestD[w.track.id + ":" + d.id] === 1 && trackOpen(S, w.track) && (w.track.world || "earth") === (t.world || "earth") : w.track === t && DIFFS.findIndex(x => x.id === w.diff) < i && playableDiffs(S).includes(w.diff), `${t.id} ${d.id} goes to ${w.track.id} ${w.diff}`); }
 }
+{ // 🔑 v1.54.1 a win on Easy that opened nothing goes on to the same track on Normal, and only then
+  const won = b => save({ bestD: b }), k = (S, id, d) => { const w = keyRace(S, T(id), d); return w && [w.track.id, w.diff, w.opens.id].join(":"); };
+  check(k(won({ "sunny:easy": 1 }), "sunny", "easy") === "sunny:normal:beach", `a win on Easy goes on to ${k(won({ "sunny:easy": 1 }), "sunny", "easy")}`);
+  check(k(won({ "sunny:easy": 1, "sunny:normal": 1 }), "sunny", "easy") === null && k(won({ "sunny:easy": 1, "sunny:hard": 1 }), "sunny", "easy") === null, "a track already won on Normal or Hard asks for it again");
+  check(k(won({ "sunny:normal": 1 }), "sunny", "normal") === null && k(won({ "sunny:easy": 1 }), "sunny", "normal") === null, "a race on Normal goes on to Normal"); check(k(won({ "sunny:easy": 2 }), "sunny", "easy") === null, "a lost Easy race counts as won");
+  check(k({ ...won({ "sunny:easy": 1 }), parent: { diffs: ["easy"] } }, "sunny", "easy") === null, "Normal was offered where a parent took it off"); check(k({ ...won({ "sunny:easy": 1 }), rank: 5, parent: { diffs: ["easy", "hard"] } }, "sunny", "easy") === "sunny:hard:beach", "Easy did not go on to Hard with Normal off");
+  check(k({ ...won({ "sunny:easy": 1 }), opened: { beach: 1 } }, "sunny", "easy") === null, "a track that is open already is promised");
+  for (const n of TRACKS.filter(n => n.after && n.rank)) check(heldByEasy(won({ [n.after + ":easy"]: 1, [n.after + ":hard"]: 1 }), T(n.after)) === null, n.id + " waits for a rank, and a Hard win behind it is asked for again");
+  // no track in the game is left with an Easy win, a shut track behind it, and no way on
+  for (const t of TRACKS.filter(t => TRACKS.some(n => n.after === t.id && !n.season))) { const S = won({ [t.id + ":easy"]: 1 }), shut = heldByEasy(S, t); check(!shut || (keyRace(S, t, "easy")?.track === t && !trackOpen(S, shut)), t.id + " won on Easy leads nowhere"); }
+}
 { // 🔧 only when the coins cover something that makes the player's own car faster
   const c = upgradeCost("zippy", 0), S = save(); check(!canGoFaster({ ...S, coins: c - 1 }) && canGoFaster({ ...S, coins: c }), "the 🔧 button does not follow the coins");
   check(!canGoFaster({ ...S, coins: 1e12, ups: { zippy: ups(UPGRADE_MAX) } }), "a full car can still go faster"); check(!canGoFaster({ ...S, coins: 1e12, ups: { zippy: { ...ups(UPGRADE_MAX), magnet: 0 } } }), "a Magnet counts as faster");
@@ -37,11 +48,12 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
 }
 { // connected: the card offers it after the gift, the race it starts is on its level, the Again after it too, and the words about a faster car come only with the button
   const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), career = readFileSync(new URL("./career.mjs", import.meta.url), "utf8");
-  check(/paintWays\(lostRace\)/.test(main) && /easierRace\(S, lost\.track, lost\.diff\)/.test(main) && /run = RACE\(wayTo\.diff/.test(main), "the result card does not use the rule");
+  check(/paintWays\(endedRace\)/.test(main) && /\(ended\.won \? keyRace : easierRace\)\(S, ended\.track, ended\.diff\)/.test(main) && /run = RACE\(wayTo\.diff/.test(main), "the result card does not use the rule");
   check(/"normal" : runDiff\(\), helper/.test(main) && /raceReward\(S, currentTrack, r, \{ diff, boss/.test(main) && /rollChests\(S, currentTrack, diff\)/.test(main) && /RACE\(run\.diff\)/.test(main), "a race one level down is raced, paid or run again on another level");
   check((main.match(/"Make your car faster/g) || []).length === (main.match(/canGoFaster\(S\) \? "Make your car faster/g) || []).length, "Make your car faster is said with no button that goes there");
   check(/run\.kind !== "cup" && !easierRace\(S, currentTrack, diff\) && canGoFaster\(S\) \? "Make your car faster/.test(main), "the words name a faster car beside a green Easier, or in a cup, which has no 🔧");
   check((main.match(/mode = "result"/g) || []).length === (main.match(/mode = "result";.*paintWays\(null\)/g) || []).length, "a result card can keep the last one's ways out");
+  check(/r\.place === 1 && run\.kind === "race" \? keyRace\(S, currentTrack, diff\)/.test(main) && /heldByEasy\(S, TRACKS\.find/.test(main), "the card or the lock does not say what an Easy win leaves shut");
   check(/easierRace\(S, lastPick\.track, lastPick\.diff\)/.test(career), "the newcomer bot does not use the rule");
 }
 console.log(fails ? `\n${fails} of ${checks} way out checks FAILED` : `All ${checks} way out checks passed`); process.exit(fails ? 1 : 0);

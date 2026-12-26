@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.54.1",
+    pics: [["🚗", "Won on Easy? Try Normal next"]],
+    notes: [
+      "A win on Easy opens no new track, and nothing said so. Now the green button goes to the same track on Normal.",
+      "A line on the card, the lock on the next track and the sign on Main Street all say to win on Normal.",
+      "The Easier button from version 1.54.0 made this easy to run into.",
+      "Not checked on a real tablet yet.",
+    ],
+  },
+  {
     v: "1.54.0",
     pics: [["🐢", "Lost two races? Tap Easier"], ["🔧", "Faster car opens the Garage"]],
     notes: [

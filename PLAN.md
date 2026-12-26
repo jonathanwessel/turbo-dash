@@ -138,6 +138,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   so on a dark button or card they stand on white (`.ph-chip` in words, a white button for a button of their own).
   A picture with pale parts stands on a colored dot instead (v1.36.1: the 🏠's cream walls read pale on the dark button,
   then pale again on a white dot, and read clearly on sky blue, `.ph-chip.sky`).
+- **A new way in is walked to its end** (v1.54.1). A button that starts something new (an easier race) is played on in a check: won and lost, and each next card has a way on that is not only Again and 🏠. The Easier button
+  of v1.54.0 led to a win that opened nothing and said so nowhere. `scripts/probes/first-screens.mjs` walks a new player's screens in order, and runs in every release that changes one of them.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **A check reaches a place the way a child does** (v1.37.0, seen twice in one release: the photo check's new Trophy
@@ -2509,8 +2511,19 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   Notes: done 2026-12-26, a tool only, with no release. Each size is four jobs, one for each save and one for the checks that race, each on a fresh page with a fresh save. The same 715 steps at every size as in one
   go, the slowest part 220 s of a 450 s limit, and the whole sweep 799 s at `--lanes 12` (1056 s at 8 lanes before). 12 lanes use half to two thirds of the processor and leave 3.6 GB of memory: not more.
   Seen red with parts lost. The pictures follow the "now" save on its page: alone on a fresh page the Best car card lay over the track list and the photo step failed. Behind some cards another road shows now.
+- [x] **An Easy win that leads nowhere.** Found 2026-12-26 by the walk through a new player's first screens. After Easier and a win on Easy, the result card has no Next, Again stays on Easy, and the
+  next track still says "Win 🌳 first!", which the player just did. An Easy win opens no track, and nothing says so.
+  Notes: done in v1.54.1. `keyRace` in `src/ways.js`: after such a win the green button goes to the same track on Normal, and a line says which track that opens. The lock on the list shows the track and 🚗
+  (`heldByEasy`), and Main Street's sign says "on Normal". "on Normal!" in words spilled out of the lock on six of eight sizes, so it is the picture the Normal button wears.
+  The dead end is older than v1.54.0 for a player who picks Easy, but Easier made it one tap away. Test seen red on 17 of 18 broken copies (the last one changes nothing), the audit's steps on three.
+  An Easy win still opens nothing ("winning is earned").
 - [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
+  Read 2026-12-26, `scripts/probes/first-screens.mjs <folder> <size>` (a minute a size). Its first two findings were the box above. What is left, in the reader's order, each to be looked at in the game before it is fixed:
+  (1) On the first track list the bonus track Downtown has the only gold frame, so it looks like the one to tap, not Sunny Hills. (2) The coin pills there (150, 390) look like prices, as in the Garage.
+  (3) Racer Rank for Rank 2 shows "Research ✓ 0 / 0" before the lab opens, and "Trophies 4 / 5" beside one cup in the Trophy Room. (4) A tap on Gifts with none left shows nothing.
+  (5) The first race teaches steering, and nothing teaches 🚀 or the lightning button. (6) 💪 stands on the first track before its card has explained it, and the first car is a Fast one. (7) A locked Missions board
+  says its rank, a locked Lab opens Racer Rank, and neither says how to rank up. (8) A child who cannot type is held at the name card, since OK stays gray. (9) "Mastery star" is a hard word, and its pop-up lies over the cup.
 - [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
   `scripts/first-hour.mjs` in `npm run check` (v1.53.0, on 12 seeds). Changed in the open from 3 minutes, which was written before anything was read: a race and its cards take 1.7 to 1.9
   minutes and nothing new can come in the middle of one, so 3 would ask for something new after nearly every race. 4 allows two races, never three.
@@ -3288,3 +3301,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
 - 2026-12-26 (v1.54.0): M12's **Runs of losses**, begun by a run that stopped with nothing committed. Its "Working on" line and its tests made picking it up quick. What came back: two things on one card that
   say different things (the words and the green button), found by the picture helper once more, now an audit step. A test that had only been seen green passed a broken copy (a lost track counted as won), so
   breaking the rule in copies stays part of every new test. The audit's own time grew again, to 679 s of 900, so splitting it became a box of its own, done the same day: 13 minutes for a sweep, not 17.
+- 2026-12-26 (v1.54.1): the walk through a new player's screens found a dead end one hour after v1.54.0 made it easy to reach, with every test, the audit and a clean sweep green. Each of them looked at one screen in a state
+  set by hand, and none played on from the new button. New rule below the others: a new button is walked through to the end. Next are the nine findings in **Fresh eyes on the first hour**, the ones that hold a child up first.

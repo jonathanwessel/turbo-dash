@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.54.1 — After a win on Easy 🚗
+
+- **Fixed: a win on Easy led nowhere.** It opens no new track, as before, but the result card had no green button, Again stayed on Easy, and the next track still asked for the win the player
+  had just had. Now the green button goes to the same track on Normal, and a line says which track that opens. The lock on the next track shows 🚗, and the sign on Main Street says on Normal.
+- **For the grown-ups:** the sweep runs each size in four parts, with the same 715 steps and more, in 13 minutes, not 17. A new probe takes the pictures of a new player's first screens in order.
+- Polish: something new to see, the lock with two pictures. Something new to use, the Normal button.
+
 ## v1.54.0 — A way out of lost races 🐢
 
 - **Easier.** After the second race in a row without a win, the green button on the result card goes to an easier race and shows the picture of its track. It is the hardest

@@ -9,7 +9,7 @@ import { ToyRace } from "./toy/race.js";
 import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
 import { KNOCK, knockLevel, knockTrack, knockPay, levelDiff, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
-import { canGoFaster, easierRace } from "./ways.js";
+import { canGoFaster, easierRace, heldByEasy, keyRace } from "./ways.js";
 import { surpriseBefore, surpriseAfter, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, chasePay, truckDef } from "./chase.js";
@@ -648,7 +648,7 @@ function paintRaceTabs() {
 }
 /* 🔒 a locked card's line: the track to win first on a badge in its colors (v1.31: Trials and Stunts cards said "Open
    this track first" where a race card said "Win 🧱 first!") */
-const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> first!` : none}</small></div>`;
+const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> ${heldByEasy(S, TRACKS.find(x => x.id === t.after)) ? 'on <b class="tc-need">🚗</b>' : "first!"}` : none}</small></div>`;
 /* ---------- ⏱️ Time Trials: alone against the clock and your own ghost ---------- */
 function paintTrials() {
   $("trial-list").innerHTML = TRACKS.map((t, i) => {
@@ -1476,6 +1476,8 @@ function showResult(r) {
   $("r-unlock").hidden = !fresh.length;
   if (sparkleMsg) setTimeout(() => toast(sparkleMsg), 1400);   // the result card keeps one "what changed" line
   if (fresh.length) $("r-unlock").textContent = `🔓 ${fresh.map(t => t.icon + " " + t.name).join(" and ")} ${fresh.length > 1 ? "are" : "is"} open!`;
+  const key = r.place === 1 && run.kind === "race" ? keyRace(S, currentTrack, diff) : null;   // 🔑 v1.54.1 won on Easy, which opened nothing: say what will
+  if (key) { $("r-unlock").hidden = false; $("r-unlock").textContent = `🔒 Win on ${diffOf(key.diff).icon} ${diffOf(key.diff).name} to open ${key.opens.icon}`; }
   chestValues = rollChests(S, currentTrack, diff);
   chestDone = false;
   document.querySelectorAll(".chest").forEach(c => { c.className = "chest"; c.textContent = "🎁"; });
@@ -1496,7 +1498,7 @@ function showResult(r) {
     } else { $("r-title").textContent = `${b.name} wins!`; $("r-sub").textContent = canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Good try, " + who() + "!"; }
     lastRun = { kind: "boss", boss: b }; run = RACE();
   } else lastRun = run.kind === "cup" ? null : RACE(run.diff);
-  lostRace = r.place > 1 && run.kind !== "cup" ? { track: currentTrack, diff, boss: bossRace } : null;   // 🐢 v1.54: its ways out show once the gift is picked
+  endedRace = bossRace && r.place === 1 || lastRun === null ? null : { track: currentTrack, diff, boss: bossRace, won: r.place === 1 };   // 🐢 v1.54: its ways on show once the gift is picked
   surprise = surpriseAfter(S); save();   // 🎁 v1.53: last, once all the race won is in the save
   countUp($("r-prize"), total);
   if (run.kind === "cup") { paintCupResult(); $("btn-next").hidden = false; $("btn-again").hidden = true; $("btn-next").textContent = run.i < 2 ? "Next race ▶" : "🏆 Cup results!"; }
@@ -1517,24 +1519,25 @@ document.querySelectorAll(".chest").forEach(c => c.addEventListener("click", () 
   const rect = c.getBoundingClientRect();
   earn(chestValues[i], rect.left + rect.width / 2, rect.top + rect.height / 2);
   $("r-pick").textContent = `🎁 You got 🪙${chestValues[i]}!`;
-  paintWays(lostRace);   // after the gift, whose coins may pay for an upgrade
+  paintWays(endedRace);   // after the gift, whose coins may pay for an upgrade
   // 🎁 v1.53 a surprise in it: the player's at once, and its card opens before the buttons come, so no quick tap on Next skips it
   const got = surprise; surprise = null;
   if (takeSurprise(S, got)) { save(); setTimeout(() => { $("r-btns").hidden = false; if (screen === "s-result") openSurprise(got); }, 1000); }
   else setTimeout(() => { $("r-btns").hidden = false; }, 600);
 }));
 /* 🐢 v1.54 the ways out after a lost race (the rules in src/ways.js). Easier takes the green button's place after the second race in a row without a win, with
-   the picture of the track it goes to (and 🐢 or 🚗 when that is a level down). 🔧 Faster car goes to the Garage when the coins cover an upgrade */
-let lostRace = null, wayTo = null;
-function paintWays(lost) {
-  wayTo = lost && !lost.boss ? easierRace(S, lost.track, lost.diff) : null;
-  $("btn-faster").hidden = !lost || !canGoFaster(S); $("btn-way").hidden = !wayTo;
+   the picture of the track it goes to (and 🐢 or 🚗 when that is a level down). 🔧 Faster car goes to the Garage when the coins cover an upgrade.
+   v1.54.1 after a win on Easy that opened nothing, the same button goes to the same track on Normal, whose win opens the next one */
+let endedRace = null, wayTo = null;
+function paintWays(ended) {
+  wayTo = ended && !ended.boss ? (ended.won ? keyRace : easierRace)(S, ended.track, ended.diff) : null;
+  $("btn-faster").hidden = !ended || ended.won || !canGoFaster(S); $("btn-way").hidden = !wayTo;
   if (!wayTo) return;
-  const th = THEMES[wayTo.track.theme], down = wayTo.diff !== lost.diff;
+  const th = THEMES[wayTo.track.theme], other = wayTo.diff !== ended.diff;
   $("btn-next").hidden = true;   // it goes to a harder track. The track list still has them all
   $("way-pic").style.background = `linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)`; $("way-pic").textContent = wayTo.track.icon;
-  $("way-diff").hidden = !down; $("way-diff").textContent = diffOf(wayTo.diff).icon;
-  $("btn-way").setAttribute("aria-label", `Easier race, ${wayTo.track.name}, ${diffOf(wayTo.diff).name}`);
+  $("way-text").textContent = ended.won ? diffOf(wayTo.diff).name + " ▶" : "Easier ▶"; $("way-diff").hidden = !other; $("way-diff").textContent = diffOf(wayTo.diff).icon;
+  $("btn-way").setAttribute("aria-label", `${ended.won ? "Race" : "Easier race"}, ${wayTo.track.name}, ${diffOf(wayTo.diff).name}`);
 }
 $("btn-way").onclick = () => { if (!wayTo) return; sfx("click"); run = RACE(wayTo.diff === S.diff ? null : wayTo.diff); startRace(wayTo.track); };
 $("btn-faster").onclick = () => { sfx("click"); run = RACE(); menuDemo(); openGarage(S.car); };
@@ -2056,7 +2059,7 @@ function nextStep() {
   const here = (t, k) => (t.world || "earth") === S.world && unlocked(k);
   let i = TRACKS.findIndex((t, k) => here(t, k) && !opener(t) && TRACKS.some((n, j) => n.after === t.id && !unlocked(j)));   // the key to a locked track
   if (i < 0) i = TRACKS.findIndex((t, k) => here(t, k) && !TRACKS.some(n => n.after === t.id) && !Object.keys(S.bestD).some(d => d.startsWith(t.id + ":") && S.bestD[d] === 1));   // a track never won
-  if (i >= 0) { const t = TRACKS[i], onNormal = !easyOnly && S.diff === "easy" && !opener(t) && TRACKS.some(n => n.after === t.id);
+  if (i >= 0) { const t = TRACKS[i], onNormal = !easyOnly && (S.diff === "easy" || S.bestD[t.id + ":easy"] === 1) && !opener(t) && TRACKS.some(n => n.after === t.id);
     return { icon: t.icon, text: `Win ${t.name}${onNormal ? " on Normal" : ""}`, go: () => openTracks() }; }
   const todo = frontsNow().filter(f => f.need > 0 && f.have < f.need);
   if (!todo.length) return null;
