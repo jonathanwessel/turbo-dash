@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.54.0 🐢 A way out of lost races (shipped)
+After two races in a row without a win, the result card's green button goes to an easier race (`src/ways.js`), and 🔧 Faster car opens the Garage.
+- How it works: a race from that button carries its level in `run.diff`, read by `runDiff` in `src/main.js`, so the player's own pick (`S.diff`) stays.
+
 ### v1.53.0 🎁 Surprises in the gifts (shipped)
 After two races in a row with nothing new, the gift holds a paint or a car sticker (`src/surprise.js`). The first hour is read by the minute and gated.
 

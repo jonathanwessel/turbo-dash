@@ -9,6 +9,7 @@ import { ToyRace } from "./toy/race.js";
 import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
 import { KNOCK, knockLevel, knockTrack, knockPay, levelDiff, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
+import { canGoFaster, easierRace } from "./ways.js";
 import { surpriseBefore, surpriseAfter, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, chasePay, truckDef } from "./chase.js";
@@ -430,8 +431,10 @@ function paintRest() {
 /* ---------- the race being played: one object instead of separate cup/boss/trial/preview flags ----------
    run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "chase" (🚚 the Coin Truck) | "preview" (run.world).
    lastRun is what "Again" replays. */
-const RACE = () => ({ kind: "race" });
+const RACE = diff => diff ? { kind: "race", diff } : { kind: "race" };
 let run = RACE(), lastRun = null;
+/* the level this race is on: a race from the result card's Easier button (v1.54) may be one level down, and the player's own pick stays as it was */
+const runDiff = () => run.kind === "race" && allowedDiffs().includes(run.diff) ? run.diff : S.diff;
 const isPreview = () => run.kind === "preview";
 function startRace(track) {
   const midCup = run.kind === "cup" && run.i > 0;   // never break a cup in the middle
@@ -464,7 +467,7 @@ function startRace(track) {
   raceWeek = isPreview() ? null : weekRivalRace(S, run.kind);   // 🎯 the rival of the week (races and cups)
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
   const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, knock, chase, diff: knock || chase ? "normal" : S.diff, helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -672,7 +675,7 @@ function showTrialResult(r) {
   if (record && r.rec) saveGhost(t.id, { t: time, ...r.rec });
   newCars.push(...earnCars(S, dayKey(new Date())));   // 🌟 v1.19
   save();
-  mode = "result"; setRaceUi(false); engineOff();
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
   paintRivalRow(null); paintFaces(null);   // no rivals in a Time Trial (the card is shared with races)
   const [b, s, g] = trialTimes(t, len);
   $("r-trophy").textContent = TRIAL_MEDALS[medal] || "⏱️";
@@ -936,7 +939,7 @@ function showStuntResult(r) {
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   newCars.push(...earnCars(S, dayKey(new Date())));   // a stunt run's loops count for the Boost Buggy
   save();
-  mode = "result"; setRaceUi(false); engineOff();
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
   paintRivalRow(null); paintFaces(null);   // no rivals in a Stunt Show (the card is shared with races)
   $("r-trophy").textContent = STUNT_MEDALS[medal] || "🎢";
   $("r-title").textContent = record && before ? `NEW RECORD! ${points} points` : `${points} points!`;
@@ -1007,7 +1010,7 @@ function showLevelResult(r, truck) {
   countRace(r, t.id, dayKey(new Date()), unlocked);
   newCars.push(...earnCars(S, dayKey(new Date())));
   save();
-  mode = "result"; setRaceUi(false); engineOff();
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
   paintRivalRow(null); paintFaces(truck ? null : r.standings); if (!truck) lastMoods = raceMoods(r.standings, RIVALS.length);
   $("r-trophy").innerHTML = won ? "🏆" : truck ? truckPic(CHASE.bumps - r.bumps) : "💥";
   $("r-title").textContent = won ? (truck ? "You caught it!" : "You win!") : truck ? `${r.bumps} of ${CHASE.bumps} bumps` : `${r.place}${suffix(r.place)} place`;
@@ -1443,14 +1446,14 @@ function showResult(r) {
   if (run.kind === "knock" || run.kind === "chase") { showLevelResult(r, run.kind === "chase"); return; }
   const goalsBefore = claimable().length;
   const ti = TRACKS.indexOf(currentTrack), openBefore = TRACKS.filter(t => trackOpen(S, t));
-  const bossRace = run.kind === "boss", chipsBefore = S.chips;
-  const { prize, sparkle, starUp, student } = raceReward(S, currentTrack, r, { diff: S.diff, boss: bossRace, cup: run.kind === "cup" ? run : null, day: dayKey(new Date()), now: raceStartAt || Date.now() });
+  const diff = runDiff(), bossRace = run.kind === "boss", chipsBefore = S.chips;
+  const { prize, sparkle, starUp, student } = raceReward(S, currentTrack, r, { diff, boss: bossRace, cup: run.kind === "cup" ? run : null, day: dayKey(new Date()), now: raceStartAt || Date.now() });
   if (starUp) setTimeout(() => toast(`⭐ Mastery star ${starUp} on ${currentTrack.name}!`), 1800);
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), starUp ? 3400 : 1200);
   const sparkleMsg = sparkle ? `✨ Sparkly car bonus +🪙${sparkle}` : "";
   chipToast(S.chips > chipsBefore);
   // 🎯 finished ahead of the rival of the week: they get faster, and the first beats of the week pay a bonus
-  const wk = raceWeek && r.standings ? weekRivalResult(S, currentTrack, r.standings, S.diff, new Date(raceStartAt || Date.now())) : null;
+  const wk = raceWeek && r.standings ? weekRivalResult(S, currentTrack, r.standings, diff, new Date(raceStartAt || Date.now())) : null;
   paintRivalRow(wk);
   // the rivals ahead of the player are happy, the ones behind are grumpy (and still are on the next start grid)
   const faced = !bossRace && r.standings?.length === RIVALS.length + 1;
@@ -1459,12 +1462,12 @@ function showResult(r) {
   keepOpens(S);
   newCars.push(...earnCars(S, dayKey(new Date())));   // 🌟 v1.19
   save();
-  mode = "result"; setRaceUi(false); engineOff();
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
   $("r-trophy").textContent = MEDAL[r.place] || "🏁";
   $("r-title").textContent = r.place <= 3 ? `${r.place}${suffix(r.place)} place!` : `${r.place}${suffix(r.place)} place. Good try!`;
   let total = prize + r.coins;   // one coin total: the prize, the coins grabbed on the road, and a boss's prize (v1.15.1)
   const cheers = r.place === 1 ? ["Way to go, " + who() + "!", "You're the champ, " + who() + "!", "Super fast, " + who() + "!"]
-    : r.place <= 3 ? ["Great driving, " + who() + "!", "So close, " + who() + "!"] : ["Make your car faster, " + who() + "!", "Keep going, " + who() + "!"];
+    : r.place <= 3 ? ["Great driving, " + who() + "!", "So close, " + who() + "!"] : [run.kind !== "cup" && !easierRace(S, currentTrack, diff) && canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Keep going, " + who() + "!"];   // v1.54: only with the 🔧 button that goes there, and never beside a green Easier, which says another thing
   $("r-sub").textContent = cheers[Math.floor(Math.random() * cheers.length)];
   $("r-goal").hidden = claimable().length <= goalsBefore;
   const fresh = TRACKS.filter(t => trackOpen(S, t) && !openBefore.includes(t));
@@ -1473,7 +1476,7 @@ function showResult(r) {
   $("r-unlock").hidden = !fresh.length;
   if (sparkleMsg) setTimeout(() => toast(sparkleMsg), 1400);   // the result card keeps one "what changed" line
   if (fresh.length) $("r-unlock").textContent = `🔓 ${fresh.map(t => t.icon + " " + t.name).join(" and ")} ${fresh.length > 1 ? "are" : "is"} open!`;
-  chestValues = rollChests(S, currentTrack, S.diff);
+  chestValues = rollChests(S, currentTrack, diff);
   chestDone = false;
   document.querySelectorAll(".chest").forEach(c => { c.className = "chest"; c.textContent = "🎁"; });
   $("r-chests").hidden = false; $("r-btns").hidden = true; $("r-pick").textContent = "Pick a gift!";
@@ -1490,9 +1493,10 @@ function showResult(r) {
       const msg = first ? `🚗 ${car.name}!` : paint ? `🎨 ${paint.name} paint!` : "";
       $("r-unlock").textContent = msg; $("r-unlock").hidden = !msg;
       $("r-title").textContent = first ? "BOSS BEATEN!" : `ROUND ${round} WON!`;
-    } else { $("r-title").textContent = `${b.name} wins!`; $("r-sub").textContent = "Make your car faster, " + who() + "!"; }
+    } else { $("r-title").textContent = `${b.name} wins!`; $("r-sub").textContent = canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Good try, " + who() + "!"; }
     lastRun = { kind: "boss", boss: b }; run = RACE();
-  } else lastRun = run.kind === "cup" ? null : RACE();
+  } else lastRun = run.kind === "cup" ? null : RACE(run.diff);
+  lostRace = r.place > 1 && run.kind !== "cup" ? { track: currentTrack, diff, boss: bossRace } : null;   // 🐢 v1.54: its ways out show once the gift is picked
   surprise = surpriseAfter(S); save();   // 🎁 v1.53: last, once all the race won is in the save
   countUp($("r-prize"), total);
   if (run.kind === "cup") { paintCupResult(); $("btn-next").hidden = false; $("btn-again").hidden = true; $("btn-next").textContent = run.i < 2 ? "Next race ▶" : "🏆 Cup results!"; }
@@ -1513,11 +1517,27 @@ document.querySelectorAll(".chest").forEach(c => c.addEventListener("click", () 
   const rect = c.getBoundingClientRect();
   earn(chestValues[i], rect.left + rect.width / 2, rect.top + rect.height / 2);
   $("r-pick").textContent = `🎁 You got 🪙${chestValues[i]}!`;
+  paintWays(lostRace);   // after the gift, whose coins may pay for an upgrade
   // 🎁 v1.53 a surprise in it: the player's at once, and its card opens before the buttons come, so no quick tap on Next skips it
   const got = surprise; surprise = null;
   if (takeSurprise(S, got)) { save(); setTimeout(() => { $("r-btns").hidden = false; if (screen === "s-result") openSurprise(got); }, 1000); }
   else setTimeout(() => { $("r-btns").hidden = false; }, 600);
 }));
+/* 🐢 v1.54 the ways out after a lost race (the rules in src/ways.js). Easier takes the green button's place after the second race in a row without a win, with
+   the picture of the track it goes to (and 🐢 or 🚗 when that is a level down). 🔧 Faster car goes to the Garage when the coins cover an upgrade */
+let lostRace = null, wayTo = null;
+function paintWays(lost) {
+  wayTo = lost && !lost.boss ? easierRace(S, lost.track, lost.diff) : null;
+  $("btn-faster").hidden = !lost || !canGoFaster(S); $("btn-way").hidden = !wayTo;
+  if (!wayTo) return;
+  const th = THEMES[wayTo.track.theme], down = wayTo.diff !== lost.diff;
+  $("btn-next").hidden = true;   // it goes to a harder track. The track list still has them all
+  $("way-pic").style.background = `linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)`; $("way-pic").textContent = wayTo.track.icon;
+  $("way-diff").hidden = !down; $("way-diff").textContent = diffOf(wayTo.diff).icon;
+  $("btn-way").setAttribute("aria-label", `Easier race, ${wayTo.track.name}, ${diffOf(wayTo.diff).name}`);
+}
+$("btn-way").onclick = () => { if (!wayTo) return; sfx("click"); run = RACE(wayTo.diff === S.diff ? null : wayTo.diff); startRace(wayTo.track); };
+$("btn-faster").onclick = () => { sfx("click"); run = RACE(); menuDemo(); openGarage(S.car); };
 /* 🎁 v1.53 the card of a paint or a car sticker found in a gift: the player's own car wearing it, and a button that puts it on */
 let suItem = null, dueNext = false;   // dueNext: a check asked for a surprise in the next result (window.__td)
 function openSurprise(q) {
@@ -1537,7 +1557,7 @@ $("btn-next").onclick = () => {
   sfx("click");
   if (run.kind === "cup") { if (run.i < 2) { run.i++; startRace(TRACKS.find(t => t.id === run.cup.tracks[run.i])); } else showCupEnd(); return; }
   if (nextRun) { nextRun(); return; }
-  if (nextTrack) startRace(nextTrack);
+  if (nextTrack) { run = RACE(); startRace(nextTrack); }
 };
 $("btn-home").onclick = () => { sfx("click"); if (run.kind === "cup" && run.i >= 2) { showCupEnd(); return; } run = RACE(); menuDemo(); show("s-hub"); };
 

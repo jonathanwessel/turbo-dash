@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.54.0",
+    pics: [["🐢", "Lost two races? Tap Easier"], ["🔧", "Faster car opens the Garage"]],
+    notes: [
+      "After two races with no win, the green button on the result card goes to an easier race, with its picture.",
+      "A lost race also shows a Faster car button when there are coins for an upgrade. It opens the Garage.",
+      "A slow test player used to lose up to 8 races in a row in the first hour. With the new button it is 4 at most.",
+      "Not checked on a real tablet yet. Please look at the four buttons on the card after a few lost races.",
+    ],
+  },
+  {
     v: "1.53.0",
     pics: [["🎁", "Surprises in your gifts"], ["🎨", "Find new paints"], ["🔥", "Find new car stickers"]],
     notes: [

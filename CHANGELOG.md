@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.54.0 — A way out of lost races 🐢
+
+- **Easier.** After the second race in a row without a win, the green button on the result card goes to an easier race and shows the picture of its track. It is the hardest
+  easier track the player has already won, or the same track one level down, with that level's picture. The race is as hard as its card says, so a win is still earned.
+  The player's own level stays as it was, and the track list still has every track.
+- **Faster car.** After a lost race, a 🔧 button opens the Garage when the coins cover an upgrade for the car. The words "Make your car faster" come only with that button.
+- **For the grown-ups:** the first hour's check now also fails on more than 4 races in a row without a win. On 48 seeds a slow newcomer bot lost up to 8 in a row before, and 4 at most
+  when it taps the button.
+- Polish: something new to see, the track's picture on the green button. Something new to use, both buttons.
+
 ## v1.53.0 — Surprises in the gifts 🎁
 
 - **A gift can hold a surprise.** After a second race in a row with nothing new, the gift the player picks also holds a paint or a car sticker, besides its

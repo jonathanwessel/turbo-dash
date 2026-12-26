@@ -1771,3 +1771,12 @@ body.on-pause #controls { visibility: hidden; }
 .standings.kn-lvl span.me.down { background: #dfe6f2; color: #10142a; }
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.kn-lvl) .rc-head { display: none; } .r-lines + .r-unlock:has(.paint-dot) { margin: 0; } .card.result:has(.kn-lvl) .trophy { font-size: 38px; } }   /* a short phone: every line and both buttons with no scroll */
 .kn-lvl b.up { color: #7dff6a; } .kn-lvl b.down { color: #ff9b8a; }
+
+/* 🐢 v1.54 the ways out after lost races: the easier track's own picture on the green button, and 🔧 to the Garage */
+#btn-way:not([hidden]), #btn-faster:not([hidden]) { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+#btn-faster i { display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #fff; font-style: normal; font-size: .85em; line-height: 1; text-shadow: none; }   /* the wrench is gray, so it stands on white */
+.way-pic { display: inline-flex; align-items: center; gap: .2em; }
+.way-pic i { display: grid; place-items: center; width: 1.7em; height: 1.35em; border-radius: .3em; border: 2px solid #fff; font-style: normal; font-size: .95em; line-height: 1; text-shadow: none; }
+.way-pic em { display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #fff; font-style: normal; font-size: .85em; line-height: 1; text-shadow: none; }
+.way-pic em[hidden] { display: none; }
+#r-btns:has(#btn-faster:not([hidden]), #btn-way:not([hidden])) .big-btn { font-size: clamp(18px, 4.6vmin, 30px); padding: .4em .7em; }

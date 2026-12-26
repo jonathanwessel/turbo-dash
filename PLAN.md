@@ -2489,9 +2489,21 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   Bots on the change: Rank 50 on day 949 to 954 on six kid seeds, 38 of 38 cars have a place, the wait from Rank 13 to the Moon is 8 to 12 days, strategy bots +17%, +5%, +1%, +0%.
   Released 2026-12-25 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 912 s: the first hour 3.7 minutes at most,
   Rank 50 on day 952 (moon 97, ocean 164, glacier 256, toy 372, cloud 538, jungle 748), no 3D Rank 35 on day 359.
-- [ ] **Runs of losses.** The newcomer loses up to 8 races in a row on two of 12 seeds (3 to 6 on the others). Read already, turning only the bot's pick: it goes for the hardest open track again and again. Going to a
+- [x] **Runs of losses.** The newcomer loses up to 8 races in a row on two of 12 seeds (3 to 6 on the others). Read already, turning only the bot's pick: it goes for the hardest open track again and again. Going to a
   track it has won after two losses, or to Easy on the same track, gives 2 to 5 losses in a row on 12 seeds and 0 to 6 more wins. So the way out is there, and the game never shows it. The result card says
   "Make your car faster" with no way there. Show one after the second loss in a row, with a picture and one tap, and gate the streak with a bot that takes it. Keep "winning is earned".
+  Notes: done in v1.54.0. `src/ways.js` holds the rule: after the second race in a row without a win, the hardest easier track already won at this level, else the same track one
+  level down. On the result card the green Next becomes a green Easier with that track's picture (and the level's, when it is a level down). 🔧 Faster car goes to the Garage when the
+  coins cover an upgrade, and the words "Make your car faster" come only with that button.
+  Read on 48 newcomer seeds: 4 losses in a row at most with the button, 8 without it (`CAREER_WAYS=0`). The first win comes at minute 5 at the latest, and the longest stretch with nothing new is 3.7 minutes.
+  `npm run check` gates 4 on 12 seeds. `test-ways.mjs` seen red on 12 of 13 broken copies (one came from the first try passing a lost track as won, tightened). The 13th changes nothing: past the
+  last upgrade the price is not a number. The audit's new steps seen red on four broken copies of the game.
+  Decisions: the race from Easier leaves the player's own level as it was. Bosses, cups, Time Trials and the other ways to race have no Easier. No explainer card: the button wears its own picture.
+  Helper, first read: the words said a faster car beside a green Easier, and the gray wrench was faint on the dark button. Both fixed and read again as clear. Left, look only: the two gifts
+  not picked look tappable, and the picked one nearly touches the buttons.
+  Full sweep clean at 8 sizes in 1056 s (eight lanes, alone on the machine). Not checked on a real tablet.
+- [ ] **The sweep's audit in parts.** Each size's audit took 679 s of its 900 s limit in v1.54.0 (620 before v1.53.0), so a few more steps would time every size out. Split it by its saves
+  (`__sweepAll` runs every step on three, one after the other), each part in a page of its own, with the same steps in all and a count that proves none was lost. Seen red on a lost part.
 - [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
 - [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
@@ -2533,6 +2545,8 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.54.0 picture review leftovers** (older than v1.54.0). On a lost chase's or Last Car Out's card, "Level 27 → Level 26" does not show that the level went down or why, and Next
+  is as green as after a win. The gifts not picked look tappable, and the picked one nearly touches the buttons. On an upright phone "try!" stands alone.
 - [ ] **v1.53.0 picture review leftovers** (older than v1.53.0). The New car! card's OK beside Drive it! can be read as "yes, drive it", as OK on the gift's card was (Later there now). In What's new, "Find it on
   the Boss tab" stands twice with the same crown when several releases show at once, and "it" names nothing. "Win 5 times for a new paint" does not say at what.
 - [ ] **v1.51.0 picture review leftovers** (all older than v1.51.0). A "Rank 22" lock says no way to rank up, on a track, a boss and a mode alike (a ⭐ before
@@ -3266,3 +3280,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   The sweep timed out at every size with nothing
   wrong: its audit takes about 620 seconds without the new steps, against a limit of 600. The two sweeps before most likely ran sizes twice (1564 and 1576 s, against 856 and 895 some releases back). The limit is 900 now, each size prints its audit's time
   and warns from three quarters of it, and `scripts/probes/audit-time.mjs` names the slow steps. Probes beside the strategy bots ran out of time too: browser checks wait until the bots are done. Next is **Runs of losses**, then fresh eyes on the first hour.
+- 2026-12-26 (v1.54.0): M12's **Runs of losses**, begun by a run that stopped with nothing committed. Its "Working on" line and its tests made picking it up quick. What came back: two things on one card that
+  say different things (the words and the green button), found by the picture helper once more, now an audit step. A test that had only been seen green passed a broken copy (a lost track counted as won), so
+  breaking the rule in copies stays part of every new test. The audit's own time grew again, to 679 s of 900, so splitting it is a box of its own before the next pictures.

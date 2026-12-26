@@ -15,6 +15,7 @@ import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
+import { easierRace } from "../src/ways.js";
 import { CHASE, chaseLevel, chaseTrack } from "../src/chase.js";
 import { PETS, petPrice, petsOpen, petHere, adoptPet } from "../src/pet.js";
 import { dayKey, knockReward, chaseReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
@@ -192,8 +193,11 @@ function playCup(cup, diff) {
 // v1.43: the newest world does not count while it is locked. Counting it, the bot raced no Hard before Rank 45 any more, and
 // reached that rank 46 days later than in v1.42.1 with nothing before it changed
 const LAST_WORLD = "jungle", LAST_FROM = 45;
-let fails = {};
+let fails = {}, lastPick = null;
+// 🐢 v1.54 the newcomer taps the result card's green button when it offers an easier race (src/ways.js). CAREER_WAYS=0 plays without it
+const WAYS_ON = process.env.CAREER_WAYS !== "0";
 function pickRace() {
+  const way = HOUR && WAYS_ON && lastPick?.track && easierRace(S, lastPick.track, lastPick.diff); if (way) return way;
   // v1.29: only the tracks the player can see (a world still coming soon has tracks no one can win yet)
   const main = S.rank >= 3 && LIVE_TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t)) || (t.world === LAST_WORLD && !worldOpen(S, t.world))) ? "hard" : "normal";
   const diffs = ["easy", "normal"].concat(S.rank >= 3 ? ["hard"] : []);
@@ -285,7 +289,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
     if (again && Math.random() < 0.04) { playBoss(again); collectLab(); claimGoals(); rankUps(); spend(); continue; }
     if (S.rank >= OPEN_RANK.knock && Math.random() < KNOCK_SHARE && playKnock()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
     if (S.rank >= OPEN_RANK.chase && Math.random() < CHASE_SHARE && playChase()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
-    const pick = pickRace();
+    const pick = lastPick = pickRace();
     if (pick.cup) {
       const before = S.cups[pick.cup.id + ":" + pick.diff];
       playCup(pick.cup, pick.diff); n += 2;
