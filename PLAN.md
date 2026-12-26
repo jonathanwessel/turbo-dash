@@ -2535,10 +2535,18 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   Found on the way: on an upright phone the first Main Street had no RACE! on it (the walk had never been taken at 360x740), and the name card's OK lay under the edge at 1024x600.
   Helper, first read: "Rank 7 opens Missions" over "Win 3 more races!" read as three wins away, the ⚡ was lost on the yellow sign, ◀ had no "!" and the rank circle was squashed. All fixed, and read again.
   The audit's six new steps seen red on six broken copies (12 breaks). Not checked on a real tablet, above all the name card, where a real keyboard opens.
-  Full sweep clean at 8 sizes in 863 s (12 lanes, 742 steps a size).
-- [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
+  Full sweep clean at 8 sizes in 863 s (12 lanes, 742 steps a size). The first check was red on the picture guard, for the plus on the prizes (accepted: only the prize pills had changed).
+  Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 998 s: Rank 50 on day 951 (moon 99, ocean 168, glacier 261,
+  toy 376, cloud 542, jungle 751), no 3D Rank 35 on day 361.
+- [x] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
   `scripts/first-hour.mjs` in `npm run check` (v1.53.0, on 12 seeds). Changed in the open from 3 minutes, which was written before anything was read: a race and its cards take 1.7 to 1.9
   minutes and nothing new can come in the middle of one, so 3 would ask for something new after nearly every race. 4 allows two races, never three.
+  Notes: passed at v1.55.0 on 12 seeds: 3.7 minutes at most with nothing new, the first win at minute 5 at the latest, 4 losses in a row at most. M12 done.
+
+### M13. The first week (planned after M12, one box per release)
+Planned 2026-12-26. The first hour is read in minutes and the career in days. Nothing reads the visits between them, when a new player decides to come back.
+- [ ] **Read the first seven visits.** The newcomer bot of `scripts/first-hour.mjs` plays seven visits of 15 minutes on 12 seeds. It prints for each visit what was new, what was bought, the races won and what the player was close to
+  when the visit ended. A tool only, no change to the game. Then write the boxes for what it shows, and this milestone's target with its number.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -3320,4 +3328,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   set by hand, and none played on from the new button. New rule below the others: a new button is walked through to the end. Next are the nine findings in **Fresh eyes on the first hour**, the ones that hold a child up first.
 - 2026-12-26 (v1.55.0): **Fresh eyes on the first hour**. Eight of the nine findings were real, and one was the probe's. What came back: the first screens had only been walked on wide screens, and the upright phone had the worst
   fault of all (a rule now). A line that was true (Rank 7 opens Missions) misled beside another true one (win 3 races), and only a reader of the whole screen saw it. A probe given three sizes in one browser hung for 5 minutes,
-  though its own first lines say one size each, so `sizes.mjs` now refuses more than one. Next is M12's **Target**, then a plan for M13.
+  though its own first lines say one size each, so `sizes.mjs` now refuses more than one. M12's **Target** passed in the same check, so M12 is done. An edit of anything on
+  the track list, the Garage or Main Street runs `npm run guard` before the release commit (15 s), since a red one there costs a second release check. Next is M13, the first week.
