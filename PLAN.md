@@ -177,6 +177,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   thing and seen the effect move (`scripts/probes/ablate.mjs`). A box said tires and grip on Asteroid Alley, and tires were worth 0.0%.
 - **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
   own name, never from one stream they share, and races a close call at least 40 more times before it says red.
+- **A changed rule runs its old steps too** (v1.56.0). A change to a rule or a card runs every audit step of that card in `sizes.mjs` before the full sweep, not only the new ones. The horns
+  came first from Rank 4 on, the older steps of the gift's card stood on a late save and waited for a paint, and a 14 minute sweep came back red at every size for it. A step sets every number its rule reads (here the rank).
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2557,7 +2559,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   broken screens by the audit's six new steps. The step for a name wider than its tile was red on its own first run (Spaceship on an upright phone, now UFO).
   Decisions: the button stands beside ✔ Driving, since on the car's stage it lay over the arrow on a phone. No explainer card: the gift's card shows the car honking. The sounds are made in code and nobody has listened to them.
   Helper: a duck alone in the Garage read as a pet, so the button has a little 📯 on it. Left, look only: the horn button is close to the steering arrow in a race, as before.
-  Stopped at: built, node tests, picture guard and the new audit steps at all 8 sizes green. Left: the full sweep, the check, the release.
+  The first full sweep was red: five older steps of the gift's card (a rule above now), and the little 📯 lay over the duck on the two short phones (smaller there now).
+  Stopped at: node tests, picture guard and all 13 steps of the gift and the horns green at 8 sizes. Left: the full sweep again, the check, the release.
 - [ ] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by about visit 10, and visits 10 to 14 read 13 to 17 minutes with nothing new again, while Rank 4 to Rank 5 (Cups) takes from
   visit 6 to visit 12 or so on wins alone (40). Find what holds it by turning one thing at a time (the wins asked, the price of the Shark Fin, more to find in the gifts), then fix that. More of the same in the gifts is the last choice, not the first.
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
