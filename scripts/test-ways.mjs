@@ -2,7 +2,7 @@
 //   node scripts/test-ways.mjs   (part of npm test)
 import { readFileSync } from "node:fs";
 import { BONUS_TRACKS, CARS, DIFFS, TRACKS, UPGRADES, UPGRADE_MAX, playableDiffs, trackOpen, upgradeCost } from "../src/data.js";
-import { WAYS, canGoFaster, easierRace, heldByEasy, keyRace, lossRun } from "../src/ways.js";
+import { WAYS, canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, lossRun, rankLine } from "../src/ways.js";
 let fails = 0, checks = 0; const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
 const T = id => TRACKS.find(t => t.id === id), row = p => ({ p }), ups = n => Object.fromEntries(UPGRADES.map(u => [u.id, n]));
 const save = o => ({ car: "zippy", owned: ["zippy"], ups: { zippy: ups(0) }, coins: 0, rank: 1, research: {}, opened: {}, best: {}, bestD: {}, parent: { diffs: ["easy", "normal", "hard"] }, history: [row(4), row(3)], ...o });
@@ -46,6 +46,20 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
   check(!canGoFaster({ ...S, coins: 1e12, ups: { zippy: ups(UPGRADE_MAX) } }), "a full car can still go faster"); check(!canGoFaster({ ...S, coins: 1e12, ups: { zippy: { ...ups(UPGRADE_MAX), magnet: 0 } } }), "a Magnet counts as faster");
   const dear = CARS.find(k => k.tier > 3 || CARS.indexOf(k) === 5); check(!canGoFaster({ ...S, car: dear.id, owned: ["zippy", dear.id], ups: { zippy: ups(0), [dear.id]: ups(0) }, coins: c }), "another car's cheaper upgrade counted");
 }
+{ // 🎯 v1.55 the track to win next: the key to a locked one first, then one never won, and on Normal only when Easy is in the way
+  const base = o => save({ world: "earth", diff: "normal", rank: 1, history: [], ...o }), g = S => { const w = goalTrack(S); return w && w.track.id + (w.onNormal ? ":n" : ""); };
+  check(g(base()) === "sunny", `a new player is sent to ${g(base())}`); check(g(base({ bestD: { "sunny:easy": 1 } })) === "sunny:n" && g(base({ diff: "easy" })) === "sunny:n", "an Easy win or the Easy level does not say on Normal");
+  check(g(base({ bestD: { "sunny:normal": 1 } })) !== "sunny" && trackOpen(base({ bestD: { "sunny:normal": 1 } }), goalTrack(base({ bestD: { "sunny:normal": 1 } })).track), "a won track is still the goal, or a shut one is");
+  check(g(base({ bestD: { "sunny:easy": 1 }, parent: { diffs: ["easy"] } })) !== "sunny" && !/:n/.test(g(base({ parent: { diffs: ["easy"] }, diff: "easy" }))), "Normal is asked where a parent took it off");
+  const all = base({ rank: 50, bestD: Object.fromEntries(TRACKS.map(t => [t.id + ":normal", 1])) }); check(goalTrack(all) === null, "every track won, and one is still the goal");
+  const last = TRACKS.find(t => t.world === "earth" && !t.season && !TRACKS.some(n => n.after === t.id)); if (last) { const b = { ...all.bestD }; delete b[last.id + ":normal"]; check(g({ ...all, bestD: b, opened: { [last.id]: 1 } }) === last.id, "a track never won is not the goal once every key is won"); }
+}
+{ // the kind badges wait for their card, and the line under the rank says what waits and how to get there
+  check(!kindsShown(save(), false) && kindsShown(save(), true) && kindsShown(save({ owned: ["zippy", "bolt"] }), false), "the kind badges show before their card, or never");
+  const un = { icon: "🔬", text: "Turbo Lab" }, fill = " Fill the bars to rank up!";
+  check(rankLine({ rank: 1 }, un, null, false) === "Rank 2 opens 🔬 Turbo Lab." + fill, "the next rank's line"); check(rankLine({ rank: 1 }, un, { what: "Missions", rank: 7 }, false) === "Rank 7 opens Missions." + fill, "a tapped lock's line");
+  check(rankLine({ rank: 7 }, un, { what: "Missions", rank: 7 }, false) === "Rank 8 opens 🔬 Turbo Lab." + fill, "a lock that is open is still promised"); check(!rankLine({ rank: 1 }, un, null, true).includes("Fill") && rankLine({ rank: 3 }, null, null, false) === "Next is Rank 4." + fill, "full bars are asked for again, or a rank that opens nothing");
+}
 { // connected: the card offers it after the gift, the race it starts is on its level, the Again after it too, and the words about a faster car come only with the button
   const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), career = readFileSync(new URL("./career.mjs", import.meta.url), "utf8");
   check(/paintWays\(endedRace\)/.test(main) && /\(ended\.won \? keyRace : easierRace\)\(S, ended\.track, ended\.diff\)/.test(main) && /run = RACE\(wayTo\.diff/.test(main), "the result card does not use the rule");
@@ -54,6 +68,10 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
   check(/run\.kind !== "cup" && !easierRace\(S, currentTrack, diff\) && canGoFaster\(S\) \? "Make your car faster/.test(main), "the words name a faster car beside a green Easier, or in a cup, which has no 🔧");
   check((main.match(/mode = "result"/g) || []).length === (main.match(/mode = "result";.*paintWays\(null\)/g) || []).length, "a result card can keep the last one's ways out");
   check(/r\.place === 1 && run\.kind === "race" \? keyRace\(S, currentTrack, diff\)/.test(main) && /heldByEasy\(S, TRACKS\.find/.test(main), "the card or the lock does not say what an Easy win leaves shut");
+  check(/const goal = goalTrack\(S\); if \(goal\) return/.test(main) && /goal = goalTrack\(S\)\?\.track/.test(main), "Main Street's sign and the gold frame do not come from one rule");
+  // 🔒 every lock that waits for a rank leads to Racer Rank: no handler shakes and stops, or only says the number
+  check(!/Opens at Rank \$|open at Rank "/.test(main) && !/(!unlocked\(i\)|S\.rank < [^)]*|!bossOpen\(b\)|!cupOpen\(cup\))\) \{ sfx\("nope"\)/.test(main), "a rank lock only shakes");
+  check((main.match(/trackLock\(c, TRACKS\[i\]\)/g) || []).length === 3 && (main.match(/lockGo\(/g) || []).length >= 6, "a lock lost its way to Racer Rank");
   check(/easierRace\(S, lastPick\.track, lastPick\.diff\)/.test(career), "the newcomer bot does not use the rule");
 }
 console.log(fails ? `\n${fails} of ${checks} way out checks FAILED` : `All ${checks} way out checks passed`); process.exit(fails ? 1 : 0);

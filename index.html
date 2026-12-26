@@ -45,7 +45,7 @@
   </div>
   <div id="countdown" hidden></div>
   <div id="coach-tips" class="coach-tips" hidden>
-    <div class="ct-hand" id="ct-l">👇</div><div class="ct-hand" id="ct-r">👇</div><div class="ct-hand" id="ct-t" hidden>👇</div><div class="ct-hand" id="ct-h" hidden>👇</div>
+    <div class="ct-hand" id="ct-l">👇</div><div class="ct-hand" id="ct-r">👇</div><div class="ct-hand" id="ct-t" hidden>👇</div><div class="ct-hand" id="ct-h" hidden>👇</div><div class="ct-hand" id="ct-p" hidden>👇</div>
     <div class="ct-say" id="ct-say"></div>
   </div>
   <div id="controls" hidden>
@@ -119,7 +119,7 @@
     <div class="screen-head"><button class="back" data-back>◀</button><h2>Racer Rank</h2></div>
     <div class="rank-top"><div class="rank-star"><span id="rk-num">1</span></div><div><div class="rk-title" id="rk-title">Rookie</div><div class="rk-next" id="rk-next"></div></div></div>
     <button id="rk-up" class="big-btn gold rank-up-btn" hidden>Rank up!</button>
-    <div id="rk-hint" class="rk-hint"></div>
+    <button id="rk-hint" class="rk-hint"></button>
     <div class="fronts" id="fronts"></div>
   </section>
 
@@ -754,8 +754,9 @@
       <div class="trophy">👋</div>
       <h1>What's your name?</h1>
       <input id="name-in" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type your name" aria-label="Your name">
+      <p class="name-tip">Or tap a racer name</p>
+      <div class="name-picks" id="name-picks"><button data-nick="Rocket">🚀<b>Rocket</b></button><button data-nick="Tiger">🐯<b>Tiger</b></button><button data-nick="Star">⭐<b>Star</b></button><button data-nick="Dino">🦖<b>Dino</b></button></div>
       <div class="row"><button id="name-back" class="big-btn" hidden>◀ Back</button><button id="name-ok" class="big-btn go">OK! ▶</button></div>
-      <p class="name-tip">A grown-up can help type it.</p>
     </div>
   </section>
   <canvas id="fx"></canvas>

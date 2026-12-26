@@ -29,6 +29,7 @@ const SHOTS = ["s-title", "s-hub", "s-traits", "s-garage", "s-rival", "s-tracks"
 // before): the boss tab, a boss rematch intro and its result card, and the Lab sheet
 const tap = go => `document.querySelector('[data-go="${go}"]').dispatchEvent(new MouseEvent("click", { bubbles: true }))`;
 const petShot = (step, prep) => `(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), S = __td.S; localStorage.setItem("turbodash.tips", JSON.stringify({ traits: 1, kinds: 1${step === "tip" ? "" : ", pets: 1"} })); S.rank = Math.max(2, S.rank); ${prep} __td.goHub(); await w(60); document.getElementById('coin-n').textContent = S.coins; __td.garage.open(S.car); __td.show("s-garage"); await w(100); document.querySelector('[data-gtab="pets"]').click(); await w(300); return !document.getElementById(${JSON.stringify(step === "tip" ? "s-pettip" : "g-pets")}).hidden; })()`;
+const NEWBIE = `{ name: "Tiger", rank: 1, wins: 0, races: 0, coins: 150, owned: ["zippy"], car: "zippy", world: "earth", diff: "normal", best: {}, bestD: {}, opened: {}, mastery: {}, research: {}, cups: {}, bosses: {}, claimed: [] }`;
 const EXTRA = {
   // 🐾 v1.40 the Garage's pets: the first card, the three for sale with a price the coins cover, and one riding with one
   // more to buy that the coins do not cover
@@ -173,6 +174,11 @@ const EXTRA = {
   // 🐾 v1.42 the pets' small things: their row in the book, the Car Wash and the result card (then the pets are put away)
   "s-trophies-pets": `(__td.no3d(false), Object.assign(__td.S, __mid()), __td.goHub(), localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), album: 1, book: 1 })), __bookPic("pets"))`, "s-wash-pet": `__bookPic("wash")`, "s-result-pet": `__bookPic("petresult")`, "s-nopet": `__bookPic("nopet")`,
   // v1.20: the Stop playing? card a back press on Main Street opens
+  // 🔰 v1.55 a new player's first screens (the save put back by the next step): the name card with a name picked, the first Main Street, the first track list, and Racer Rank from the Missions lock
+  "s-name-pick": `(__td.no3d(false), window.__was = JSON.stringify(__td.S), __td.S.name = "", __td.askName(), document.querySelector('[data-nick="Tiger"]').click(), !document.getElementById("name-ok").disabled)`,
+  "s-hub-first": `(Object.assign(__td.S, ${NEWBIE}), __td.firstHub(), true)`,
+  "s-tracks-first": `(${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !!document.querySelector("#track-list .goal-card"))`,
+  "s-rank-lock": `(__td.goHub(), ${tap("missions")}, new Promise(ok => setTimeout(() => { const good = /Rank 7/.test(document.getElementById("rk-next").textContent) && !document.getElementById("s-rank").hidden; __td.S.name = JSON.parse(window.__was).name; Object.assign(__td.S, JSON.parse(window.__was)); ok(good); }, 600)))`,
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit
   "s-traits-kinds": `(Object.assign(__td.S, __mid()), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.kinds; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-traits").hidden)`,
@@ -405,7 +411,9 @@ async function main() {
       r.rivals.forEach((c, i) => { c.dist = ${kind === "gone"} && i === 4 ? line - 300 * u : p.dist + (i + 1) * (toy ? 5 : 1100); if (${kind === "sign"} && i > 1) c.dist = p.dist - i * 60 * u; c.speed = p.speed; }); return !!r.knock; })()`;
     // 🚚 v1.49 the Coin Truck `gap` road pieces ahead with this load left. bump: the car touches it now, so the words and sparks show
     const truckShot = (gap, load, bump = false) => `(() => { const r = __td.race, p = r.player, c = r.rivals[0], toy = "x" in p; if (!r.chase) return false; r.state = "race"; p.dist = toy ? 60 : 30000; if (toy) { p.x = 0; c.x = ${bump ? 0 : 1.4}; r.prevIdx = Math.floor((p.dist % r.T.L) / 0.5) % r.T.N; if (__td.toyView) __td.toyView.snapCam = true; } else { p.offset = 0; c.offset = ${bump ? 0.1 : 0.4}; r.prevIdx = r.segAt(p.dist).index; } p.speed = c.speed = toy ? 26 : 9000; c.dist = p.dist + ${gap} * r.chase.u; r.chase.bumps = 5 - ${load}; c.def.load = ${load}; r.chase.safeT = ${bump ? 0 : 9}; return true; })()`;
-    const FRAMES = [["earth-new", "earth", ""], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
+    const heldPower = `(() => { const r = __td.race; r.power = "turbo"; r.hooks.onPower("turbo"); return true; })()`;   // ⚡ v1.55 the hand at the first power-up a player holds
+    const newPower = played + " __td.S.stats.powers = 0;";
+    const FRAMES = [["earth-new", "earth", ""], ["earth-power", "earth", newPower, "sunny", heldPower], ["earth-power-phone", "earth", newPower, "sunny", heldPower, 250, [740, 360]], ...["earth", "moon", "ocean", "glacier", "toy"].map(w => [w, w, played]), ["toy-curve", "toy", played],
       ["moon-stars", "moon", played, "meteor", near("s.star != null", 30)], ["moon-rocket", "moon", played, "launch", near("s.rocket", 18)],
       ["moon-crater", "moon", played, "bigcrater", near("s.rampStart", 10)], ["moon-dark", "moon", played, "darkside"],
       // v1.25: the new Ocean tracks, each where its new thing is in view: a ship ahead, a whirlpool, a turtle over the road, the dark deep

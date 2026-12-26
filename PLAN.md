@@ -2526,6 +2526,7 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   (3) Racer Rank for Rank 2 shows "Research ✓ 0 / 0" before the lab opens, and "Trophies 4 / 5" beside one cup in the Trophy Room. (4) A tap on Gifts with none left shows nothing.
   (5) The first race teaches steering, and nothing teaches 🚀 or the lightning button. (6) 💪 stands on the first track before its card has explained it, and the first car is a Fast one. (7) A locked Missions board
   says its rank, a locked Lab opens Racer Rank, and neither says how to rank up. (8) A child who cannot type is held at the name card, since OK stays gray. (9) "Mastery star" is a hard word, and its pop-up lies over the cup.
+  Working on (2026-12-26): v1.55.0. A tap on any rank lock opens Racer Rank and says what waits there, and a tap on a bar there goes to where it is filled. Then (1), (2), (3), (5), (6), (8), (9). (4) was the probe's fault.
 - [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
   `scripts/first-hour.mjs` in `npm run check` (v1.53.0, on 12 seeds). Changed in the open from 3 minutes, which was written before anything was read: a race and its cards take 1.7 to 1.9
   minutes and nothing new can come in the middle of one, so 3 would ask for something new after nearly every race. 4 allows two races, never three.

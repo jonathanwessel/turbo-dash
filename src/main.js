@@ -9,7 +9,7 @@ import { ToyRace } from "./toy/race.js";
 import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
 import { KNOCK, knockLevel, knockTrack, knockPay, levelDiff, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
-import { canGoFaster, easierRace, heldByEasy, keyRace } from "./ways.js";
+import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, rankLine } from "./ways.js";
 import { surpriseBefore, surpriseAfter, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, chasePay, truckDef } from "./chase.js";
@@ -473,6 +473,7 @@ function startRace(track) {
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
   nitroToldAt = 0; coach = S.races === 0 && !isPreview() ? { t: 0, l: 0, r: 0, stage: "steer" } : !isPreview() && !tipSeen("horn") ? { t: 0, stage: "hwait" } : null;
   // 🎢 the first Stunt Show runs: a hand points at 🚀 each time the car flies, until a flip lands (or after 4 jumps)
+  powerBack = null; powerTip = !isPreview() && !tipSeen("power") && !S.stats.powers;
   if (stunt && !tipSeen("flip")) coach = { t: 0, stage: "fwait", jumps: 0 };
   paintCoach();
   starTip = !!track.stars && !tipSeen("stars");   // 🌠 v1.24: the first Meteor Shower race says what a star does, at GO
@@ -518,7 +519,7 @@ function setStyle(el, key, prop, v) { if (hudCache[key] !== v) { hudCache[key] =
 function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 /* 👆 the first race of a new save teaches the controls: hands point at ◀ and ▶ until he has steered both ways,
    then at 🚀 the first time Turbo is full, until he uses it */
-let coach = null;
+let coach = null, powerTip = false, powerBack = null;   // ⚡ v1.55 the first power-up a player holds: a hand points at its button
 /* tips shown once per device (kept under turbodash.tips, not in the save, so the save's shape does not change).
    v1.12: the first race after the horn arrives, a hand points at 📯 (a brand-new player learns to steer first) */
 const TIPS_KEY = "turbodash.tips";
@@ -527,19 +528,23 @@ const tipSeen = id => !!tips()[id];
 const markTip = id => { try { localStorage.setItem(TIPS_KEY, JSON.stringify({ ...tips(), [id]: 1 })); } catch (e) { /* storage blocked */ } };
 function paintCoach() {
   // a brand-new player's first race shows only the arrows and Turbo: the horn waits until that lesson is done
-  $("btn-horn").hidden = !!coach && ["steer", "wait", "turbo"].includes(coach.stage);
+  const power = coach?.stage === "power", under = power ? powerBack : coach;
+  $("btn-horn").hidden = !!under && ["steer", "wait", "turbo"].includes(under.stage);
   const el = $("coach-tips"); el.hidden = !coach || coach.stage === "done" || coach.stage === "hwait" || coach.stage === "fwait";
   if (el.hidden) return;
   const steer = coach.stage === "steer", turbo = coach.stage === "turbo", horn = coach.stage === "horn", flip = coach.stage === "flip";
-  $("ct-l").hidden = $("ct-r").hidden = !steer; $("ct-t").hidden = !turbo && !flip; $("ct-h").hidden = !horn;
-  $("ct-say").innerHTML = steer ? "Hold ◀ or ▶ to steer!" : horn ? "Tap 📯 to honk!" : flip ? "Tap 🚀 to flip!" : "Tap 🚀 for a Turbo boost!";
+  $("ct-l").hidden = $("ct-r").hidden = !steer; $("ct-t").hidden = !turbo && !flip; $("ct-h").hidden = !horn; $("ct-p").hidden = !power;
+  $("ct-say").innerHTML = power ? `Tap ${POWER_ICON[race.power]} to use it!` : steer ? "Hold ◀ or ▶ to steer!" : horn ? "Tap 📯 to honk!" : flip ? "Tap 🚀 to flip!" : "Tap 🚀 for a Turbo boost!";
   // each hand sits just above its button, wherever the buttons are on this screen
-  for (const [hand, btn] of [["ct-l", "btn-left"], ["ct-r", "btn-right"], ["ct-t", "btn-nitro"], ["ct-h", "btn-horn"]]) {
+  for (const [hand, btn] of [["ct-l", "btn-left"], ["ct-r", "btn-right"], ["ct-t", "btn-nitro"], ["ct-h", "btn-horn"], ["ct-p", "btn-power"]]) {
     const b = $(btn).getBoundingClientRect(), hEl = $(hand); if (!b.width) continue;
     hEl.style.left = (b.left + b.width / 2) + "px"; hEl.style.top = (b.top - 8) + "px";
   }
 }
 function tickCoach(dt, h) {
+  // ⚡ it waits until no other hand is up, and the lesson it came over goes on after it
+  if (powerTip && race.power && h.state === "race" && (!coach || ["wait", "done", "hwait", "fwait"].includes(coach.stage))) { powerTip = false; markTip("power"); powerBack = coach; coach = { stage: "power", t: 0 }; paintCoach(); }
+  if (coach?.stage === "power") { coach.t += dt; if (!race.power || coach.t > 10 || h.state !== "race") { coach = powerBack; powerBack = null; paintCoach(); } return; }
   if (!coach || coach.stage === "done") return;
   coach.t += dt;
   if (race.input.left) coach.l += dt; if (race.input.right) coach.r += dt;
@@ -600,11 +605,19 @@ function paintDiffBar() {
 $("diff-bar").addEventListener("click", e => {
   const b = e.target.closest("[data-diff]"); if (!b) return;
   const d = diffOf(b.dataset.diff);
-  if (d.rank && S.rank < d.rank) { sfx("nope"); b.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 }); return; }
+  if (d.rank && S.rank < d.rank) { lockTap(b, d.icon + " " + d.name, d.rank); return; }
   sfx("click"); S.diff = d.id; save(); openTracks();
 });
 /* a long track name shrinks to fit its card on one line instead of wrapping onto the trophy (v1.15.1) */
 const tcName = n => `<div class="tc-name${n.length > 12 ? " long" : ""}" style="--n:${n.length}">${n}</div>`;
+/* 🔒 v1.55 a tap on a lock: it shakes, and one that waits for a rank then opens Racer Rank, which says what waits there and has the bars to fill
+   (a "Rank 7" said nothing about how to get there). A lock that waits for a win only shakes: its own card names the track. */
+function lockTap(el, what, rank) {
+  sfx("nope"); el.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 });
+  if (S.rank < (rank || 0)) lockGo(what, rank);
+}
+function lockGo(what, rank) { const from = screen; setTimeout(() => { if (screen === from) openRank({ what, rank }); }, 350); }
+const trackLock = (el, t) => lockTap(el, `${t.icon} ${t.name}`, rankWait(S, t));
 let raceTab = "races";
 const cupOpen = cup => S.rank >= Math.max(5, cup.rank || 0) && cup.tracks.every(id => unlocked(TRACKS.findIndex(t => t.id === id)));
 function paintCups() {
@@ -620,6 +633,7 @@ function paintCups() {
   }).join("");
 }
 /* Keep the race screen simple for a 6-year-old: a mode tab only shows once it's open. */
+const TAB_NAME = { trial: "⏱️ Trials", cups: "🏆 Cups", boss: "👑 Boss" };
 const TAB_RANK = { races: 0, trial: OPEN_RANK.trial, cups: OPEN_RANK.cups, boss: OPEN_RANK.boss, stunt: 0, build: 0 };
 // 🎢 v1.28: the Stunts tab is only in Toy Track World (its tracks are the only ones with loops and big jumps)
 const tabHere = id => (id !== "stunt" && id !== "build") || S.world === "toy";   // 🎢 Stunts and 🔧 Build are Toy Track World's
@@ -665,7 +679,7 @@ function paintTrials() {
 $("trial-list").addEventListener("click", e => {
   const c = e.target.closest("[data-trial]"); if (!c) return;
   const i = +c.dataset.trial;
-  if (!unlocked(i)) { sfx("nope"); c.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+  if (!unlocked(i)) { trackLock(c, TRACKS[i]); return; }
   sfx("click"); run = { kind: "trial" }; startRace(TRACKS[i]);
 });
 function showTrialResult(r) {
@@ -930,7 +944,7 @@ function paintStunts() {
 $("stunt-list").addEventListener("click", e => {
   const c = e.target.closest("[data-stunt]"); if (!c) return;
   const i = +c.dataset.stunt;
-  if (!unlocked(i)) { sfx("nope"); c.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+  if (!unlocked(i)) { trackLock(c, TRACKS[i]); return; }
   sfx("click"); run = { kind: "stunt" }; startRace(TRACKS[i]);
 });
 function showStuntResult(r) {
@@ -1051,17 +1065,17 @@ $("ct-ok").onclick = () => { sfx("click"); markTip("chase"); startChase(); };
 $("boss-list").addEventListener("click", e => {
   const k = e.target.closest("[data-knock]");
   if (k) {
-    if (S.rank < OPEN_RANK.knock) { sfx("nope"); k.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+    if (S.rank < OPEN_RANK.knock) { lockTap(k, "💥 Last Car Out", OPEN_RANK.knock); return; }
     sfx("click"); if (tipSeen("knock")) startKnock(); else openKnockTip(); return;
   }
   const q = e.target.closest("[data-chase]");
   if (q) {
-    if (S.rank < OPEN_RANK.chase) { sfx("nope"); q.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+    if (S.rank < OPEN_RANK.chase) { lockTap(q, "🚚 Coin Truck", OPEN_RANK.chase); return; }
     sfx("click"); if (tipSeen("chase")) startChase(); else openChaseTip(); return;
   }
   const c = e.target.closest("[data-boss]"); if (!c) return;
   const b = BOSSES.find(x => x.id === c.dataset.boss);
-  if (!bossOpen(b)) { sfx("nope"); c.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+  if (!bossOpen(b)) { lockTap(c, `${b.icon} ${b.name}`, b.rank); return; }
   sfx("click"); openBossIntro(b);
 });
 function openBossIntro(b) {
@@ -1079,14 +1093,14 @@ function openBossIntro(b) {
   sfx("chest"); show("s-boss");
 }
 document.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => {
-  if (S.rank < (TAB_RANK[b.dataset.rtab] || 0)) { sfx("nope"); toast(`🔒 Opens at Rank ${TAB_RANK[b.dataset.rtab]}`); return; }
+  if (S.rank < (TAB_RANK[b.dataset.rtab] || 0)) { lockTap(b, TAB_NAME[b.dataset.rtab], TAB_RANK[b.dataset.rtab]); return; }
   if (b.dataset.rtab === "build") { sfx("click"); openBuild(); return; }
   sfx("click"); raceTab = b.dataset.rtab; if (raceTab === "stunt") markTip("stunts"); paintRaceTabs();
 });
 $("cup-list").addEventListener("click", e => {
   const c = e.target.closest("[data-cup]"); if (!c) return;
   const cup = CUPS.find(x => x.id === c.dataset.cup);
-  if (!cupOpen(cup)) { sfx("nope"); c.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+  if (!cupOpen(cup)) { lockTap(c, `🏆 ${cup.name}`, Math.max(OPEN_RANK.cups, cup.rank || 0)); return; }
   sfx("click"); startCup(cup);
 });
 function paintWorlds() {
@@ -1174,7 +1188,7 @@ function openTracks() {
   if (!allowedDiffs().includes(S.diff)) S.diff = allowedDiffs()[0];
   paintRivalChip(); paintEarnChip();
   paintWorlds(); paintDiffBar(); paintRaceTabs();
-  const list = $("track-list");
+  const list = $("track-list"), goal = goalTrack(S)?.track, kinds = kindsShown(S, tipSeen("kinds"));   // 🎯 v1.55 the gold frame is on the track Main Street's sign names (it was on Downtown only)
   const nextLocked = TRACKS.indexOf(nextLockedIn(S, S.world));   // only the next locked track shows
   // 🏆 v1.17: on an open track where another of the player's cars is clearly faster, a Best chip shows that car
   // (src/best.js, the same rule as the Garage's Best chip)
@@ -1184,21 +1198,21 @@ function openTracks() {
     if ((t.world || "earth") !== S.world) return "";
     const th = THEMES[t.theme], open = unlocked(i), best = S.bestD[t.id + ":" + S.diff];
     if (!open && i !== nextLocked && !t.season) return "";
-    return `<button class="track-card ${open ? "" : "locked"}" data-i="${i}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
-      ${TRAITS[t.kind] ? `<div class="tc-kind" data-kind="${t.kind}" aria-label="${TRAITS[t.kind].name} track">${TRAITS[t.kind].icon}</div>` : ""}<div class="tc-icon">${t.icon}</div>${tcName(t.name)}
+    return `<button class="track-card ${open ? "" : "locked"}${t === goal ? " goal-card" : ""}" data-i="${i}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
+      ${kinds && TRAITS[t.kind] ? `<div class="tc-kind" data-kind="${t.kind}" aria-label="${TRAITS[t.kind].name} track">${TRAITS[t.kind].icon}</div>` : ""}<div class="tc-icon">${t.icon}</div>${tcName(t.name)}
       <div class="tc-best">${best ? (MEDAL[best] || "🏁") : ""}${open && bestOf(t) ? `<span class="tc-car" data-best="${bestOf(t).id}"><canvas width="96" height="52"></canvas><b>Best</b></span>` : ""}</div>
       ${(() => { const w = S.mastery[t.id + ":" + S.diff] || 0, s = starsFor(w), lo = MASTERY[s - 1] || 0, hi = MASTERY[s];
         // ⭐ Track Mastery: a star at 3, 10, 25, 50 and 100 wins here; the bar fills toward the next one
         if (!w) return "";   // stars and the bar appear after the first win here
         return `<div class="tc-stars" title="Win here to earn stars">${MASTERY.map((n, k) => `<i class="${k < s ? "on" : ""}">★</i>`).join("")}</div>`
           + (open ? `<div class="tc-next">${hi ? `<div class="tc-bar" title="${w} of ${hi} wins"><i style="width:${Math.round(100 * (w - lo) / (hi - lo))}%"></i></div><b class="tc-goal">⭐</b>` : "<small>⭐ All stars!</small>"}</div>` : ""); })()}
-      <div class="tc-prize">🪙 ${prizeFor(t, 1, S.diff)}</div>
+      <div class="tc-prize">🪙 +${prizeFor(t, 1, S.diff)}</div>
       ${open ? "" : lockLine(t, "Reach this world first")}</button>`;
   }).join("") + (S.world === "earth" ? BONUS_TRACKS.map(t => { const th = THEMES[t.theme], best = S.bestD[t.id + ":" + S.diff];
     return `<button class="track-card bonus" data-bonus="${t.id}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
       <div class="tc-ribbon">Tricky bonus!</div><div class="tc-icon">${t.icon}</div>${tcName(t.name)}
       <div class="tc-best">${best ? (MEDAL[best] || "🏁") : ""}</div>
-      <div class="tc-prize">🪙 ${prizeFor(t, 1, S.diff)}</div></button>`; }).join("") : "");
+      <div class="tc-prize">🪙 +${prizeFor(t, 1, S.diff)}</div></button>`; }).join("") : "");
   for (const b of list.querySelectorAll("[data-best]")) { const cv = b.querySelector("canvas"); drawCar(cv.getContext("2d"), cv.width / 2, cv.height - 3, cv.width * 0.78, lookOf(CARS.find(c => c.id === b.dataset.best)), { t: 0, noShadow: true }); }
   show("s-tracks");
   const cur = list.querySelector(`[data-i="${Math.max(0, TRACKS.findIndex(t => t.id === S.lastTrack))}"]`);
@@ -1261,7 +1275,7 @@ $("track-list").addEventListener("click", e => {
   const c = e.target.closest(".track-card"); if (!c) return;
   if (c.dataset.bonus) { sfx("click"); run = RACE(); startRace(BONUS_TRACKS.find(t => t.id === c.dataset.bonus)); return; }
   const i = +c.dataset.i;
-  if (!unlocked(i)) { sfx("nope"); c.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); return; }
+  if (!unlocked(i)) { trackLock(c, TRACKS[i]); return; }
   sfx("click"); run = RACE(); startRace(TRACKS[i]);
 });
 
@@ -1448,8 +1462,7 @@ function showResult(r) {
   const ti = TRACKS.indexOf(currentTrack), openBefore = TRACKS.filter(t => trackOpen(S, t));
   const diff = runDiff(), bossRace = run.kind === "boss", chipsBefore = S.chips;
   const { prize, sparkle, starUp, student } = raceReward(S, currentTrack, r, { diff, boss: bossRace, cup: run.kind === "cup" ? run : null, day: dayKey(new Date()), now: raceStartAt || Date.now() });
-  if (starUp) setTimeout(() => toast(`⭐ Mastery star ${starUp} on ${currentTrack.name}!`), 1800);
-  if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), starUp ? 3400 : 1200);
+  if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   const sparkleMsg = sparkle ? `✨ Sparkly car bonus +🪙${sparkle}` : "";
   chipToast(S.chips > chipsBefore);
   // 🎯 finished ahead of the rival of the week: they get faster, and the first beats of the week pay a bonus
@@ -1468,7 +1481,7 @@ function showResult(r) {
   let total = prize + r.coins;   // one coin total: the prize, the coins grabbed on the road, and a boss's prize (v1.15.1)
   const cheers = r.place === 1 ? ["Way to go, " + who() + "!", "You're the champ, " + who() + "!", "Super fast, " + who() + "!"]
     : r.place <= 3 ? ["Great driving, " + who() + "!", "So close, " + who() + "!"] : [run.kind !== "cup" && !easierRace(S, currentTrack, diff) && canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Keep going, " + who() + "!"];   // v1.54: only with the 🔧 button that goes there, and never beside a green Easier, which says another thing
-  $("r-sub").textContent = cheers[Math.floor(Math.random() * cheers.length)];
+  $("r-sub").textContent = starUp ? `⭐ New star on ${currentTrack.name}!` : cheers[Math.floor(Math.random() * cheers.length)];   // v1.55: on the card (its pop-up lay over the cup)
   $("r-goal").hidden = claimable().length <= goalsBefore;
   const fresh = TRACKS.filter(t => trackOpen(S, t) && !openBefore.includes(t));
   const next = fresh[0] || (currentTrack.bonus ? null : TRACKS.slice(ti + 1).find(t => trackOpen(S, t))), nowOpen = !!next;
@@ -1722,20 +1735,24 @@ $("goals").addEventListener("click", e => {
 /* ---------- racer rank: all four fronts must be full ---------- */
 const frontsNow = () => { const need = rankNeeds(S.rank, S); return FRONTS.map(f => ({ ...f, have: f.have(S), need: need[f.id] })); };
 const rankReady = () => S.rank < rankCap() && frontsNow().every(f => f.have >= f.need);
-function openRank() {
+function openRank(want = null) {
   const fr = rankGauges(S), ready = rankReady(), maxed = S.rank >= rankCap();
   $("rk-num").textContent = S.rank; $("rk-title").textContent = rankTitle(S.rank);
   const un = rankUnlock(S.rank + 1);
-  $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming.") : un ? `Rank ${S.rank + 1} opens ${un.icon} ${un.text}` : `Next is Rank ${S.rank + 1}`;
+  $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming.") : rankLine(S, un, want, ready);
   const todo = fr.filter(f => !f.full);   // gauges still to fill (a 0 / 0 gauge is already full, and at the cap all are)
   const lowest = todo.length ? todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a)) : null;
-  $("fronts").innerHTML = fr.map(f => `<div class="front ${f.full ? "full" : f === lowest ? "behind" : ""}"><div class="fi">${f.icon}</div><b>${f.name}</b>
-      <div class="gauge"><i style="width:${f.pct}%"></i></div><small>${f.label}</small></div>`).join("");
+  $("fronts").innerHTML = fr.filter(f => maxed || f.need > 0).map(f => `<button class="front ${f.full ? "full" : f === lowest ? "behind" : ""}" data-front="${f.id}"><div class="fi">${f.icon}</div><b>${f.name}</b>
+      <div class="gauge"><i style="width:${f.pct}%"></i></div><small>${f.label}</small><i class="fgo">▶</i></button>`).join("");   // v1.55: a bar with nothing to fill yet is not shown (Research said 0 / 0 before the Lab opens)
   $("rk-up").hidden = !ready;
   const step = lowest?.id === "wins" ? winsStep(lowest.have, lowest.need) : 0;
-  $("rk-hint").textContent = ready || maxed || !lowest ? "" : lowest.id === "wins" ? `🏁 Win ${step} more race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`;
+  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 Win ${step} more race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`) + " ▶";
+  $("rk-hint").dataset.front = lowest?.id || "";
   show("s-rank");
 }
+/* 👆 v1.55 a bar, or the hint above them, goes to the place that fills it */
+const FRONT_GO = { wins: () => { raceTab = "races"; openTracks(); }, trophies: () => openTrophies(), garage: () => openGarage(), research: () => openLab() };
+$("s-rank").addEventListener("click", e => { const go = FRONT_GO[e.target.closest("[data-front]")?.dataset.front]; if (go) { sfx("click"); go(); } });
 $("rk-up").onclick = () => {
   if (!rankReady()) return;
   const { coins: reward, chip: gotChip } = rankUp(S, dayKey(new Date()), rankTitle(S.rank + 1));
@@ -2053,14 +2070,7 @@ addEventListener("resize", () => { if (screen === "s-hub") refreshHub(); });
 /* ➡️ the "Next" sign on Main Street: one thing to do next, one tap to get there */
 function nextStep() {
   if (rankReady()) return { icon: "⭐", text: "Rank up!", go: () => openRank() };
-  // a track opens when the one before it is won on Normal or Hard (or Easy, when Easy is the hardest level open)
-  const easyOnly = easyCounts(S);
-  const opener = t => S.bestD[t.id + ":normal"] === 1 || S.bestD[t.id + ":hard"] === 1 || (easyOnly && S.bestD[t.id + ":easy"] === 1);
-  const here = (t, k) => (t.world || "earth") === S.world && unlocked(k);
-  let i = TRACKS.findIndex((t, k) => here(t, k) && !opener(t) && TRACKS.some((n, j) => n.after === t.id && !unlocked(j)));   // the key to a locked track
-  if (i < 0) i = TRACKS.findIndex((t, k) => here(t, k) && !TRACKS.some(n => n.after === t.id) && !Object.keys(S.bestD).some(d => d.startsWith(t.id + ":") && S.bestD[d] === 1));   // a track never won
-  if (i >= 0) { const t = TRACKS[i], onNormal = !easyOnly && (S.diff === "easy" || S.bestD[t.id + ":easy"] === 1) && !opener(t) && TRACKS.some(n => n.after === t.id);
-    return { icon: t.icon, text: `Win ${t.name}${onNormal ? " on Normal" : ""}`, go: () => openTracks() }; }
+  const goal = goalTrack(S); if (goal) return { icon: goal.track.icon, text: `Win ${goal.track.name}${goal.onNormal ? " on Normal" : ""}`, go: () => openTracks() };
   const todo = frontsNow().filter(f => f.need > 0 && f.have < f.need);
   if (!todo.length) return null;
   const low = todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a));
@@ -2086,11 +2096,11 @@ $("town-wrap").addEventListener("click", e => {
   else if (go === "school") { sfx("click"); openSchool(); }
   else if (go === "bank") { sfx("click"); openBank(); }
   else if (go === "carwash" || go === "museum") {
-    if (!buildingOpen(S, go)) { nope(); toast(`🚧 Opens at Rank ${BUILDINGS.find(x => x.id === go).rank}`); return; }
+    if (!buildingOpen(S, go)) { const site = BUILDINGS.find(x => x.id === go); nope(); lockGo(site.name, site.rank); return; }
     sfx("click"); if (go === "carwash") openWash(); else openMuseum();
   }
   else if (["icecream", "fire", "park"].includes(go)) {
-    if (!buildingOpen(S, go)) { nope(); toast(`🚧 Opens at Rank ${BUILDINGS.find(x => x.id === go).rank}`); return; }
+    if (!buildingOpen(S, go)) { const site = BUILDINGS.find(x => x.id === go); nope(); lockGo(site.name, site.rank); return; }
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 3;
     if (go === "icecream") {
       const got = treat(S, "icecream", today());
@@ -2107,16 +2117,23 @@ $("town-wrap").addEventListener("click", e => {
     }
     refreshHub();
   }
-  else if (go === "missions") { if (S.rank < MISSIONS_RANK) { nope(); toast("🔒 Missions open at Rank " + MISSIONS_RANK); } else { sfx("click"); openMissions(); } }
-  else if (go === "lab") { if (S.rank < OPEN_RANK.lab) { nope(); setTimeout(() => { if (screen === "s-hub") openRank(); }, 350); } else { sfx("click"); openLab(); } }
+  else if (go === "missions") { if (S.rank < MISSIONS_RANK) { nope(); lockGo("Missions", MISSIONS_RANK); } else { sfx("click"); openMissions(); } }
+  else if (go === "lab") { if (S.rank < OPEN_RANK.lab) { nope(); lockGo("🔬 Turbo Lab", OPEN_RANK.lab); } else { sfx("click"); openLab(); } }
 });
 const lab = createLab({ $, sfx, spend, celebrate: () => confetti(90), onChange: () => { refreshChips(); if (screen === "s-hub") refreshHub(); } });
 const PROF = () => ["Hi " + who() + "! What should we invent?", "Beep boop! Science time!", "Bubbles! Fizz! Pop!", "Let's make you super fast, " + who() + "!"];
 function openLab() { { const L = PROF(); $("prof-say").textContent = L[Math.floor(Math.random() * L.length)]; } lab.open(); show("s-lab");
   for (const e of [$("s-lab"), $("lab-list"), $("lab-list").parentElement]) e.scrollTop = 0; }   // v1.43: it opened where it was last scrolled, with its benches under the ◀
+/* 🏁 v1.55 the first Main Street of a visit has RACE! in view (an upright phone opened on the Garage and the Gifts, with RACE! off to the right) */
+let raceShown = false;
+function showRace() {
+  if (raceShown) return; raceShown = true;
+  const w = $("town-wrap"), v = w.getBoundingClientRect(), r = w.querySelector('[data-go="race"]').getBoundingClientRect();
+  if (r.left < v.left || r.right > v.right) w.scrollLeft += r.left + r.width / 2 - (v.left + v.width / 2);
+}
 function goHub() {
   const season = seasonUnlock(S); keepOpens(S); if (season.length) save();
-  show("s-hub");
+  show("s-hub"); showRace();
   // 🍂 a seasonal track just opened: one celebration (it stays open for good)
   season.forEach((t, k) => setTimeout(() => { toast(`${t.season.icon} ${t.icon} ${t.name} is open! It's yours to keep.`); sfx("win"); confetti(140); }, 700 + 2600 * k));
   if (giftReady() && !giftShownThisVisit) { giftShownThisVisit = true; setTimeout(() => { if (screen === "s-hub") openGift(); }, season.length ? 700 + 2600 * season.length : 400); }   // after any celebration
@@ -2194,9 +2211,11 @@ if (VERSION !== "dev") {
 /* 👋 "What's your name?" — on the first run (and after a reset), and from Settings. */
 function askName(from = "s-hub") {
   $("name-in").value = S.name || ""; paintNameOk(); $("name-back").hidden = from === "s-hub"; show("s-name");
-  setTimeout(() => $("name-in").focus(), 250);
+  if (from !== "s-hub") setTimeout(() => $("name-in").focus(), 250);   // v1.55: not on the first run, where the keyboard would cover the names to tap
 }
-const paintNameOk = () => { $("name-ok").disabled = !$("name-in").value.trim(); };
+const paintNameOk = () => { const v = $("name-in").value.trim(); $("name-ok").disabled = !v; for (const b of document.querySelectorAll("[data-nick]")) b.classList.toggle("on", b.dataset.nick === v); };
+// 🐯 v1.55 a child who cannot type yet taps a racer name
+$("name-picks").addEventListener("click", e => { const b = e.target.closest("[data-nick]"); if (!b) return; sfx("click"); $("name-in").value = b.dataset.nick; $("name-in").blur(); paintNameOk(); });
 $("name-in").addEventListener("input", paintNameOk);
 $("name-in").addEventListener("keydown", e => { if (e.key === "Enter") $("name-ok").click(); });
 $("name-ok").onclick = () => {
@@ -2416,7 +2435,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 }
 
 if (import.meta.env.DEV) import("./dev/audit.js");
-if (import.meta.env.DEV) window.__td = { news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
+if (import.meta.env.DEV) window.__td = { firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
   no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place

@@ -29,5 +29,5 @@ try {
     if (i < places.length - 1) { await tap(["#btn-way", "#btn-next", "#btn-again"]); await wait(1200); await cards(); }
   }
   await tap(["#btn-home"]); await wait(1500); await cards(); await shot("hub");
-  for (const go of ["race", "garage", "rank", "trophy", "gift", "lab", "school", "missions"]) { await tap([`[data-go="${go}"]`]); await wait(1200); await cards(); await shot("room-" + go); await tap([".screen:not([hidden]) [data-back]"]); await wait(900); await cards(); }
+  for (const go of ["race", "garage", "rank", "trophy", "gift", "lab", "school", "missions"]) { await tap([`[data-go="${go}"]`]); await wait(1600); if (go === "gift") await shot("room-gift-card"); await cards(); await shot("room-" + go); await tap([".screen:not([hidden]) [data-back]"]); await wait(900); await cards(); }
 } finally { await b.close(); spawnSync("taskkill", ["/pid", String(v.pid), "/T", "/F"], { stdio: "ignore" }); }

@@ -27,3 +27,18 @@ export function keyRace(S, track, diff) {
 }
 /* the coins cover an upgrade that makes the player's own car faster (Magnet does not), so "Make your car faster" has something to tap */
 export const canGoFaster = S => UPGRADES.some(u => { const l = S.ups[S.car]?.[u.id] || 0; return u.id !== "magnet" && l < UPGRADE_MAX && S.coins >= upgradeCost(S.car, l, S.research?.pitCrew || 0); });
+/* 🎯 v1.55 the track to win next, { track, onNormal }, or null: the key to a locked track, else a track never won. Main Street's sign names it and the track list
+   puts the gold frame on it, both from here. A track opens when the one before it is won on Normal or Hard (or Easy, when Easy is the hardest level open). */
+export function goalTrack(S) {
+  const easyOnly = easyCounts(S), won = (t, d) => S.bestD[t.id + ":" + d] === 1, opener = t => won(t, "normal") || won(t, "hard") || (easyOnly && won(t, "easy")), key = t => TRACKS.some(n => n.after === t.id);
+  const here = t => (t.world || "earth") === S.world && trackOpen(S, t);
+  const track = TRACKS.find(t => here(t) && !opener(t) && TRACKS.some(n => n.after === t.id && !trackOpen(S, n))) || TRACKS.find(t => here(t) && !key(t) && !DIFFS.some(d => won(t, d.id)));
+  return track ? { track, onNormal: !easyOnly && (S.diff === "easy" || won(track, "easy")) && !opener(track) && key(track) } : null;
+}
+/* ⚡🛞💪 v1.55 the kind badge on a track card says nothing until its picture card has opened, and that card waits for a second car */
+export const kindsShown = (S, seen) => seen || S.owned.length > 1;
+/* the line under the rank: what the next rank opens, or what the lock just tapped is waiting for ({ what, rank }), and how to get there */
+export const rankLine = (S, unlock, want, ready) => {
+  const far = want && want.rank > S.rank ? want : null, opens = far ? `Rank ${far.rank} opens ${far.what}.` : unlock ? `Rank ${S.rank + 1} opens ${unlock.icon} ${unlock.text}.` : `Next is Rank ${S.rank + 1}.`;
+  return ready ? opens : opens + " Fill the bars to rank up!";
+};
