@@ -1794,7 +1794,7 @@ body.on-pause #controls { visibility: hidden; }
 /* 📯 v1.56 the horns: a button beside ✔ Driving in the Garage once there are two, and the card to pick one. A horn still to find is a dim gift, flat, so it does not look like a button */
 .g-act { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
 .g-horn { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; font-size: 26px; display: grid; place-items: center; background: #1f2a4d; border: 3px solid #ffd84d; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink); }
-.g-horn { position: relative; } .g-horn small { position: absolute; right: -9px; bottom: -7px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+.g-horn { position: relative; } .g-horn small { position: absolute; right: -13px; bottom: -8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; background: #fff; box-shadow: 0 0 0 2px var(--ink); }
 .g-horn:active { transform: translateY(3px); }
 .g-horn[hidden] { display: none; }
 .horns-card { max-width: 640px; }
