@@ -2560,7 +2560,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Decisions: the button stands beside ✔ Driving, since on the car's stage it lay over the arrow on a phone. No explainer card: the gift's card shows the car honking. The sounds are made in code and nobody has listened to them.
   Helper: a duck alone in the Garage read as a pet, so the button has a little 📯 on it. Left, look only: the horn button is close to the steering arrow in a race, as before.
   The first full sweep was red: five older steps of the gift's card (a rule above now), and the little 📯 lay over the duck on the two short phones (smaller there now).
-  Stopped at: node tests, picture guard and all 13 steps of the gift and the horns green at 8 sizes. Left: the full sweep again, the check, the release.
+  Full sweep clean at 8 sizes in 839 s (12 lanes, 760 steps a size). Not checked on a real tablet.
+  Stopped at: swept clean, release commit made. Left: the check on it, then the release.
 - [ ] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by about visit 10, and visits 10 to 14 read 13 to 17 minutes with nothing new again, while Rank 4 to Rank 5 (Cups) takes from
   visit 6 to visit 12 or so on wins alone (40). Find what holds it by turning one thing at a time (the wins asked, the price of the Shark Fin, more to find in the gifts), then fix that. More of the same in the gifts is the last choice, not the first.
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
