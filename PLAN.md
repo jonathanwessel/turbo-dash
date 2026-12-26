@@ -140,6 +140,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   then pale again on a white dot, and read clearly on sky blue, `.ph-chip.sky`).
 - **A new way in is walked to its end** (v1.54.1). A button that starts something new (an easier race) is played on in a check: won and lost, and each next card has a way on that is not only Again and 🏠. The Easier button
   of v1.54.0 led to a win that opened nothing and said so nowhere. `scripts/probes/first-screens.mjs` walks a new player's screens in order, and runs in every release that changes one of them.
+- **A walk is taken at every shape** (v1.55.0). `first-screens.mjs` runs at a tablet's, a wide phone's and an upright phone's size (1280x800, 740x360, 360x740), side by side. A probe that stops at one of them is read as a
+  fault of the game first: the upright walk stopped because RACE! was not on the screen.
 - **Every old save loads.** Any change to the save adds a port and a fixture in `scripts/test-saves.mjs`. Only
   `turbodash.*` storage keys.
 - **A check reaches a place the way a child does** (v1.37.0, seen twice in one release: the photo check's new Trophy
@@ -2519,14 +2521,21 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   An Easy win still opens nothing ("winning is earned").
   Full sweep clean at 8 sizes in 817 s (12 lanes, 724 steps a size). Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release
   commit in 1156 s: Rank 50 on day 952 (moon 100, ocean 169, glacier 261, toy 375, cloud 541, jungle 748), no 3D Rank 35 on day 360. Not checked on a real tablet.
-- [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
+- [x] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
   Read 2026-12-26, `scripts/probes/first-screens.mjs <folder> <size>` (a minute a size). Its first two findings were the box above. What is left, in the reader's order, each to be looked at in the game before it is fixed:
   (1) On the first track list the bonus track Downtown has the only gold frame, so it looks like the one to tap, not Sunny Hills. (2) The coin pills there (150, 390) look like prices, as in the Garage.
   (3) Racer Rank for Rank 2 shows "Research ✓ 0 / 0" before the lab opens, and "Trophies 4 / 5" beside one cup in the Trophy Room. (4) A tap on Gifts with none left shows nothing.
   (5) The first race teaches steering, and nothing teaches 🚀 or the lightning button. (6) 💪 stands on the first track before its card has explained it, and the first car is a Fast one. (7) A locked Missions board
   says its rank, a locked Lab opens Racer Rank, and neither says how to rank up. (8) A child who cannot type is held at the name card, since OK stays gray. (9) "Mastery star" is a hard word, and its pop-up lies over the cup.
-  Working on (2026-12-26): v1.55.0. A tap on any rank lock opens Racer Rank and says what waits there, and a tap on a bar there goes to where it is filled. Then (1), (2), (3), (5), (6), (8), (9). (4) was the probe's fault.
+  Notes: done in v1.55.0. (4) was the probe's fault: it closed the "Come back tomorrow!" card before its picture. (7) A tap on any rank lock opens Racer Rank (`lockTap`, `rankLine`), whose bars and hint are
+  buttons to the place that fills them (`FRONT_GO`). That also answers the "Rank 22" leftover. (1) The gold frame is on the track Main Street's sign names, from one rule (`goalTrack` in `src/ways.js`). (2) Prizes have a
+  plus. (3) A bar with nothing to fill is not shown. "Trophies" counts medals, goals and bosses while the Trophy Room shows cups: still open, on the polish list. (5) A hand at the first power-up; Turbo had its own hand
+  already, which the probe's short race never reached. (6) The kind badges wait for their card. (8) Four racer names to tap, and no keyboard until the box is tapped. (9) A new star is a line on the card.
+  Found on the way: on an upright phone the first Main Street had no RACE! on it (the walk had never been taken at 360x740), and the name card's OK lay under the edge at 1024x600.
+  Helper, first read: "Rank 7 opens Missions" over "Win 3 more races!" read as three wins away, the ⚡ was lost on the yellow sign, ◀ had no "!" and the rank circle was squashed. All fixed, and read again.
+  The audit's six new steps seen red on six broken copies (12 breaks). Not checked on a real tablet, above all the name card, where a real keyboard opens.
+  Full sweep clean at 8 sizes in 863 s (12 lanes, 742 steps a size).
 - [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
   `scripts/first-hour.mjs` in `npm run check` (v1.53.0, on 12 seeds). Changed in the open from 3 minutes, which was written before anything was read: a race and its cards take 1.7 to 1.9
   minutes and nothing new can come in the middle of one, so 3 would ask for something new after nearly every race. 4 allows two races, never three.
@@ -2566,6 +2575,9 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.55.0 picture review leftovers** (older than v1.55.0). The Trophies bar counts more than the cups the Trophy Room shows. "Rank 3" under the locked Hard button is tiny and dim. The settings gear is gray on dark gray
+  and looks switched off. "More worlds" has a dashed outline, like an empty slot. "Tricky bonus!" does not say hard. "Racer Rank" crosses the edge of the board behind it. On a wide screen a hard line crosses Main Street's sky.
+  The brain beside the coins has no name. The "Hi!" pop-up lies over the first Free Gift card.
 - [ ] **v1.54.0 picture review leftovers** (older than v1.54.0). On a lost chase's or Last Car Out's card, "Level 27 → Level 26" does not show that the level went down or why, and Next
   is as green as after a win. The gifts not picked look tappable, and the picked one nearly touches the buttons. On an upright phone "try!" stands alone.
 - [ ] **v1.53.0 picture review leftovers** (older than v1.53.0). The New car! card's OK beside Drive it! can be read as "yes, drive it", as OK on the gift's card was (Later there now). In What's new, "Find it on
@@ -3306,3 +3318,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   breaking the rule in copies stays part of every new test. The audit's own time grew again, to 679 s of 900, so splitting it became a box of its own, done the same day: 13 minutes for a sweep, not 17.
 - 2026-12-26 (v1.54.1): the walk through a new player's screens found a dead end one hour after v1.54.0 made it easy to reach, with every test, the audit and a clean sweep green. Each of them looked at one screen in a state
   set by hand, and none played on from the new button. New rule below the others: a new button is walked through to the end. Next are the nine findings in **Fresh eyes on the first hour**, the ones that hold a child up first.
+- 2026-12-26 (v1.55.0): **Fresh eyes on the first hour**. Eight of the nine findings were real, and one was the probe's. What came back: the first screens had only been walked on wide screens, and the upright phone had the worst
+  fault of all (a rule now). A line that was true (Rank 7 opens Missions) misled beside another true one (win 3 races), and only a reader of the whole screen saw it. A probe given three sizes in one browser hung for 5 minutes,
+  though its own first lines say one size each, so `sizes.mjs` now refuses more than one. Next is M12's **Target**, then a plan for M13.
