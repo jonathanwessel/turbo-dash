@@ -309,24 +309,31 @@ async function main() {
   }
   const report = {}, t0 = Date.now();
   const lanes = []; for (let k = 0; k < Math.min(LANES, ONLY ? ONLY.length : RACES ? LANES : sizes.length); k++) lanes.push(await openLane(k));
-  const queue = ONLY ? [] : [...sizes];
-  await Promise.all(lanes.map(async ({ c, js, shot, load }) => { for (let size; (size = queue.shift());) {
-    const [w, h] = size.split("x").map(Number), t = Date.now();
+  // v1.54.1: a size is four jobs, each on a fresh page and a fresh save: the audit's four parts (the same steps as in one go). The pictures follow "now" on its page,
+  // where every first card has been seen (on a page of their own the Best car card lay over the track list), and that longest job starts first. One audit in one go had
+  // grown to 679 s against a limit of 900. Every part must come back with steps, and every size with as many steps as the others
+  const PARTS = ["now", "mid", "new", "races"], done = Object.fromEntries(sizes.map(s => [s, { steps: {}, secs: {} }]));
+  const queue = ONLY ? [] : PARTS.flatMap(part => sizes.map(size => [size, part]));
+  await Promise.all(lanes.map(async ({ c, js, shot, load }) => { for (let job; (job = queue.shift());) { const [size, part] = job;
+    const [w, h] = size.split("x").map(Number);
     await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-    await load();
+    await load(); await js("(localStorage.clear(), true)"); await load();
+    report[size] ||= {};
     // v1.15: another game's headless test can also start after the sweep did (twice in the v1.15.0 run, both sizes
     // then swept clean on a quiet machine), so a size that times out waits for a quiet machine and runs once more
-    // v1.53: the audit had grown to 620 s against a limit of 600, so sizes ran twice and nothing said so. The limit is AUDIT_MAX now, and a size prints
-    // its audit's time, with a warning from three quarters of the limit (scripts/probes/audit-time.mjs says which steps take it)
-    const AUDIT_MAX = 900000; let issues, a0 = Date.now();
-    try { issues = await js("__sweepAll()", AUDIT_MAX); }
+    // v1.53: the audit had grown to 620 s against a limit of 600, so sizes ran twice and nothing said so. The limit is AUDIT_MAX now, and a part near
+    // it says so, from three quarters of the limit (scripts/probes/audit-time.mjs says which steps take it)
+    const AUDIT_MAX = 450000; let issues, a0 = Date.now();
+    try { issues = await js(`__sweepAll("${part}")`, AUDIT_MAX); }
     catch (e) {
       if (!/timed out/.test(e.message)) throw e;
-      console.log(`… ${size} timed out with ${otherHeadless()} other headless browser(s) running. Waiting for a quiet machine, then this size once more.`);
-      await waitForQuiet(); await load(); a0 = Date.now(); issues = await js("__sweepAll()", AUDIT_MAX);
+      console.log(`… ${size} ${part} timed out with ${otherHeadless()} other headless browser(s) running. Waiting for a quiet machine, then this size once more.`);
+      await waitForQuiet(); await load(); a0 = Date.now(); issues = await js(`__sweepAll("${part}")`, AUDIT_MAX);
     }
-    const auditS = Math.round((Date.now() - a0) / 1000);
-    report[size] = issues;
+    const secs = Math.round((Date.now() - a0) / 1000);
+    Object.assign(report[size], issues); done[size].steps[part] = await js("window.__steps"); done[size].secs[part] = secs;
+    if (secs > AUDIT_MAX * 0.00075) console.log(`   ${size} ${part}: ${secs}s of ${AUDIT_MAX / 1000}, NEAR ITS LIMIT`);
+    if (part === "now") { const p0 = Date.now();
     // the main screens with a real mid-game save (the career bot's Rank 16), so most of Main Street and the menus
     // are open. Toasts are hidden: a pop-up left over from the sweep (a School lap's bonus) is not part of a screen.
     await js("Object.assign(__td.S, __mid()); __td.refreshCoins(); document.head.insertAdjacentHTML('beforeend', '<style>#toast,#fx{display:none!important}</style>'); true");
@@ -345,11 +352,16 @@ async function main() {
       if ((await js(expr)) === false) { (report[size] ||= {})["picture " + name] = ["the screen for this picture did not open"]; console.log(`   ✖ picture ${name}: the screen did not open`); }
       await wait(700); await shot(`${size}-${name}`);
     }
-    await js("(document.getElementById('ls-close')?.click(), __td.no3d(false), localStorage.clear(), true)");   // the next size starts from a brand-new save again
-    const n = Object.keys(issues).length;
-    console.log(`${size.padEnd(10)} ${n ? "✖ " + n + " screens with problems" : "✔ every screen fits"}  (${((Date.now() - t) / 1000).toFixed(0)}s, the audit ${auditS}s of ${AUDIT_MAX / 1000}${auditS > AUDIT_MAX * 0.00075 ? ", NEAR ITS LIMIT" : ""})`);
-    for (const [k, v] of Object.entries(issues)) console.log(`   ${k}: ${[].concat(v).slice(0, 4).join(" | ")}`);
+    done[size].secs.pictures = Math.round((Date.now() - p0) / 1000);
+    }
+    if (queue.some(q => q[0] === size) || Object.keys(done[size].secs).length <= PARTS.length) continue;   // another lane still has a part of this size
+    const bad = report[size], n = Object.keys(bad).length, d = done[size];
+    console.log(`${size.padEnd(10)} ${n ? "✖ " + n + " screens with problems" : "✔ every screen fits"}  (${Object.values(d.steps).reduce((x, y) => x + y, 0)} steps: ${[...PARTS, "pictures"].map(p => `${p} ${d.secs[p]}s`).join(", ")})`);
+    for (const [k, v] of Object.entries(bad)) console.log(`   ${k}: ${[].concat(v).slice(0, 4).join(" | ")}`);
   } }));
+  // no part lost: each one ran at every size, with the same number of steps
+  if (!ONLY) for (const part of PARTS) { const counts = sizes.map(s => done[s].steps[part] || 0);
+    if (counts.some(n => !n || n !== counts[0])) { report["audit " + part] = { steps: [counts.join(", ")] }; console.log(`✖ the audit's part "${part}" ran ${counts.join(", ")} steps at ${sizes.join(", ")}`); } }
   // one race frame per world, at tablet size. v1.15: from the Rank 16 save with the horn tip seen, so the pictures
   // show what a playing child sees (the horn, no first-race lesson). One brand-new frame stays, for the lesson, and
   // one Toy Track World frame mid-race on the first sharp curve (scripts/probes/toy-curve.js), which a start-line

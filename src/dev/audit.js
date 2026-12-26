@@ -126,14 +126,18 @@ window.__audit = (rootSel) => {
   }
   return [...new Set(issues)];
 };
-/* __sweepAll(): the sweep with a brand-new save, a mid-game save and the real current one (restored afterwards) */
-window.__sweepAll = async () => {
-  const keep = JSON.stringify(window.__td.S), out = {};
-  const as = async (label, patch) => { Object.assign(window.__td.S, JSON.parse(keep), patch); const r = await window.__sweep(); for (const [k, v] of Object.entries(r)) out[label + " " + k] = v; };
+/* __sweepAll(): the sweep with a brand-new save, a mid-game save and the real current one (restored afterwards), then the two checks that race.
+   __sweepAll("mid") runs one of these parts alone (v1.54.1: npm run sweep gives each a page of its own), and window.__steps counts the steps it ran */
+window.__sweepAll = async part => {
+  if (part && !["new", "mid", "now", "races"].includes(part)) throw new Error("the audit has no part named " + part);
+  const keep = JSON.stringify(window.__td.S), out = {}; window.__steps = 0;
+  const as = async (label, patch) => { if (part && part !== label) return; Object.assign(window.__td.S, JSON.parse(keep), patch); const r = await window.__sweep(); for (const [k, v] of Object.entries(r)) out[label + " " + k] = v; };
   await as("new", { rank: 1, wins: 0, owned: ["zippy"], car: "zippy", world: "earth", best: {}, bestD: {}, research: {}, cups: {}, bosses: {} });
   await as("mid", window.__mid());
   await as("now", {});
   Object.assign(window.__td.S, JSON.parse(keep));
+  if (part && part !== "races") { window.__td.goHub(); return out; }
+  window.__steps += 2;
   for (const [k, v] of Object.entries(await window.__photoCheck())) out["photo " + k] = v;   // 📷 once per size: it races
   Object.assign(window.__td.S, JSON.parse(keep));
   for (const [k, v] of Object.entries(await window.__replayCheck())) out["replay " + k] = v;   // 📺 v1.39, the same
@@ -393,6 +397,7 @@ window.__sweep = async (only) => {
   const td = window.__td, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
   const go = async (k, fn, sel) => {
     if (only && !only.includes(k)) return;
+    window.__steps = (window.__steps || 0) + 1;
     try { await fn(); await wait(500); const root = sel || ("#" + k.split(":")[0]);
       // 📺 v1.39: every real result card has its Replay button (these cards are made with no race behind them)
       for (const [card, id] of [["#s-result", "r-replay"], ["#s-bdend", "be-replay"]]) if (root === card) document.getElementById(id).hidden = false; const iss = window.__audit(root); if (iss.length) out[k] = iss; window.__collect?.(k, root); } catch (e) { out[k] = ["ERR " + e.message]; }

@@ -197,7 +197,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 8` alone on the machine takes 17 minutes (1005 s, v1.53.0), and `--lanes 6` beside the four sims 50 (v1.51.0); run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 12` alone on the machine takes 13 minutes (799 s, 2026-12-26), and `--lanes 6` beside the four sims took 50 (v1.51.0); run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`. After a change to a car or a track, `npm run sim -- start`, `rival`, `boss` and
    `best` run side by side on a copy of `src` and `scripts` in the scratchpad while the sweep runs, so a red one shows before
@@ -2502,8 +2502,13 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   Helper, first read: the words said a faster car beside a green Easier, and the gray wrench was faint on the dark button. Both fixed and read again as clear. Left, look only: the two gifts
   not picked look tappable, and the picked one nearly touches the buttons.
   Full sweep clean at 8 sizes in 1056 s (eight lanes, alone on the machine). Not checked on a real tablet.
-- [ ] **The sweep's audit in parts.** Each size's audit took 679 s of its 900 s limit in v1.54.0 (620 before v1.53.0), so a few more steps would time every size out. Split it by its saves
+  Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 927 s: the first hour 3.7 minutes and 4 losses in a row
+  at most, Rank 50 on day 951 (moon 96, ocean 166, glacier 258, toy 374, cloud 541, jungle 748).
+- [x] **The sweep's audit in parts.** Each size's audit took 679 s of its 900 s limit in v1.54.0 (620 before v1.53.0), so a few more steps would time every size out. Split it by its saves
   (`__sweepAll` runs every step on three, one after the other), each part in a page of its own, with the same steps in all and a count that proves none was lost. Seen red on a lost part.
+  Notes: done 2026-12-26, a tool only, with no release. Each size is four jobs, one for each save and one for the checks that race, each on a fresh page with a fresh save. The same 715 steps at every size as in one
+  go, the slowest part 220 s of a 450 s limit, and the whole sweep 799 s at `--lanes 12` (1056 s at 8 lanes before). 12 lanes use half to two thirds of the processor and leave 3.6 GB of memory: not more.
+  Seen red with parts lost. The pictures follow the "now" save on its page: alone on a fresh page the Best car card lay over the track list and the photo step failed. Behind some cards another road shows now.
 - [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
 - [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
@@ -3282,4 +3287,4 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   and warns from three quarters of it, and `scripts/probes/audit-time.mjs` names the slow steps. Probes beside the strategy bots ran out of time too: browser checks wait until the bots are done. Next is **Runs of losses**, then fresh eyes on the first hour.
 - 2026-12-26 (v1.54.0): M12's **Runs of losses**, begun by a run that stopped with nothing committed. Its "Working on" line and its tests made picking it up quick. What came back: two things on one card that
   say different things (the words and the green button), found by the picture helper once more, now an audit step. A test that had only been seen green passed a broken copy (a lost track counted as won), so
-  breaking the rule in copies stays part of every new test. The audit's own time grew again, to 679 s of 900, so splitting it is a box of its own before the next pictures.
+  breaking the rule in copies stays part of every new test. The audit's own time grew again, to 679 s of 900, so splitting it became a box of its own, done the same day: 13 minutes for a sweep, not 17.
