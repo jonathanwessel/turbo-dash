@@ -11,7 +11,7 @@
 - **The track list.** The one gold frame is on the track Main Street's sign names. It was always on Downtown, the hard bonus track. Prizes have a plus, so they no longer read as prices. The ⚡🛞💪
   badges wait for the card that explains them.
 - **Fixed:** on an upright phone, Main Street opened with RACE! out of view, and the rank circle was squashed. A new star is a line on the result card, not a pop-up over the cup.
-- **For the grown-ups:** six new steps in the audit walk these paths on every screen size.
+- **For the grown-ups:** six new steps in the audit walk these paths on every screen size. The picture guard has a new picture of the track list, whose prizes have a plus now.
 - Polish: something new to see, the gold frame. Something new to use, the bars and the names.
 
 ## v1.54.1 — After a win on Easy 🚗
