@@ -2517,6 +2517,8 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   (`heldByEasy`), and Main Street's sign says "on Normal". "on Normal!" in words spilled out of the lock on six of eight sizes, so it is the picture the Normal button wears.
   The dead end is older than v1.54.0 for a player who picks Easy, but Easier made it one tap away. Test seen red on 17 of 18 broken copies (the last one changes nothing), the audit's steps on three.
   An Easy win still opens nothing ("winning is earned").
+  Full sweep clean at 8 sizes in 817 s (12 lanes, 724 steps a size). Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release
+  commit in 1156 s: Rank 50 on day 952 (moon 100, ocean 169, glacier 261, toy 375, cloud 541, jungle 748), no 3D Rank 35 on day 360. Not checked on a real tablet.
 - [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
   Read 2026-12-26, `scripts/probes/first-screens.mjs <folder> <size>` (a minute a size). Its first two findings were the box above. What is left, in the reader's order, each to be looked at in the game before it is fixed:
