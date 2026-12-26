@@ -300,6 +300,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .rank-pill b { color: #ffd400; }
 
 .rank-top { display: flex; align-items: center; gap: 16px; }
+.rank-top .rank-star { flex-shrink: 0; }   /* v1.55: a line of two rows squeezed the circle on an upright phone */
+.ph-chip.pow { background: #ff3fa4; }   /* the color of the power-up button (a yellow ⚡ was lost on the yellow sign) */
 .rank-star { width: 92px; height: 92px; display: grid; place-items: center; font-size: 40px; font-weight: 900; color: #5a2a00;
   background: #ffd400; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .rank-star span { margin-top: 10px; }

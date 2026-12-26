@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.55.0",
+    pics: [["🔒", "Tap a lock to see its rank"], ["⭐", "Tap a rank bar to go fill it"], ["🌳", "The gold frame is the track to win next"]],
+    notes: [
+      "A tap on a rank lock now opens Racer Rank, and a tap on a bar there goes to the place that fills it.",
+      "New players can tap a racer name instead of typing one, and a hand points at the first power-up button.",
+      "The track list has one gold frame, on the track to win next. It used to be on the hard bonus track.",
+      "On an upright phone, Main Street now opens with the RACE! button in view.",
+      "Not checked on a real tablet yet.",
+    ],
+  },
+  {
     v: "1.54.1",
     pics: [["🚗", "Won on Easy? Try Normal next"]],
     notes: [

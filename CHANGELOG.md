@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.55.0 — Every lock shows the way 🔒
+
+- **Rank locks lead somewhere.** A tap on a track, cup, boss, tab, level or building that waits for a rank opens Racer Rank, which says what that rank opens and to fill the bars. Before, most
+  of them only shook.
+- **Racer Rank's bars are buttons.** Wins goes to the tracks, Trophies to the Trophy Room, Garage to the Garage and Research to the Turbo Lab, and so does the yellow hint above them. A bar with
+  nothing to fill yet (Research at Rank 1) is not shown.
+- **A name with no typing.** The first card has four racer names to tap, and the keyboard waits until the name box is tapped.
+- **The first power-up.** A hand points at its button, once.
+- **The track list.** The one gold frame is on the track Main Street's sign names. It was always on Downtown, the hard bonus track. Prizes have a plus, so they no longer read as prices. The ⚡🛞💪
+  badges wait for the card that explains them.
+- **Fixed:** on an upright phone, Main Street opened with RACE! out of view, and the rank circle was squashed. A new star is a line on the result card, not a pop-up over the cup.
+- **For the grown-ups:** six new steps in the audit walk these paths on every screen size.
+- Polish: something new to see, the gold frame. Something new to use, the bars and the names.
+
 ## v1.54.1 — After a win on Easy 🚗
 
 - **Fixed: a win on Easy led nowhere.** It opens no new track, as before, but the result card had no green button, Again stayed on Easy, and the next track still asked for the win the player

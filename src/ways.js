@@ -39,6 +39,6 @@ export function goalTrack(S) {
 export const kindsShown = (S, seen) => seen || S.owned.length > 1;
 /* the line under the rank: what the next rank opens, or what the lock just tapped is waiting for ({ what, rank }), and how to get there */
 export const rankLine = (S, unlock, want, ready) => {
-  const far = want && want.rank > S.rank ? want : null, opens = far ? `Rank ${far.rank} opens ${far.what}.` : unlock ? `Rank ${S.rank + 1} opens ${unlock.icon} ${unlock.text}.` : `Next is Rank ${S.rank + 1}.`;
-  return ready ? opens : opens + " Fill the bars to rank up!";
+  const far = want && want.rank > S.rank ? want : null, opens = far ? `🔒 Rank ${far.rank} opens ${far.what}.` : unlock ? `Rank ${S.rank + 1} opens ${unlock.icon} ${unlock.text}.` : `Next is Rank ${S.rank + 1}.`;
+  return ready ? opens : opens + (far && far.rank > S.rank + 1 ? ` Fill the bars for Rank ${S.rank + 1} first!` : " Fill the bars to rank up!");   // a far lock names the next rank too ("Win 3 more races!" under "Rank 7" read as three wins away)
 };

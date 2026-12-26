@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.55.0 🔒 Every lock shows the way (shipped)
+A rank lock opens Racer Rank on what waits there (`lockTap`, `rankLine`), and its bars go to where they are filled (`FRONT_GO`). The gold frame and Main Street's sign share one rule (`goalTrack` in `src/ways.js`).
+- Lesson: the walk through the first screens had never been taken on an upright phone, where RACE! was out of view.
+
 ### v1.54.1 🚗 After a win on Easy (shipped)
 An Easy win opens no track, so the green button goes on to the same track on Normal (`keyRace` in `src/ways.js`), and the lock says so (`heldByEasy`).
 - Lesson: a new way into a state (Easier) needs a look at every way out of it. The rule tests, the audit and the sweep were green, and a walk through a new player's screens in order found it.

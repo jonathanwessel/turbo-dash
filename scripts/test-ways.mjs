@@ -57,7 +57,7 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
 { // the kind badges wait for their card, and the line under the rank says what waits and how to get there
   check(!kindsShown(save(), false) && kindsShown(save(), true) && kindsShown(save({ owned: ["zippy", "bolt"] }), false), "the kind badges show before their card, or never");
   const un = { icon: "🔬", text: "Turbo Lab" }, fill = " Fill the bars to rank up!";
-  check(rankLine({ rank: 1 }, un, null, false) === "Rank 2 opens 🔬 Turbo Lab." + fill, "the next rank's line"); check(rankLine({ rank: 1 }, un, { what: "Missions", rank: 7 }, false) === "Rank 7 opens Missions." + fill, "a tapped lock's line");
+  check(rankLine({ rank: 1 }, un, null, false) === "Rank 2 opens 🔬 Turbo Lab." + fill, "the next rank's line"); check(rankLine({ rank: 1 }, un, { what: "Missions", rank: 7 }, false) === "🔒 Rank 7 opens Missions. Fill the bars for Rank 2 first!", "a tapped lock's line");
   check(rankLine({ rank: 7 }, un, { what: "Missions", rank: 7 }, false) === "Rank 8 opens 🔬 Turbo Lab." + fill, "a lock that is open is still promised"); check(!rankLine({ rank: 1 }, un, null, true).includes("Fill") && rankLine({ rank: 3 }, null, null, false) === "Next is Rank 4." + fill, "full bars are asked for again, or a rank that opens nothing");
 }
 { // connected: the card offers it after the gift, the race it starts is on its level, the Again after it too, and the words about a faster car come only with the button

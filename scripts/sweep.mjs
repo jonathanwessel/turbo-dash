@@ -29,7 +29,7 @@ const SHOTS = ["s-title", "s-hub", "s-traits", "s-garage", "s-rival", "s-tracks"
 // before): the boss tab, a boss rematch intro and its result card, and the Lab sheet
 const tap = go => `document.querySelector('[data-go="${go}"]').dispatchEvent(new MouseEvent("click", { bubbles: true }))`;
 const petShot = (step, prep) => `(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), S = __td.S; localStorage.setItem("turbodash.tips", JSON.stringify({ traits: 1, kinds: 1${step === "tip" ? "" : ", pets: 1"} })); S.rank = Math.max(2, S.rank); ${prep} __td.goHub(); await w(60); document.getElementById('coin-n').textContent = S.coins; __td.garage.open(S.car); __td.show("s-garage"); await w(100); document.querySelector('[data-gtab="pets"]').click(); await w(300); return !document.getElementById(${JSON.stringify(step === "tip" ? "s-pettip" : "g-pets")}).hidden; })()`;
-const NEWBIE = `{ name: "Tiger", rank: 1, wins: 0, races: 0, coins: 150, owned: ["zippy"], car: "zippy", world: "earth", diff: "normal", best: {}, bestD: {}, opened: {}, mastery: {}, research: {}, cups: {}, bosses: {}, claimed: [] }`;
+const NEWBIE = `{ name: "Tiger", rank: 1, wins: 0, races: 0, coins: 150, chips: 0, ups: { zippy: { engine: 0, turbo: 0, tires: 0, magnet: 0 } }, owned: ["zippy"], car: "zippy", world: "earth", diff: "normal", best: {}, bestD: {}, opened: {}, mastery: {}, research: {}, cups: {}, bosses: {}, claimed: [] }`;
 const EXTRA = {
   // 🐾 v1.40 the Garage's pets: the first card, the three for sale with a price the coins cover, and one riding with one
   // more to buy that the coins do not cover
@@ -176,9 +176,9 @@ const EXTRA = {
   // v1.20: the Stop playing? card a back press on Main Street opens
   // 🔰 v1.55 a new player's first screens (the save put back by the next step): the name card with a name picked, the first Main Street, the first track list, and Racer Rank from the Missions lock
   "s-name-pick": `(__td.no3d(false), window.__was = JSON.stringify(__td.S), __td.S.name = "", __td.askName(), document.querySelector('[data-nick="Tiger"]').click(), !document.getElementById("name-ok").disabled)`,
-  "s-hub-first": `(Object.assign(__td.S, ${NEWBIE}), __td.firstHub(), true)`,
+  "s-hub-first": `((() => { const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); window.__tips = JSON.stringify(t); delete t.kinds; localStorage.setItem("turbodash.tips", JSON.stringify(t)); })(), Object.assign(__td.S, ${NEWBIE}), __td.firstHub(), true)`,
   "s-tracks-first": `(${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !!document.querySelector("#track-list .goal-card"))`,
-  "s-rank-lock": `(__td.goHub(), ${tap("missions")}, new Promise(ok => setTimeout(() => { const good = /Rank 7/.test(document.getElementById("rk-next").textContent) && !document.getElementById("s-rank").hidden; __td.S.name = JSON.parse(window.__was).name; Object.assign(__td.S, JSON.parse(window.__was)); ok(good); }, 600)))`,
+  "s-rank-lock": `(__td.goHub(), ${tap("missions")}, new Promise(ok => setTimeout(() => { const good = /Rank 7/.test(document.getElementById("rk-next").textContent) && !document.getElementById("s-rank").hidden; __td.S.name = JSON.parse(window.__was).name; Object.assign(__td.S, JSON.parse(window.__was)); localStorage.setItem("turbodash.tips", window.__tips); ok(good); }, 600)))`,
   "s-leave": `(__td.no3d(false), __td.goHub(), __td.show("s-leave"), true)`,
   // v1.21: the car kinds card the first track list opens (track kinds), and the track list after OK with the badge lit
   "s-traits-kinds": `(Object.assign(__td.S, __mid()), (() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); delete t.kinds; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.getElementById("s-rival").hidden || document.getElementById("rw-ok").click(), !document.getElementById("s-traits").hidden)`,

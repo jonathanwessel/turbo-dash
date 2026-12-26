@@ -534,7 +534,7 @@ function paintCoach() {
   if (el.hidden) return;
   const steer = coach.stage === "steer", turbo = coach.stage === "turbo", horn = coach.stage === "horn", flip = coach.stage === "flip";
   $("ct-l").hidden = $("ct-r").hidden = !steer; $("ct-t").hidden = !turbo && !flip; $("ct-h").hidden = !horn; $("ct-p").hidden = !power;
-  $("ct-say").innerHTML = power ? `Tap ${POWER_ICON[race.power]} to use it!` : steer ? "Hold ◀ or ▶ to steer!" : horn ? "Tap 📯 to honk!" : flip ? "Tap 🚀 to flip!" : "Tap 🚀 for a Turbo boost!";
+  $("ct-say").innerHTML = power ? `Tap <span class="ph-chip pow">${POWER_ICON[race.power]}</span> to use it!` : steer ? "Hold ◀ or ▶ to steer!" : horn ? "Tap 📯 to honk!" : flip ? "Tap 🚀 to flip!" : "Tap 🚀 for a Turbo boost!";
   // each hand sits just above its button, wherever the buttons are on this screen
   for (const [hand, btn] of [["ct-l", "btn-left"], ["ct-r", "btn-right"], ["ct-t", "btn-nitro"], ["ct-h", "btn-horn"], ["ct-p", "btn-power"]]) {
     const b = $(btn).getBoundingClientRect(), hEl = $(hand); if (!b.width) continue;
@@ -1746,7 +1746,7 @@ function openRank(want = null) {
       <div class="gauge"><i style="width:${f.pct}%"></i></div><small>${f.label}</small><i class="fgo">▶</i></button>`).join("");   // v1.55: a bar with nothing to fill yet is not shown (Research said 0 / 0 before the Lab opens)
   $("rk-up").hidden = !ready;
   const step = lowest?.id === "wins" ? winsStep(lowest.have, lowest.need) : 0;
-  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 Win ${step} more race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`) + " ▶";
+  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 Win ${step}${lowest.have ? " more" : ""} race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`) + " ▶";
   $("rk-hint").dataset.front = lowest?.id || "";
   show("s-rank");
 }
@@ -2117,7 +2117,7 @@ $("town-wrap").addEventListener("click", e => {
     }
     refreshHub();
   }
-  else if (go === "missions") { if (S.rank < MISSIONS_RANK) { nope(); lockGo("Missions", MISSIONS_RANK); } else { sfx("click"); openMissions(); } }
+  else if (go === "missions") { if (S.rank < MISSIONS_RANK) { nope(); lockGo("📋 Missions", MISSIONS_RANK); } else { sfx("click"); openMissions(); } }
   else if (go === "lab") { if (S.rank < OPEN_RANK.lab) { nope(); lockGo("🔬 Turbo Lab", OPEN_RANK.lab); } else { sfx("click"); openLab(); } }
 });
 const lab = createLab({ $, sfx, spend, celebrate: () => confetti(90), onChange: () => { refreshChips(); if (screen === "s-hub") refreshHub(); } });
@@ -2469,8 +2469,8 @@ requestAnimationFrame(frame);
 function paintTownArrows() {
   const w = $("town-wrap"), max = w.scrollWidth - w.clientWidth;
   $("town-l").hidden = w.scrollLeft < 10; $("town-r").hidden = w.scrollLeft > max - 10 || max < 10;
-  const edge = innerWidth;
-  $("town-r-dot").hidden = ![...document.querySelectorAll("#town .tbadge")].some(b => b.style.display !== "none" && b.getBoundingClientRect().left > edge);
+  const off = f => ![...document.querySelectorAll("#town .tbadge")].some(b => b.style.display !== "none" && f(b.getBoundingClientRect()));
+  $("town-r-dot").hidden = off(r => r.left > innerWidth); $("town-l-dot").hidden = off(r => r.right < 0);   // v1.55 both ways: an upright phone opens in the middle of the street
 }
 $("town-wrap").addEventListener("scroll", paintTownArrows, { passive: true });
 $("town-l").onclick = () => { sfx("click"); $("town-wrap").scrollBy({ left: -innerWidth * 0.7, behavior: "smooth" }); };
