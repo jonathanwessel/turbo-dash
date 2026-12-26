@@ -12,7 +12,7 @@ import { petOf } from "./pet.js";
 import { KNOCK } from "./knock.js";
 import { CHASE } from "./chase.js";
 
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -40,6 +40,7 @@ const DEFAULTS = () => ({
   pets: [], pet: "",   // 🐾 v29 (1.40): the pets the player has (src/pet.js), and the one that rides along ("" = none)
   knock: { lvl: 0, best: 0, wins: 0, races: 0 },   // 💥 v31 (1.48): Last Car Out (src/knock.js): the level now (0: not raced yet), the highest level a win reached, wins and races
   chase: { lvl: 0, best: 0, wins: 0, races: 0 },   // 🚚 v32 (1.49): the Coin Truck (src/chase.js), the same four numbers
+  gifts: { n: 0, quiet: 0 },   // 🎁 v33 (1.53): the surprise in the gift (src/surprise.js): how many things the player had after the last race, and the races in a row with nothing new
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -207,6 +208,7 @@ export function port(d) {
   const levels = (k, max) => ({ lvl: Math.round(num(k.lvl, 0, 0, max)), best: Math.round(num(k.best, 0, 0, max)), wins: Math.round(num(k.wins, 0, 0)), races: Math.round(num(k.races, 0, 0)) });
   s.knock = levels(obj(d.knock), KNOCK.max);
   s.chase = levels(obj(d.chase), CHASE.max);   // 🚚 v32 (1.49): the Coin Truck, the same
+  s.gifts = (g => ({ n: Math.round(num(g.n, 0, 0, 1e6)), quiet: Math.round(num(g.quiet, 0, 0, 99)) }))(obj(d.gifts));   // 🎁 v33 (1.53). An older save starts counting with its next race
   s.v = SAVE_VERSION;
   return s;
 }

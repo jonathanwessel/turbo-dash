@@ -14,6 +14,7 @@ import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
+import { surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
 import { CHASE, chaseLevel, chaseTrack } from "../src/chase.js";
 import { PETS, petPrice, petsOpen, petHere, adoptPet } from "../src/pet.js";
 import { dayKey, knockReward, chaseReward, raceReward, chestValues, bossReward, bossLevel, bossSpeed, trialReward, cupEndReward, rankUp, claimGift, treat, claimMission, missionsBonus, lapBonus, grantCar, earnCars, keepOpens, seasonUnlock } from "../src/rules.js";
@@ -64,13 +65,14 @@ const S = {
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
   bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
-  museum: [], days: {}, history: [], dirt: {}, sparkle: "", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
+  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
 // ⏱️ v1.52 CAREER_HOUR=60 plays the first minutes of a new save in one sitting and prints them by the minute (scripts/first-hour.mjs). A minute here is
 // a real one: the race's own seconds at the game's pace, and 35 seconds of cards and menus after each race
 const HOUR = +process.env.CAREER_HOUR || 0, hourRaces = [], hourNew = [];
 let hourSecs = 0;
 const seenNew = (k, at = hourSecs) => { if (HOUR) hourNew.push([k, at / 60]); };
+const surprises = [];
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
 const gates = [], bestDay = {}, closest = {}, placeDays = {};
@@ -97,6 +99,8 @@ function reward(track, r, diff, opts = {}) {
   raceReward(S, track, r, { diff, day: today(), now: clock * 1000, ...opts });   // clock: race seconds, so the 30-minute Good Student bonus covers the first races of the day
   const chests = chestValues(S, track, diff); S.coins += chests[Math.floor(Math.random() * 3)];   // he picks one of three
   for (const t of TRACKS) if (trackOpen(S, t)) gate("open:" + t.id, `Opened ${t.name}`);
+  // 🎁 v1.53 the surprise in the gift. Its paints and stickers count in the first hour's reading, not in the waits of days below
+  const gift = surpriseAfter(S); if (gift && takeSurprise(S, gift)) { surprises.push([gift.id, raceNo, S.rank, day]); seenNew("gift:" + gift.name); }
 }
 
 const carOf = () => CARS.find(c => c.id === S.car);
@@ -115,6 +119,7 @@ function driveOn(track) {
 }
 const driver = () => HOUR ? "new" : STRAT.hands && lv("autoSteer") >= STRAT.hands ? "none" : "kid";
 function drive(track, run) {
+  surpriseBefore(S);
   const keep = S.car; S.car = driveOn(track);
   used[S.car] = (used[S.car] || 0) + 1;
   try { const r = run(carOf()); hourSecs += r.time / PACE + 35; hourRaces.push([hourSecs / 60, track.id, r.place]); return r; } finally { S.car = keep; }

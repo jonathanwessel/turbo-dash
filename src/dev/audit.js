@@ -964,6 +964,21 @@ window.__sweep = async (only) => {
   for (const s of ["s-pvend", "s-name", "s-rankup", "s-cupend", "s-log", "s-grownup", "s-reset", "s-rest", "s-update", "s-pause", "s-leave", "s-boss"]) await go(s, () => td.show(s));
   await go("s-result:pick", async () => { td.showResult({ place: 3, coins: 108, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [2, 1, 0, 3, 4, 5] }); }, "#s-result");
   await go("s-result:done", async () => { document.querySelector('.chest[data-i="1"]').click(); await wait(900); }, "#s-result");
+  // 🎁 v1.53 a gift with a surprise in it: the pick keeps its coins, the buttons wait for the card, Put it on! paints the car and goes back to the
+  // result, and Later leaves the car alone. Then the card with the longest name, and with a car that is full of stickers
+  {
+    const S = td.S, $ = id => document.getElementById(id), was = JSON.stringify({ car: S.car, owned: S.owned, paints: S.paints, stickers: S.stickers, look: S.look, coins: S.coins, bestD: S.bestD, best: S.best }), top = el => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("button") === el; };
+    const due = async () => { td.atTrack("sunny"); td.surpriseDue(); td.showResult({ place: 4, coins: 60, time: 43, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [2, 1, 3, 0, 4, 5] }); await wait(300); };
+    await go("s-result:surprise", async () => { Object.assign(S, { car: "zippy", paints: ["stock"], stickers: ["none"], look: {} }); await due(); const c = document.querySelector(".chest"); if (!top(c)) throw new Error("the gift is not on top"); c.click(); await wait(150);
+      if (!/🪙|You got/.test($("r-pick").textContent) || !$("r-btns").hidden) throw new Error("the buttons came before the surprise's card"); if (S.paints.length !== 2) throw new Error("the picked gift gave no paint"); }, "#s-result");
+    await go("s-surprise", async () => { await wait(600); if ($("s-surprise").hidden || $("su-head").textContent !== "New paint!") throw new Error("no card for the paint in the gift"); }, "#s-surprise");
+    await go("s-result:surprise-on", async () => { if (!top($("su-wear"))) throw new Error("Put it on! is not on top"); $("su-wear").click(); await wait(150); if ($("s-result").hidden || $("r-btns").hidden || !top($("btn-again"))) throw new Error("no way on after Put it on!"); if (S.look.zippy?.paint !== S.paints[1]) throw new Error("the paint is not on the car"); }, "#s-result");
+    await go("s-surprise:sticker", async () => { await due(); document.querySelector(".chest").click(); await wait(1300); if ($("s-surprise").hidden || $("su-head").textContent !== "New car sticker!" || S.stickers.length !== 2) throw new Error("the second surprise is not a car sticker"); }, "#s-surprise");
+    await go("s-result:surprise-ok", async () => { $("su-ok").click(); await wait(150); if ($("s-result").hidden || $("r-btns").hidden || S.look.zippy.stamps.length) throw new Error("Later put the sticker on, or did not go back"); }, "#s-result");
+    await go("s-surprise:long", async () => { td.openSurprise([...td.SURPRISES].sort((a, b) => b.name.length - a.name.length)[0].id); await wait(60); }, "#s-surprise");
+    await go("s-surprise:full", async () => { S.look.zippy = { paint: "blue", roof: "stock", wheels: "stock", stamps: Array.from({ length: 6 }, (_, i) => ({ k: "stars", x: -0.3 + i * 0.12, y: 0.5 })) }; td.openSurprise("one"); await wait(60); if (!$("su-wear").hidden) throw new Error("a car full of stickers offers one more"); }, "#s-surprise");
+    Object.assign(S, JSON.parse(was)); $("su-ok").click();
+  }
   await go("s-result:rival", async () => { td.showResult({ place: 1, coins: 108, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [0, 1, 2, 3, 4, 5] }); td.rivalRow({ up: true, name: "Snowball", i: 4, bonus: 1250 }); await wait(900); }, "#s-result");
   // 👑 v1.15 (last, so the boss's track never leaks into the result cards above): the boss intro the first time, in Round 2 (with the paint to win) and after the last round, the boss tab
   // with crowns, and a boss result card (each filled in, not the empty placeholder td.show gives)

@@ -39,7 +39,7 @@ assert.equal(sayLine(["Zooms on 🛞 tracks.", "Zooms on 💪 tracks."]), "Zooms
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
 const section = id => { const m = html.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`)); assert.ok(m, id); return m[0]; };
-for (const id of ["s-traits", "s-rival", "s-boss", "s-bestcar", "s-preview"]) {
+for (const id of ["s-traits", "s-rival", "s-boss", "s-bestcar", "s-preview", "s-newcar", "s-surprise"]) {
   const s = section(id);
   assert.equal((s.match(/data-say-btn/g) || []).length, 1, `${id} has one speaker`);
   assert.match(s, /<button class="say" data-say-btn hidden aria-label="[^"]+">🔊<\/button>/, `${id}: the speaker starts hidden (no voice, no button)`);

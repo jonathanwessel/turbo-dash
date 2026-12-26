@@ -6,7 +6,7 @@
 /* the button a back press taps, for screens and cards that have no ◀ of their own (each one's own button, so back
    always does exactly what the child could tap) */
 export const BACK_BUTTON = {
-  "s-rival": "rw-ok", "s-traits": "tr-ok", "s-bestcar": "bc-ok", "s-newcar": "nc-ok", "s-rankup": "ru-take",
+  "s-rival": "rw-ok", "s-traits": "tr-ok", "s-bestcar": "bc-ok", "s-newcar": "nc-ok", "s-surprise": "su-ok", "s-rankup": "ru-take",
   "s-cupend": "ce-ok", "s-pvend": "pe-back", "s-boss": "bi-back", "s-gift": "gift-take", "s-pause": "btn-resume",
   "s-grownup": "gu-cancel", "s-preview": "pv-back", "s-math": "math-back", "s-word": "word-back", "s-log": "log-back",
   "s-result": "btn-home", "s-parent": "p-close", "s-name": "name-back", "s-reset": ["rs-no", "rs-no2"], "s-leave": "lv-stay",

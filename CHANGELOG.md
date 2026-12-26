@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.53.0 — Surprises in the gifts 🎁
+
+- **A gift can hold a surprise.** After a second race in a row with nothing new, the gift the player picks also holds a paint or a car sticker, besides its
+  coins. A card shows the player's own car wearing it, and Put it on! puts it on. There are 14 to find, the 9 cheap paints and the 5 car
+  stickers. From Rank 4 they come after five such races, not two. Chrome, Gold and Rainbow are still for saving up.
+- Every save gets them, and what a player has bought is never given again. The paint a car already has as its own color waits for another car.
+- **For the grown-ups:** the first hour has a check of its own in `npm run check`. A slow newcomer bot plays 60 minutes on 12 seeds. The longest stretch with nothing
+  new was 13 to 24 minutes on the first six seeds, and is 3.4 to 3.7 now, which is two races. The save is version 33.
+- Polish: something new to see, the card with the painted car. Something new to use, the paints and stickers.
+
 ## v1.52.0 — Panda and chick 🐼
 
 - **Two new pets.** A panda comes at Rank 17 and a chick at Rank 19. Each rides on the car, cheers in its own voice and is a sticker in the book. The

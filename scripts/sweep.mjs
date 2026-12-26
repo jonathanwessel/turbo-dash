@@ -40,6 +40,10 @@ const EXTRA = {
   "s-pets-five": petShot("five", "S.rank = 19; S.pets = ['bunny', 'puppy', 'kitten', 'panda']; S.pet = 'panda'; S.coins = 65000;"),
   "s-pets-off": `(() => { const S = __td.S; if (window.__petRank) S.rank = window.__petRank; S.pets = []; S.pet = ''; if (window.__petCoins != null) S.coins = window.__petCoins; document.querySelector('[data-gtab="up"]').click(); return true; })()`,
   // v1.47: with the Best car card seen, which opened over the tab, so no picture ever showed it
+  // 🎁 v1.53 the surprise in a gift: a paint and a car sticker on the player's first car, then both left off again
+  "s-surprise": `(window.__suKeep = JSON.stringify({ car: __td.S.car, look: __td.S.look }), __td.S.car = "zippy", __td.S.look = {}, __td.goHub(), __td.openSurprise("blue"), true)`,
+  "s-surprise-sticker": `(__td.goHub(), __td.openSurprise("flames"), true)`,
+  "s-surprise-off": `(Object.assign(__td.S, JSON.parse(window.__suKeep)), document.getElementById("su-ok").click(), __td.goHub(), true)`,
   "s-tracks-boss": `((() => { const t = JSON.parse(localStorage.getItem('turbodash.tips') || '{}'); t.best = 1; localStorage.setItem('turbodash.tips', JSON.stringify(t)); })(), __td.goHub(), ${tap("race")}, document.querySelector('[data-rtab="boss"]').click(), true)`,
   "s-boss-again": `(__td.bossIntro("bruno", 1), true)`,
   "s-result-boss": `(__td.bossResult("bruno", 1), true)`,
@@ -308,13 +312,16 @@ async function main() {
     await load();
     // v1.15: another game's headless test can also start after the sweep did (twice in the v1.15.0 run, both sizes
     // then swept clean on a quiet machine), so a size that times out waits for a quiet machine and runs once more
-    let issues;
-    try { issues = await js("__sweepAll()"); }
+    // v1.53: the audit had grown to 620 s against a limit of 600, so sizes ran twice and nothing said so. The limit is AUDIT_MAX now, and a size prints
+    // its audit's time, with a warning from three quarters of the limit (scripts/probes/audit-time.mjs says which steps take it)
+    const AUDIT_MAX = 900000; let issues, a0 = Date.now();
+    try { issues = await js("__sweepAll()", AUDIT_MAX); }
     catch (e) {
       if (!/timed out/.test(e.message)) throw e;
       console.log(`… ${size} timed out with ${otherHeadless()} other headless browser(s) running. Waiting for a quiet machine, then this size once more.`);
-      await waitForQuiet(); await load(); issues = await js("__sweepAll()");
+      await waitForQuiet(); await load(); a0 = Date.now(); issues = await js("__sweepAll()", AUDIT_MAX);
     }
+    const auditS = Math.round((Date.now() - a0) / 1000);
     report[size] = issues;
     // the main screens with a real mid-game save (the career bot's Rank 16), so most of Main Street and the menus
     // are open. Toasts are hidden: a pop-up left over from the sweep (a School lap's bonus) is not part of a screen.
@@ -336,7 +343,7 @@ async function main() {
     }
     await js("(document.getElementById('ls-close')?.click(), __td.no3d(false), localStorage.clear(), true)");   // the next size starts from a brand-new save again
     const n = Object.keys(issues).length;
-    console.log(`${size.padEnd(10)} ${n ? "✖ " + n + " screens with problems" : "✔ every screen fits"}  (${((Date.now() - t) / 1000).toFixed(0)}s)`);
+    console.log(`${size.padEnd(10)} ${n ? "✖ " + n + " screens with problems" : "✔ every screen fits"}  (${((Date.now() - t) / 1000).toFixed(0)}s, the audit ${auditS}s of ${AUDIT_MAX / 1000}${auditS > AUDIT_MAX * 0.00075 ? ", NEAR ITS LIMIT" : ""})`);
     for (const [k, v] of Object.entries(issues)) console.log(`   ${k}: ${[].concat(v).slice(0, 4).join(" | ")}`);
   } }));
   // one race frame per world, at tablet size. v1.15: from the Rank 16 save with the horn tip seen, so the pictures

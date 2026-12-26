@@ -23,6 +23,7 @@ const TESTS = [
   "test-replay.mjs",
   "test-knock.mjs",
   "test-chase.mjs",
+  "test-surprise.mjs",
   "test-cloud.mjs",
   "test-jungle.mjs",
   "test-no3d.mjs",

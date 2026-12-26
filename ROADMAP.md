@@ -383,6 +383,9 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.53.0 🎁 Surprises in the gifts (shipped)
+After two races in a row with nothing new, the gift holds a paint or a car sticker (`src/surprise.js`). The first hour is read by the minute and gated.
+
 ### v1.52.0 🐼 Panda and chick (shipped)
 Two more pets that come with Ranks 17 and 19, so no wait for something new before the Moon is longer than 14 days.
 - How it works: a pet may carry a `rank` (`petHere`, `petList` in `src/pet.js`). `newPets` in `src/main.js` lights the Garage's badge and its Pets tab.

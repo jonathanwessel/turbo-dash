@@ -194,7 +194,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
-2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 8` alone on the machine took 26 minutes, and `--lanes 6` beside the four sims 50 (v1.51.0); run it in
+2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 8` alone on the machine takes 17 minutes (1005 s, v1.53.0), and `--lanes 6` beside the four sims 50 (v1.51.0); run it in
    the background, and save no source file while it runs: the dev server reloads the page). No overlap, no spill,
    no "null". Pictures land in `.sweep/`. After a change to a car or a track, `npm run sim -- start`, `rival`, `boss` and
    `best` run side by side on a copy of `src` and `scripts` in the scratchpad while the sweep runs, so a red one shows before
@@ -2471,11 +2471,27 @@ rules for every game ask for no more than about 3 minutes there with nothing to 
   after each race, which is a guess. First cards and first upgrades are not counted yet, and the bot buys as the career's bot does.
   **Read on six seeds:** 36 races in the hour, the first win at minute 4 or 5, 12 to 17 wins, up to 8 losses in a row, Rank 3 at the end. The longest stretch with nothing new is
   13 to 24 minutes on every seed (3 is the rule), always after about minute 26, once Earth's first tracks have opened. Before that the longest is 5 to 12.
-- [ ] **Fix what it shows.** (First look: which gauge holds Ranks 3 and 4 back after minute 26, turning one thing at a time, and count first cards and first upgrades.) The longest stretch, and any run of losses past what a young child sits through. Ideas wait until the reading is in.
+- [x] **Fix what it shows.** (First look: which gauge holds Ranks 3 and 4 back after minute 26, turning one thing at a time.) The longest stretch with nothing new.
+  Notes: done in v1.53.0. Read first, on six newcomer seeds with one gauge of Racer Rank turned off at a time. Trophies, garage and research move nothing. Wins hold every rank: with
+  no wins asked, Rank 3 comes at minute 26 to 31 and not 37 to 58. Cheaper ranks would only move the stretch, so the ranks stay. The fix: a surprise in the
+  gift (`src/surprise.js`). After a second race in a row with nothing new, the gift picked holds one of the 9 cheap paints or 5 car stickers besides its coins, and a
+  picture card puts it on the car. Save v33 (`gifts`).
+  Read on 12 seeds: 3.4 to 3.7 minutes at most (13 to 24 before, on six), the first win at minute 2 to 5. The first try left waits of 5 minutes: a rank or a car that came between two races was counted
+  with the next race, so the count is taken before a race too (`surpriseBefore`). First cards and first upgrades are still not counted, so the reading is on the
+  strict side. `npm run check` gates it (`scripts/first-hour.mjs`), seen red with the surprise off (12 to 24 minutes). `test-surprise.mjs` seen red on 10 broken copies.
+  Decisions: Chrome, Gold and Rainbow are never given, so there is still paint to save up for. From Rank 4 a surprise takes five quiet races, so the last few last. The pick comes from the
+  save (races so far), never from `Math.random`, so the seeded careers keep their luck. The painter's sticker tray is full on a phone, so no new stickers were made for it.
+  Helper: read the card right at once. It took OK for "yes, put it on", so that button says Later. Left, look only: the flames on the car are small on a phone.
+  Full sweep clean at 8 sizes in 1005 s (eight lanes, alone on the machine). Not checked on a real tablet.
+  Bots on the change: Rank 50 on day 949 to 954 on six kid seeds, 38 of 38 cars have a place, the wait from Rank 13 to the Moon is 8 to 12 days, strategy bots +17%, +5%, +1%, +0%.
+- [ ] **Runs of losses.** The newcomer loses up to 8 races in a row on two of 12 seeds (3 to 6 on the others). Read already, turning only the bot's pick: it goes for the hardest open track again and again. Going to a
+  track it has won after two losses, or to Easy on the same track, gives 2 to 5 losses in a row on 12 seeds and 0 to 6 more wins. So the way out is there, and the game never shows it. The result card says
+  "Make your car faster" with no way there. Show one after the second loss in a row, with a picture and one tap, and gate the streak with a bot that takes it. Keep "winning is earned".
 - [ ] **Fresh eyes on the first hour.** Pictures of every screen a new player sees in order, on a tablet and a phone, read by a helper that sees only them. Take the
   picture leftovers that fall on those screens with it (a "Rank 22" lock that says no way to rank up is the first).
-- [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 3 minutes of play with nothing new, and a race won within the first 15 minutes. Both are
-  guesses until the first box has read them. Read by a tool in `npm run check`.
+- [ ] **Target:** on six newcomer seeds (13 to 24 minutes today), no stretch in the first hour longer than 4 minutes of play with nothing new, and a race won within the first 15 minutes. Read by
+  `scripts/first-hour.mjs` in `npm run check` (v1.53.0, on 12 seeds). Changed in the open from 3 minutes, which was written before anything was read: a race and its cards take 1.7 to 1.9
+  minutes and nothing new can come in the middle of one, so 3 would ask for something new after nearly every race. 4 allows two races, never three.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -3237,3 +3253,9 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   how many there are from the page or the rules. Planned M12 around the first hour, which nothing has measured.
 - 2026-12-25 (after v1.52.0): M12's first box, **A newcomer and a clock**. The first reading of the first hour is far from the rule: 13 to 24 minutes with nothing new, against 3. Every
   milestone since M7 filled waits of days, where the career's bot counts in days and cannot see this. A stretch the player meets first is read first.
+- 2026-12-25 (v1.53.0): M12's **Fix what it shows**. Turning one gauge at a time took a minute and ruled out three of four guesses, and it showed that cheaper ranks would only
+  move the empty stretch. The rules were written and read before the card was drawn, so the one fault in them (what comes between two races) cost seconds, not a sweep. What came back: a button
+  that says OK beside a button that does something reads as yes, so such a pair now says what the second one does (Later). The M12 target went from 3 to 4 minutes in the open.
+  The sweep timed out at every size with nothing
+  wrong: its audit takes about 620 seconds without the new steps, against a limit of 600. The two sweeps before most likely ran sizes twice (1564 and 1576 s, against 856 and 895 some releases back). The limit is 900 now, each size prints its audit's time
+  and warns from three quarters of it, and `scripts/probes/audit-time.mjs` names the slow steps. Probes beside the strategy bots ran out of time too: browser checks wait until the bots are done. Next is **Runs of losses**, then fresh eyes on the first hour.

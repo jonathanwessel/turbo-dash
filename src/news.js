@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.53.0",
+    pics: [["🎁", "Surprises in your gifts"], ["🎨", "Find new paints"], ["🔥", "Find new car stickers"]],
+    notes: [
+      "Gifts after a race can hold a surprise, a paint or a car sticker that goes on the car with one tap.",
+      "A new player finds one whenever two races in a row had nothing else new. Later they come more rarely.",
+      "In the first hour a test player used to wait up to 24 minutes for something new. Now it is 4 minutes at most.",
+      "Not checked on a real tablet yet. Please look at the card after a gift with a surprise.",
+    ],
+  },
+  {
     v: "1.52.0",
     pics: [["🐼", "A panda pet at Rank 17"], ["🐥", "A chick pet at Rank 19"], ["🐾", "Find them in the Garage"]],
     notes: [
