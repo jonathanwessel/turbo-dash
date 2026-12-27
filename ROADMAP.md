@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.62.0 🌟 Crazy races on the Moon (shipped)
+Each world names its own twists and how fast their rivals are (`PACES` in `src/crazy.js`). The Moon has seven, one of them its own, and 14 pairs.
+- Lesson: a number that makes a race close in one world does nothing in another. At Earth's numbers the Moon's own rivals were as fast already, and only the reading beside the plain race showed it.
+
 ### v1.61.0 🌙 Crazy races (shipped)
 Now and then a won Earth track is raced with a twist, or with two (`src/crazy.js`, the classic engine). It fills visits 26 to 40 of a new player.
 - Lesson: things to find run out, and a few rules that combine do not. Eight twists on fifteen roads, alone and in pairs, are 435 races.

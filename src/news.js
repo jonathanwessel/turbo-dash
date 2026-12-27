@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.62.0",
+    pics: [["🌙", "Crazy races on the Moon"], ["⭐", "Drive into the fallen stars"]],
+    notes: [
+      "Crazy races come on the Moon now too, on the Moon tracks the player has already won.",
+      "The Moon has its own twist, Star road. Stars fall all over the road, and driving into one gives a boost.",
+      "Rivals in a Moon crazy race are faster than usual, so it is a close race again.",
+      "The picture for two twists at once has a big plus in the middle, so it reads as both together.",
+      "Not checked on a real tablet yet. Please see if the Moon's crazy races are fun and not too hard.",
+    ],
+  },
+  {
     v: "1.61.0",
     pics: [["🚗", "Crazy races with giant rivals"], ["🌙", "Moon jumps and coin roads too"]],
     notes: [

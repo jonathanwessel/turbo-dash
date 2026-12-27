@@ -4,7 +4,7 @@ import { drawEmojiText, fitWord } from "./emoji.js";
 import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { startPet, tickPet, petCheer } from "./pet.js";
 import { drawDareBadge, startDare, tickDare } from "./hats.js";
-import { crazyRoad, twistOf } from "./crazy.js";
+import { crazyRoad, paceFor, twistOf } from "./crazy.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
@@ -349,7 +349,7 @@ export class Race {
       base: BASE_MAX * rivalBase(d, i) * (mode === "demo" ? 1 : this.diff.rival) * this.phys.top * (this.phys.rival || 1),   // rival: per world (v1.11)
     }));
     // a crazy race is a close one: the fastest rival drives at a share of this car's own top speed (never slower than the track's own), the others in step behind it
-    if (Q) { const up = Math.max(1, lapTop(stats) * this.home * this.phys.top * Q.pace / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
+    if (Q) { const up = Math.max(1, lapTop(stats) * this.home * this.phys.top * paceFor(Q, track.world) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
     // 👑 boss race: just you and the boss (who fires Turbo every few seconds)
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).offset, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0 }];

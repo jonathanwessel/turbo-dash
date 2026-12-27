@@ -2681,6 +2681,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Notes: passed at v1.61.0 and gated (`scripts/first-week.mjs` in `npm run check`).
 - [ ] **Crazy races in the other worlds.** They are on Earth's roads only, and a player past Rank 20 races mostly elsewhere. Read first how often the career's bot meets one from the Moon on (`crazies` in its JSON). Some twists carry over as they are (giant, tiny, turbo, coins),
   Moon jumps do not on the Moon, and the 3D engine needs sizes and coins of its own. One world at a time.
+  Notes: Working on (2026-12-27): the Moon first. Each world names its own twists and pace numbers in `src/crazy.js`. The Moon gets giant, tiny, coins, pads, boxes and turbo, and one of its own, Star road (the fallen stars of Meteor Shower all over).
+  Stopped at: v1.62.0 built (rules, card, audit, pictures, budget, release texts), npm test green, the crazy steps green at 8 sizes. Left: the full sweep, the check, the release. Helper: the cards read right, its three real findings fixed and read again.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 

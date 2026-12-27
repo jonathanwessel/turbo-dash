@@ -138,5 +138,25 @@
   "ops": 4350,
   "area": 2.4,
   "grads": 1
+ },
+ "crater~stars:3": {
+  "ops": 5481,
+  "area": 3.05,
+  "grads": 20.7
+ },
+ "crater~stars:1": {
+  "ops": 4372,
+  "area": 3.07,
+  "grads": 8.6
+ },
+ "crater~giant:3": {
+  "ops": 5429,
+  "area": 3.44,
+  "grads": 19.2
+ },
+ "crater~giant:1": {
+  "ops": 4352,
+  "area": 3.46,
+  "grads": 7.8
  }
 }

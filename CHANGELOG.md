@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.62.0 — Crazy races on the Moon 🌙
+
+- **Crazy races on the Moon.** They came on Earth's roads only, and a player past Rank 20 races mostly elsewhere. Now a Moon track the player has already won can come with a twist too, with the Moon's own look on its card.
+- **Star road,** a twist only the Moon has: stars fall all over the road, and driving into one gives a boost. The others there are giant rivals, tiny cars, coins, boost stripes, ? boxes and Turbo that fills four times as fast, and then two at once: 168 races.
+  Moon jumps and Jump road stay on Earth.
+- **A close race again.** On the Moon the rivals of a crazy race drive faster than the track's own. The kid bot wins about 9 in 10 of them in a Moon car.
+- **Two twists at once read as both.** The card has a big plus between its two halves, and the tiny cars on it are big enough to see on a phone.
+- **For the grown-ups:** the drawing budget has two Moon cases. Prizes, prices and the save are the same as before.
+- Polish: something new to see, the stars falling onto the road. Something new to use, the boost from driving into one.
+
 ## v1.61.0 — Crazy races 🌙
 
 - **Crazy races.** From Rank 8, after three races in a row with nothing new, a race on an Earth track the player has already won comes with a twist. A card shows it in a picture, with Race! and Not now (the normal race).
