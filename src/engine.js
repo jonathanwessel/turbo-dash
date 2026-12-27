@@ -986,7 +986,7 @@ export class Race {
       }
       for (const c of s.coins) {
         if (c.taken) continue;
-        const cw = sc * COIN_W * F, cx = s.p1.screen.x + s.p1.screen.w * c.offset, cy = sy - cw * 0.9 - (c.h ? sc * c.h * F : 0);
+        const cw = sc * COIN_W * F * (c.big || 1), cx = s.p1.screen.x + s.p1.screen.w * c.offset, cy = sy - cw * 0.9 - (c.h ? sc * c.h * F : 0);
         if (cx + cw * 3 < 0 || cx - cw * 3 > W) continue;
         if (c.ring) { if (cy - cw * 3 * RING_TOP < clip) { clipOn(); drawRing(ctx, cx, cy, cw * 3, t); } continue; }
         if (c.pearl) { if (cy - cw * 1.1 * PEARL_TOP < clip) { clipOn(); drawPearl(ctx, cx, cy, cw * 1.1, t, s.index * 0.7 + c.offset * 3); } continue; }

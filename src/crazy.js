@@ -47,7 +47,8 @@ export const crazyKey = k => typeof k === "string" && !!twistOf(k.split(":")[0])
 export function crazyRoad(segs, road, start, rampLen) {
   const LANES = [-0.55, 0, 0.55, 0], free = (i, n) => { for (let k = i - 2; k < i + n; k++) { const s = segs[k]; if (!s || s.ramp || s.gap || s.boxes || s.boost !== null || s.coins.length || s.finish) return false; } return true; };
   const end = segs.length - 30; let n = 0;
-  if (road === "coins") for (let i = start + 12; i < end; i += 4) { if (free(i, 2)) segs[i].coins.push({ offset: 0.6 * Math.sin(i * 0.045), taken: false }); }
+  if (road === "coins") { for (const s of segs) if (s.coins.length) s.coins = s.coins.filter(c => c.h); }   // its own rows take the place of the road's (the ones over a ramp stay)
+  if (road === "coins") for (let i = start + 12; i < end; i += 6) if (free(i, 2)) for (const s of [-1, 1]) segs[i].coins.push({ offset: s * (0.38 + 0.24 * Math.sin(i * 0.045)), taken: false, big: 1.6 });   // two rows that weave, one on each side
   if (road === "pads") for (let i = start + 25; i < end; i += 34) { if (!free(i, 8)) continue; for (let j = 0; j < 6; j++) { segs[i + j].boost = LANES[n % 4]; segs[i + j].padId = 1000 + n; } n++; }
   if (road === "boxes") for (let i = start + 25; i < end; i += 34) if (free(i, 3)) segs[i].boxes = [-0.6, 0, 0.6].map(offset => ({ offset, until: 0 }));
   if (road === "jumps") for (let i = start + 30; i < end; i += 46) {
