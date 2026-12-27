@@ -238,6 +238,14 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
    (the faces show how the race went; with both, Next fell off a 360 px tall screen) */
 @media (max-height: 430px) and (orientation: landscape) { .r-faces { height: 36px; margin-bottom: 2px; } .r-sub:has(+ .r-faces:not([hidden])) { display: none; } }
 .r-faces { cursor: pointer; touch-action: manipulation; }
+/* 🏁 v1.58 how close a lost race was (src/gap.js): a small road beside the medal, in the medal's own row. A 4th place or lower has no medal, only the road */
+.r-top:has(.r-gap:not([hidden])) { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; }
+.r-gap { display: block; height: clamp(44px, 11vmin, 64px); width: auto; cursor: pointer; touch-action: manipulation; }
+.r-gap[hidden], .r-top .trophy[hidden] { display: none; }
+/* 📺 Replay sits in the card's corner: a wide screen's card is wide enough for both, and on an upright phone the road goes on the line under the button */
+@media (min-width: 600px) { .card.result:has(.r-gap:not([hidden])) { min-width: 720px; } }
+@media (min-width: 600px) and (max-height: 500px) { .card.result:has(.r-gap:not([hidden])) { min-width: 560px; } }
+@media (max-width: 599px) { .card.result:has(.replay-btn:not([hidden])) .r-top:has(.r-gap:not([hidden])) { margin-top: 52px; } }
 .r-lines { display: flex; gap: 18px; justify-content: center; font-size: clamp(16px, 4.5vmin, 24px); margin-bottom: 8px; flex-wrap: wrap; }
 .r-unlock { font-size: clamp(18px, 5vmin, 26px); font-weight: 900; color: #5be36a; margin-bottom: 8px; animation: cbump .6s 2; }
 .r-pick { font-size: clamp(18px, 5vmin, 26px); font-weight: 900; margin-bottom: 6px; }

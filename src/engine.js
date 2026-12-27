@@ -319,7 +319,7 @@ export class Race {
     this.hooks.onPower?.(null);
     this.track = track; this.mode = mode; this.stats = stats; this.home = trackBonus(car, track); this.bonusWord = bonusWord(car, track);   // 🏠 v1.11, ⚡🛞💪 v1.21: the home bonus and the track's kind
     this.state = mode === "demo" ? "demo" : "countdown";
-    this.count = 3.6; this.raceTime = 0;
+    this.count = 3.6; this.raceTime = 0; this.wonAt = null;   // wonAt: when the first rival crossed the line (v1.58)
     this.startZ = START * SEG + SEG * 0.5;
     this.finishDist = track.laps * this.T.length;
     this.nitro = Math.min(1, 0.35 + (stats.startNitro || 0)); this.nitroT = 0; this.boostT = 0; this.bonkCD = 0; this.bumpCD = 0;
@@ -663,7 +663,7 @@ export class Race {
       else if (c.truck) target = truckSpeed(this, c, dt);
       else {
         const gap = (c.dist - p.dist) / SEG;
-        target *= gap > 0 && this.wildT > 0 ? 1 : rubberBand(gap, this.diff.id, d);
+        target *= gap > 0 && this.wildT > 0 ? 1 : rubberBand(gap, this.diff.id, this.knock ? d : null);
       }
       c.knockT -= dt; c.wobT -= dt;
       if (this.track.layout === "blocks" && this.state !== "demo") { const cs = this.segAt(c.dist + 6 * SEG); if (Math.abs(cs.curve) > BLOCK_CURVE * 0.5 || Math.abs(this.segAt(c.dist).curve) > BLOCK_CURVE * 0.5) target *= 0.92; }
@@ -696,7 +696,7 @@ export class Race {
       else if (this.segAt(c.dist).vent != null && Math.abs(c.offset - this.segAt(c.dist).vent) < 0.4) { c.air = 1; c.vy = JUMP_VY * 0.85; }
       else { const rs = this.segAt(c.dist); if (rs.snow != null && c.snowAt !== rs.index && Math.abs(c.offset - rs.snow) < 0.4) { c.snowAt = rs.index; c.speed *= 0.88; }
         if (rs.whirl != null && Math.abs(rs.index - rs.whirlC) <= 2 && c.whirlAt !== rs.whirlC && Math.abs(c.offset - rs.whirl) < 0.3) { c.whirlAt = rs.whirlC; c.speed *= 0.9; } }
-      if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); }
+      if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); this.wonAt ??= this.raceTime; }
 
       // bumping into each other
       const g = c.dist - p.dist;
@@ -728,7 +728,7 @@ export class Race {
       // everyone's place: finishers in order, then the rest by how far they got. 0 = player, 1-5 = rivals
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, seen: raceStickers(this.track, this.bookOpts) });
     }
     this.inTunnel = !!this.segAt(p.dist).tunnel;
     h.engine(p.speed / BASE_MAX, fast, this.inTunnel);

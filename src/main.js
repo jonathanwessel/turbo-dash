@@ -27,6 +27,7 @@ import { qrModules, drawQR } from "./share-qr.js";
 import { MISSIONS_RANK, todaysMissions, missionText, countRace, missionsReady } from "./missions.js";
 import { unseen, fullest } from "./news.js";
 import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
+import { GAP, drawGap, gapOf, gapX } from "./gap.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
 import { HORN, MY_HORNS, drawHornBubble, hornOf } from "./horn.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
@@ -693,7 +694,7 @@ function showTrialResult(r) {
   if (record && r.rec) saveGhost(t.id, { t: time, ...r.rec });
   newCars.push(...earnCars(S, dayKey(new Date())));   // 🌟 v1.19
   surpriseTrial(S); save();   // v1.57 a Time Trial counts among the quiet races
-  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null); paintGap(null);
   paintRivalRow(null); paintFaces(null);   // no rivals in a Time Trial (the card is shared with races)
   const [b, s, g] = trialTimes(t, len);
   $("r-trophy").textContent = TRIAL_MEDALS[medal] || "⏱️";
@@ -957,7 +958,7 @@ function showStuntResult(r) {
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   newCars.push(...earnCars(S, dayKey(new Date())));   // a stunt run's loops count for the Boost Buggy
   save();
-  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null); paintGap(null);
   paintRivalRow(null); paintFaces(null);   // no rivals in a Stunt Show (the card is shared with races)
   $("r-trophy").textContent = STUNT_MEDALS[medal] || "🎢";
   $("r-title").textContent = record && before ? `NEW RECORD! ${points} points` : `${points} points!`;
@@ -1028,7 +1029,7 @@ function showLevelResult(r, truck) {
   countRace(r, t.id, dayKey(new Date()), unlocked);
   newCars.push(...earnCars(S, dayKey(new Date())));
   save();
-  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null); paintGap(null);
   paintRivalRow(null); paintFaces(truck ? null : r.standings); if (!truck) lastMoods = raceMoods(r.standings, RIVALS.length);
   $("r-trophy").innerHTML = won ? "🏆" : truck ? truckPic(CHASE.bumps - r.bumps) : "💥";
   $("r-title").textContent = won ? (truck ? "You caught it!" : "You win!") : truck ? `${r.bumps} of ${CHASE.bumps} bumps` : `${r.place}${suffix(r.place)} place`;
@@ -1329,12 +1330,8 @@ function paintFaces(standings, big = -1) {
       for (const [c, r] of [["#10142a", 52], ["#ffd400", 46], ["#fff7c2", 38]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - w + 60 - r, y - r, 2 * (w - 60 + r), 2 * r, r); ctx.fill(); }
       drawCar(ctx, x - 34, y + 27, 76, lookOf(CARS.find(c => c.id === S.car) || CARS[0]), { t: 0 });
       drawPet(ctx, x + 40, y + 36, n === big ? 84 : 74, S.pet, { t: 0, cheer: 1 });
-    } else if (k === 0) {
-      ctx.fillStyle = "#10142a"; ctx.beginPath(); ctx.arc(x, y, 52, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(x, y, 46, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff7c2"; ctx.beginPath(); ctx.arc(x, y, 38, 0, Math.PI * 2); ctx.fill();
-      drawCar(ctx, x, y + 27, 76, lookOf(CARS.find(c => c.id === S.car) || CARS[0]), { t: 0 });
-    } else drawFace(ctx, x, y, n === big ? 58 : 48, mood, RIVALS[k - 1]);
+    } else if (k === 0) drawMe(ctx, x, y, 1);
+    else drawFace(ctx, x, y, n === big ? 58 : 48, mood, RIVALS[k - 1]);
   });
 }
 /* tap the player's own place: the horn, or the pet beside the car calls and hops. Tap a rival's face: they honk in their own voice (the same voice as in a race) and their face pops up */
@@ -1345,6 +1342,21 @@ $("r-faces").addEventListener("click", e => {
   sfx(f.k === 0 ? "pet-" + S.pet : "horn" + ((f.k - 1) % HORN.voices + 1)); buzz(10);
   paintFaces(undefined, n); clearTimeout(faceBigT); faceBigT = setTimeout(() => paintFaces(undefined), 260);
 });
+/* the player's own car in its gold ring (k: its size, 1 in the row of faces) */
+function drawMe(ctx, x, y, k) {
+  for (const [c, r] of [["#10142a", 52], ["#ffd400", 46], ["#fff7c2", 38]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r * k, 0, Math.PI * 2); ctx.fill(); }
+  drawCar(ctx, x, y + 27 * k, 76 * k, lookOf(CARS.find(c => c.id === S.car) || CARS[0]), { t: 0 });
+}
+/* 🏁 v1.58 how close a lost race was (src/gap.js): the car drives in to where it was when the winner crossed the line. A tap plays it again with the horn */
+let gapNow = null, gapRun = 0;
+function paintGap(g) {
+  gapNow = g; gapRun++; const cv = $("r-gap"); cv.hidden = !g; $("r-trophy").hidden = !!g && !g.medal; if (!g) return;   // a 4th place or lower has no medal, only the road
+  cv.setAttribute("aria-label", g.close ? "Close behind the winner" : "Behind the winner");
+  const ctx = cv.getContext("2d"), to = gapX(g.behind), from = Math.min(to, GAP.r + 6), t0 = performance.now(), run = gapRun, me = (x, y) => drawMe(ctx, x, y, GAP.r / 52), winner = (x, y) => drawFace(ctx, x, y, GAP.r, "happy", RIVALS[g.winner - 1]);
+  const frame = () => { if (run !== gapRun) return; const p = Math.min(1, (performance.now() - t0) / 900), e = 1 - (1 - p) ** 3; drawGap(ctx, from + (to - from) * e, { me, winner }); if (p < 1) requestAnimationFrame(frame); };
+  frame();
+}
+$("r-gap").onclick = () => { if (gapNow) { sfx("horn"); paintGap(gapNow); } };
 function paintRivalRow(wk) {
   $("r-rival").hidden = !(wk && wk.up); if (!wk || !wk.up) return;
   $("r-rival-name").textContent = wk.name;
@@ -1479,12 +1491,14 @@ function showResult(r) {
   keepOpens(S);
   newCars.push(...earnCars(S, dayKey(new Date())));   // 🌟 v1.19
   save();
-  mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null); paintGap(null);
+  const gap = bossRace ? null : gapOf(r);
   $("r-trophy").textContent = MEDAL[r.place] || "🏁";
-  $("r-title").textContent = r.place <= 3 ? `${r.place}${suffix(r.place)} place!` : `${r.place}${suffix(r.place)} place. Good try!`;
+  $("r-title").textContent = r.place <= 3 ? `${r.place}${suffix(r.place)} place!` : `${r.place}${suffix(r.place)} place. ${gap?.close ? "So\u00a0close!" : "Good\u00a0try!"}`;
+  paintGap(gap && { ...gap, medal: r.place <= 3 });   // 🏁 v1.58
   let total = prize + r.coins;   // one coin total: the prize, the coins grabbed on the road, and a boss's prize (v1.15.1)
   const cheers = r.place === 1 ? ["Way to go, " + who() + "!", "You're the champ, " + who() + "!", "Super fast, " + who() + "!"]
-    : r.place <= 3 ? ["Great driving, " + who() + "!", "So close, " + who() + "!"] : [run.kind !== "cup" && !easierRace(S, currentTrack, diff) && canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Keep going, " + who() + "!"];   // v1.54: only with the 🔧 button that goes there, and never beside a green Easier, which says another thing
+    : r.place <= 3 ? [(gap?.close ? "So close, " : "Great driving, ") + who() + "!"] : [run.kind !== "cup" && !easierRace(S, currentTrack, diff) && canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Keep going, " + who() + "!"];   // v1.54: only with the 🔧 button that goes there, and never beside a green Easier, which says another thing
   $("r-sub").textContent = starUp ? `⭐ New star on ${currentTrack.name}!` : cheers[Math.floor(Math.random() * cheers.length)];   // v1.55: on the card (its pop-up lay over the cup)
   $("r-goal").hidden = claimable().length <= goalsBefore;
   const fresh = TRACKS.filter(t => trackOpen(S, t) && !openBefore.includes(t));

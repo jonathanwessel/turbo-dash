@@ -46,7 +46,7 @@ export class ToyRace {
     for (const c of T.coins) c.taken = false;
     for (const b of T.boxes) b.until = [0, 0, 0];
     this.power = null; this.shieldT = 0; this.magnetT = 0; this.hooks.onPower?.(null);
-    this.state = mode === "demo" ? "demo" : "countdown"; this.count = 3.6; this.raceTime = 0;
+    this.state = mode === "demo" ? "demo" : "countdown"; this.count = 3.6; this.raceTime = 0; this.wonAt = null;
     this.finishDist = track.laps * T.L;
     this.nitro = Math.min(1, 0.35 + (stats.startNitro || 0)); this.nitroT = 0; this.boostT = 0; this.kickT = 0; this.wallCD = 0; this.bumpCD = 0;
     this.coins = 0; this.popups = []; this.fx = []; this.order = []; this.honks = []; this.hornAt = undefined;
@@ -265,7 +265,7 @@ export class ToyRace {
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, seen: raceStickers(this.track, this.bookOpts) });
     }
     h.engine(p.speed / V0, fast);
   }
@@ -374,7 +374,7 @@ export class ToyRace {
       else if (this.state === "demo") target = c.base * 0.95;
       else if (c.truck) target = truckSpeed(this, c, dt);
       else {
-        target *= rubberBand(c.dist - p.dist, this.diff.id);
+        target *= rubberBand(c.dist - p.dist, this.diff.id, this.knock ? 99 : null);
       }
       const ci = sampleAt(T, c.dist);
       if (T.flag[ci] & 4) target *= 1.15;                  // rivals ride the boosters too
@@ -407,7 +407,7 @@ export class ToyRace {
       if (!g && (T.flag[ci] & 128) && !(c.swing > 0)) { const v = T.vines.find(q => (c.dist % T.L) >= q.s0 - 0.5 && (c.dist % T.L) <= q.s1 + 0.5 && Math.abs(c.x - q.x) < VINE.half); if (v) c.swing = c.dist; }
       if (c.swing > 0) { const u = (c.dist - c.swing) / VINE.reach; if (u >= 1) c.swing = 0; else c.air = VINE.high * 0.8 * Math.sin(Math.PI * u); }
       if (c.hop > 0) { const u = (c.dist - c.hop) / 24; if (u >= 1) c.hop = 0; else c.air = 2.4 * Math.sin(Math.PI * u); }
-      if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); }
+      if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); this.wonAt ??= this.raceTime; }
       const gap = c.dist - p.dist;
       if (c.truck) { if (p.fallT <= 0 && Math.abs(gap) < 3 && Math.abs(p.air - c.air) < 3 && Math.abs(p.x - c.x) < 2) bumpTruck(this, c); continue; }   // 🚚 never a wall, and a near miss counts
       if (this.state !== "demo" && p.fallT <= 0 && Math.abs(p.air - c.air) < 1.5 && Math.abs(gap) < 2.6 && Math.abs(p.x - c.x) < 1.6) {

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.58.0 — How close was it? 🏁
+
+- **A road on the result card.** After a lost race a small road shows the flag, the winner past it and the player's car driving in to where it was when the winner crossed the line. A 2nd or 3rd place
+  keeps its medal beside it. So a faster car is seen to get closer from try to try. A tap plays it again. One second or less says "So close!", and only then (it was said at random before).
+- **Closer races on Normal.** Rivals far ahead ease to 86% of their speed, not 98% (93% on the first tracks). Who wins hardly changes, but the next track up is lost by about 1 second in the middle
+  race, where it was 1.3 to 3.1. This holds in every world. Easy, Hard, bosses, the Coin Truck and Last Car Out race as before.
+- **For the grown-ups:** a new check plays five garages on the next track up, and fails when the middle loss is over 1.6 seconds or when the waiting gives races away.
+- Polish: something new to see, the road. Something new to use, a tap on it.
+
 ## v1.57.0 — The running treasure chest 🔑
 
 - **A treasure chest on legs.** From Rank 4, after two races or Time Trials in a row with nothing new, a chest runs down an Earth road ahead of the car. An arrow hops over it and it says CATCH IT!

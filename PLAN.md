@@ -2584,9 +2584,21 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
   Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
   closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.
+  Notes: done in v1.58.0. A race on the next track up was lost by 1.3 to 3.1 seconds in the middle, and two tracks up by 4 to 6. On Normal a rival far ahead now eases to 86% of its speed (`WAIT_AHEAD`), and the
+  next track up is lost by 0.5 to 1.0 s. Turned both ways first (92% and 86%, and 60% in the new test): wins move by a few in 100 at every number, so winning is still earned. Hands-off driving places as before on 16 tracks.
+  `scripts/test-gap.mjs` gates five garages at 1.6 s, and fails if they win more than 3 races in 10 there. Seen red at the old 98%.
+  The other half: the player sees it. The result card draws the way to the winner as a small road (`src/gap.js`), and says "So close!" at 1 s or less, not at random.
+  The cliff in the box was partly the probe's: a level in it is four purchases. One at a time (`WALL_GARAGES`), Engine alone is the step (Mega Monster on Snowy Peaks 5 in 100, 83 with one Engine more), and Tires or Turbo
+  move little. A box of its own below.
+  Decisions: every Normal race and not only a first try, so a track does not change under the player after a win. Last Car Out keeps its old numbers, since its levels were tuned with them.
+  Helper: the road reads as "how far behind the winner I was". A title that broke as "So / close!" is fixed.
+  Stopped at: built, tests and the result card's audit steps green at 8 sizes, helper: ok. The full sweep and the release check have not run.
+- [ ] **Turbo and Tires that a player can feel.** One Engine level takes a car from 5 wins in 100 to 83 on the track it almost wins, one of Tires from 5 to 5, and Turbo moves a few (newcomer bot, `WALL_GARAGES="monster:222 monster:322
+  monster:232 monster:223" node scripts/probes/newcomer-wall.mjs 60 new,kid`). They cost the same coins, so two of the three upgrades look like a trap. Read each one alone on more garages and tracks first (the kid and the good
+  bot too, and curvy tracks), then make Tires and Turbo worth a real part of an Engine level, with Engine a little less if it must be. It touches every gate: `sim`, `best`, `career` and the bots.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
-  Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) stays open, and comes next.
+  Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.
 - [ ] **The third week.** From visit 18 on the newcomer reads 11 minutes and more with nothing new again (treasures and horns are found by then, at Rank 5 to 6). Read visits 15 to 28 first, with what Cups, their cars and Lab tier 2
   bring, before anything is made. Then its own target here.
 
@@ -2625,6 +2637,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.58.0 picture review leftovers** (look only). The medal pushes the little road right of the card's middle. The open gift boxes stand close over the buttons on a tablet. The row of faces never says it is the finishing order (older).
 - [ ] **v1.57.0 picture review leftovers** (look only). In the sticker book's Treasure row the gray fireworks could be a sun, and the gray magic wand is a stick with dots on a phone. In a race the "?!" after a power-up box says nothing
   to a reader (older than v1.57.0).
 - [ ] **v1.55.0 picture review leftovers** (older than v1.55.0). The Trophies bar counts more than the cups the Trophy Room shows. "Rank 3" under the locked Hard button is tiny and dim. The settings gear is gray on dark gray

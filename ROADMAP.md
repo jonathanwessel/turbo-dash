@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.58.0 🏁 How close was it? (shipped)
+A lost race shows how far behind the winner it was, as a small road on the result card. On Normal, rivals far ahead wait
+more, so the next track up is lost by about a second.
+
 ### v1.57.0 🔑 The running treasure chest (shipped)
 A chest on legs runs down Earth's roads after two quiet races, and driving into it finds one of 24 treasures (`src/treasure.js`, `tickChest` and `drawChest` in `src/engine.js`). It runs like a rare friend (`rareRun`), in a lane.
 - Lesson: a Time Trial has no gift, so it was never counted as time with nothing new, though the player sits through it all the same (`surpriseTrial`).

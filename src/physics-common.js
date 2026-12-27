@@ -10,11 +10,15 @@ export const BASE_MAX = 10000;   // the classic engine's speed unit: a starter c
 export const rivalBase = (d, i) => 1.06 + d * 0.12 + (4 - i) * 0.035;
 
 /* rubber band: rivals far ahead ease off, rivals far behind catch up. It fades in smoothly between 20 and 70
-   (segments on the classic road, track units in Toy Track World), so no rival visibly surges at a fixed gap. */
-export function rubberBand(gap, diffId, trackDiff = 99) {
+   (segments on the classic road, track units in Toy Track World), so no rival visibly surges at a fixed gap.
+   v1.58: on Normal a rival far ahead eases to WAIT_AHEAD of its speed (98% before, 93% on the first tracks). Who wins hardly
+   changes, but a race lost by 4 to 6 seconds is lost by 1 to 2, so the next track up looks reachable. Last Car Out keeps its
+   own old numbers (knock: its track difficulty), since its levels were tuned with them. */
+export const WAIT_AHEAD = 0.86;
+export function rubberBand(gap, diffId, knock = null) {
   const t = Math.min(1, Math.max(0, (Math.abs(gap) - 20) / 50)), ease = t * t * (3 - 2 * t);
   const hard = diffId === "hard", easy = diffId === "easy";
-  const full = gap > 0 ? (easy ? 0.8 : hard ? 1 : trackDiff <= 1 ? 0.93 : 0.98) : (hard ? 1.04 : 1.07);
+  const full = gap > 0 ? (easy ? 0.8 : hard ? 1 : knock === null ? WAIT_AHEAD : knock <= 1 ? 0.93 : 0.98) : (hard ? 1.04 : 1.07);
   return 1 + (full - 1) * ease;
 }
 

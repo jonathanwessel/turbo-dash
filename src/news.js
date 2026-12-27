@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.58.0",
+    pics: [["🏁", "See how close you were"], ["🚗", "Rivals wait more, so catch them"]],
+    notes: [
+      "After a lost race a small road shows how far behind the winner the car was. A tap plays it again.",
+      "On Normal the rivals far ahead slow down more, so a race on the next track up is lost by about 1 second.",
+      "Hard, Easy, bosses and Last Car Out race as before.",
+      "Not checked on a real tablet yet. Please see if a lost race feels closer.",
+    ],
+  },
+  {
     v: "1.57.0",
     pics: [["🔑", "Catch the running treasure chest"], ["👑", "Find 24 treasures for your sticker book"]],
     notes: [
