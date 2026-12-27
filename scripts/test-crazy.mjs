@@ -3,7 +3,7 @@
 // 2. what each twist does to a race, and that the plain road and the plain race stay as they are
 // 3. they are close races: the newcomer bot wins more than it loses, and not all of them
 import { CRAZY, DOUBLES, TWISTS, crazyDone, crazyFor, crazyNo, drawTwist, twistOf } from "../src/crazy.js";
-import { HATS, dareFor } from "../src/hats.js";
+import { DARE, HATS, dareFor } from "../src/hats.js";
 import { BONUS_TRACKS, CARS, RIVALS, TRACKS } from "../src/data.js";
 import { buildTrack, trackLen } from "../src/engine.js";
 import { newCount, surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
@@ -27,7 +27,7 @@ check(!crazyFor(farm, save(), "normal", { rare: "deer" }) && !crazyFor(farm, sav
   check(S.crazy.met.findIndex(q => /\+.*:farm$/.test(q)) > S.crazy.met.findLastIndex(q => /^[a-z]+:farm$/.test(q)), "two twists at once on a road that still had a single one");
   check(twistOf(crazyFor(farm, { ...S, gifts: { n: 0, quiet: 9 } }, "normal")), "no crazy race once all were met"); }
 { // hats and crazy races take turns while there are hats, and "Not now" waits like a race that had something new
-  const S = save({ hats: [] }); check(!crazyFor(farm, S, "normal") && dareFor(farm, S), "the first is not a hat's turn"); S.hats = ["party"]; check(crazyFor(farm, S, "normal"), "a hat won, and no crazy race's turn"); crazyDone(S, farm, "giant"); check(!crazyFor(farm, S, "normal"), "two crazy races in a row with hats left");
+  const S = save({ hats: [], gifts: { n: 0, quiet: DARE.quiet } }); check(!crazyFor(farm, S, "normal") && dareFor(farm, S), "the first is not a hat's turn"); S.hats = ["party"]; check(crazyFor(farm, S, "normal"), "a hat won, and no crazy race's turn"); crazyDone(S, farm, "giant"); check(!crazyFor(farm, S, "normal"), "two crazy races in a row with hats left");
   const Q = save(); crazyNo(Q); check(!crazyFor(farm, Q, "normal") && Q.crazy.n === 0, "a crazy race right after Not now"); }
 
 // 2. the race with it

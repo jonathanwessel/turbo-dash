@@ -1,5 +1,5 @@
 // v1.61 crazy races (M13, the fourth week). Now and then a race on an Earth track the player has already won comes with a twist: giant rivals, Moon jumps, coins all
-// over the road. It comes from the races, never from a chance: after four races in a row with nothing new (S.gifts.quiet, src/surprise.js), in turns with the rivals' hats
+// over the road. It comes from the races, never from a chance: after three races in a row with nothing new (S.gifts.quiet, src/surprise.js), in turns with the rivals' hats
 // while hats are left (src/hats.js). Eight twists, and then two at once, on every Earth road are more than 400 different races, so it does not run out as a pile of things to find does.
 // Only on a track won on that level before, so a twist never opens a track or makes a first win easy.
 // Pure rules and one drawing: the race engine, the card before the race and the career run use these (scripts/test-crazy.mjs).
@@ -18,7 +18,7 @@ export const TWISTS = [
   { id: "turbo", name: "Turbo party!", say: "Press Turbo again and again", word: "TURBO PARTY!", fill: 4, pace: 1.19 },
   { id: "boxes", name: "Box road!", say: "What will you get?", word: "BOX ROAD!", road: "boxes", pace: 1.18 },
 ];
-export const CRAZY = { rank: 8, quiet: 4 };
+export const CRAZY = { rank: 8, quiet: 3 };
 /* two twists at once ("giant+moon"), for a road that had all the single ones: not two that change the road, and not giant and tiny */
 export const DOUBLES = TWISTS.flatMap((a, i) => TWISTS.slice(i + 1).filter(b => !(a.road && b.road) && !(a.rival && b.rival)).map(b => ({ ...a, ...b, id: a.id + "+" + b.id, two: [a, b], name: "Double crazy!", say: `${a.name.slice(0, -1)} and ${b.name[0].toLowerCase()}${b.name.slice(1, -1)}`, word: "DOUBLE CRAZY!", pace: a.id === "moon" && b.id === "jumps" ? 1.17 : +(a.pace + b.pace - 1.18).toFixed(3) })));   // in long Moon jumps a car misses the next ramps, so many ramps are no help there
 export const twistOf = id => TWISTS.find(q => q.id === id) || DOUBLES.find(q => q.id === id) || null;

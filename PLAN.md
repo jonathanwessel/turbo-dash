@@ -189,6 +189,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   the week's limit, the Garage's bar. Grep every reader in the step that moves it.
 - **Things that take turns are listed in one order** (v1.61.0). What a race can bring comes in this order: a rare friend, a treasure chest, a crazy race or a hat (in turns), nothing. A check or a save that waits for one of them first has everything before it found, or it waits for ever.
   An audit step never loops until luck helps it: it sets the save so the thing comes on the first try.
+- **A gate of its own runs last, on the last code** (v1.61.0). A new line that reads within 10% of its limit is read on 24 seeds before the release check, and again after the last edit of any rule, however small: bigger coins moved every seed's luck and cost a 16 minute check.
 - **A card on the way into a race comes before the engine is picked** (v1.60.0). `engineFor` makes the other engine the one the frame loop draws. A card shown after it, before `setup`, stops the game for good on a device that has driven
   no 3D race yet. A new card there gets the audit step `s-dare:toy` does: `td.race` is the same under the card.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2664,10 +2665,11 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   more again. Look for something to do each visit that is new by itself.
   Notes: done in v1.61.0. **Read** (12 seeds, 40 visits): both guesses were turned alone on copies, and neither helped. Rare friends two ranks sooner, and a bot that races Hard once its open tracks are won, both still read 15 minutes.
   At Rank 8 the newcomer also wins 11 races of 11, so there was no race left in it.
-  **Crazy races** (`src/crazy.js`, the classic engine): after four quiet races, a race on an Earth track already won has a twist. Eight twists alone, then 21 pairs on a road that had all eight, on 15 roads: 435 races. Hats and crazy races take turns while hats are left.
+  **Crazy races** (`src/crazy.js`, the classic engine): after three quiet races, a race on an Earth track already won has a twist. Eight twists alone, then 21 pairs on a road that had all eight, on 15 roads: 435 races. Hats and crazy races take turns while hats are left.
   Its rivals drive at a share of the player's own top speed (`pace`), so it is close: `scripts/probes/twists.mjs` (40 s) read eight speeds, wins in 100 going from 100 to 1. Newcomer 60 to 85 in 100, kid bot 85 to 99. With single twists only, one seed in three still
   had empty visits, since a player with a favorite road had met all eight there: the pairs came from that trace.
-  Read with the game's own rules: something new in each of 40 visits, 6.8 minutes at most in the first 14, 9.2 to visit 25 and 13.3 after. On 24 seeds two visits are over: seed 18 visit 20 at 11.0 (known since v1.60) and seed 13 visit 27 at 14.3.
+  Read with the game's own rules: something new in each of 40 visits, 6.8 minutes at most in the first 14, 9.2 to visit 25 and 12.9 after, on 24 seeds too but for seed 18 visit 20 at 11.0 (known since v1.60).
+  The first release check was red on this: with four quiet races the longest wait stood at 13.3 to 14.3 against a line of 14, and the last change to the coins moved the luck to 14.2. Three quiet races, and not a wider line. The cost: a favorite road has had all its crazy races by visit 48, not 53.
   Decisions: Earth only for now. Only on a track won on that level, so a twist opens nothing. Not in cups (three races in a row, so a cup is the longest wait left). Not now starts the normal race and the next one comes later. No prize of its own.
   Treasure chests come first, so an older save with chests to find meets few crazy races until they are found.
   A new audit step looped for 90 seconds and failed: its save still had treasure chests to find, which come first. It is one try on a save with them found now. 15 broken copies seen red. A line that made Hard rivals wait as on Normal moved nothing when it was turned alone, so it was taken out.
@@ -2677,7 +2679,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Notes: passed at v1.61.0 and gated (`scripts/first-week.mjs` in `npm run check`).
 - [ ] **Crazy races in the other worlds.** They are on Earth's roads only, and a player past Rank 20 races mostly elsewhere. Read first how often the career's bot meets one from the Moon on (`crazies` in its JSON). Some twists carry over as they are (giant, tiny, turbo, coins),
   Moon jumps do not on the Moon, and the 3D engine needs sizes and coins of its own. One world at a time.
-- [ ] **The eighth week.** From visit 53 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
+- [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 
 ### Found on the way
