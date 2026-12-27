@@ -28,6 +28,7 @@ export const QUALITY = { 3: { dist: 250 }, 2: { dist: 200 }, 1: { dist: 160 } };
 export const RAIL_IN = 1.04;   // on a railed curve the car stays inside this (a car that went wide before the rail is guided back in)
 const CAM_DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);
 const PLAYER_Z = CAM_H * CAM_DEPTH;
+const FOUND = 1.8;   // 🔑 v1.57 how long a found treasure shows (race seconds, 2.4 real ones)
 export const CAR_W = 0.36;         // car width in road half-widths
 const COIN_W = 280;
 const START = 15;                  // segment of the start/finish line
@@ -397,9 +398,19 @@ export class Race {
     const lap = Math.floor(p.dist / this.T.length) + 1;
     if (q.ahead < TELL && this.chestTold !== lap) { this.chestTold = lap; this.hooks.sfx("friend"); }
     if (q.ahead > 3 || Math.abs(C.side * CHEST.x - p.offset) > CAR_W * 0.5 + CHEST.reach) return;
-    this.tape.mark(this, C, "taken", true); this.bookOpts.treasure = C.f.id;
+    this.tape.mark(this, C, "taken", true); this.tape.mark(this, C, "at", this.t); this.bookOpts.treasure = C.f.id;
     for (let k = 0; k < 22; k++) this.parts.push({ x: 0.5 + (Math.random() - 0.5) * 0.24, y: 0.78, vx: (Math.random() - 0.5) * 0.8, vy: -0.45 - Math.random() * 0.45, life: 0.8, c: ["#ffd400", "#ffffff", "#ff3fa4", "#3cf2ff"][k % 4], r: 0.007 + Math.random() * 0.009 });
-    this.hooks.sfx("chest"); this.popup(C.f.icon + " " + C.f.word, "#ffd400");
+    this.hooks.sfx("chest");
+  }
+  /* what was in it, big and over the other words, for FOUND seconds: as a word like "+5" it lay under BOOST! and was gone in one */
+  drawFound(ctx, W, H) {
+    const C = this.chest, u = C?.taken ? this.t - C.at : FOUND; if (!(u >= 0 && u < FOUND) || this.shot) return;
+    const pop = Math.min(1, 0.5 + u * 4), r = Math.min(H * 0.1, W * 0.12) * pop, y = H * 0.275, word = fitWord(C.f.word, H * 0.075, W);
+    ctx.save(); ctx.globalAlpha = Math.min(1, (FOUND - u) * 4); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#ffd400"; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(W / 2, y, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.font = `${Math.round(r * 1.2)}px sans-serif`; drawEmojiText(ctx, C.f.icon, W / 2, y + r * 0.04);
+    ctx.font = `900 ${Math.round(word.px)}px system-ui,sans-serif`; ctx.lineWidth = word.px * 0.2; ctx.strokeStyle = "rgba(0,0,0,0.8)";
+    drawEmojiText(ctx, C.f.word, W / 2, y + r * 1.1 + word.px * 0.7, true, "#ffd400"); ctx.restore();
   }
   /* 🦌 the rare friend now: how many road pieces ahead of the car it is and its spot on the lap, or null once passed */
   rareNow() { return this.runNow(this.rare); }
@@ -1087,6 +1098,8 @@ export class Race {
       ctx.globalAlpha = q.a; ctx.font = `900 ${px}px system-ui,sans-serif`; ctx.lineWidth = px * 0.18; ctx.strokeStyle = "rgba(0,0,0,0.75)";
       drawEmojiText(ctx, q.text, clamp(q.x, half + 4, W - half - 4), Math.max(H * 0.2, q.y - px * 0.7), true, "#ffffff");
     }
+    // 🔑 while a found treasure shows, the other words slide down out of its way
+    const since = this.chest?.taken && !this.shot ? this.t - this.chest.at : FOUND, duck = since >= 0 && since < FOUND ? Math.min(1, since * 5, (FOUND - since) * 5) : 0;
     for (const q of this.popups) {
       const s = 1 + Math.min(0.3, q.age * 2);
       ctx.globalAlpha = this.knock || this.chase ? Math.min(1, (1 - q.age) * 3) : 1 - q.age;   // 💥 v1.48 solid for most of its second: faded from the start, "YOU'RE LAST!" could not be read over the sign
@@ -1095,10 +1108,11 @@ export class Race {
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // coin words step to the other side of the road while a rare friend is near: a "+5" lay over the elephant
       const by = rq || cq, aside = by && /^\+\d/.test(q.text) ? -(rq ? this.rare : this.chest).side * W * 0.22 * clamp((TELL + 14 - by.ahead) / 10, 0, 1) : 0;   // it slides there, never hops
-      const qx = W / 2 + fit.off + aside, qy = H * 0.5 - q.age * H * 0.15;
+      const qx = W / 2 + fit.off + aside, qy = H * (0.5 + 0.14 * duck) - q.age * H * (0.15 - 0.09 * duck);
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     }
     ctx.globalAlpha = 1;
+    if (this.chest) this.drawFound(ctx, W, H);
     ctx.restore();
   }
 

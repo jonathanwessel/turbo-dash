@@ -275,6 +275,7 @@ window.__bookPic = async step => {
   if (step === "tip") { await window.__bookFill(); const t = JSON.parse(localStorage.getItem("turbodash.tips") || "{}"); delete t.book; localStorage.setItem("turbodash.tips", JSON.stringify(t)); td.goHub(); await wait(60); td.openTrophies(); await wait(400); return !$("bk-tip").hidden; }
   if (step === "tile") { $("bkt-ok").click(); await wait(200); return $("bk-tip").hidden && $("book-btn").classList.contains("glow"); }
   if (step === "book") { $("book-btn").click(); await wait(1000); return !$("bk").hidden; }
+  if (step === "treasure") { $("bk-close").click(); const keep = td.S.book; td.S.book = { got: [...keep.got, ..."kite boat carrot snake key pumpkin cake ball banana pizza shoe".split(" ").map(q => "t:" + q)], fresh: ["t:shoe"] }; $("book-btn").click(); await wait(1100); td.S.book = keep; return !$("bk").hidden; }   // 🔑 v1.57
   if (step === "result") return window.__bookResult();
   // 🐾 v1.42 the book's Pets row with two of the three, the pet on a muddy car in the Car Wash, and beside the car on a result card
   if (step === "pets") { Object.assign(td.S, { pets: ["puppy", "kitten"], pet: "puppy" }); td.S.book.got = [...new Set([...td.S.book.got, "p:puppy", "p:kitten"])]; td.goHub(); await wait(60); td.openTrophies(); await wait(200); $("book-btn").click(); await wait(300); $("bk-rows").scrollTop = 9999; await wait(500); return !$("bk").hidden; }
@@ -843,6 +844,15 @@ window.__sweep = async (only) => {
       if (!want || got !== want) throw new Error(`the race's chest should hold ${want}, it holds ${got}`);
       if (!said) throw new Error("the first treasure chest does not say what to do");
     } finally { Object.assign(td.S, keep); if (tips === null) localStorage.removeItem("turbodash.tips"); else localStorage.setItem("turbodash.tips", tips); } }, "#s-hub");
+  // 🔑 v1.57 the book opens where its newest sticker is: a treasure found last is in view at once, and with nothing new it opens at its top
+  await go("s-trophies:treasure", async () => { const keep = td.S.book, tips = localStorage.getItem("turbodash.tips"), rows = document.getElementById("bk-rows");
+    const open = async fresh => { td.S.book = { got: [...new Set([...keep.got, "t:shoe"])], fresh }; td.goHub(); await wait(60); td.openTrophies(); await wait(200); press(document.getElementById("book-btn"), "the book"); await wait(900); };
+    try { localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(tips || "{}"), album: 1, book: 1 }));
+      await open(["t:shoe"]); const s = document.querySelector('#bk-rows [data-bk="t:shoe"]').getBoundingClientRect(), q = rows.getBoundingClientRect();
+      if (s.top < q.top - 1 || s.bottom > q.bottom + 1) throw new Error("the treasure just found is not in view when the book opens");
+      press(document.getElementById("bk-close"), "OK"); await wait(100); await open([]); if (rows.scrollTop) throw new Error("with nothing new the book does not open at its top");
+      press(document.getElementById("bk-close"), "OK"); await wait(100); td.goHub(); await wait(60);
+    } finally { td.S.book = keep; if (tips === null) localStorage.removeItem("turbodash.tips"); else localStorage.setItem("turbodash.tips", tips); } }, "#s-hub");
   // 🌴 v1.45 the same in each 3D world, whose friends the 3D race draws (v1.46: Toy Track World and Cloud Kingdom too)
   for (const id of ["grandprix", "storm", "logs"]) if (shown(td.TRACKS.find(x => x.id === id))) await go("s-hub:wild-" + id, async () => { const t = td.TRACKS.find(x => x.id === id), keep = { races: td.S.races, rank: td.S.rank, research: td.S.research, world: td.S.world }; let want = null;
     td.S.rank = Math.max(keep.rank, 50); td.S.research = { ...td.S.research, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }; for (let k = 50; k < 400 && !want; k++) { td.S.races = k; want = rareFor(t, td.S); }

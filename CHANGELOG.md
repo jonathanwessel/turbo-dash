@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.57.0 — The running treasure chest 🔑
+
+- **A treasure chest on legs.** From Rank 4, after two races or Time Trials in a row with nothing new, a chest runs down an Earth road ahead of the car. An arrow hops over it and it says CATCH IT!
+  Drive into it and it opens. It runs once a lap until it is caught, and it changes nothing else in the race.
+- **24 treasures.** Each of the 15 Earth tracks open all year gives one of its own first, such as a pirate key on Pirate Port, and nine more turn up on any of them. Each is a sticker in a new row of the
+  sticker book. After two chests it is a funny horn's turn, and a horn waits in the gift when a chest gets away. A save from before finds them too.
+- **Sticker book:** it opens at the newest sticker when that one is below the fold. On tablets it starts under the coin counter, so the counter never lies on its page.
+- **For the grown-ups:** the check of a newcomer's visits covers the first 14, not 7. Before the chests, visits 9 to 14 read about 15 minutes with nothing new. With them it is 7 at most.
+- Polish: something new to see, the chest. Something new to use, the treasures in the book.
+
 ## v1.56.0 — Funny horns 🦆
 
 - **Ten horns in the gifts.** A duck, a cow, a train, a bell, a frog, a robot, a ship, an elephant, a UFO and a ghost, each with a sound of its own. They come from Rank 4 on, or sooner when the

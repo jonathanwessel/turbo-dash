@@ -1662,8 +1662,8 @@ body.on-pause #controls { visibility: hidden; }
 @keyframes bkwig { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
 .bk-foot { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
 .bk-name { min-width: 7em; text-align: center; color: #fff; font-weight: 900; font-size: clamp(16px, 4.2vmin, 22px); }
-/* v1.42: with six rows the book reaches the coin counter on a low tablet (1024x600), so it starts under it there */
-@media (orientation: landscape) and (min-height: 521px) and (max-height: 700px) { .bk { padding-top: 76px; } }
+/* v1.42, v1.57: with seven rows the book reaches the coin counter on a tablet, so it starts under it, and its page scrolls before OK is pushed out */
+@media (orientation: landscape) and (min-height: 521px) { .bk { padding-top: 76px; } .bk-foot { flex: 0 0 auto; } }
 /* on a short wide screen the book sits left and its name and OK right, so the coin counter at the top corner lies
    over neither the book nor OK */
 @media (orientation: landscape) and (max-height: 520px) {

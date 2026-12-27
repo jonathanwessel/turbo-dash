@@ -172,7 +172,7 @@ const EXTRA = {
   "s-trophies-albumtip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __albumPic("tip"))`, "s-trophies-wall": `__albumPic("wall")`, "s-trophies-big": `__albumPic("big")`,
   // 📖 v1.38 the sticker book: its first card, the book lit on the shelf, the book open (two new ones popping on), and a
   // result with the new-sticker pop beside the card
-  "s-trophies-booktip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("tip"))`, "s-trophies-booktile": `__bookPic("tile")`, "s-trophies-book": `__bookPic("book")`,
+  "s-trophies-booktip": `(__td.no3d(false), Object.assign(__td.S, __mid()), __bookPic("tip"))`, "s-trophies-booktile": `__bookPic("tile")`, "s-trophies-book": `__bookPic("book")`, "s-trophies-treasure": `__bookPic("treasure")`,
   // 📺 v1.39: a real race's result card with the Replay button lit, its first card, the replay on the road and in 3D, and
   // the card after a gift (its other buttons showing)
   "s-result-replay": `(__td.no3d(false), Object.assign(__td.S, __mid()), __replayPic("result"))`, "s-replaytip": `__replayPic("tip")`, "s-replay": `__replayPic("play")`, "s-replay-toy": `__replayPic("toy")`, "s-result-gift": `__replayPic("gift")`,
@@ -483,7 +483,7 @@ async function main() {
       ["earth-panda", "earth", played + riding("panda", "zippy"), "sunny"], ["earth-chick-air", "earth", played + riding("chick", "bolt"), "sunny", near("s.ramp", 4, true), 420],   // 🐼 🐥 v1.52
       ["toy-panda", "toy", played + riding("panda", "toyRacer"), "bedroom"], ["toy-chick-air", "toy", played + riding("chick", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
       ["toy-pet", "toy", played + riding("bunny", "toyRacer"), "bedroom"], ["toy-pet-air", "toy", played + riding("puppy", "zippy"), "toybox", toyNear("T.gaps.find(g => g.big).s0 - 8"), 750],
-      ["chest", "earth", played, "sunny", chest("kite", 200)], ["chest-near", "earth", played, "candy", chest("cake", 285)], ["chest-caught", "earth", played, "beach", chest("boat", 325, true), 300], ["chest-night", "earth", played, "night", chest("firework", 240)],
+      ["chest", "earth", played, "sunny", chest("kite", 200)], ["chest-near", "earth", played, "candy", chest("cake", 285)], ["chest-caught", "earth", played, "beach", chest("boat", 325, true), 500], ["chest-night", "earth", played, "night", chest("firework", 240)],
       ["chest-phone", "earth", played, "beach", chest("boat", 250), 250, [740, 360]], ["chest-caught-phone", "earth", played, "caves", chest("crown", 325, true), 300, [740, 360]], ["chest-upright", "earth", played, "farm", chest("carrot", 250), 250, [360, 740]], ["chest-caught-upright", "earth", played, "fair", chest("ticket", 325, true), 300, [360, 740]],
       // 🦌 v1.41 each rare friend running along with the car, and its name popping up as it comes near, on two phone sizes too
       ["rare-deer", "earth", played, "farm", friend("deer")], ["rare-hotair", "earth", played, "river", friend("hotair")], ["rare-owl", "earth", played, "autumn", friend("owl")],

@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.57.0",
+    pics: [["🔑", "Catch the running treasure chest"], ["👑", "Find 24 treasures for your sticker book"]],
+    notes: [
+      "From Rank 4 a treasure chest on legs sometimes runs down an Earth road. Drive into it to open it.",
+      "It holds one of 24 treasures, such as a kite or a crown. They have a new row in the sticker book.",
+      "In the second week a new player could go 15 minutes with nothing new. Now it is 7 at most.",
+      "Not checked on a real tablet yet. Please see if the chest is easy to steer into.",
+    ],
+  },
+  {
     v: "1.56.0",
     pics: [["🦆", "Find funny horns in your gifts"], ["🐮", "Pick your horn in the Garage"]],
     notes: [

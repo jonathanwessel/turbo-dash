@@ -1647,7 +1647,10 @@ function openTrophies() {
 const bookBtn = () => { const c = bookCount(S, shown); return `<button class="book-tile${S.book.fresh.length ? " glow" : ""}" id="book-btn" aria-label="Sticker book">${bookTile(S, shown, c.have, c.all)}</button>`; };
 function openBook() {
   $("bk-rows").innerHTML = bookPages(S, shown); $("bk-name").textContent = "";
-  $("bk").hidden = false; $("bk-rows").scrollTop = 0;
+  const rows = $("bk-rows"); $("bk").hidden = false; rows.scrollTop = 0;
+  // v1.57 it opens at its top, or at the newest sticker when that one is below the fold (a treasure on a phone popped on where nobody saw it)
+  const last = rows.querySelector(`[data-bk="${S.book.fresh.at(-1)}"]`), box = rows.getBoundingClientRect(), at = last && last.getBoundingClientRect();
+  if (at && at.bottom > box.bottom) rows.scrollTop = at.top - box.top - box.height / 2 + at.height / 2;
   if (S.book.fresh.length) { S.book.fresh = []; save(); }   // they pop on now, and the book stops glowing
 }
 function openBookTip() {

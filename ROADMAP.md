@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.57.0 🔑 The running treasure chest (shipped)
+A chest on legs runs down Earth's roads after two quiet races, and driving into it finds one of 24 treasures (`src/treasure.js`, `tickChest` and `drawChest` in `src/engine.js`). It runs like a rare friend (`rareRun`), in a lane.
+- Lesson: a Time Trial has no gift, so it was never counted as time with nothing new, though the player sits through it all the same (`surpriseTrial`).
+
 ### v1.56.0 🦆 Funny horns (shipped)
 Ten horns (`MY_HORNS` in `src/horn.js`, their sounds in `src/audio.js`) are a third kind of surprise in the gifts, and `scripts/first-week.mjs` gates a newcomer's first seven visits.
 - Lesson: the first reading blamed the game for two habits of the bot. The empty visits were still there once both were turned, so the fix aimed at the right thing.
