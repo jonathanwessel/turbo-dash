@@ -48,6 +48,10 @@ ok(bestCar(track("sunny"), [car("zippy"), car("bolt")], id => id === "zippy" ? U
   const { basePace } = await import("../src/best.js"), cat = car("snowcat"), ratio = (c, t) => paceOn(c, U(3), t) / basePace(c, U(3), t);
   ok(cat.trait === "tough" && Math.abs(ratio(cat, track("aurora")) - TOUGH_ICE.aurora) < 1e-9, "a Tough car on Aurora Pass gets its measured Tough number");
   ok(ratio({ ...cat, trait: "grippy" }, track("aurora")) === 1 && ratio(cat, track("sunny")) === 1, "nobody else gets it: not a Grippy car, not a Tough car away from Glacier"); }
+// 🛞🚀 v1.59 every track has its share of turns (scripts/test-upgrades.mjs checks it against the road) and its measured Turbo number, and Turbo levels off
+{ const { TRACK_CURVE, TRACK_TURBO } = await import("../src/best-table.js"), { turboShare } = await import("../src/best.js");
+  for (const t of TRACKS) ok(TRACK_CURVE[t.id] > 0.1 && TRACK_CURVE[t.id] < 0.9 && TRACK_TURBO[t.id]?.length === 2 && TRACK_TURBO[t.id].every(k => k > -0.03 && k < 0.35), `${t.name}: no measured turns or Turbo number (run node scripts/probes/best-table.mjs tough)`);
+  ok(turboShare({ nitroTime: 5, nitroFill: 0.17 }) < 1 && turboShare({ nitroTime: 50, nitroFill: 0.17 }) === 1, "Turbo counts as on for more than the whole race"); }
 // chips: none with one car, none for the car being driven, the faster car otherwise
 ok(chipFor(save(["zippy"], "zippy"), track("sunny")) === null, "one car, no chip");
 ok(chipFor(save(["zippy", "galaxy"], "galaxy"), track("sunny")) === null, "driving the best car, no chip");

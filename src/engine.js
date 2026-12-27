@@ -40,6 +40,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const HILL = BASE_MAX * 0.12;                                       // how much hills speed you up / slow you down
 const slopeOf = s => (s.p2.world.y - s.p1.world.y) / SEG;            // rise per distance along the road
 const jumpFor = speed => 0.8 + 0.2 * Math.min(1.5, speed / BASE_MAX);   // jump strength: 1.0 at a starter's top speed
+// ❄️ v1.59: seconds of steering into an ice bend for a drift boost (0.8 before). Cars pass a bend sooner since Tires hold their speed in turns, and a third of the drifts were lost
+export const DRIFT = { hold: 0.72 };
 export { KICK };   // 🌟 a special car's kick (v1.23), in physics-common.js since the Toy engine has one too (v1.30)
 export const BIG_JUMP = 1.25;   // 🕳️ Big Crater Jump (v1.24): its ramps throw a car this much faster upward (about 1.6x as high)
 export const STAR_BOOST = 1.2;  // 🌠 Meteor Shower (v1.24): seconds of boost from driving through a fallen star, like a pad
@@ -355,7 +357,7 @@ export class Race {
     this.rivals.forEach((c, i) => { c.mood = mode === "race" && !opts.boss && !this.trial && opts.moods ? opts.moods[i] || "ready" : null; });
     if (mode === "demo") this.player.dist = 2 * SEG;
     this.prevIdx = this.segAt(this.player.dist).index;
-    this.lastPad = null; this.beamT = 0; this.snowHit = null; this.driftT = 0;
+    this.lastPad = null; this.beamT = 0; this.snowHit = null; this.driftT = 0; this.overRamp = false;
     // 🌧️ weather (Earth only, picked by the game): rain brings puddles that splash and nudge you sideways
     this.weather = opts.weather || null; this.puddles = new Map(); this.puddleHit = null;
     // 🦌 v1.41 the rare friend of this race (src/rare.js picks it): where it runs along beside the road, once a lap
@@ -554,11 +556,11 @@ export class Race {
       const into = !flying && Math.abs(seg.curve) > 1 && steer !== 0 && Math.sign(steer) === Math.sign(seg.curve);
       if (into) {
         this.driftT += dt;
-        const ready = this.driftT >= 0.8;
+        const ready = this.driftT >= DRIFT.hold;
         for (let k = perStep(0.8, dt); k > 0; k--) this.parts.push({ x: 0.5 - Math.sign(steer) * (0.06 + Math.random() * 0.08), y: 0.96, vx: -Math.sign(steer) * (0.1 + Math.random() * 0.25), vy: -0.2 - Math.random() * 0.25, life: 0.55, c: ready ? (Math.random() < 0.5 ? "#3cf2ff" : "#ff8ad8") : "#ffffff", r: 0.005 + Math.random() * 0.007 });
       } else if (this.driftT > 0) {
-        if (this.driftT >= 0.8) {
-          this.boostT = Math.max(this.boostT, (0.45 + 0.45 * Math.min(1, (this.driftT - 0.8) / 1.5)) * (S.driftPow || 1));
+        if (this.driftT >= DRIFT.hold) {
+          this.boostT = Math.max(this.boostT, (0.45 + 0.45 * Math.min(1, (this.driftT - DRIFT.hold) / 1.5)) * (S.driftPow || 1));
           this.popup("DRIFT BOOST!", "#9fe8ff"); h.sfx("boost"); this.runStats.drifts++;
         }
         this.driftT = 0;
@@ -622,7 +624,11 @@ export class Race {
     }
     // missed the jump over a gap? A friendly tractor beam floats you across (slowly). No crashes.
     if (p.air <= 0 && this.segAt(p.dist).gap) {
-      p.air = 1; p.vy = JUMP_VY * 0.55; p.airT = -9; p.speed = Math.min(p.speed, BASE_MAX * 0.5);
+      p.air = 1; p.vy = JUMP_VY * 0.55; p.airT = -9;
+      // v1.59: only a car that came too slow or beside the ramp is slowed. One still in the air from the jump before never got to use the ramp: it was too fast, and it
+      // lost a second for it (a faster Engine made some cars slower on Meteor Shower)
+      if (!this.overRamp) p.speed = Math.min(p.speed, BASE_MAX * 0.5); else p.vy *= Math.min(1, BASE_MAX * 0.5 / p.speed);   // a lower lift for a faster car, so it comes down as near and meets the next ramp
+      this.overRamp = false;
       if (this.state === "race" || this.state === "done") { this.popup("TRACTOR BEAM!", "#9fe8ff"); h.sfx("boost"); }
       this.beamT = 1.6;
     }
@@ -750,6 +756,7 @@ export class Race {
       for (let k = 0; k < 14; k++) this.parts.push({ x: 0.5 + (Math.random() - 0.5) * 0.25, y: 0.95, vx: (Math.random() - 0.5) * 0.7, vy: -0.4 - Math.random() * 0.3, life: 0.6, c: "#cdeeff", r: 0.006 + Math.random() * 0.008 });
       this.hooks.sfx("bump"); this.popup("SPLASH!", "#9fe8ff");
     }
+    if (s.ramp) this.overRamp = p.air > 0;   // it flew over this ramp
     if (s.ramp && p.air <= 0 && p.speed > BASE_MAX * 0.3) {
       p.air = 1; p.vy = JUMP_VY * (this.stats.jump || 1) * jumpFor(p.speed) * this.jumpK; p.airT = 0; this.hooks.sfx("jump");
       if (this.jumpK > 1) this.popup("BIG JUMP!", "#ffd400");
@@ -841,6 +848,7 @@ export class Race {
   land() {
     const p = this.player;
     p.landV = Math.max(0, -p.vy); p.landT = 0.35;
+    if (!this.segAt(p.dist).gap) this.overRamp = false;
     p.air = 0; p.vy = 0;
     if (p.landV > JUMP_VY * 0.8) for (let k = 0; k < 12; k++) this.parts.push({ x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.97, vx: (Math.random() - 0.5) * 0.8, vy: -0.2 - Math.random() * 0.25, life: 0.6, c: "dust", r: 0.02 + Math.random() * 0.02 });
     if (this.state === "demo" || p.finished) return;

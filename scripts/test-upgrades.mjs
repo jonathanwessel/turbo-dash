@@ -4,6 +4,7 @@ import { CARS, TRACKS, UPGRADES } from "../src/data.js";
 import { UPS, statsFor } from "../src/stats.js";
 import { freeLevel } from "../src/save.js";
 import { rng } from "../src/physics-common.js";
+import { DRIFT } from "../src/engine.js";
 import { curveOf } from "./track-curve.mjs";
 import { TRACK_CURVE } from "../src/best-table.js";
 import { pinRaces, race, runRace, toyRace } from "./racebot.mjs";
@@ -32,6 +33,17 @@ const said = [];
     check(v >= -0.5, `${c} with Engine ${e}, Turbo ${tu}, Tires ${ti} is ${(-v).toFixed(1)}% slower than in v1.58`);
   }
   said.push(`an older car is ${worst[0].toFixed(1)}% faster at worst (${worst[1]})`);
+}
+{ // one more level never makes a car slower, on the Moon tracks with gaps in a row: a car too fast for the ramp before a gap was braked by the Tractor Beam (0.5 s to 1 s a race)
+  let worst = [Infinity, ""];
+  for (const t of ["meteor", "asteroid"]) for (const c of ["chomper", "jeep"]) for (const k of [0, 2]) { let last = null;
+    for (let n = 1; n <= 5; n++) { const u = [2, 2, 2]; u[k] = n; const s = time([t], c, ups(...u), "kid", 16) / 16; if (last !== null) { const v = 100 * (1 - s / last); if (v < worst[0]) worst = [v, `${c} on ${t}, ${["Engine", "", "Tires"][k]} ${n}`]; } last = s; } }
+  check(worst[0] >= 0, `one level more makes a car ${(-worst[0]).toFixed(1)}% slower (${worst[1]})`); said.push(`the smallest step on the Moon is ${worst[0].toFixed(1)}% (${worst[1]})`);
+}
+{ // drifts: a car goes through an ice bend sooner now, so a drift boost asks for less time. As many drifts as v1.58 (Engine, Turbo and Tires 4, Auto Steer 40)
+  const drifts = () => { let d = 0; for (const t of TRACKS.filter(q => q.world === "glacier")) for (const c of ["manta", "polar", "toyRacer"]) for (let k = 0; k < 4; k++) { Math.random = rng(1000 + k); pinRaces(k); d += runRace(t, car(c), ups(4, 4, 4), "normal", "kid", {}, 40).stats.drifts; } return d; };
+  const now = drifts(), hold = DRIFT.hold; Object.assign(UPS, BEFORE); DRIFT.hold = 0.8; const was = drifts(); Object.assign(UPS, NOW); DRIFT.hold = hold;
+  check(was > 50 && now >= was * 0.9 && now <= was * 1.6, `${now} drift boosts now, ${was} in v1.58`); said.push(`${now} drifts, ${was} before`);
 }
 { // Tires: both engines go faster in a turn and not on a straight, and the Best rule's table is the road's own
   for (const [r, id] of [[race, "snow"], [toyRace, "toybox"]]) {

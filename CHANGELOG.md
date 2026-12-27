@@ -7,7 +7,11 @@
 - **Turbo is worth its coins.** Each level fills the tank faster and lasts longer than before. One level of Turbo or Tires is now worth about a third of a level of Engine. It was a sixth, and nothing.
 - **Engine gives a little less** (4.5% of a starter car's speed for each level, it was 6%). A car with even upgrades is 1% to 4% faster than before.
 - **Free upgrades for cars from before.** Tires and Turbo come up to one level under the Engine on every car the player has, so no car is slower than it was. Save v35.
-- **For the grown-ups:** a new check races every kind of upgrade alone, and every lopsided car against its old self. The Best badges know how much of each track is turns. The Stunt Show medal scores were measured again.
+- **The Tractor Beam no longer slows a car for being too fast.** On the Moon a fast car could fly over the ramp before a gap, come down in the gap and be braked to half speed. So one more Engine level made some cars slower. Now
+  the beam lifts it across at full speed. A car that misses the ramp is slowed as before.
+- **Drift boosts on ice** ask for 0.72 seconds of steering into a bend, not 0.8, since cars pass a bend sooner now.
+- **The Green Machine is a little faster,** so the Green Cup's prize stays the best car on Desert Dash for weeks.
+- **For the grown-ups:** a new check races every kind of upgrade alone, and every lopsided car against its old self. The Best badges know how much of each track is turns, and what Turbo is worth on it. The Stunt Show medal scores were measured again.
 - Polish: something new to see, the sparks. Something new to use, Tires and Turbo.
 
 ## v1.58.0 — How close was it? 🏁

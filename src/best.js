@@ -6,9 +6,10 @@
 // against whole races with the kid driver over many random garages (v1.17): the pick is the fastest car in about 96
 // races of 100, and never more than about 3% slower than the fastest one.
 import { statsFor } from "./stats.js";
-import { trackBonus, worldOf } from "./physics-common.js";
+import { BASE_MAX, trackBonus, worldOf } from "./physics-common.js";
 import { CARS, PERKS, RESEARCH } from "./data.js";
-import { PERK_PACE, TOUGH_ICE, TRACK_CURVE } from "./best-table.js";
+import * as TABLE from "./best-table.js";   // the whole of it, so the probe that writes the table still starts when a number is new
+const { PERK_PACE, TOUGH_ICE, TRACK_CURVE = {}, TRACK_TURBO = {} } = TABLE;
 
 export const BEST_MARGIN = 1.01;   // another car must be at least 1% faster to be named best over the one being driven
 
@@ -32,13 +33,25 @@ export function perkPace(car, track, lab = {}) {
    slower than a Tough one on Dino Stampede. Without it Snow Cat lost its badge on Aurora Pass to cars 4% slower. */
 export const toughIce = (car, track) => car.trait === "tough" && track ? TOUGH_ICE[track.id] || 1 : 1;
 
+/* 🚀 v1.59 the share of a race with Turbo on: the tank's seconds against the time it takes to fill and be tapped again (about 4 s, fitted on 1,500 garages and tracks).
+   It levels off, where the old straight line named a car with a big Turbo 5% too fast */
+export const turboShare = s => Math.min(1, s.nitroTime / (1 / s.nitroFill + 4.2));
+
+/* what that share is worth on a track: from its number for a slow car to its number for a fast one, by the car's top speed (a fast car meets the pads and the jumps
+   more often, so its own Turbo adds less) */
+export const TURBO_SLOW = 1.25, TURBO_FAST = 2.33;
+export function turboWorth(track, top) {
+  const [slow, fast] = TRACK_TURBO[track?.id] || [0.12, 0.08];
+  return slow + (fast - slow) * Math.min(1.3, Math.max(-0.3, (top / BASE_MAX - TURBO_SLOW) / (TURBO_FAST - TURBO_SLOW)));
+}
+
 /* the rule without the Glacier Tough number (scripts/probes/best-table.mjs measures that number against this) */
 export function basePace(car, ups, track, lab = {}) {
   const s = statsFor(car, ups, lab);
-  // v1.59: Tires add their speed in turns, so by the share of the lap that is turns (TRACK_CURVE), and Turbo counts how fast it fills too. Measured on 7 cars and
-  // every track with the kid driver: five levels of Tires are worth 5.2% to 6.6% by world, and this says 5.4% to 6.7%
+  // v1.59: Tires add their speed in turns, so by the share of the lap that is turns (TRACK_CURVE). Turbo counts by what it is worth on that track (TRACK_TURBO):
+  // where pads, rings and jumps already boost the car it adds little (Autumn Forest), and several times as much on Kelp
   const top = s.maxSpeed + s.curveTop * (TRACK_CURVE[track?.id] ?? 0.5);
-  return top * trackBonus(car, track) * perkPace(car, track, lab) * (1 + 0.015 * s.nitroTime) * (1 + 0.16 * (s.nitroFill - 0.05)) * Math.pow(s.accel / s.maxSpeed, 0.1);
+  return top * trackBonus(car, track) * perkPace(car, track, lab) * (1 + turboWorth(track, top) * turboShare(s)) * Math.pow(s.accel / s.maxSpeed, 0.1);
 }
 export const paceOn = (car, ups, track, lab = {}) => basePace(car, ups, track, lab) * toughIce(car, track);
 

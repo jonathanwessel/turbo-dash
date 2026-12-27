@@ -181,6 +181,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   shows every button a real race gives it (`r-replay`), and a check that finds a thing covered names what covers it, a passing line of text (`#toast`) too.
 - **A changed rule runs its old steps too** (v1.56.0). A change to a rule or a card runs every audit step of that card in `sizes.mjs` before the full sweep, not only the new ones. The horns
   came first from Rank 4 on, the older steps of the gift's card stood on a late save and waited for a paint, and a 14 minute sweep came back red at every size for it. A step sets every number its rule reads (here the rank).
+- **One script writes one file, and starts when a number is new** (v1.59.0, seen three times in one release). `src/best-table.js` was written by two scripts, and the second dropped the first one's table. A script that writes a file
+  the game imports reads it as a whole (`import * as`), or a new table stops the script that would write it.
+- **A stronger number runs the gates that guess with it first** (v1.59.0). A change to `statsFor` runs `npm run sim -- best` (7 minutes) before anything is drawn or written up, since the Best rule is a guess about those numbers.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2612,10 +2615,16 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   0.02 a level and not 0.07. A level is worth 3.2% to 3.6% / 0.7% to 1.4% / 1.1% to 1.5% of a race. Five sets of numbers were raced side by side. More than this for Turbo and Tires made a full garage 6% to 10% faster.
   A car with even upgrades is 1% to 4% faster. One with only Engine was 3.7% slower, so save v35 brings Tires and Turbo of every car from before up to one level under its Engine, and then none of 48 such cars is over 0.5% slower.
   `scripts/test-upgrades.mjs` gates all of it (9 s), seen red on 8 broken copies, and the save test on a ninth. The Best rule counts each track's share of turns (`TRACK_CURVE`): it says 5.4% to 6.7% for five levels of Tires, and races say 5.2% to 6.6%.
+  The Best gate went red with the stronger Turbo (93.3% right, 5.3% off at worst): the rule counted Turbo as a straight line, the same on every track. It levels off (`turboShare`), and its worth is measured for a slow car and a
+  fast one on each track (`TRACK_TURBO`), since pads, rings and jumps boost a fast car for much of the lap already. On two sets of garages the rule went from 93.7% to 96.9% and from 96.5% to 97.6%.
+  Two faults came out of the gates, both fixed in the game and not in the gates. **Moon:** the last badges off by 4% to 5% were cars braked by the Tractor Beam for being too fast (they flew over a gap's ramp and came down in the gap, up to 4
+  times a race, about a second each), so a Chomper with Engine 3 was slower than with Engine 2. Such a car keeps its speed now (`overRamp`), and every level more is at least 0.5% faster on Asteroid Alley and Meteor Shower.
+  This was the swing of 1.5% to 2% "with where it comes down after each gap" of the Asteroid Alley box below. **Ice:** the bots never earned the Snow Cat (100 drifts), since a car passes a bend sooner now and a third of the drifts
+  were lost. The hold is 0.72 s and not 0.8 (`DRIFT`): 250 drifts where v1.58 made 201. Both are in `scripts/test-upgrades.mjs`, seen red on the old rules.
+  The Green Machine held its track for 3 days on some seeds (8 in v1.58, 5 needed). At speed 0.16 and not 0.12 it holds it for 58 or more on 12 seeds, and no other car moved (`places.mjs 12 90`).
   Decisions: sparks at the back wheels in a turn show Tires at work, on the classic roads only (the 3D worlds have the speed, no sparks yet). A rare friend's name shows from 52 pieces ahead, not 48, since cars come nearer faster.
   Helper: the first sparks read as scratches and whiskers on a phone, the second as sparks at every size.
   Read before the release: first hour and first 14 visits pass (6.8 minutes at most), Rank 50 on day 942 (moon 95, ocean 164, glacier 254, toy 364, cloud 530, jungle 737), no 3D Rank 35 on day 345.
-  Stopped at: all node tests green, swept only in the Garage (4 sizes). Left: the Best gate, the strategy bots, the full sweep, the release.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
   Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.
@@ -3418,3 +3427,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   **Turbo and Tires that a player can feel** is a new box, before The third week, since every coin a new player spends goes through it. What came back: a new thing was drawn under a button the test pictures did not have (a rule now),
   and a check said "covered" without saying by what, against our own rule from v1.48.0, which cost a second sweep.
   A change to how rivals drive moves the guard's race pictures too, so it runs `npm run guard` before the release commit, as an edit of the track list does.
+- 2026-12-27 (v1.59.0): M13's **Turbo and Tires that a player can feel**. Turning the two halves of Tires one at a time named the fault in seconds (quicker steering is worse for a slow hand), where the guess in the box said the time on
+  the grass. What came back: a red gate late in the run (the Best badges) after the change was drawn and written up, a third of the run's time, so that gate now runs first (a rule above). The table's own script broke three times on
+  files it writes itself (a rule too). The Time Trial's pace, the rivals and the prices stayed as they were, and the career moved by 13 days of 955. Next is **The third week**, which reads visits 15 to 28 first.
