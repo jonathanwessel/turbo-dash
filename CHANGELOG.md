@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.59.0 — Tires and Turbo you can feel 🛞
+
+- **Tires are for turns.** Each level adds speed in a turn, in every world, and sparks fly off the back wheels on the classic roads. Before, five levels of Tires were worth nothing, and for a new player
+  less than nothing: they made the steering quicker, and a car steered a moment late swung off the road into the trees. The quicker steering is mostly gone, and the grip stays.
+- **Turbo is worth its coins.** Each level fills the tank faster and lasts longer than before. One level of Turbo or Tires is now worth about a third of a level of Engine. It was a sixth, and nothing.
+- **Engine gives a little less** (4.5% of a starter car's speed for each level, it was 6%). A car with even upgrades is 1% to 4% faster than before.
+- **Free upgrades for cars from before.** Tires and Turbo come up to one level under the Engine on every car the player has, so no car is slower than it was. Save v35.
+- **For the grown-ups:** a new check races every kind of upgrade alone, and every lopsided car against its old self. The Best badges know how much of each track is turns. The Stunt Show medal scores were measured again.
+- Polish: something new to see, the sparks. Something new to use, Tires and Turbo.
+
 ## v1.58.0 — How close was it? 🏁
 
 - **A road on the result card.** After a lost race a small road shows the flag, the winner past it and the player's car driving in to where it was when the winner crossed the line. A 2nd or 3rd place

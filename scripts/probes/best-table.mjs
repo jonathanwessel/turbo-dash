@@ -7,11 +7,13 @@
 //              read Vine tracks 2% to 3% too low for the other cars.
 // scripts/test-best.mjs fails when a track of a special car's world or a Glacier track has no number, so a new track
 // is measured before it ships.   node scripts/probes/best-table.mjs   (about three minutes)
+//   TRACK_CURVE (v1.59): the share of a lap in turns, read from the road. Both runs write it.
 //   node scripts/probes/best-table.mjs tough   -> only the Tough numbers, the powers stay as they are (under a minute)
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { CARS, TRACKS, PERKS } from "../../src/data.js";
+import { curveOf } from "../track-curve.mjs";
 
 const perkProbe = fileURLToPath(new URL("perk.mjs", import.meta.url)), me = fileURLToPath(import.meta.url);
 const child = (args, env = {}) => new Promise((done, fail) => {
@@ -44,6 +46,7 @@ const table = keep || {};
 for (const r of perks) for (const [t, v] of Object.entries(r.per)) ((table[r.perk] ||= {})[t] ||= [0, 0])[r.early ? 0 : 1] = v;
 const perkLines = Object.entries(table).map(([perk, tr]) => `  ${perk}: { ${Object.entries(tr).map(([t, [e, f]]) => `${t}: [${e}, ${f}]`).join(", ")} },`);
 const iceLine = `  ${ice.map(r => `${r.track}: ${r.gain}`).join(", ")},`;
+const curveLine = `  ${TRACKS.map(t => `${t.id}: ${curveOf(t)}`).join(", ")},`;
 writeFileSync(new URL("../../src/best-table.js", import.meta.url), `// 🏆 Measured numbers the Best rule (src/best.js) reads per track. Written by \`node scripts/probes/best-table.mjs\`
 // (16 seeded kid races for each number). Do not edit by hand: run the probe again after a track, a power or a car
 // kind changes.
@@ -56,6 +59,10 @@ ${perkLines.join("\n")}
 // each snowbank, and half of the mud.
 export const TOUGH_ICE = {
 ${iceLine}
+};
+// 🛞 v1.59 the share of a lap in turns on each track, where Tires add their speed (scripts/track-curve.mjs, from the road itself).
+export const TRACK_CURVE = {
+${curveLine}
 };
 `);
 console.log(perkLines.join("\n") + "\n" + iceLine);

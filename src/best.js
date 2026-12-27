@@ -8,7 +8,7 @@
 import { statsFor } from "./stats.js";
 import { trackBonus, worldOf } from "./physics-common.js";
 import { CARS, PERKS, RESEARCH } from "./data.js";
-import { PERK_PACE, TOUGH_ICE } from "./best-table.js";
+import { PERK_PACE, TOUGH_ICE, TRACK_CURVE } from "./best-table.js";
 
 export const BEST_MARGIN = 1.01;   // another car must be at least 1% faster to be named best over the one being driven
 
@@ -35,7 +35,10 @@ export const toughIce = (car, track) => car.trait === "tough" && track ? TOUGH_I
 /* the rule without the Glacier Tough number (scripts/probes/best-table.mjs measures that number against this) */
 export function basePace(car, ups, track, lab = {}) {
   const s = statsFor(car, ups, lab);
-  return s.maxSpeed * trackBonus(car, track) * perkPace(car, track, lab) * (1 + 0.015 * s.nitroTime) * Math.pow(s.accel / s.maxSpeed, 0.1);
+  // v1.59: Tires add their speed in turns, so by the share of the lap that is turns (TRACK_CURVE), and Turbo counts how fast it fills too. Measured on 7 cars and
+  // every track with the kid driver: five levels of Tires are worth 5.2% to 6.6% by world, and this says 5.4% to 6.7%
+  const top = s.maxSpeed + s.curveTop * (TRACK_CURVE[track?.id] ?? 0.5);
+  return top * trackBonus(car, track) * perkPace(car, track, lab) * (1 + 0.015 * s.nitroTime) * (1 + 0.16 * (s.nitroFill - 0.05)) * Math.pow(s.accel / s.maxSpeed, 0.1);
 }
 export const paceOn = (car, ups, track, lab = {}) => basePace(car, ups, track, lab) * toughIce(car, track);
 

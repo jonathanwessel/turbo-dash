@@ -47,6 +47,10 @@ export const bonusWord = (car, track) => {
   return home && kind ? `🏠 ${kind} BONUS!` : home ? "🏠 HOME BONUS!" : kind ? `${kind} BONUS!` : null;
 };
 
+/* 🛞 v1.59 how much of a turn this is, 0 on a straight to 1 in a sharp one: Tires add their top speed by it. The classic road's curve, or the 3D track's k x 150 */
+export const curveShare = curve => Math.min(1, Math.abs(curve) / 1.5);
+export const TOY_CURVE = 150;
+
 /* 💪 a bump keeps this share of the car's speed: keep is the normal share, and a Tough car (stats.tough 0.5) feels
    only half of the loss (v1.16 car traits) */
 export const bumpKeep = (keep, S) => 1 - (1 - keep) * (S?.tough ?? 1);

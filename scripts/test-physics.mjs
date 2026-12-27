@@ -369,7 +369,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
   check("the Garage names the home track", homeNote(car("firetruck"))?.text === "🤖 Faster on Robot Factory" && homeNote(car("rover"))?.text === "🌙 Faster in Moon Base" && homeNote(zippy) === null, JSON.stringify(homeNote(car("firetruck"))));
   check("GO shouts it on the home track", (await import("../src/physics-common.js")).bonusWord(car("firetruck"), track("factory")) === "🏠 💪 BONUS!", "");
   const topAfter = (R, t, c) => { const r = new R({ getContext: () => null, width: 1, height: 1 }, { sfx() {}, engine() {}, onFinish() {} });
-    r.setup(t, "race", c, statsFor(c, UPS, {}), { diff: "normal" }); while (r.state === "countdown") r.update(STEP); for (let i = 0; i < 600; i++) r.update(STEP); return r.player.speed; };
+    r.setup(t, "race", c, statsFor(c, UPS, {}), { diff: "normal" }); while (r.state === "countdown") r.update(STEP); for (let i = 0; i < 600; i++) r.update(STEP); return r.player.dist / 10; };   // how far in 10 s (v1.59: the speed at one moment hangs on being in a turn)
   for (const [R, t, id] of [[Race, track("crater"), "rover"], [Race, track("icecave"), "frost"], [ToyRace, track("bedroom"), "toyRacer"]]) {
     const home = car(id), away = { ...home, world: "earth", cup: undefined, boss: undefined };
     const a = topAfter(R, t, home), b = topAfter(R, t, away);
@@ -502,6 +502,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
      of a fully upgraded race. Each check fails on the v1.22 engine. */
   const { KICK } = await import("../src/engine.js");
   const capOf = r => r.stats.maxSpeed * 1.25 * r.home * r.phys.top;   // the top speed with a boost on
+  const NOTIRES = { engine: 3, turbo: 3, tires: 0, magnet: 0 };   // no Tires (v1.59): their speed in a turn would hide a kick
   // 🦘 Moon Hopper: a Moon landing springs it ahead, past a boosted car's top speed. Not on Earth.
   {
     const landing = (trackId, S) => {
@@ -509,7 +510,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
       const kick = r.kickT; let fastest = 0; run(r, 0.8, q => { fastest = Math.max(fastest, q.player.speed / capOf(q)); });
       return { kick, fastest, boing: r.popups.some(q => q.text === "BOING!") };
     };
-    const hop = landing("crater", statsFor(car("hopper"), UPS, {})), plain = landing("crater", statsFor(plainOf(car("hopper")), UPS, {})), earth = landing("sunny", statsFor(car("hopper"), UPS, {}));
+    const hop = landing("crater", statsFor(car("hopper"), NOTIRES, {})), plain = landing("crater", statsFor(plainOf(car("hopper")), NOTIRES, {})), earth = landing("sunny", statsFor(car("hopper"), NOTIRES, {}));
     check("a Moon landing springs the Moon Hopper ahead", hop.kick === PERKS.hop.spring && hop.fastest > 1.05 && hop.boing && plain.kick <= 0 && plain.fastest < 1.01,
       `kick ${hop.kick} vs ${plain.kick}, fastest ${hop.fastest.toFixed(3)} vs ${plain.fastest.toFixed(3)} of the boosted top`);
     check("the Hopper's spring is a Moon power only", earth.kick <= 0, `kick on Earth ${earth.kick}`);
@@ -518,7 +519,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
   {
     const T = buildTrack(track("kelp")), k = T.segs.findIndex((s, i) => i > 30 && T.segs.slice(i, i + 40).every(q => q.current));
     const ahead = S => { const r = sceneWith("kelp", S, (k + 1) * SEG - (15 * SEG + SEG * 0.5)); const d0 = r.player.dist; let surf = false; run(r, 1.2, q => { surf = surf || q.popups.some(u => u.text === "SURF!"); }); return { d: r.player.dist - d0, surf }; };
-    const S = statsFor(car("diver"), UPS, {}), a = ahead(S), b = ahead({ ...S, ride: 0 });
+    const S = statsFor(car("diver"), NOTIRES, {}), a = ahead(S), b = ahead({ ...S, ride: 0 });
     check("a current carries the Deep Diver forward", k > 0 && a.d > b.d * 1.05 && a.surf && !b.surf, `${Math.round(a.d)} vs ${Math.round(b.d)} in 1.2 s (current at segment ${k})`);
   }
   // 🧊 Snow Cat: a snowbank slows it like any car, then it zooms off with a kick and is ahead a moment later
@@ -529,7 +530,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
       r.touch(r.T.segs[s.index]); const keep = p.speed / v, kick = r.kickT; p.offset = 0; r.snowHit = "done";
       run(r, 1); return { keep, kick, d: p.dist - d0 };
     };
-    const cat = hit(statsFor(car("snowcat"), UPS, {})), other = hit(statsFor(plainOf(car("snowcat")), UPS, {}));
+    const cat = hit(statsFor(car("snowcat"), NOTIRES, {})), other = hit(statsFor(plainOf(car("snowcat")), NOTIRES, {}));
     check("the Snow Cat smashes a snowbank and zooms", s && cat.keep === other.keep && cat.keep < 0.95 && cat.kick === PERKS.studs.smash && other.kick <= 0 && cat.d > other.d * 1.03,
       `keeps ${cat.keep.toFixed(2)} vs ${other.keep.toFixed(2)} of its speed, kick ${cat.kick} vs ${other.kick}, ${Math.round(cat.d)} vs ${Math.round(other.d)} in 1 s`);
   }
@@ -547,7 +548,7 @@ function clamp01(v) { return Math.max(-1, Math.min(1, v)); }
       for (let k = 0; k < 48; k++) { r.update(1 / 60); fastest = Math.max(fastest, p.speed / toyCap(r)); }
       return { kick, after, fastest, d: p.dist - d0, zoom: r.popups.some(q => q.text === "🎈 ZOOM!") };
     };
-    const S = statsFor(car("puff"), UPS, {}), on = landing("rainbow", S), off = landing("rainbow", statsFor(plainOf(car("puff")), UPS, {}), plainOf(car("puff"))), toy = landing("bedroom", S);
+    const S = statsFor(car("puff"), NOTIRES, {}), on = landing("rainbow", S), off = landing("rainbow", statsFor(plainOf(car("puff")), NOTIRES, {}), plainOf(car("puff"))), toy = landing("bedroom", S);
     check("a Cloud landing zooms the Cloud Puff ahead", on.kick === PERKS.zoom.zoom && on.after >= 1.29 && on.fastest > off.fastest + 0.08 && on.zoom && off.kick <= 0 && !off.zoom && on.d > off.d * 1.03,
       `kick ${on.kick} vs ${off.kick}, speed after ${on.after.toFixed(2)} vs ${off.after.toFixed(2)} of top, fastest ${on.fastest.toFixed(3)} vs ${off.fastest.toFixed(3)} of the boosted top, ${Math.round(on.d)} vs ${Math.round(off.d)} in 0.8 s`);
     check("the Puff's zoom is a Cloud Kingdom power only", toy.kick <= 0 && !toy.zoom, `kick in Toy Track World ${toy.kick}`);

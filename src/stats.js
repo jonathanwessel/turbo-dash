@@ -3,17 +3,23 @@
 import { BASE_MAX } from "./engine.js";
 import { TRAITS, PERKS } from "./data.js";
 
+/* 🔧 v1.59 what one level of each upgrade gives. Before, one Engine level saved 4.5% of a race, one Turbo level 0.7% and one of Tires nothing: it only made the
+   steering quicker, which swung a slow hand wide into the trees. Now Tires hold their speed in turns (curveTop, a share of the starter car's top speed, full in a sharp
+   turn, curveShare in physics-common.js) and Turbo fills quicker and lasts longer. scripts/probes/upgrades.mjs reads each one alone. */
+export const UPS = { top: 0.045, accel: 0.04, curve: 0.04, handling: 0.02, grip: 0.06, fill: 0.024, time: 0.6 };
+
 export function statsFor(car, u, lab = {}) {
   const L = k => lab[k] || 0, T = TRAITS[car.trait] || {}, P = PERKS[car.perk] || {}, perk = car.perk;   // 🌟 a special car's power (v1.19)
   return {
-    maxSpeed: BASE_MAX * (1 + car.speed + 0.06 * u.engine) * (T.top || 1),
-    accel: BASE_MAX / 4.5 * (1 + car.accel + 0.04 * u.engine) * (T.accel || 1),
+    maxSpeed: BASE_MAX * (1 + car.speed + UPS.top * u.engine) * (T.top || 1),
+    accel: BASE_MAX / 4.5 * (1 + car.accel + UPS.accel * u.engine) * (T.accel || 1),
     slide: T.slide || 1,                   // ⚡🛞 how hard curves push the car outward (trait)
     tough: T.bump ?? 1,                    // 💪 the share of a bump's speed loss the car feels (trait)
-    handling: 1.15 + car.grip + 0.07 * u.tires,
-    grip: Math.min(0.7, car.grip + 0.06 * u.tires),
-    nitroFill: 0.05 + 0.01 * u.turbo,
-    nitroTime: 2 + 0.3 * u.turbo + 0.15 * L("turboTanks"),
+    curveTop: BASE_MAX * UPS.curve * u.tires,   // 🛞 this much more top speed in a sharp turn (v1.59)
+    handling: 1.15 + car.grip + UPS.handling * u.tires,
+    grip: Math.min(0.7, car.grip + UPS.grip * u.tires),
+    nitroFill: 0.05 + UPS.fill * u.turbo,
+    nitroTime: 2 + UPS.time * u.turbo + 0.15 * L("turboTanks"),
     magnet: 0.12 * u.magnet + 0.03 * L("magnetField"),
     startNitro: 0.13 * L("headStart"),
     bumper: 0.04 * L("bumper"),

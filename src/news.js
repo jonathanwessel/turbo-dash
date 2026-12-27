@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.59.0",
+    pics: [["🛞", "Tires make you fast in turns"], ["🚀", "More Turbo with each upgrade"], ["🎁", "Free upgrades for your cars"]],
+    notes: [
+      "Tires now make a car faster in turns, with sparks at the back wheels. Before, they gave no speed at all.",
+      "Turbo fills faster and lasts longer with each level. Engine gives a little less than before.",
+      "Cars with a big Engine and few other upgrades got free Tires and Turbo, so no car should feel slower.",
+      "Not checked on a real tablet yet. Please see if a new level of Tires can be felt.",
+    ],
+  },
+  {
     v: "1.58.0",
     pics: [["🏁", "See how close you were"], ["🚗", "Rivals wait more, so catch them"]],
     notes: [

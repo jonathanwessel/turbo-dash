@@ -2606,6 +2606,16 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Read already (2026-12-27, 40 races each, 24 s): one Engine level beats three of Turbo nearly everywhere (newcomer, Mega Monster on Snowy Peaks 5 in 100, 83 with Engine 3, 23 with Turbo 5). And **three levels of Tires make the newcomer
   win less**: Blue Bolt at County Fair 75 to 48, Shark Fin on Piqua River Run 85 to 33 and on Snowy Peaks 73 to 40. The kid and the good bot read about the same with them. An upgrade that makes a car worse is a fault, so start there. Guess, not turned
   yet: the newcomer steers a third of a second late, so a car that turns harder swings past the middle. Read its time on the grass with Tires 2 and 5 first, and whether that is the bot's steering or what a young player does too.
+  Notes: done in v1.59.0. Turned alone, the guess was half right: the grass time hardly moved, but Tires made the steering quicker (`handling`), and with a hand a third of a second late that alone cost 1.5 to 2.5 s a race and
+  twice to four times the bumps into trees. The other half (`grip`) was worth about nothing. A level read 4.3% to 4.9% of the race for Engine, 0.7% for Turbo and 0% to -1.5% for Tires (`scripts/probes/upgrades.mjs`).
+  Now one table (`UPS` in `src/stats.js`): Tires add speed in turns (4% of a starter car's top speed a level, by how sharp the turn is, in both engines), Turbo fills and lasts more, Engine gives 4.5% and not 6%, and quicker steering is
+  0.02 a level and not 0.07. A level is worth 3.2% to 3.6% / 0.7% to 1.4% / 1.1% to 1.5% of a race. Five sets of numbers were raced side by side. More than this for Turbo and Tires made a full garage 6% to 10% faster.
+  A car with even upgrades is 1% to 4% faster. One with only Engine was 3.7% slower, so save v35 brings Tires and Turbo of every car from before up to one level under its Engine, and then none of 48 such cars is over 0.5% slower.
+  `scripts/test-upgrades.mjs` gates all of it (9 s), seen red on 8 broken copies, and the save test on a ninth. The Best rule counts each track's share of turns (`TRACK_CURVE`): it says 5.4% to 6.7% for five levels of Tires, and races say 5.2% to 6.6%.
+  Decisions: sparks at the back wheels in a turn show Tires at work, on the classic roads only (the 3D worlds have the speed, no sparks yet). A rare friend's name shows from 52 pieces ahead, not 48, since cars come nearer faster.
+  Helper: the first sparks read as scratches and whiskers on a phone, the second as sparks at every size.
+  Read before the release: first hour and first 14 visits pass (6.8 minutes at most), Rank 50 on day 942 (moon 95, ocean 164, glacier 254, toy 364, cloud 530, jungle 737), no 3D Rank 35 on day 345.
+  Stopped at: all node tests green, swept only in the Garage (4 sizes). Left: the Best gate, the strategy bots, the full sweep, the release.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
   Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.

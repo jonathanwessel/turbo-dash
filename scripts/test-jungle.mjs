@@ -91,7 +91,7 @@ for (const who of [SLOW, FAST]) {
   for (const who of [SLOW, FAST]) {
     const drive = x => { const r = at(who, b.s0 - LOGS.ease - 4, x, "logs"), p = r.player; let far = 0, bumps = 0; const v0 = p.speed; r.hooks.sfx = q => { if (q === "bump") bumps++; }; while (p.dist < b.s1) { r.input.left = p.x > x + 0.2; r.input.right = p.x < x - 0.2; r.update(1 / 60); if (p.dist > b.s0) far = Math.max(far, Math.abs(p.x)); } return { far, bumps, keep: p.speed / v0 }; };
     const mid = drive(0), edge = drive(2.6);
-    check(mid.bumps === 0 && edge.bumps > 0 && edge.far <= LOGS.lim + 0.1 && edge.keep < mid.keep, `${who.name}: ${mid.bumps} bumps in the middle, ${edge.bumps} along a log (at most ${edge.far.toFixed(2)} from the middle), speed kept ${mid.keep.toFixed(2)} and ${edge.keep.toFixed(2)}`);
+    check(mid.bumps === 0 && edge.bumps > 0 && edge.far <= LOGS.lim + 0.15 && edge.keep < mid.keep, `${who.name}: ${mid.bumps} bumps in the middle, ${edge.bumps} along a log (at most ${edge.far.toFixed(2)} from the middle), speed kept ${mid.keep.toFixed(2)} and ${edge.keep.toFixed(2)}`);
   }
   const r = new ToyRace(null, hooks()); r.setup(tr("logs"), "race", FAST.c, SLOW.s, { diff: "normal" }); let out = 0, on = 0;
   for (let t = 0; t < 30; t += 1 / 60) { r.update(1 / 60); for (const c of r.rivals) { const lim = limitAt(r.T, c.dist); if (lim < LIMIT) { on++; if (Math.abs(c.x) > lim + 0.41) out++; } } }

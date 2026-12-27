@@ -18,7 +18,7 @@ import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, t
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
-import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep } from "./physics-common.js";
+import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare } from "./physics-common.js";
 export { BASE_MAX };   // starter car top speed (world units / s)
 const RUMBLE = 3, ROAD_W = 2000, CAM_H = 1000, LANES = 3;   // the draw distance is per quality level (past 60% of it: no lane dashes)
 /* picture quality (v1.10, set by the game from how fast this device draws; Settings > Effects can pin it):
@@ -527,7 +527,7 @@ export class Race {
     if (ride && !this.riding && racing) this.popup("SURF!", "#9fe8ff");
     this.riding = !!ride; this.kickT -= dt;
     const push = 1 + ride + (this.kickT > 0 && !auto ? KICK : 0);
-    const top = (auto ? BASE_MAX * (p.finished ? 0.5 : 0.75) : S.maxSpeed * (fast ? 1.25 : 1) * (corner ? 0.86 : 1) * this.home * (draft ? 1.06 : 1) * push) * ph.top;
+    const top = (auto ? BASE_MAX * (p.finished ? 0.5 : 0.75) : (S.maxSpeed + (S.curveTop || 0) * curveShare(seg.curve)) * (fast ? 1.25 : 1) * (corner ? 0.86 : 1) * this.home * (draft ? 1.06 : 1) * push) * ph.top;
     if (p.speed < top) p.speed = Math.min(top, p.speed + S.accel * this.home * ph.accel * (ph.water ? S.propel || 1 : 1) * (ph.ice ? S.warm || 1 : 1) * (fast || push > 1 ? 3 : draft ? 1.3 : 1) * dt);
     else p.speed = Math.max(top, p.speed - BASE_MAX * 0.6 * dt);
     const flying = p.air > 0;
@@ -573,6 +573,12 @@ export class Race {
     if (skid) {
       if (!this.skids.has(seg.index)) { this.skids.set(seg.index, { x: p.offset, t: this.t }); if (this.skids.size > (this.lite ? 150 : 400)) this.skids.delete(this.skids.keys().next().value); }
       if (!this.lite) for (let k = perStep(0.5, dt); k > 0; k--) for (const side of [-1, 1]) this.parts.push({ x: 0.5 + side * 0.09, y: 0.97, vx: side * 0.05 + (Math.random() - 0.5) * 0.1, vy: -0.12 - Math.random() * 0.1, life: 0.7, c: "smoke", r: 0.012 + Math.random() * 0.01 });
+    }
+    // 🛞 v1.59 Tires at work: sparks fly off both back wheels in a turn, more with each level (view only, and no Math.random, so no race changes)
+    if (!flying && !auto && racing && !this.lite && S.curveTop > 0 && curveShare(seg.curve) > 0.6 && p.speed > BASE_MAX * 0.5) {
+      this.sparkT = (this.sparkT || 0) + dt * (6 + 60 * S.curveTop / BASE_MAX * 2);
+      for (; this.sparkT >= 1; this.sparkT--) for (const side of [-1, 1]) { const n = this.sparkN = (this.sparkN || 0) + 1, a = n * 0.618 % 1, b = n * 0.414 % 1;   // each its own way, so they never chain into a line
+        this.parts.push({ x: 0.5 + side * 0.115, y: 0.965, vx: side * (0.12 + 0.3 * a), vy: -0.2 - 0.5 * b, life: 0.3, c: n % 3 ? "#ffe95c" : "#ff8a1f", r: 0.011, streak: 0.045 }); }
     }
     // 🚀 Turbo zoom: the camera pulls in and widens a little while boosting (view only)
     this.fastT = fast ? this.fastT + dt : 0;
@@ -998,6 +1004,10 @@ export class Race {
         continue;
       }
       if (q.c === "smoke") { ctx.globalAlpha = Math.min(0.55, q.life); ctx.fillStyle = th.snow || th.ice ? "#ffffff" : "#d8d8d8"; ctx.beginPath(); ctx.arc(q.x * W, q.y * H, q.r * H * (2.2 - q.life * 1.5), 0, 7); ctx.fill(); continue; }
+      if (q.streak) {   // 🛞 v1.59 a spark: a short bright line along the way it flies
+        ctx.globalAlpha = Math.min(1, q.life * 5); ctx.strokeStyle = q.c; ctx.lineWidth = Math.max(3, q.r * pw * 2.8); ctx.lineCap = "round"; const X = x => W / 2 + (x - 0.5) * pw * 4.3, Y = y => H * 0.965 + (y - 0.965) * pw * 2.7;   // in car widths, so an upright phone shows them beside the car too
+        ctx.beginPath(); ctx.moveTo(X(q.x), Y(q.y)); ctx.lineTo(X(q.x - q.vx * q.streak), Y(q.y - q.vy * q.streak)); ctx.stroke(); ctx.lineCap = "butt"; continue;
+      }
       ctx.fillStyle = q.c === "dust" ? dustCol : q.c;
       ctx.beginPath(); ctx.arc(q.x * W, q.y * H, q.r * H * (q.c === "dust" ? 1.5 - q.life : 1), 0, 7); ctx.fill();
       if (q.c === "dust") { ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fill(); }

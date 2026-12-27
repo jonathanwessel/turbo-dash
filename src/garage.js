@@ -4,6 +4,7 @@ import { bestTracks } from "./best.js";
 import { drawCar, carFit } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
 import { S, save, upsOf } from "./save.js";
+import { UPS } from "./stats.js";
 import { worldOf, homeNote } from "./physics-common.js";
 import { applyLook, addStamp } from "./paint.js";
 import { PETS, petHere, petList, petPrice, petsOpen, adoptPet, ridePet, drawPet, petCarW } from "./pet.js";
@@ -95,8 +96,8 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   function stats(car) {
     const u = upsOf(car.id);
     return [
-      ["Speed", (car.speed + 0.06 * u.engine) / 0.57],
-      ["Power", (car.accel + 0.04 * u.engine) / 0.45],
+      ["Speed", (car.speed + UPS.top * u.engine) / 0.545],
+      ["Power", (car.accel + UPS.accel * u.engine) / 0.45],
       ["Turning", (car.grip + 0.07 * u.tires) / 0.6],
       ["Turbo", u.turbo / UPGRADE_MAX],
     ];

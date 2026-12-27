@@ -209,8 +209,8 @@ export const buildingOpen = (S, id) => S.rank >= (BUILDINGS.find(b => b.id === i
 
 export const UPGRADES = [
   { id: "engine", name: "Engine", icon: "🔥", desc: "Go faster" },
-  { id: "turbo",  name: "Turbo",  icon: "🚀", desc: "Longer turbo" },
-  { id: "tires",  name: "Tires",  icon: "🛞", desc: "Turn better" },
+  { id: "turbo",  name: "Turbo",  icon: "🚀", desc: "More turbo" },
+  { id: "tires",  name: "Tires",  icon: "🛞", desc: "Fast in turns" },
   { id: "magnet", name: "Magnet", icon: "🧲", desc: "Grab coins" },
 ];
 export const UPGRADE_COST = [300, 600, 1100, 1800, 2800];

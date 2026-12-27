@@ -15,6 +15,8 @@ const { CARS, FRONTS, GOALS, UPGRADES, UPGRADE_MAX } = await import("../src/data
 
 // One save per release that changed the save, shaped exactly like that release wrote it, with real progress in it.
 const base01 = { v: 1, coins: 420, owned: ["zippy", "bolt"], car: "bolt", up: { engine: 2, turbo: 1, tires: 0, magnet: 1 }, best: { sunny: 1, desert: 2 }, races: 12, wins: 7, lastGift: "2026-11-06", giftStreak: 1, lastTrack: "desert", music: true, sfx: false };
+// v1.59: a level is carried over as it was, but Tires and Turbo come up to one under the Engine (every fixture is from before that)
+const carried = (u, k) => Math.max(u[k] || 0, k === "tires" || k === "turbo" ? Math.max(Math.min(1, u.engine || 0), (u.engine || 0) - 1) : 0);
 const FIXTURES = {
   "v0.1.0 / v0.3.0 (one set of upgrades, best per track)": base01,
   "v0.4.0 (paint, goals, stats)": { ...base01, paints: ["stock", "rainbow"], stickers: ["none", "flames"], look: { bolt: { paint: "rainbow", sticker: "flames" } }, stats: { roadCoins: 300, stunts: 12, turbos: 9, bams: 2 }, claimed: ["win1"] },
@@ -85,8 +87,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
     const u = S.ups[id];
     check(name, u && UPGRADES.every(x => Number.isInteger(u[x.id]) && u[x.id] >= 0 && u[x.id] <= UPGRADE_MAX), `bad upgrades on ${id}: ${JSON.stringify(u)}`);
   }
-  if (raw.up && !raw.ups) for (const id of raw.owned) for (const x of UPGRADES) check(name, S.ups[id][x.id] === (raw.up[x.id] || 0), `old upgrade ${x.id} not carried to ${id}`);
-  if (raw.ups) for (const [id, u] of Object.entries(raw.ups)) for (const x of UPGRADES) if (typeof u[x.id] === "number" && u[x.id] >= 0 && u[x.id] <= UPGRADE_MAX) check(name, S.ups[id][x.id] === u[x.id], `upgrade ${id}.${x.id} changed`);
+  if (raw.up && !raw.ups) for (const id of raw.owned) for (const x of UPGRADES) check(name, S.ups[id][x.id] === carried(raw.up, x.id), `old upgrade ${x.id} not carried to ${id}`);
+  if (raw.ups) for (const [id, u] of Object.entries(raw.ups)) for (const x of UPGRADES) if (typeof u[x.id] === "number" && u[x.id] >= 0 && u[x.id] <= UPGRADE_MAX) check(name, S.ups[id][x.id] === carried(u, x.id), `upgrade ${id}.${x.id} changed`);
   for (const [id, p] of Object.entries(raw.best || {})) if (p >= 1 && p <= 6) { check(name, S.best[id] <= p, `best on ${id} lost`); if (!raw.bestD) check(name, S.bestD[id + ":normal"] === p, `best on ${id} not ported to Normal`); }
   for (const [k, p] of Object.entries(raw.bestD || {})) check(name, S.bestD[k] === p, `medal ${k} lost`);
   for (const [k, p] of Object.entries(raw.cups || {})) check(name, S.cups[k] === p, `cup ${k} lost`);
@@ -103,6 +105,11 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (name.startsWith("v1.57")) check(name, ["w:earth", "t:kite", "t:crown"].every(id => S.book.got.includes(id)) && S.book.fresh.join() === "t:crown", `the treasures were not kept: ${JSON.stringify(S.book)}`);
   // v33 (1.53): the surprise in the gift counts in whole numbers, from 0 on an older save, and keeps what the player has
   check(name, Number.isInteger(S.gifts?.n) && S.gifts.n >= 0 && Number.isInteger(S.gifts.quiet) && S.gifts.quiet >= 0, `bad gift count ${JSON.stringify(S.gifts)}`);
+  // v35 (1.59): a car from before gets free Tires and Turbo up to one level under its Engine, never loses one, and a newer save is left alone
+  const u = (engine, turbo, tires, v = 34) => { const q = port({ v, coins: 1, owned: ["zippy", "bolt"], ups: { bolt: { engine, turbo, tires, magnet: 2 } } }).ups; return JSON.stringify([q.bolt, q.zippy.turbo]); };
+  const is = (engine, turbo, tires) => JSON.stringify([{ engine, turbo, tires, magnet: 2 }, 0]);
+  check("v35 free tires and turbo", u(5, 0, 1) === is(5, 4, 4) && u(1, 0, 0) === is(1, 1, 1) && u(3, 5, 2) === is(3, 5, 2) && u(0, 0, 3) === is(0, 0, 3), "a car from before v1.59 got the wrong free levels");
+  check("v35 only once", u(5, 0, 1, 35) === is(5, 0, 1), "a new save got free upgrades again");
   // v34 (1.56): everyone has the first horn, only known ones once, and the picked one is the player's
   check(name, S.horns.join() === (name.includes("one twice, and") ? "classic,duck,cow" : name.includes("a horn picked") ? "classic,duck" : "classic") && S.horn === (name.includes("a horn picked") ? "duck" : "classic"), `horns ${S.horns} and ${S.horn}`);
   if (name.startsWith("v1.52")) check(name, S.gifts.n === 0 && S.gifts.quiet === 0 && S.paints.includes("red") && S.stickers.includes("stars"), "an old save's paints, stickers or gift count is wrong");

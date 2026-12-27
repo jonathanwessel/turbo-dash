@@ -8,7 +8,7 @@
 // going down and slow you going up. A loop needs speed: too slow at the top and you fall off, and a friendly toy
 // hand puts you back. Jumps fly over gaps; too slow and you drop in (the hand again). Booster stations fling you.
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
-import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep } from "../physics-common.js";
+import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep, curveShare, TOY_CURVE } from "../physics-common.js";
 import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
@@ -185,7 +185,7 @@ export class ToyRace {
     // speed: engine up to top speed, gravity along the track (downhill and loop-down speed you up)
     // 🎈 a special car's kick (v1.30, the Cloud Puff): more top speed on top of any boost, like the classic engine's
     const kick = !auto && this.kickT > 0;
-    const top = auto ? V0 * (p.finished ? 0.8 : 1.2) : this.topSpeed() * (fast ? 1.25 : 1) * (kick ? 1 + KICK : 1) * (this.drafting ? 1.06 : 1) * (onRb ? RAINBOW.top + (S.rainbowShine || 0) : 1) * mudKeep;
+    const top = auto ? V0 * (p.finished ? 0.8 : 1.2) : (this.topSpeed() + (S.curveTop || 0) * curveShare(T.k[i] * TOY_CURVE) / BASE_MAX * V0 * (this.home || 1)) * (fast ? 1.25 : 1) * (kick ? 1 + KICK : 1) * (this.drafting ? 1.06 : 1) * (onRb ? RAINBOW.top + (S.rainbowShine || 0) : 1) * mudKeep;
     // the Wind-Up Motor speeds up a car on Toy tracks, the Sky Engine in Cloud Kingdom
     const acc = S.accel / BASE_MAX * V0 * (this.phys.sky ? S.skyEngine || 1 : this.phys.wild ? S.jungleEngine || 1 : S.windUp || 1) * (this.home || 1) * (this.drafting ? 1.3 : 1) * (onRb ? RAINBOW.acc : 1);
     if (p.speed < top) p.speed = Math.min(top, p.speed + acc * (fast || kick ? 3 : 1) * dt);

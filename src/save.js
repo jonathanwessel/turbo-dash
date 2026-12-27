@@ -13,7 +13,7 @@ import { KNOCK } from "./knock.js";
 import { CHASE } from "./chase.js";
 import { MY_HORNS } from "./horn.js";
 
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -69,6 +69,8 @@ const arr = v => (Array.isArray(v) ? v : []);
 const placeMap = m => Object.fromEntries(Object.entries(obj(m)).filter(([, p]) => typeof p === "number" && p >= 1 && p <= 6));
 const carIds = new Set(CARS.map(c => c.id));
 
+export const freeLevel = engine => Math.max(Math.min(1, engine), engine - 1);
+
 /* Turn any older (or damaged) save into the current shape without losing anything Carter earned. */
 export function port(d) {
   if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("not a Turbo Dash save");
@@ -117,6 +119,9 @@ export function port(d) {
   if (d.ups) for (const [id, u] of Object.entries(obj(d.ups))) s.ups[id] = lvl(u);
   else if (d.up) for (const id of s.owned) s.ups[id] = lvl(d.up);
   for (const id of s.owned) if (!s.ups[id]) s.ups[id] = { ...NO_UPS };
+  // 🔧 v35 (1.59): an Engine level gives a little less, Tires and Turbo much more. A car with a big Engine and nothing else would be slower than it was, so each car from
+  // before gets free Tires and Turbo up to one level under its Engine (scripts/test-upgrades.mjs races every such car against its old self)
+  if (num(d.v, 0) < 35) for (const u of Object.values(s.ups)) for (const k of ["tires", "turbo"]) u[k] = Math.max(u[k], freeLevel(u.engine));
 
   // results: v0.4 and older kept one best place per track, and those were all Normal races
   s.best = placeMap(d.best);

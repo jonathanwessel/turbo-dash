@@ -7,6 +7,7 @@
 import { runRace } from "./racebot.mjs";
 import { rng } from "../src/physics-common.js";
 import { bestCar, paceOn } from "../src/best.js";
+import { UPS } from "../src/stats.js";
 import { writeFileSync } from "node:fs";
 import { trackLen } from "../src/engine.js";
 import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
@@ -253,7 +254,7 @@ function spend() {
     const next = CARS.find(c => c.price != null && (!c.world || worldOpen(S, c.world)) && !S.owned.includes(c.id));
     if (next && S.coins >= next.price) { S.coins -= next.price; S.owned.push(next.id); S.car = next.id; S.ups[next.id] = NO_UPS(); bought("car", next.id, next.price); gate("car:" + next.id, `Bought ${next.name}`); more = true; continue; }
     // drive the fastest car owned (its speed plus its engine upgrades)
-    const pace = id => { const c = CARS.find(x => x.id === id); return c.speed + 0.06 * (S.ups[id]?.engine || 0); };
+    const pace = id => { const c = CARS.find(x => x.id === id); return c.speed + UPS.top * (S.ups[id]?.engine || 0); };
     S.car = [...S.owned].sort((a, b) => pace(b) - pace(a))[0];
     // strategy bots: the main car (the one that gets upgrades first) is the car they drive on their newest track
     if (STRAT.drive) { const t = [...TRACKS].reverse().find(x => trackOpen(S, x)); if (t) S.car = driveOn(t); }

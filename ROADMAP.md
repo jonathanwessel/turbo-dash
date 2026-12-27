@@ -383,6 +383,11 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.59.0 🛞 Tires and Turbo you can feel (shipped)
+Tires add speed in turns (`curveTop` in `src/stats.js`, `curveShare` in `src/physics-common.js`, both engines) and Turbo fills faster and lasts longer. One table, `UPS`, says what a level of each gives, and
+`scripts/test-upgrades.mjs` gates each one alone.
+- Lesson: an upgrade that made the steering quicker made a slow hand worse. Only the half that was turned alone showed it (`scripts/probes/upgrades.mjs`).
+
 ### v1.58.0 🏁 How close was it? (shipped)
 A lost race shows how far behind the winner it was, as a small road on the result card. On Normal, rivals far ahead wait
 more, so the next track up is lost by about a second.
