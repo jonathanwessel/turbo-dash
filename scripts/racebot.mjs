@@ -4,6 +4,7 @@ import { statsFor } from "../src/stats.js";
 import { ToyRace } from "../src/toy/race.js";
 import { LIMIT } from "../src/toy/track.js";
 import { PACE, is3d } from "../src/data.js";
+import { CHEST } from "../src/treasure.js";
 
 const canvas = { getContext: () => null, width: 1, height: 1 };
 export const race = new Race(canvas, { sfx() {}, engine() {}, onFinish() {} });
@@ -33,9 +34,13 @@ export function runRace(track, car, ups, diff = "normal", bot = "kid", lab = {},
     const p = race.player, edge = bot === "good" ? 0.25 : 0.7;
     if (bot === "hands") { race.update(STEP); continue; }
     // 🚚 in a Coin Truck chase the bot steers at the truck once it is near, as loosely as it steers at all
-    const c = race.chase && race.rivals[0], aim = c && Math.abs(c.dist - p.dist) < 30 * race.chase.u ? c.offset ?? c.x / LIMIT : null, off = bot === "good" ? 0.1 : 0.22;
-    if (aim !== null && bot !== "none") { race.input.left = p.offset > Math.max(-0.8, aim) + off; race.input.right = p.offset < Math.min(0.8, aim) - off; }
-    else if (bot === "new") { late.push(p.offset); const o = late.length > NEW_LATE / STEP ? late.shift() : 0; race.input.left = o > 0.8; race.input.right = o < -0.8; }
+    // 🔑 v1.57 and at the running treasure chest: the newcomer a third of a second late, as it sees everything
+    const chest = race.chestNow?.(), lane = chest && chest.ahead < 45 ? race.chest.side * CHEST.x : null;
+    const c = race.chase && race.rivals[0], aim = lane !== null ? lane : c && Math.abs(c.dist - p.dist) < 30 * race.chase.u ? c.offset ?? c.x / LIMIT : null, off = bot === "good" ? 0.1 : 0.22;
+    if (bot === "new") late.push(p.offset);
+    const o = bot !== "new" ? p.offset : late.length > NEW_LATE / STEP ? late.shift() : 0;
+    if (aim !== null && bot !== "none") { race.input.left = o > Math.max(-0.8, aim) + off; race.input.right = o < Math.min(0.8, aim) - off; }
+    else if (bot === "new") { race.input.left = o > 0.8; race.input.right = o < -0.8; }
     else if (bot !== "none") { race.input.left = p.offset > edge; race.input.right = p.offset < -edge; }
     if (bot === "good" || Math.random() < 0.6 * fresh * STEP) race.useNitro();
     if (race.power && Math.random() < 1.2 * fresh * STEP) race.usePower();

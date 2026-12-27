@@ -13,8 +13,9 @@ import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bank
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
+import { treasureFor } from "../src/treasure.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
-import { surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
+import { surpriseAfter, surpriseBefore, surpriseTrial, takeSurprise } from "../src/surprise.js";
 import { easierRace, goalTrack } from "../src/ways.js";
 import { CHASE, chaseLevel, chaseTrack } from "../src/chase.js";
 import { PETS, petPrice, petsOpen, petHere, adoptPet } from "../src/pet.js";
@@ -137,7 +138,7 @@ let weekBonus = 0, weekBeats = 0, rematchWins = 0;
 const carWorld = () => TRACKS.reduce((a, t) => trackOpen(S, t) && t.diff > (a?.diff ?? -1) ? t : a, null)?.world;
 const race = (track, diff) => {
   const week = weekRivalRace(S, "race", date());
-  const r = drive(track, car => runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rareFor(track, S)));
+  const r = drive(track, car => { const rare = rareFor(track, S); return runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rare, { treasure: treasureFor(track, S, rare) }); });
   if (week && r.standings) { const w = weekRivalResult(S, track, r.standings, diff, date()); weekBonus += w.bonus; weekBeats += w.up; }
   return r;
 };
@@ -179,7 +180,7 @@ function playTrial() {
   const t = [...TRACKS].reverse().find(x => trackOpen(S, x) && (S.trialMedals[x.id] || 0) < 3); if (!t) return false;
   const r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, null, true));
   raceNo++; clock += 75 + 35; stickers(r);
-  const { medal } = trialReward(S, t, r, trackLen(t));
+  const { medal } = trialReward(S, t, r, trackLen(t)); surpriseTrial(S);
   if (medal === 3) gate("trialgold:" + t.id, `Gold Time Trial on ${t.name}`);
   return true;
 }
@@ -208,7 +209,7 @@ function pickRace() {
   const main = S.rank >= 3 && LIVE_TRACKS.every(t => S.bestD[t.id + ":normal"] === 1 || (t.season && !trackOpen(S, t)) || (t.world === LAST_WORLD && !worldOpen(S, t.world))) ? "hard" : "normal";
   const diffs = ["easy", "normal"].concat(S.rank >= 3 ? ["hard"] : []);
   const diff = Math.random() < 0.6 ? main : diffs[Math.floor(Math.random() * diffs.length)];
-  const cup = S.rank >= 5 && CUPS.find(c => S.rank >= (c.rank || 5) && c.tracks.every(id => trackOpen(S, TRACKS.find(t => t.id === id))) && S.cups[c.id + ":" + diff] !== 1 && (fails["cup:" + c.id] || 0) < 2);
+  const cup = S.rank >= OPEN_RANK.cups && CUPS.find(c => S.rank >= (c.rank || OPEN_RANK.cups) && c.tracks.every(id => trackOpen(S, TRACKS.find(t => t.id === id))) && S.cups[c.id + ":" + diff] !== 1 && (fails["cup:" + c.id] || 0) < 2);
   if (cup && Math.random() < 0.35) return { cup, diff };
   const open = TRACKS.filter(t => trackOpen(S, t));
   const target = [...open].reverse().find(t => S.bestD[t.id + ":" + diff] !== 1);

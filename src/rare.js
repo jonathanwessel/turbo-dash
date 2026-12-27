@@ -98,7 +98,12 @@ export function rareRun(segs, f, luck, { depth, camH, roadW, seg }) {
     }
     for (const side of [-1, 1]) tries.push({ from, side, seen: seen[side] / n });
   }
-  const best = Math.max(...tries.map(q => q.seen)), good = tries.filter(q => q.seen >= best - 0.05);
+  let best = Math.max(...tries.map(q => q.seen)), good = tries.filter(q => q.seen >= best - 0.05);
+  // 🔑 v1.57 the treasure chest is driven into, so of the stretches where it is seen well it takes the ones that end on the straightest road
+  if (f.calm) {
+    const bend = q => { let m = 0; for (let k = RUN - 70; k <= RUN; k++) m = Math.max(m, Math.abs(segs[(q.from + k) % N].curve)); return m; };
+    good = tries.filter(q => q.seen >= best - 0.08).map(q => ({ ...q, bend: bend(q) })); best = Math.min(...good.map(q => q.bend)); good = good.filter(q => q.bend <= best + 0.5);
+  }
   return good[Math.floor(luck * good.length) % good.length];
 }
 
@@ -107,6 +112,17 @@ const INK = "#2b1b12";
 /* The shapes of each friend, facing right, on a sheet 100 wide with its feet at 0 and up being negative. pen: o an
    oval, p a closed shape, l a thick round line. leg: -1 to 1, the swing of its legs or wings. fire: the balloon's flame. */
 const LOOK = {
+  // 🔑 v1.57 the running treasure chest (src/treasure.js), looking back at the car as it runs away
+  chest(pen, leg) {
+    for (const s of [-1, 1]) { const up = Math.max(0, s * leg) * 13; pen.l([s * 19, -28, s * 21, -8 - up], 9, "#f2b36b"); pen.o(s * 23, -5 - up, 13, 7, "#e8262b"); }
+    for (const s of [-1, 1]) { pen.l([s * 44, -52, s * 58, -60 - s * leg * 9], 7, "#f2b36b"); pen.o(s * 59, -62 - s * leg * 9, 7, 7, "#ffffff"); }
+    pen.p([-44, -66, 44, -66, 40, -24, -40, -24], "#a8602c");
+    pen.p([-46, -66, -40, -94, -24, -106, 24, -106, 40, -94, 46, -66], "#c67a3a");
+    for (const s of [-1, 1]) pen.p([s * 35, -98, s * 25, -105, s * 26, -25, s * 35, -25], "#ffd400");
+    pen.p([-46, -70, 46, -70, 45, -60, -45, -60], "#ffd400");
+    for (const s of [-1, 1]) { pen.o(s * 12, -86, 10, 12, "#ffffff"); pen.o(s * 12, -84, 4.6, 6, INK, 0, 0); }
+    pen.o(0, -56, 9, 10, "#fff3b0"); pen.o(0, -56, 3, 5, INK, 0, 0);
+  },
   deer(pen, leg) {
     const legs = (x, s, c) => pen.l([x, -46, x + s * 13, -24, x + s * 20 - 2, -2], 7, c);
     legs(-22, -leg, "#8a5228"); legs(20, leg, "#8a5228");

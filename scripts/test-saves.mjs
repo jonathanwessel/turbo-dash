@@ -59,6 +59,7 @@ const FIXTURES = {
   "v1.39 (before pets)": { v: 28, coins: 700, owned: ["zippy"], rank: 3, races: 20, book: { got: ["w:earth"], fresh: [] } },
   "v1.55 (before the funny horns)": { v: 33, coins: 700, owned: ["zippy", "bolt"], car: "bolt", rank: 30, races: 900, gifts: { n: 60, quiet: 2 } },
   "v1.56 (horns, an unknown one, one twice, and one picked that is not the player's)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["duck", "trombone", "cow", "duck", 7], horn: "ghost" },
+  "v1.57 (treasures in the book, and one it does not know)": { v: 34, coins: 700, owned: ["zippy"], rank: 5, races: 90, book: { got: ["w:earth", "t:kite", "t:sofa", "t:crown"], fresh: ["t:crown"] } },
   "v1.56 (a horn picked)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["classic", "duck"], horn: "duck" },
   "v1.40 (pets, an unknown one and one twice)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny", "dragon", "puppy", "bunny", 7], pet: "puppy" },
   "v1.40 (a pet riding that is not the player's)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny"], pet: "kitten" },
@@ -99,6 +100,7 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (raw.school) { // v20 (1.8) reset lessons and tickets; v21 (1.9) drops those fields from every save
     check(name, !("tickets" in S.school) && !("skills" in S.school) && !("readingDouble" in S.school) && !("capMin" in S.school), "old lesson fields should be gone");
     check(name, S.school.earned === raw.school.earned, "earned count lost"); check(name, S.school.log.length === raw.school.log.length, "activity log lost"); if (raw.school.math) check(name, JSON.stringify(S.school.math) === JSON.stringify(raw.school.math) && S.school.mathMax === raw.school.mathMax && S.school.capT === raw.school.capT, "math school progress lost"); if (raw.school.word) check(name, JSON.stringify(S.school.word) === JSON.stringify(raw.school.word) && S.school.wordMax === raw.school.wordMax, "word lap progress lost"); }
+  if (name.startsWith("v1.57")) check(name, ["w:earth", "t:kite", "t:crown"].every(id => S.book.got.includes(id)) && S.book.fresh.join() === "t:crown", `the treasures were not kept: ${JSON.stringify(S.book)}`);
   // v33 (1.53): the surprise in the gift counts in whole numbers, from 0 on an older save, and keeps what the player has
   check(name, Number.isInteger(S.gifts?.n) && S.gifts.n >= 0 && Number.isInteger(S.gifts.quiet) && S.gifts.quiet >= 0, `bad gift count ${JSON.stringify(S.gifts)}`);
   // v34 (1.56): everyone has the first horn, only known ones once, and the picked one is the player's

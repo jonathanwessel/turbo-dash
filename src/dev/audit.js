@@ -7,6 +7,8 @@ import { port } from "../save.js";
 import { BACK_BUTTON } from "../backkey.js";
 import { BOOK, bookCount, sticker } from "../book.js";
 import { rareFor } from "../rare.js";
+import { TREASURE, treasureFor } from "../treasure.js";
+import { newCount } from "../surprise.js";
 import { worldOf } from "../physics-common.js";
 import { shown } from "../data.js";
 // a save the career bot really reached (Rank 16, day 62: npm run career with CAREER_SNAP=16:src/dev/mid-save.json),
@@ -831,6 +833,16 @@ window.__sweep = async (only) => {
       press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
       if (!want || got !== want) throw new Error(`the race should show ${want}, it has ${got}`);
     } finally { Object.assign(td.S, keep); } }, "#s-hub");
+  // 🔑 v1.57 the same for the running treasure chest: the race the save says has one has it, and the first one says what to do as it comes near
+  await go("s-hub:treasure", async () => { const t = td.TRACKS.find(x => x.id === "farm"), keep = { races: td.S.races, rank: td.S.rank, gifts: td.S.gifts, horns: td.S.horns, book: td.S.book, diff: td.S.diff }, tips = localStorage.getItem("turbodash.tips"); let want = null;
+    td.S.rank = Math.max(keep.rank, TREASURE.rank); td.S.book = { ...keep.book, got: keep.book.got.filter(id => !id.startsWith("t:")) }; td.S.horns = ["classic"];
+    for (let k = 50; k < 400 && !want; k++) { td.S.races = k; td.S.gifts = { n: newCount(td.S), quiet: TREASURE.quiet }; want = treasureFor(t, td.S, rareFor(t, td.S)); }
+    try { const seen = JSON.parse(tips || "{}"); delete seen.treasure; localStorage.setItem("turbodash.tips", JSON.stringify({ ...seen, horn: 1 })); td.goHub(); await wait(60); td.startRace(t); await wait(300); const r = td.race, got = r?.chest?.f.id || null, toast = document.getElementById("toast"); let said = false;
+      if (r?.chest) { r.state = "race"; r.count = 0; r.player.dist = (r.chest.from + 200 - 15) * 200; r.player.offset = 0; r.prevIdx = r.segAt(r.player.dist).index; for (let k = 0; k < 20 && !said; k++) { await wait(100); said = !toast.hidden && /treasure chest/.test(toast.textContent); } }
+      press(document.getElementById("btn-pause"), "⏸"); await wait(250); press(document.getElementById("btn-quit"), "🏠 Home"); await wait(300);
+      if (!want || got !== want) throw new Error(`the race's chest should hold ${want}, it holds ${got}`);
+      if (!said) throw new Error("the first treasure chest does not say what to do");
+    } finally { Object.assign(td.S, keep); if (tips === null) localStorage.removeItem("turbodash.tips"); else localStorage.setItem("turbodash.tips", tips); } }, "#s-hub");
   // 🌴 v1.45 the same in each 3D world, whose friends the 3D race draws (v1.46: Toy Track World and Cloud Kingdom too)
   for (const id of ["grandprix", "storm", "logs"]) if (shown(td.TRACKS.find(x => x.id === id))) await go("s-hub:wild-" + id, async () => { const t = td.TRACKS.find(x => x.id === id), keep = { races: td.S.races, rank: td.S.rank, research: td.S.research, world: td.S.world }; let want = null;
     td.S.rank = Math.max(keep.rank, 50); td.S.research = { ...td.S.research, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }; for (let k = 50; k < 400 && !want; k++) { td.S.races = k; want = rareFor(t, td.S); }

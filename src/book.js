@@ -7,6 +7,7 @@
 import { WORLDS, BOSSES, TRACKS, THEMES } from "./data.js";
 import { RARE, WILD } from "./rare.js";
 import { PETS } from "./pet.js";
+import { TREASURES, treasureSticker } from "./treasure.js";
 
 /* Friends: what a race must hold for each. `sprites`: a roadside thing of that kind (src/draw.js SPRITES); `flag`: a
    track flag (the turtles of Turtle Cove, the sliding penguins of Penguin Slide); `sky`: a theme the background draws
@@ -50,6 +51,8 @@ export const BOOK_ROWS = [
   { id: "friends", name: "Friends", stickers: FRIENDS.map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: f.world || "earth" })) },
   // 🦌 v1.41: a race shows one now and then (src/rare.js), and tells the finish
   { id: "rare", name: "Rare", stickers: [...RARE, ...WILD].map(f => ({ id: "f:" + f.id, icon: f.icon, name: f.name, world: f.world || "earth" })) },
+  // 🔑 v1.57: what the running treasure chest held, one for each time it is caught (src/treasure.js)
+  { id: "treasures", name: "Treasure", stickers: TREASURES.map(q => ({ id: treasureSticker(q.id), icon: q.icon, name: q.name, world: "earth" })) },
   // 🐾 v1.42: each pet the player has. It comes with the pet, not from a race
   { id: "pets", name: "Pets", stickers: PETS.map(p => ({ id: petSticker(p.id), icon: p.icon, name: p.name, world: "earth" })) },
 ];
@@ -65,7 +68,7 @@ export function trackFriends(track) {
 }
 
 /* What a finished race showed the player: its world, its weather, its boss and the friends beside its road.
-   opts: { weather, boss, rare } as the race was set up. */
+   opts: { weather, boss, rare } as the race was set up, and the treasure it caught. */
 export function raceStickers(track, opts = {}) {
   const out = [];
   if (track.world) out.push("w:" + track.world);
@@ -73,6 +76,7 @@ export function raceStickers(track, opts = {}) {
   if (opts.boss?.id && BY_ID.has("b:" + opts.boss.id)) out.push("b:" + opts.boss.id);
   out.push(...trackFriends(track));
   if (opts.rare) out.push("f:" + opts.rare);
+  if (opts.treasure) out.push(treasureSticker(opts.treasure));
   return out.filter(id => BY_ID.has(id));
 }
 

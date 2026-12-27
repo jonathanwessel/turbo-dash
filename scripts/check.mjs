@@ -29,7 +29,7 @@ const STEPS = [
   ["track builder bot", "node scripts/buildbot.mjs"],    // M5 target (v1.36.1): 50 tray tracks and 50 typed codes, every accepted one finished by the kid bot, every refused one names a piece
   ["best badges", "node scripts/sim.mjs best"],          // v1.17: each Best badge names a car the sim finds fastest (or within 4%)
   ["first hour", "node scripts/first-hour.mjs"],         // v1.53: a newcomer on 12 seeds, never more than two races with nothing new
-  ["first week", "node scripts/first-week.mjs"],         // v1.56: the same newcomer, a visit a day, something new in each and never more than 7 minutes without
+  ["first week", "node scripts/first-week.mjs"],         // v1.56: the same newcomer, a visit a day (14 since v1.57), something new in each and never more than 7 minutes without
   ["career", "node scripts/career.mjs"],
   ["career, no 3D", "node scripts/career.mjs", { CAREER_NO3D: "1" }],   // v1.28.1: on a device that cannot show 3D every gauge still fills to its cap
   ["strategy bots", "node scripts/bots.mjs"],            // v1.20: speed, grip, coins and Auto Steer each reach every rank within 25% of the best

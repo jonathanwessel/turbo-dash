@@ -7,6 +7,7 @@ import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
 import { raceStickers } from "./book.js";
+import { CHEST, treasureOf } from "./treasure.js";
 import { rareOf, rareRun, rareAhead, drawRare, TELL, TOLD } from "./rare.js";
 import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
@@ -358,6 +359,7 @@ export class Race {
     this.weather = opts.weather || null; this.puddles = new Map(); this.puddleHit = null;
     // 🦌 v1.41 the rare friend of this race (src/rare.js picks it): where it runs along beside the road, once a lap
     this.bringFriend(mode === "race" ? opts.rare : null);
+    this.bringChest(mode === "race" ? opts.treasure : null);   // 🔑 v1.57 the running treasure chest (src/treasure.js says when)
     this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
     this.bookOpts = { weather: this.weather, boss: opts.boss || null, rare: opts.rare || null };   // 📖 v1.38: what the finish tells the sticker book
     if (this.weather === "rain") {
@@ -383,9 +385,26 @@ export class Race {
     const f = rareOf(id); this.rareTold = false;
     this.rare = f && { f, ...rareRun(this.T.segs, f, seededRng(strSeed(this.track.id + f.id) + this.raceSeq)(), { depth: CAM_DEPTH, camH: CAM_H, roadW: ROAD_W, seg: SEG }) };
   }
+  bringChest(id) {
+    const f = treasureOf(id); this.chestTold = 0;
+    this.chest = f && { f, taken: false, ...rareRun(this.T.segs, CHEST, seededRng(strSeed(this.track.id + f.id) + this.raceSeq)(), { depth: CAM_DEPTH, camH: CAM_H, roadW: ROAD_W, seg: SEG }) };
+  }
+  /* 🔑 the chest runs in one lane, once a lap until it is caught: the car has it when it is there and drives where it runs, on the ground or over it.
+     Nothing else in the race changes: no coins, no speed */
+  chestNow() { return this.chest && !this.chest.taken ? this.runNow(this.chest) : null; }
+  tickChest(p) {
+    const q = this.chestNow(), C = this.chest; if (!q) return;
+    const lap = Math.floor(p.dist / this.T.length) + 1;
+    if (q.ahead < TELL && this.chestTold !== lap) { this.chestTold = lap; this.hooks.sfx("friend"); }
+    if (q.ahead > 3 || Math.abs(C.side * CHEST.x - p.offset) > CAR_W * 0.5 + CHEST.reach) return;
+    this.tape.mark(this, C, "taken", true); this.bookOpts.treasure = C.f.id;
+    for (let k = 0; k < 22; k++) this.parts.push({ x: 0.5 + (Math.random() - 0.5) * 0.24, y: 0.78, vx: (Math.random() - 0.5) * 0.8, vy: -0.45 - Math.random() * 0.45, life: 0.8, c: ["#ffd400", "#ffffff", "#ff3fa4", "#3cf2ff"][k % 4], r: 0.007 + Math.random() * 0.009 });
+    this.hooks.sfx("chest"); this.popup(C.f.icon + " " + C.f.word, "#ffd400");
+  }
   /* 🦌 the rare friend now: how many road pieces ahead of the car it is and its spot on the lap, or null once passed */
-  rareNow() {
-    const R = this.rare; if (!R) return null;
+  rareNow() { return this.runNow(this.rare); }
+  runNow(R) {
+    if (!R) return null;
     const L = this.T.length, z = mod(this.startZ + this.player.dist, L), ahead = rareAhead(z / SEG - R.from);
     return ahead === null || ahead > 260 ? null : { ahead, z: mod(z + ahead * SEG, L), runs: z / SEG > R.from };
   }
@@ -470,6 +489,8 @@ export class Race {
 
     // 🦌 a rare friend comes near: a little tune once a race (its name shows over it, drawFriend)
     if (this.rare && racing && !this.rareTold) { const q = this.rareNow(); if (q && q.ahead < TELL) { this.rareTold = true; h.sfx("friend"); } }
+
+    if (this.chest && racing) this.tickChest(p);   // 🔑 v1.57
 
     // player
     const auto = this.state === "demo" || p.finished;
@@ -855,7 +876,7 @@ export class Race {
     const camOff = this.camOff ?? p.offset, camX = ph ? (camOff + ph.side) * ROAD_W : camOff * ROAD_W, camY = playerY + (ph ? CAM_H * ph.height : CAM_H) + p.air * 0.55;
     const carShift = (p.offset - camOff) * H;   // how far the car sits from the screen center (road half-width at the car is H px)
     const shown = this.shown || (this.shown = []); shown.length = 0;
-    const drawn = this.drawn || (this.drawn = { sprites: 0, pics: 0, skipped: 0 }); drawn.friend = null; drawn.sprites = drawn.pics = drawn.skipped = 0;   // for scripts/perf.mjs
+    const drawn = this.drawn || (this.drawn = { sprites: 0, pics: 0, skipped: 0 }); drawn.friend = drawn.chest = null; drawn.sprites = drawn.pics = drawn.skipped = 0;   // for scripts/perf.mjs
     for (let n = 0; n < DRAW_DIST; n++) {
       const s = segs[(base.index + n) % N], cz = camZ - (s.index < base.index ? L : 0);
       s.clip = maxy;
@@ -885,6 +906,8 @@ export class Race {
     }
 
     const rq = this.rareNow(); this.friendTag = null;   // 🦌 v1.41
+    const cq = this.chestNow();   // 🔑 v1.57
+    if (cq) { const idx = Math.floor(cq.z / SEG) % N; if (!segs[idx].tunnel) { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).unshift({ chest: cq, pct: (cq.z % SEG) / SEG, s: segs[idx] }); } }
     if (rq) { const idx = Math.floor(rq.z / SEG) % N; if (!segs[idx].tunnel) { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).unshift({ rare: rq, pct: (rq.z % SEG) / SEG, s: segs[idx] }); } }
 
     const gp = this.trial && this.state !== "countdown" ? this.ghostAt(this.raceTime) : null;
@@ -941,7 +964,7 @@ export class Race {
       }
       if (clipped) ctx.restore();
       const list = bySeg.get(s.index);
-      if (list) for (const it of list) if (it.rare) this.drawFriend(ctx, it, F); else this.drawRival(ctx, it, F);
+      if (list) for (const it of list) if (it.rare) this.drawFriend(ctx, it, F); else if (it.chest) this.drawChest(ctx, it, F); else this.drawRival(ctx, it, F);
     }
 
     ctx.globalAlpha = 1;
@@ -1071,7 +1094,7 @@ export class Race {
       ctx.font = `900 ${Math.round(fit.px)}px system-ui,sans-serif`;
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // coin words step to the other side of the road while a rare friend is near: a "+5" lay over the elephant
-      const aside = rq && /^\+\d/.test(q.text) ? -this.rare.side * W * 0.22 * clamp((TELL + 14 - rq.ahead) / 10, 0, 1) : 0;   // it slides there, never hops
+      const by = rq || cq, aside = by && /^\+\d/.test(q.text) ? -(rq ? this.rare : this.chest).side * W * 0.22 * clamp((TELL + 14 - by.ahead) / 10, 0, 1) : 0;   // it slides there, never hops
       const qx = W / 2 + fit.off + aside, qy = H * 0.5 - q.age * H * 0.15;
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     }
@@ -1096,6 +1119,22 @@ export class Race {
     this.clipped(ctx, s, gy, () => {
       ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(x, gy, w * 0.4, w * 0.06, 0, 0, 7); ctx.fill();
       drawRare(ctx, f.id, x, y, w, rare.runs || f.up ? this.t : 0, -side);
+    });
+  }
+
+  /* 🔑 v1.57 the treasure chest on the road ahead, with what to do over it and an arrow that hops */
+  drawChest(ctx, { chest, pct, s }, F) {
+    if (s.p1.camera.z <= this.camDepth) return;
+    const sc = lerp(s.p1.screen.scale, s.p2.screen.scale, pct), w = sc * CHEST.w * F, y = lerp(s.p1.screen.y, s.p2.screen.y, pct), x = lerp(s.p1.screen.x, s.p2.screen.x, pct) + sc * this.chest.side * CHEST.x * ROAD_W * F;
+    if (x + w < 0 || x - w > this.canvas.width || y - w * CHEST.top * 1.5 >= s.clip) return;
+    if (chest.ahead < TELL + 14 && chest.ahead > 8) this.friendTag = { x, y: y - w * CHEST.top * 1.45, a: Math.min(1, (TELL + 14 - chest.ahead) / 3, (chest.ahead - 8) / 3), text: "CATCH IT!" };
+    this.drawn.chest = { x, y, w, clip: s.clip };   // for scripts/test-treasure.mjs and the sweep
+    this.clipped(ctx, s, y, () => {
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(x, y, w * 0.42, w * 0.07, 0, 0, 7); ctx.fill();
+      drawRare(ctx, "chest", x, y, w, chest.runs ? this.t : 0);
+      const ay = y - w * (CHEST.top + 0.08 + 0.06 * Math.sin(this.t * 8)), a = w * 0.17;
+      ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x - a, ay - a * 1.3); ctx.lineTo(x + a, ay - a * 1.3); ctx.closePath();
+      ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2, w * 0.05); ctx.strokeStyle = "#2b1b12"; ctx.stroke(); ctx.fillStyle = "#ffffff"; ctx.fill();
     });
   }
 

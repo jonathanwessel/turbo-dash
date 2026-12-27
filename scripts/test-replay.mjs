@@ -47,13 +47,14 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   race.setup(track, "race", car, statsFor(car, { engine: 1, turbo: 1, tires: 1, magnet: 1 }, {}), { diff: "normal", ...opts });
   while (race.state === "countdown") race.update(1 / 60);
   if (race.rare) race.rare.from = race.T.segs.length - 330;   // its run is in the last seconds
+  if (race.chest) race.chest.from = race.T.segs.length - 420;   // caught just before the line
   for (let i = 0; i < 200; i++) race.update(step);
   const jump = race.finishDist - race.player.dist - unit;   // everyone moves up together, about 9 seconds before the line
   for (const c of [race.player, ...race.rivals]) c.dist += jump;
   race.prevIdx = race.segAt ? race.segAt(race.player.dist).index : Math.floor((race.player.dist % race.T.L) / 0.5) % race.T.N;
   const frames = [];
   for (let n = 0; n < 6000 && !race.tape.ready; n++) {
-    const p = race.player; race.input.left = p.offset > 0.5; race.input.right = p.offset < -0.5;
+    const p = race.player; const to = race.chest ? race.chest.side * 0.5 : 0, room = race.chest ? 0.15 : 0.5; race.input.left = p.offset > to + room; race.input.right = p.offset < to - room;
     if (n % 90 === 0) race.useNitro(); if (n % 70 === 0) race.usePower(); if (n % 200 === 100) race.honk();
     race.update(step);
     if (race.popups.some(q => q.age > 0.999) || race.parts?.some(q => q.life < 1e-6)) { shoot(race); continue; }   // a word or a bit in its very last moment, clear by then
@@ -68,7 +69,7 @@ const everything = race => JSON.stringify([race, race.player, race.rivals].flat(
 
 // 1. the classic road, drawing call by drawing call
 const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
-  ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }], ["farm", { rare: "deer" }], ["beach", { rare: "hotair" }]];   // 🦌 v1.41 a rare friend running along at the end   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
+  ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }], ["farm", { rare: "deer" }], ["beach", { rare: "hotair" }], ["farm", { treasure: "carrot" }]];   // 🔑 v1.57 the treasure chest, caught just before the line   // 🦌 v1.41 a rare friend running along at the end   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
 for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const car = { ...CARS[0], pet };
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
@@ -79,16 +80,18 @@ for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const before = everything(race), marks = race.tape.marks.length;
   const rp = new Replay(race);
   check(Math.abs(rp.to - rp.from - (REPLAY.before + REPLAY.after)) < 2 * STEP, `${id}: the replay is ${((rp.to - rp.from) / PACE).toFixed(2)} real seconds long, not 6`);
-  let n = 0, bad = null, friends = 0;
+  let n = 0, bad = null, friends = 0, chests = 0, gone = 0;
   for (const f of frames) {
     if (f.t < rp.from || f.t > rp.to) continue;
     rp.t = f.t; rp.seek(); n++;
     if (race.rare && race.drawn.friend) friends++;
+    if (race.chest) { if (race.chest.taken) gone++; else if (race.chestNow()) chests++; }
     const d = differ(f.shot, draw(() => shoot(race))); if (d) { bad = `${(f.t - race.tape.finishT).toFixed(2)} s from the line, ${d}`; break; }
   }
   check(!bad, `${id}: the replay draws another picture at ${bad}`);
   check(n > 150, `${id}: only ${n} frames were compared`);
   if (opts.rare) check(friends > 60, `${id}: the ${opts.rare} was drawn in only ${friends} of the replay's frames`);
+  if (opts.treasure) check(chests > 30 && gone > 10, `${id}: the replay shows the chest running in ${chests} frames and caught in ${gone}`);
   rp.end();
   check(everything(race) === before, `${id}: the finished race was not put back as it was`);
   if (id === "sunny" && !opts.trial) check(marks > 0, "sunny: no coin or box in the last seconds, so the check says nothing about them");

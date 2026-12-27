@@ -2568,6 +2568,9 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Turned already (2026-12-26, 12 seeds, one thing at a time in a copy): 30% fewer wins asked brings Rank 5 at visit 8 and helps visits 9 and 10 (9 and 11 minutes in the middle), then 15 to 16 again from visit 11. The Shark Fin at 5000
   coins moves nothing much. A horn every fifth quiet race makes the horns last to visit 11 but visits 7 to 11 read 10 minutes. So the first weeks lack things to find, not speed. Not read yet: the bot's Cups are
   tied to Rank 5 in `scripts/career.mjs` (a number of its own, not `OPEN_RANK.cups`), so turning that rank in the game moved nothing. Make the bot read the game's number first, then try Cups at Rank 4.
+  Working on (2026-12-26): the bot reads `OPEN_RANK.cups` now. Cups at Rank 4 fills visits 6 to 8 a little and leaves 9 to 14 at about 15 minutes, so the ranks stay. The fix is a treasure chest on legs
+  (`src/treasure.js`): from Rank 4, after two quiet races, it runs down an Earth road ahead of the car, and driving into it finds one of 24 treasures, a new row in the sticker book. Two chests, then a horn's turn.
+  Stopped at: rules, race, bot, tests, audit step and sweep frames are written and `npm test` is green. Left: the frames to the picture helper, the full sweep, the release. Not swept yet.
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
   Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
   closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.

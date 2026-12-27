@@ -1,17 +1,18 @@
-// 📅 The first seven visits of a new save (M13, v1.56): the newcomer bot of scripts/first-hour.mjs plays one visit of 15 minutes a day, and this prints for each visit
+// 📅 The first 14 visits of a new save (M13, v1.56, 14 since v1.57): the newcomer bot of scripts/first-hour.mjs plays one visit of 15 minutes a day, and this prints for each visit
 // what was new, what was bought, the races won and what the player was close to when it ended.
-//   node scripts/first-week.mjs             -> 12 seeds, 7 visits, 15 minutes each (a few seconds)
-//   node scripts/first-week.mjs 12 14 20    -> 12 seeds, 14 visits, 20 minutes each
+//   node scripts/first-week.mjs             -> 12 seeds, 14 visits, 15 minutes each (a few seconds)
+//   node scripts/first-week.mjs 12 21 20    -> 12 seeds, 21 visits, 20 minutes each
 // New is counted as in the first hour: a track, car, pet, paint, boss or sticker, a surprise in a gift, and what a Racer Rank opens. Left out, as there: school laps and
 // Main Street. WEEK_FULL=1 prints every visit of every seed.
 // It fails when a visit has nothing new, or a stretch inside one with nothing new is longer than GAP minutes (part of npm run check since v1.56). Before the horns in the gifts
 // (src/surprise.js) 12 seeds read up to 16.6 minutes from visit 5 on. With them 24 seeds read 6.8 at most: three races, or two and a Time Trial, which has no gift.
+// Visits 8 to 14 read 15 minutes and more until the running treasure chests (v1.57, src/treasure.js), and 7.0 at most on 24 seeds with them.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 const GAP = 7;
-const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || 7), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
+const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || 14), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
 const runs = await Promise.all(Array.from({ length: SEEDS }, (_, i) => new Promise((ok, no) => {
   const file = join(dir, i + ".json");
   spawn(process.execPath, [join(root, "scripts/career.mjs"), "200", String(DAYS + 1), "0"], { cwd: root, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, CAREER_HOUR: String(MIN), CAREER_VISITS: String(DAYS), CAREER_SEED: String(i + 1), CAREER_JSON: file } })

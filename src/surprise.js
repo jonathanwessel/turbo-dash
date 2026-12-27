@@ -19,6 +19,8 @@ export const newCount = S => S.owned.length + (S.pets?.length || 0) + S.paints.l
 
 /* a race starts: what came since the last one (a rank, a car, a pet) was new too, and the quiet races count from here */
 export function surpriseBefore(S) { const g = S.gifts, n = newCount(S); if (n !== g.n) { g.n = n; g.quiet = 0; } }
+/* v1.57 a Time Trial has ended. It has no gift, but it is time with nothing new like any race, so it counts as one (two races and a trial read 7 minutes) */
+export function surpriseTrial(S) { const g = S.gifts, n = newCount(S); if (n !== g.n) { g.n = n; g.quiet = 0; } else g.quiet++; }
 /* a race with gifts has ended, and all it won is in the save: what its gift holds besides coins, or null. The surprise is only the
    player's once the gift is picked (takeSurprise), so a game closed before the pick offers it again after the next race */
 export function surpriseAfter(S) {

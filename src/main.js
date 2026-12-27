@@ -10,7 +10,7 @@ import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
 import { KNOCK, knockLevel, knockTrack, knockPay, levelDiff, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
 import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, rankLine } from "./ways.js";
-import { surpriseBefore, surpriseAfter, takeSurprise, wearSurprise, POOL } from "./surprise.js";
+import { surpriseBefore, surpriseAfter, surpriseTrial, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, chasePay, truckDef } from "./chase.js";
 import { drawChaseTip } from "./chase-draw.js";
@@ -42,6 +42,7 @@ import { createReplayScreen } from "./replay-screen.js";
 import { loadAlbum, storeAlbum, addPhoto } from "./album.js";
 import { addStickers, bookCount, petSticker, sticker } from "./book.js";
 import { rareFor } from "./rare.js";
+import { treasureFor, treasureOf } from "./treasure.js";
 import { bookPages, bookTile, drawBookTip } from "./book-screen.js";
 import { backAction, BACK_FREE, BACK_OVERLAYS } from "./backkey.js";
 
@@ -467,7 +468,8 @@ function startRace(track) {
   raceWeek = isPreview() ? null : weekRivalRace(S, run.kind);   // 🎯 the rival of the week (races and cups)
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
   const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  const treasure = isPreview() || boss || trial || stunt || knock || chase ? null : treasureFor(track, S, rare);   // 🔑 v1.57 the running treasure chest, in races and cup races
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -476,6 +478,7 @@ function startRace(track) {
   powerBack = null; powerTip = !isPreview() && !tipSeen("power") && !S.stats.powers;
   if (stunt && !tipSeen("flip")) coach = { t: 0, stage: "fwait", jumps: 0 };
   paintCoach();
+  chestTip = !!treasure && !tipSeen("treasure");   // 🔑 v1.57: the first race with a treasure chest says what to do, as it comes near
   starTip = !!track.stars && !tipSeen("stars");   // 🌠 v1.24: the first Meteor Shower race says what a star does, at GO
   whirlTip = !!track.whirls && !tipSeen("whirl");   // 🌀 v1.25: the first Whirlpool Way race says to steer away, at GO
   ballTip = !!track.snowballs && !tipSeen("balls");   // ⛄ v1.26: the first Snowball Roll race says to steer around the snowballs, at GO
@@ -557,12 +560,13 @@ function tickCoach(dt, h) {
   if (coach.stage === "flip" && !h.fly) { coach.jumps++; coach.stage = h.flips || coach.jumps >= 4 ? "done" : "fwait"; if (coach.stage === "done") markTip("flip"); paintCoach(); }
   if (h.state === "done") { coach.stage = "done"; paintCoach(); }
 }
-let starTip = false, whirlTip = false, ballTip = false, skyTip = null;
+let chestTip = false, starTip = false, whirlTip = false, ballTip = false, skyTip = null;
 const SKY_TIPS = { rainbow: "🌟 Stay on the rainbow to zoom!", clouds: "🎈 Drive onto a ☁️ to bounce up high!", wind: "💨 Wind pushes your car. Steer back!",
   vines: "🪢 Drive into the red bar to swing!", mud: "🐷 Mud is slow. Drive around it!", logs: "🪵 The bridge is thin. Stay in the middle!", herd: "👣 Run with the dinosaurs!" };
 function updateHud(dt) {
   const h = race.hud();
   tickCoach(dt, h);
+  if (chestTip && h.state === "race" && race.chestTold) { chestTip = false; markTip("treasure"); toast("Drive into the treasure chest!"); }
   if (starTip && h.state === "race") { starTip = false; markTip("stars"); toast("🌠 Drive through a ⭐ to zoom!"); }
   if (whirlTip && h.state === "race") { whirlTip = false; markTip("whirl"); toast("🌀 Steer away from whirlpools!"); }
   if (ballTip && h.state === "race") { ballTip = false; markTip("balls"); toast("⛄ Steer around the snowballs!"); }
@@ -619,11 +623,11 @@ function lockTap(el, what, rank) {
 function lockGo(what, rank) { const from = screen; setTimeout(() => { if (screen === from) openRank({ what, rank }); }, 350); }
 const trackLock = (el, t) => lockTap(el, `${t.icon} ${t.name}`, rankWait(S, t));
 let raceTab = "races";
-const cupOpen = cup => S.rank >= Math.max(5, cup.rank || 0) && cup.tracks.every(id => unlocked(TRACKS.findIndex(t => t.id === id)));
+const cupOpen = cup => S.rank >= Math.max(OPEN_RANK.cups, cup.rank || 0) && cup.tracks.every(id => unlocked(TRACKS.findIndex(t => t.id === id)));
 function paintCups() {
   const cups = CUPS.filter(c => (c.world || "earth") === S.world), nextCup = cups.find(c => !cupOpen(c));
   $("cup-list").innerHTML = cups.filter(c => cupOpen(c) || c === nextCup).map(c => {
-    const open = cupOpen(c), best = S.cups[c.id + ":" + S.diff], car = CARS.find(x => x.id === c.car), need = Math.max(5, c.rank || 0);
+    const open = cupOpen(c), best = S.cups[c.id + ":" + S.diff], car = CARS.find(x => x.id === c.car), need = Math.max(OPEN_RANK.cups, c.rank || 0);
     return `<button class="cup-card ${open ? "" : "locked"}" data-cup="${c.id}" style="border-color:${c.color}">
       <div class="cc-cup" style="filter:drop-shadow(0 0 10px ${c.color})">🏆</div><div class="cc-name" style="color:${c.color}">${c.name}</div>
       <div class="cc-tracks">${c.tracks.map(id => TRACKS.find(t => t.id === id).icon).join("")}</div>
@@ -688,7 +692,7 @@ function showTrialResult(r) {
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   if (record && r.rec) saveGhost(t.id, { t: time, ...r.rec });
   newCars.push(...earnCars(S, dayKey(new Date())));   // 🌟 v1.19
-  save();
+  surpriseTrial(S); save();   // v1.57 a Time Trial counts among the quiet races
   mode = "result"; setRaceUi(false); engineOff(); paintWays(null);
   paintRivalRow(null); paintFaces(null);   // no rivals in a Time Trial (the card is shared with races)
   const [b, s, g] = trialTimes(t, len);
