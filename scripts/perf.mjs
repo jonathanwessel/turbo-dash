@@ -69,13 +69,13 @@ draw.setPicMaker?.((w, h) => ({ width: w, height: h, getContext: () => quiet }))
 
 const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const STEP = PACE / 60;
-function run(id, weather, quality) {
+function run(id, weather, quality, crazy = null) {
   Math.random = seed(12345);
   const track = TRACKS.find(t => t.id === id), car = CARS[0], H0 = H;
   const { ctx, st } = makeCtx(H0), canvas = { width: W, height: H0, getContext: () => null };
   const race = new Race(canvas, { sfx() {}, engine() {}, onFinish() {} });
   race.ctx = ctx; race.lite = quality === 1; race.quality = quality;
-  race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal", weather });
+  race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal", weather, crazy });
   race.lite = quality === 1; race.quality = quality;
   while (race.state === "countdown") race.update(1 / 60);
   const road = Race.prototype.drawRoad; race.drawRoad = function (...a) { st.inBg = false; return road.apply(this, a); };
@@ -93,12 +93,13 @@ function run(id, weather, quality) {
   return { ops: Math.round(sum.ops * k), max: sum.max, grads: +(sum.grads * k).toFixed(1), area: +(sum.area * k / px).toFixed(2), bg: +(sum.bg * k / px).toFixed(2), img: +(sum.img * k).toFixed(1), spr: +(sum.spr * k).toFixed(1), skip: +(sum.skip * k).toFixed(1) };
 }
 
-const CONFIGS = [["sunny"], ["sunny", "rain"], ["fair"], ["haunted"], ["night"], ["lava"], ["caves"], ["crater"], ["kelp"], ["icecave"]];
+const CONFIGS = [["sunny"], ["sunny", "rain"], ["fair"], ["haunted"], ["night"], ["lava"], ["caves"], ["crater"], ["kelp"], ["icecave"],
+  ["sunny", null, "giant"], ["sunny", null, "coins"], ["sunny", null, "jumps"], ["sunny", null, "boxes"]];   // 🤪 v1.61 the crazy races that draw more
 const out = {};
 console.log(`canvas ${W}x${H}, ${FRAMES} race frames each, starter car, kid bot, seeded`);
 console.log("track        level    ops    max  grad  area    bg   img   spr  skip");
-for (const [id, weather] of CONFIGS) for (const q of [3, 1]) {
-  const r = run(id, weather || null, q), name = id + (weather ? "+" + weather : "");
+for (const [id, weather, crazy] of CONFIGS) for (const q of [3, 1]) {
+  const r = run(id, weather || null, q, crazy), name = id + (weather ? "+" + weather : "") + (crazy ? "~" + crazy : "");
   out[name + ":" + q] = r;
   console.log(name.padEnd(12), String(q).padStart(5), String(r.ops).padStart(6), String(r.max).padStart(6), String(r.grads).padStart(5), r.area.toFixed(2).padStart(5), r.bg.toFixed(2).padStart(5), String(r.img).padStart(5), String(r.spr).padStart(5), String(r.skip).padStart(5));
 }

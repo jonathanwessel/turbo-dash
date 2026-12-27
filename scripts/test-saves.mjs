@@ -64,6 +64,8 @@ const FIXTURES = {
   "v1.57 (treasures in the book, and one it does not know)": { v: 34, coins: 700, owned: ["zippy"], rank: 5, races: 90, book: { got: ["w:earth", "t:kite", "t:sofa", "t:crown"], fresh: ["t:crown"] } },
   "v1.59 (before the hats)": { v: 35, coins: 700, owned: ["zippy"], rank: 40, races: 900 },
   "v1.60 (hats, an unknown one, a double, and one worn that is not the player's)": { v: 36, coins: 700, owned: ["zippy"], rank: 7, races: 300, hats: ["party", "sombrero9", "duck", "party", 4], hat: "crown", dareLost: "x" },
+  "v1.61 (crazy races, unknown ones, a double, and a count too low)": { v: 37, coins: 700, owned: ["zippy"], rank: 9, races: 400, crazy: { n: 1, met: ["giant:farm", "moon:snow", "giant:farm", "zebra:farm", 7, "coins:<b>"] } },
+  "v1.61 (crazy races met again)": { v: 37, coins: 700, owned: ["zippy"], rank: 9, races: 400, crazy: { n: 9, met: ["giant:farm"] } },
   "v1.60 (a hat worn)": { v: 36, coins: 700, owned: ["zippy"], rank: 7, races: 300, hats: ["party", "duck"], hat: "duck", dareLost: 2 },
   "v1.56 (a horn picked)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["classic", "duck"], horn: "duck" },
   "v1.40 (pets, an unknown one and one twice)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny", "dragon", "puppy", "bunny", 7], pet: "puppy" },
@@ -115,6 +117,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   check("v35 only once", u(5, 0, 1, 35) === is(5, 0, 1), "a new save got free upgrades again");
   // v36 (1.60): only known hats, once each, and the one worn is the player's
   check(name, S.hats.join() === (name.startsWith("v1.60") ? "party,duck" : "") && S.hat === (name.includes("a hat worn") ? "duck" : "") && S.dareLost === (name.includes("a hat worn") ? 2 : 0), `hats ${S.hats}, ${S.hat} worn, ${S.dareLost} lost`);
+  // v37 (1.61): crazy races, only known twists, once each. An older save has none
+  check(name, JSON.stringify(S.crazy) === (name.includes("unknown ones, a double") ? '{"n":2,"met":["giant:farm","moon:snow"]}' : name.includes("met again") ? '{"n":9,"met":["giant:farm"]}' : '{"n":0,"met":[]}'), `crazy races ${JSON.stringify(S.crazy)}`);
   // v34 (1.56): everyone has the first horn, only known ones once, and the picked one is the player's
   check(name, S.horns.join() === (name.includes("one twice, and") ? "classic,duck,cow" : name.includes("a horn picked") ? "classic,duck" : "classic") && S.horn === (name.includes("a horn picked") ? "duck" : "classic"), `horns ${S.horns} and ${S.horn}`);
   if (name.startsWith("v1.52")) check(name, S.gifts.n === 0 && S.gifts.quiet === 0 && S.paints.includes("red") && S.stickers.includes("stars"), "an old save's paints, stickers or gift count is wrong");

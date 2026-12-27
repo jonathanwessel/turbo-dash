@@ -4,6 +4,7 @@ import { drawEmojiText, fitWord } from "./emoji.js";
 import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { startPet, tickPet, petCheer } from "./pet.js";
 import { drawDareBadge, startDare, tickDare } from "./hats.js";
+import { crazyRoad, twistOf } from "./crazy.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
@@ -87,8 +88,10 @@ function rng(seed) {
 
 const trackCache = new Map();
 export const clearTrackCache = () => trackCache.clear();   // tests: build a track again from scratch
-export function buildTrack(track) {
-  if (trackCache.has(track.id)) { const T = trackCache.get(track.id); trackCache.delete(track.id); trackCache.set(track.id, T); return T; }   // most recent last
+/* extra: what a crazy race puts all over it (src/crazy.js). It is a copy of its own, so the plain road stays as it is */
+export function buildTrack(track, extra = "") {
+  const id = track.id + (extra && ":" + extra);
+  if (trackCache.has(id)) { const T = trackCache.get(id); trackCache.delete(id); trackCache.set(id, T); return T; }   // most recent last
   const r = rng(track.seed * 7919), th = THEMES[track.theme], segs = [];
   const lastY = () => segs.length ? segs[segs.length - 1].p2.world.y : 0;
   const add = (curve, y) => {
@@ -280,8 +283,9 @@ export function buildTrack(track) {
     segs[k].bridgeStart = true; segs[k + len - 1].bridgeEnd = true;
     i = k + len;
   }
+  if (extra) crazyRoad(segs, extra, START, RAMP_LEN);
   const T = { segs, length: segs.length * SEG, theme: th, track };
-  trackCache.set(track.id, T);
+  trackCache.set(id, T);
   while (trackCache.size > 3) trackCache.delete(trackCache.keys().next().value);   // keep the last 3 tracks (v1.11: all of them took ~38 MB)
   return T;
 }
@@ -310,9 +314,11 @@ export class Race {
 
   /* opts: { diff: "easy" | "normal" | "hard", helper: 0-2 steering help from Parent Corner } */
   setup(track, mode, car, stats, opts = {}) {
-    this.T = buildTrack(track);
+    const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = Q?.rival || 1; this.mySize = Q?.me || 1;   // v1.61 a crazy race (src/crazy.js)
+    this.T = buildTrack(track, Q?.road);
     this.diff = diffOf(opts.diff);
-    this.phys = PHYSICS[track.world] || PHYSICS.earth;
+    this.phys = PHYSICS[track.world] || PHYSICS.earth; if (Q?.gravity) this.phys = { ...this.phys, gravity: Q.gravity };
+    if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
     this.assist = Math.max(this.diff.assist, opts.helper || 0);   // softer curves (Easy, or the parent helper)
     this.pull = opts.helper || 0;                                   // steering FOR the kid: only if a grown-up turns it on
     this.autoLvl = mode === "race" ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
@@ -342,6 +348,8 @@ export class Race {
       def, ...slot(i), speed: mode === "demo" ? BASE_MAX * 0.6 : 0, lane: slot(i).offset, laneT: 1 + i, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * rivalBase(d, i) * (mode === "demo" ? 1 : this.diff.rival) * this.phys.top * (this.phys.rival || 1),   // rival: per world (v1.11)
     }));
+    // a crazy race is a close one: the fastest rival drives at a share of this car's own top speed (never slower than the track's own), the others in step behind it
+    if (Q) { const up = Math.max(1, lapTop(stats) * this.home * this.phys.top * Q.pace / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
     // 👑 boss race: just you and the boss (who fires Turbo every few seconds)
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).offset, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0 }];
@@ -374,6 +382,7 @@ export class Race {
       }
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
+    if (Q) this.popup(Q.word, "#ffd400");
     startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
     this.tape.start(this);
   }
@@ -695,7 +704,7 @@ export class Race {
       c.offset += clamp(c.lane - c.offset, -1, 1) * dt * 1.6;
       for (const o of this.rivals) {
         if (o === c || Math.abs(o.dist - c.dist) > SEG * 0.9 || Math.abs((o.air || 0) - (c.air || 0)) > 250) continue;
-        const dx = c.offset - o.offset, need = CAR_W * 0.95 - Math.abs(dx);
+        const dx = c.offset - o.offset, need = CAR_W * 0.95 * Math.min(1.4, this.rivalSize) - Math.abs(dx);
         if (need > 0) {
           const dir = dx > 0 || (dx === 0 && c.dist > o.dist) ? 1 : -1, k = Math.min(need, dt * 2.5) / 2;
           c.offset = clamp(c.offset + dir * k, -0.9, 0.9); o.offset = clamp(o.offset - dir * k, -0.9, 0.9);
@@ -715,7 +724,7 @@ export class Race {
       const g = c.dist - p.dist;
       // 🚚 the truck is never a wall, and a near miss counts: on the Moon the car flies half the way
       if (c.truck) { if (Math.abs(g) < SEG * 1.1 && Math.abs(p.air - c.air) < 900 && Math.abs(p.offset - c.offset) < CAR_W * 1.2 && bumpTruck(this, c)) this.sparks(0.5, 0.78, 22, "#ffd400"); continue; }
-      if (this.state !== "demo" && Math.abs(p.air - c.air) < 250 && Math.abs(g) < SEG * 0.9 && overlap(p.offset, CAR_W, c.offset, CAR_W * 0.9)) {
+      if (this.state !== "demo" && Math.abs(p.air - c.air) < 250 && Math.abs(g) < SEG * 0.9 && overlap(p.offset, CAR_W * this.mySize, c.offset, CAR_W * 0.9 * this.rivalSize)) {
         if (fast || this.shieldT > 0) {
           if (c.knockT <= 0) {
             this.sparks(0.5, 0.78, 14, "#ffd400");
@@ -994,7 +1003,7 @@ export class Race {
     }
 
     ctx.globalAlpha = 1;
-    const pw = CAR_W * ROAD_W * F / CAM_H;
+    const pw = CAR_W * ROAD_W * F / CAM_H * this.mySize;
     const bounce = Math.abs(p.offset) > 1 && p.speed > 100 ? (Math.random() - 0.5) * H * 0.012 : Math.sin(t * 20) * H * 0.002 * Math.min(1, p.speed / BASE_MAX);
     const lift = Math.min(p.air, 900) * 0.45 / CAM_H * F;
     // 📷 a moved camera draws the car and everything that rides with it where that camera sees it: the race's drawing,
@@ -1177,7 +1186,7 @@ export class Race {
     const sc = lerp(s.p1.screen.scale, s.p2.screen.scale, pct);
     const x = lerp(s.p1.screen.x, s.p2.screen.x, pct) + sc * c.offset * ROAD_W * F;
     const y = lerp(s.p1.screen.y, s.p2.screen.y, pct) - sc * c.air * F;
-    const w = sc * CAR_W * ROAD_W * F;
+    const w = sc * CAR_W * ROAD_W * F * this.rivalSize;
     if (x + w < 0 || x - w > this.canvas.width || y - w * CAR_TOP >= s.clip) return;   // off screen, or hidden behind a crest
     const steer = c.knockT > 0 ? Math.sin(this.t * 30) * 4 : c.wobT > 0 ? Math.sin(this.t * 40) * 2.5 * c.wobT : clamp((c.lane - c.offset) * 3, -1, 1);
     this.clipped(ctx, s, y, () => {

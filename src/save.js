@@ -13,8 +13,9 @@ import { KNOCK } from "./knock.js";
 import { CHASE } from "./chase.js";
 import { MY_HORNS } from "./horn.js";
 import { hatOf } from "./hats.js";
+import { crazyKey } from "./crazy.js";
 
-export const SAVE_VERSION = 36;
+export const SAVE_VERSION = 37;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -45,6 +46,7 @@ const DEFAULTS = () => ({
   gifts: { n: 0, quiet: 0 },   // 🎁 v33 (1.53): the surprise in the gift (src/surprise.js): how many things the player had after the last race, and the races in a row with nothing new
   horns: ["classic"], horn: "classic",   // 📯 v34 (1.56): the player's horns (MY_HORNS in src/horn.js), and the one on the horn button
   hats: [], hat: "", dareLost: 0,   // 🎩 v36 (1.60): the hats won from rivals (src/hats.js), the one the car or the pet wears ("" = none), and the dares lost in a row for the next one
+  crazy: { n: 0, met: [] },   // v37 (1.61): crazy races (src/crazy.js): how many were raced, and each twist met on each track ("giant:farm")
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -224,6 +226,8 @@ export function port(d) {
   // 🎩 v36 (1.60): hats. An older save has none, and wins them like a new one
   s.hats = [...new Set(arr(d.hats).filter(id => typeof id === "string" && hatOf(id)))];
   s.hat = s.hats.includes(d.hat) ? d.hat : ""; s.dareLost = Math.round(num(d.dareLost, 0, 0, 99));
+  // v37 (1.61): crazy races. An older save has raced none
+  s.crazy = (q => { const met = [...new Set(arr(q.met).filter(crazyKey))].slice(0, 900); return { n: Math.max(met.length, Math.round(num(q.n, 0, 0, 1e6))), met }; })(obj(d.crazy));
   s.v = SAVE_VERSION;
   return s;
 }

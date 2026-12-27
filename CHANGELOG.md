@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.61.0 — Crazy races 🌙
+
+- **Crazy races.** From Rank 8, after four races in a row with nothing new, a race on an Earth track the player has already won comes with a twist. A card shows it in a picture, with Race! and Not now (the normal race).
+- **8 twists:** giant rivals, tiny cars, Moon jumps, coins all over the road, boost stripes, ramps, ? boxes, and Turbo that fills four times as fast. Once a track has had all eight, two come at once. That makes 435 different races
+  on Earth's roads. While there are hats to win, hats and crazy races take turns.
+- **A close race again.** At Rank 8 a player wins every race on Earth. In a crazy race the rivals drive by the player's own speed: the newcomer bot wins about 7 in 10 and the kid bot 9 in 10.
+- Prizes, gifts and stars are the same as in any race. A crazy race never comes on a track not won yet, so it opens nothing. Not in cups, Time Trials, boss races or the other worlds. Save v37.
+- **For the grown-ups:** the check of a newcomer's visits covers the first 40, not 25. Visits 28 to 40 read 15 minutes and more with nothing new before. Now the middle one is about 7, and 14 is the most allowed (a cup is three races in a row).
+- Polish: something new to see, the twists. Something new to use, Race! or Not now on their card.
+
 ## v1.60.0 — Win the hat! 🎩
 
 - **A rival with a hat.** From Rank 6, after four races in a row with nothing new, a rival comes to a race or a cup race with a funny hat on its car. A card shows the hat and who has it. Finish ahead of that rival, in any place,

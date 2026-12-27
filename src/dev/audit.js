@@ -7,7 +7,7 @@ import { port } from "../save.js";
 import { BACK_BUTTON } from "../backkey.js";
 import { BOOK, bookCount, sticker } from "../book.js";
 import { rareFor } from "../rare.js";
-import { TREASURE, treasureFor } from "../treasure.js";
+import { TREASURE, TREASURES, treasureFor, treasureSticker } from "../treasure.js";
 import { newCount } from "../surprise.js";
 import { worldOf } from "../physics-common.js";
 import { shown } from "../data.js";
@@ -1037,6 +1037,22 @@ window.__sweep = async (only) => {
     await go("s-hats:all", async () => { S.hats = td.HATS.map(h => h.id); document.querySelector('#ht-grid [data-hat="party"]').click(); await wait(200); if (S.hat) throw new Error("a tap on the hat worn did not take it off"); const b = [...document.querySelectorAll("#ht-grid [data-hat]")]; if (b.length !== td.HATS.length || !b.every(top) || !top($("ht-ok"))) throw new Error("some hats are off the card"); b[13].click(); await wait(100); if (S.hat !== "wizard") throw new Error("a tap did not put the hat on"); }, "#s-hats");
     await go("s-garage:hat-back", async () => { $("ht-ok").click(); await wait(200); if ($("s-garage").hidden) throw new Error("OK did not go back to the Garage"); }, "#s-garage");
     td.dare(null); td.dareResult(null); Object.assign(S, JSON.parse(was)); if (tips === null) localStorage.removeItem("turbodash.tips"); else localStorage.setItem("turbodash.tips", tips); td.goHub();
+  }
+  // v1.61 a crazy race as a child meets it: every card, the race with the twist in it (once per race), Not now (the plain race), and the result
+  {
+    const S = td.S, $ = id => document.getElementById(id), was = JSON.stringify({ crazy: S.crazy, hats: S.hats, car: S.car, owned: S.owned, pet: S.pet, coins: S.coins, best: S.best, bestD: S.bestD, rank: S.rank, wins: S.wins, races: S.races, history: S.history, gifts: S.gifts, book: S.book, rivalWeek: S.rivalWeek, mastery: S.mastery, stats: S.stats, days: S.days, dirt: S.dirt, diff: S.diff }), tips = localStorage.getItem("turbodash.tips");
+    const top = el => { const r = el.getBoundingClientRect(); return !el.hidden && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("button") === el; }, farm = td.TRACKS.find(t => t.id === "farm"), leave = async () => { press($("btn-pause"), "⏸"); await wait(250); press($("btn-quit"), "🏠 Home"); await wait(300); };
+    localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(tips || "{}"), horn: 1, traits: 1 }));
+    Object.assign(S, { car: "zippy", owned: ["zippy"], pet: "", dirt: {} }); td.goHub(); await wait(60);
+    for (const id of [...td.TWISTS.map(q => q.id), "giant+turbo"]) await go("s-crazy:" + id, async () => { td.goHub(); td.crazy(id); td.startRace(farm); await wait(120); if ($("s-crazy").hidden || !top($("cz-go")) || !top($("cz-no")) || !$("cz-name").textContent || !$("cz-say").textContent) throw new Error("no card for the twist, or one of its buttons is not on top"); }, "#s-crazy");
+    await go("race:crazy", async () => { td.goHub(); td.crazy("giant"); td.startRace(farm); await wait(120); press($("cz-go"), "Race!"); await wait(400); if (td.race.crazy?.id !== "giant" || td.race.rivalSize < 1.5) throw new Error("the race has no twist"); await leave();
+      td.startRace(farm); await wait(200); if (!$("s-crazy").hidden || td.race.crazy?.id !== "giant") throw new Error("the card came twice for one race, or the twist is gone"); await leave(); }, "#s-hub");
+    await go("race:crazy-no", async () => { td.crazy("moon"); S.gifts.quiet = 9; td.startRace(farm); await wait(120); press($("cz-no"), "Not now"); await wait(400); if (!$("s-crazy").hidden || td.race.crazy || td.race.phys.gravity !== 1 || S.gifts.quiet !== 0) throw new Error("Not now did not start the plain race"); await leave(); }, "#s-hub");
+    await go("race:crazy-own", async () => { // by the rules, from the save alone
+      td.crazy(null); Object.assign(S, { rank: 8, hats: td.HATS.map(h => h.id), crazy: { n: 0, met: [] }, diff: "normal", bestD: { ...S.bestD, "farm:normal": 1 }, book: { got: [...new Set([...S.book.got, ...TREASURES.map(q => treasureSticker(q.id))])], fresh: [] } }); S.gifts = { n: newCount(S), quiet: 9 };
+      td.startRace(farm); await wait(120); if ($("s-crazy").hidden) throw new Error("no crazy race comes by itself"); press($("cz-go"), "Race!"); await wait(300); if (!td.race.crazy) throw new Error("its race has no twist"); await leave(); }, "#s-hub");
+    await go("s-result:crazy", async () => { S.crazy = { n: 0, met: [] }; td.atTrack("farm"); td.crazyResult("coins"); S.mastery["farm:" + S.diff] = 5; td.showResult({ place: 1, coins: 300, time: 43, behind: 0, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [0, 1, 2, 3, 4, 5] }); await wait(300); if (S.crazy.n !== 1 || S.crazy.met[0] !== "coins:farm" || !/Crazy driving/.test($("r-sub").textContent)) throw new Error("a won crazy race is not told or not kept"); if (!top(document.querySelector(".chest"))) throw new Error("the gift is not on top"); document.querySelector(".chest").click(); await wait(1300); if (!$("s-surprise").hidden) { $("su-ok").click(); await wait(150); } if (!top($("btn-again"))) throw new Error("Again is not on top"); }, "#s-result");
+    td.crazy(null); td.crazyResult(null); Object.assign(S, JSON.parse(was)); if (tips === null) localStorage.removeItem("turbodash.tips"); else localStorage.setItem("turbodash.tips", tips); td.goHub();
   }
   // 🐢 v1.54 the ways out after lost races, each reached as a child does (the gift, then the button): a track already won, the same track on Easy with the
   // 🔧 button (the widest row), a first loss with neither, and a win. Then Easier starts that race, and 🔧 opens the Garage on the player's car

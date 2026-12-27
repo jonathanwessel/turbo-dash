@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.61.0",
+    pics: [["🚗", "Crazy races with giant rivals"], ["🌙", "Moon jumps and coin roads too"]],
+    notes: [
+      "From Rank 8 a race on an Earth track already won sometimes gets a twist, such as giant rivals or Moon jumps.",
+      "A card shows the twist first. Not now starts the normal race. There are 8 twists, and later two at once.",
+      "Rivals in a crazy race are nearly as fast as the player, so it is a close race again.",
+      "An older save finds its treasure chests first, so crazy races may take a while to show up there.",
+      "Not checked on a real tablet yet. Please see if a crazy race is fun and not too hard.",
+    ],
+  },
+  {
     v: "1.60.0",
     pics: [["👒", "Beat a rival and win its hat"], ["🐶", "Your car or your pet wears it"]],
     notes: [

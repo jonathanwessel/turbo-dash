@@ -98,5 +98,45 @@
   "ops": 6404,
   "area": 2.49,
   "grads": 1
+ },
+ "sunny~giant:3": {
+  "ops": 5397,
+  "area": 2.9,
+  "grads": 12.4
+ },
+ "sunny~giant:1": {
+  "ops": 4292,
+  "area": 2.81,
+  "grads": 1
+ },
+ "sunny~coins:3": {
+  "ops": 5630,
+  "area": 2.5,
+  "grads": 12
+ },
+ "sunny~coins:1": {
+  "ops": 4459,
+  "area": 2.41,
+  "grads": 1
+ },
+ "sunny~jumps:3": {
+  "ops": 5655,
+  "area": 2.52,
+  "grads": 12
+ },
+ "sunny~jumps:1": {
+  "ops": 4442,
+  "area": 2.43,
+  "grads": 1
+ },
+ "sunny~boxes:3": {
+  "ops": 5495,
+  "area": 2.48,
+  "grads": 10.8
+ },
+ "sunny~boxes:1": {
+  "ops": 4350,
+  "area": 2.4,
+  "grads": 1
  }
 }

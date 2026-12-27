@@ -2660,6 +2660,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   friends one or two ranks sooner, and what a kind of thing that does not run out could be (a hat race for a hat already won pays nothing today). More hats is the last choice.
   Read already (2026-12-27, `first-week.mjs 12 40`, 20 s): visits 30 to 40 have 0 new things in the middle and 15 to 16 minutes without one, with Ranks 9 to 12, so it is a stretch of 11 visits and more. A pile of things to find would need 20 or
   more again. Look for something to do each visit that is new by itself.
+  Notes: Working on (2026-12-27): both guesses turned alone on 12 seeds of 40 visits, and neither helps: friends two ranks sooner, and a bot that races Hard once its open tracks are won, both still read 15 minutes. So **crazy races**:
+  after four quiet races, a race on an Earth track already won comes with a twist (giant rivals, Moon jumps, coins all over the road...). Rules in `src/crazy.js`, one card before the race, no best times from it.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster

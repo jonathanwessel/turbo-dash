@@ -16,6 +16,7 @@ import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { treasureFor } from "../src/treasure.js";
 import { HATS, dareFor, dareResult } from "../src/hats.js";
+import { crazyDone, crazyFor } from "../src/crazy.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { surpriseAfter, surpriseBefore, surpriseTrial, takeSurprise } from "../src/surprise.js";
 import { easierRace, goalTrack } from "../src/ways.js";
@@ -69,7 +70,7 @@ const S = {
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
   bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
-  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
+  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, crazy: { n: 0, met: [] }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
 // ⏱️ v1.52 CAREER_HOUR=60 plays the first minutes of a new save in one sitting and prints them by the minute (scripts/first-hour.mjs). A minute here is
 // a real one: the race's own seconds at the game's pace, and 35 seconds of cards and menus after each race
@@ -79,7 +80,7 @@ let hourSecs = 0, visitFrom = 0;
 const bought = (kind, id, cost) => { if (HOUR) hourBuys.push([day, kind, id, cost]); };
 const seenNew = (k, at = hourSecs) => { if (HOUR) hourNew.push([k, at / 60, day]); };
 const surprises = [], dares = [];   // 🎩 v1.60 dares: [day, rank, track, won], one for each race a rival brought a hat to
-let dareNow = null;
+let dareNow = null, crazyNow = null; const crazies = [];   // 🤪 v1.61 crazies: [day, rank, track, twist, first time here, place], one for each crazy race
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
 const gates = [], bestDay = {}, closest = {}, placeDays = {};
@@ -108,6 +109,8 @@ function reward(track, r, diff, opts = {}) {
   for (const t of TRACKS) if (trackOpen(S, t)) gate("open:" + t.id, `Opened ${t.name}`);
   // 🎩 v1.60 a rival came with a hat, and the bot was ahead of it or not
   if (dareNow && r.standings) { const won = dareResult(S, dareNow, r.standings); dares.push([day, S.rank, track.id, won]); if (won) { seenNew("hat:" + dareNow.hat); if (S.hats.length === HATS.length) gate("hats", `Won all ${HATS.length} hats`); } } dareNow = null;
+  // 🤪 v1.61 a crazy race counts as something new when this twist was never on this road before
+  if (crazyNow) { const first = crazyDone(S, track, crazyNow); crazies.push([day, S.rank, track.id, crazyNow, first, r.place, r.coins]); if (first) seenNew("crazy:" + crazyNow + " " + track.id); } crazyNow = null;
   // 🎁 v1.53 the surprise in the gift. Its paints and stickers count in the first hour's reading, not in the waits of days below
   const gift = surpriseAfter(S); if (gift && takeSurprise(S, gift)) { surprises.push([gift.id, raceNo, S.rank, day]); seenNew("gift:" + gift.name); }
 }
@@ -141,9 +144,10 @@ let weekBonus = 0, weekBeats = 0, rematchWins = 0;
 // the world the bot is racing in today: the world of its hardest open track (v1.44: it read the last one in the list, which is
 // Glacier's, so no boss of a later world ever got a rematch)
 const carWorld = () => TRACKS.reduce((a, t) => trackOpen(S, t) && t.diff > (a?.diff ?? -1) ? t : a, null)?.world;
-const race = (track, diff) => {
+const CRAZY_ON = process.env.CAREER_CRAZY !== "0";   // CAREER_CRAZY=0 plays without the crazy races
+const race = (track, diff, cup = false) => {
   const week = weekRivalRace(S, "race", date());
-  const r = drive(track, car => { const rare = rareFor(track, S), treasure = treasureFor(track, S, rare); dareNow = dareFor(track, S, { rare, treasure, week }); return runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rare, { treasure, dare: dareNow }); });
+  const r = drive(track, car => { const rare = rareFor(track, S), treasure = treasureFor(track, S, rare); crazyNow = CRAZY_ON && !cup ? crazyFor(track, S, diff, { rare, treasure }) : null; dareNow = crazyNow ? null : dareFor(track, S, { rare, treasure, week }); return runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rare, { treasure, dare: dareNow, crazy: crazyNow }); });
   if (week && r.standings) { const w = weekRivalResult(S, track, r.standings, diff, date()); weekBonus += w.bonus; weekBeats += w.up; }
   return r;
 };
@@ -191,7 +195,7 @@ function playTrial() {
 }
 function playCup(cup, diff) {
   const run = { pts: [0, 0, 0, 0, 0, 0] };
-  for (const id of cup.tracks) { const t = TRACKS.find(x => x.id === id); reward(t, race(t, diff), diff, { cup: run }); }
+  for (const id of cup.tracks) { const t = TRACKS.find(x => x.id === id); reward(t, race(t, diff, true), diff, { cup: run }); }
   const res = cupEndReward(S, cup, diff, run.pts, today());
   if (res.car) gate("car:" + cup.car, `Won the ${CARS.find(c => c.id === cup.car).name}`);
   if (res.place === 1) gate("cup:" + cup.id + ":" + diff, `Won the ${cup.name} on ${diffOf(diff).name}`);
@@ -348,7 +352,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
 }
 
 if (HOUR) {   // its own short report, and no gate of the long career
-  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned, visits, buys: hourBuys, dares }) + "\n");
+  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned, visits, buys: hourBuys, dares, crazies }) + "\n");
   process.exit(0);
 }
 const months = d => d < 60 ? `day ${d}` : `day ${d} (~${(d / 30).toFixed(1)} months)`;

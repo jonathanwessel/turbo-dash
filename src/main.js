@@ -19,7 +19,7 @@ import { chipFor } from "./best.js";
 import { townSVG, SITE_PIPS } from "./town.js";
 import { holidayOn } from "./holiday.js";
 import { createLab } from "./lab.js";
-import { drawCar } from "./draw.js";
+import { drawBox, drawCar, drawCoin } from "./draw.js";
 import { checkTrack, builtTrack, keepTrack, openPieces, trayPieces, walkPieces } from "./toy/build.js";
 import { drawBoard, drawTrayPiece, drawPiece, openEnd } from "./build-draw.js";
 import { trackCode, readCode, readLink, dropLink, shareLink } from "./toy/share.js";
@@ -31,6 +31,7 @@ import { GAP, drawGap, gapOf, gapX } from "./gap.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
 import { HORN, MY_HORNS, drawHornBubble, hornOf } from "./horn.js";
 import { HATS, dareFor, dareResult, drawHat, hatOf, wearHat } from "./hats.js";
+import { TWISTS, crazyDone, crazyFor, crazyNo, drawTwist, twistOf } from "./crazy.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
 import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, setEngineVoice, setHorn, setRain } from "./audio.js";
 import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whenSaveFails, hasBefore, restoreBefore, loadGhost, saveGhost } from "./save.js";
@@ -264,7 +265,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-horns", "s-hats", "s-dare", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-horns", "s-hats", "s-dare", "s-crazy", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -279,7 +280,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-horns", "s-hats", "s-dare", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
+  const bars = id && !["s-horns", "s-hats", "s-dare", "s-crazy", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -447,12 +448,14 @@ function startRace(track) {
     if (toyFailed) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); return; }
     if (toyWaiting) return;   // a second tap while it loads
     toyWaiting = true; toast("🧸 Shrinking down to toy size…");
-    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-dare"].includes(screen)) startRace(track); }); return;
+    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-dare", "s-crazy"].includes(screen)) startRace(track); }); return;
   }
   if (!isPreview() && !track.built) surpriseBefore(S);   // 🎁 v1.53
   // before engineFor: it makes the other engine the one the frame loop draws, and an engine with no race set up in it stopped the whole game under the card
   const dare = dareOf(track); if (dare && dareShown !== dare.hat + dare.i) { dareShown = dare.hat + dare.i; openDare(dare, track); return; }   // 🎩 v1.60 the card says which rival to beat, then starts this race
   raceDare = dare;
+  const crazy = crazyOf(track); if (crazy && crazyShown !== crazyId(crazy, track)) { openCrazy(crazy, track); return; }   // v1.61 a card with the twist, then this race
+  raceCrazy = crazy;
   if (!engineFor(track)) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); engineFor(TRACKS[0]); return; }
   clearTimeout(resultT); tiltZero = null;
   if (!isPreview() && track.world !== "earth" && !S.seen["w:" + track.world]) { const w = WORLDS.find(x => x.id === track.world); S.seen["w:" + track.world] = true; if (w) museumAdd(w.icon, `First race in ${w.name}`); }
@@ -474,7 +477,7 @@ function startRace(track) {
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
   const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
   const treasure = isPreview() || boss || trial || stunt || knock || chase ? null : treasureFor(track, S, rare);   // 🔑 v1.57 the running treasure chest, in races and cup races
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, crazy, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -1488,6 +1491,7 @@ function showResult(r) {
   // 🎯 finished ahead of the rival of the week: they get faster, and the first beats of the week pay a bonus
   const wk = raceWeek && r.standings ? weekRivalResult(S, currentTrack, r.standings, diff, new Date(raceStartAt || Date.now())) : null;
   const hat = raceDare && r.standings ? { ...raceDare, won: dareResult(S, raceDare, r.standings) } : null; raceDare = null;   // 🎩 v1.60
+  const crazy = !bossRace && run.kind === "race" ? raceCrazy : null; raceCrazy = null; if (crazy) crazyDone(S, currentTrack, crazy);   // v1.61
   paintDareRow(hat && !hat.won ? hat : null); paintRivalRow(hat && !hat.won ? null : wk);   // one line about a rival
   // the rivals ahead of the player are happy, the ones behind are grumpy (and still are on the next start grid)
   const faced = !bossRace && r.standings?.length === RIVALS.length + 1;
@@ -1504,7 +1508,7 @@ function showResult(r) {
   let total = prize + r.coins;   // one coin total: the prize, the coins grabbed on the road, and a boss's prize (v1.15.1)
   const cheers = r.place === 1 ? ["Way to go, " + who() + "!", "You're the champ, " + who() + "!", "Super fast, " + who() + "!"]
     : r.place <= 3 ? [(gap?.close ? "So close, " : "Great driving, ") + who() + "!"] : [run.kind !== "cup" && !easierRace(S, currentTrack, diff) && canGoFaster(S) ? "Make your car faster, " + who() + "!" : "Keep going, " + who() + "!"];   // v1.54: only with the 🔧 button that goes there, and never beside a green Easier, which says another thing
-  $("r-sub").textContent = starUp ? `⭐ New star on ${currentTrack.name}!` : cheers[Math.floor(Math.random() * cheers.length)];   // v1.55: on the card (its pop-up lay over the cup)
+  $("r-sub").textContent = starUp ? `⭐ New star on ${currentTrack.name}!` : crazy && r.place <= 3 ? `Crazy driving, ${who()}!` : cheers[Math.floor(Math.random() * cheers.length)];   // v1.55: on the card (its pop-up lay over the cup)
   $("r-goal").hidden = claimable().length <= goalsBefore;
   const fresh = TRACKS.filter(t => trackOpen(S, t) && !openBefore.includes(t));
   const next = fresh[0] || (currentTrack.bonus ? null : TRACKS.slice(ti + 1).find(t => trackOpen(S, t))), nowOpen = !!next;
@@ -1599,7 +1603,7 @@ $("su-ok").onclick = () => { sfx("click"); show("s-result"); };
 let raceDare = null, dareShown = "", dareNext = null;   // dareShown: the last dare whose card was seen, so a second try starts at once
 function dareOf(track) {
   if (dareNext && run.kind === "race") return dareNext;   // a check asked for one (window.__td)
-  if (run.kind !== "race" && run.kind !== "cup") return null;
+  if (run.kind !== "race" && run.kind !== "cup" || crazyOf(track)) return null;
   const rare = rareFor(track, S); return dareFor(track, S, { rare, treasure: treasureFor(track, S, rare), week: weekRivalRace(S, run.kind) });
 }
 function openDare(d, track) {
@@ -1610,6 +1614,20 @@ function openDare(d, track) {
   cx.lineJoin = "round"; cx.lineWidth = 8; cx.strokeStyle = "#10142a"; cx.stroke(); cx.fillStyle = "#ffd400"; cx.fill();
   $("da-say").textContent = `Beat ${r.name}!`; $("da-go").onclick = () => { sfx("click"); startRace(track); };
   sfx("chest"); show("s-dare");
+}
+/* v1.61 crazy races (the rules in src/crazy.js), in plain races only. crazyShown: the race whose card was seen, so starting it again after a pause shows no second card */
+let raceCrazy = null, crazyShown = "", crazyNext = null;   // crazyNext: a check asked for one (window.__td)
+const crazyId = (id, track) => [id, track.id, S.races].join();
+function crazyOf(track) {
+  if (run.kind !== "race" || dareNext) return null; if (crazyNext) return crazyNext;
+  const rare = rareFor(track, S); return crazyFor(track, S, runDiff(), { rare, treasure: treasureFor(track, S, rare) });
+}
+function openCrazy(id, track) {
+  const cv = $("cz-pic"), q = drawTwist(cv.getContext("2d"), cv.width, cv.height, id, { ...rideOf(CARS.find(c => c.id === S.car)), dirt: 0 }, RIVALS, { car: drawCar, coin: drawCoin, box: drawBox, tank: (cx, x, y, r) => { cx.fillStyle = "#ff3fa4"; cx.strokeStyle = "#ffffff"; cx.lineWidth = r * 0.1; cx.beginPath(); cx.arc(x, y, r * 0.5, 0, 7); cx.fill(); cx.stroke(); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `${Math.round(r * 0.6)}px sans-serif`; drawEmojiText(cx, "🚀", x, y); } });
+  $("cz-name").textContent = q.name; $("cz-say").textContent = q.say;
+  $("cz-go").onclick = () => { sfx("click"); crazyShown = crazyId(id, track); startRace(track); };
+  $("cz-no").onclick = () => { sfx("click"); crazyNo(S); crazyNext = null; save(); startRace(track); };   // the same race without it, and the next one comes some races later
+  sfx("chest"); show("s-crazy");
 }
 /* the rival kept its hat: its happy face with the hat on */
 function paintDareRow(d) {
@@ -2531,6 +2549,8 @@ if (import.meta.env.DEV) window.__td = { firstHub: () => { raceShown = false; $(
   surpriseDue: () => { surpriseBefore(S); S.gifts.quiet = 98; dueNext = true; }, openSurprise: id => openSurprise(POOL.find(q => q.id === id)), SURPRISES: POOL,
   // 🎩 v1.60 sweep: a race with this hat on this rival (null: back to the rules), its card opened again, a result whose race had it, and a hat's card
   dare: d => { dareNext = d; dareShown = ""; }, dareResult: d => { raceDare = d; }, openHat: id => openSurprise({ kind: "hat", ...hatOf(id) }), HATS,
+  // v1.61 sweep: the next races have this twist (null: back to the rules), and a result whose race had it
+  crazy: id => { crazyNext = id; crazyShown = ""; }, crazyResult: id => { raceCrazy = id; }, TWISTS,
   // 👑 v1.15 sweep: a boss's intro after `wins` wins, and a boss race's result card (the sweep and probes only)
   bossIntro: (id, wins) => { const b = BOSSES.find(x => x.id === id); if (wins) { S.bosses[id] = wins; if (!S.owned.includes(b.car)) grantCar(S, b.car); } else delete S.bosses[id]; openBossIntro(b); },
   bossResult: (id, place) => { const b = BOSSES.find(x => x.id === id), keep = currentTrack; run = { kind: "boss", boss: b }; currentTrack = TRACKS.find(t => t.id === b.track); showResult({ place, coins: 90, time: 60, stats: { stunts: 0, turbos: 2, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: place === 1 ? [0, 1] : [1, 0] }); currentTrack = keep; } };   // the track goes back, so later sweep cards are not on the boss's track
