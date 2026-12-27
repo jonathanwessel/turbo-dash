@@ -88,6 +88,7 @@
       <canvas id="r-faces" class="r-faces" width="720" height="120" hidden></canvas>
       <div class="r-lines">
         <div class="r-total"><b>🪙 +<span id="r-prize">0</span></b></div>
+        <div id="r-dare" class="r-dare" hidden><canvas id="r-dare-face" width="96" height="112"></canvas><span id="r-dare-say"></span></div>
         <div id="r-rival" hidden><canvas class="rr-face" id="r-rival-face" width="64" height="64"></canvas>Beat <span id="r-rival-name">Rosie</span> <b>🪙 +<span id="r-rival-n">0</span></b></div>
       </div>
       <div id="r-unlock" class="r-unlock" hidden></div>
@@ -216,7 +217,7 @@
         <div class="g-notes"><div class="g-home" id="g-home" hidden></div><div class="g-home g-perk" id="g-perk" hidden></div></div>
         <div class="g-bestrow" id="g-best" hidden></div>
         <div class="g-stats" id="g-stats"></div>
-        <div class="g-act"><button id="g-action" class="big-btn go">✔ Driving</button><button id="g-horn" class="g-horn" aria-label="Horns" hidden>📯</button></div>
+        <div class="g-act"><button id="g-action" class="big-btn go">✔ Driving</button><button id="g-horn" class="g-horn" aria-label="Horns" hidden>📯</button><button id="g-hat" class="g-horn g-hat" aria-label="Hats" hidden><canvas width="96" height="96"></canvas></button></div>
       </div>
       <div class="g-right">
         <div class="g-tabs"><button data-gtab="up" class="on">🔧 Upgrades</button><button data-gtab="paint">🎨 Paint</button><button data-gtab="pets" hidden>🐾 Pets</button></div>
@@ -520,6 +521,25 @@
       <div class="rw-pips big" id="rw-pips"></div>
       <div class="rw-info" id="rw-info" data-say></div>
       <div class="row"><button id="rw-ok" class="big-btn go">OK!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
+  <!-- 🎩 v1.60 before a race: a rival has a hat, and finishing ahead of it wins the hat -->
+  <section id="s-dare" class="screen dim" hidden>
+    <div class="card boss-card rival-card">
+      <h1 data-say>Win the hat!</h1>
+      <canvas id="da-pic" width="440" height="190"></canvas>
+      <div class="gift-day" id="da-say" data-say></div>
+      <div class="row"><button id="da-go" class="big-btn go">Race!</button><button class="say" data-say-btn hidden aria-label="Read it to me">🔊</button></div>
+    </div>
+  </section>
+
+  <!-- 🎩 v1.60 the player's hats, from the Garage: a tap puts one on, and a tap on the one worn takes it off -->
+  <section id="s-hats" class="screen dim" hidden>
+    <div class="card boss-card horns-card hats-card">
+      <h1>Hats</h1>
+      <div class="hn-grid ht-grid" id="ht-grid"></div>
+      <div class="row"><button id="ht-ok" class="big-btn go">OK!</button></div>
     </div>
   </section>
 

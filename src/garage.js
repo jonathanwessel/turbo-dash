@@ -15,7 +15,7 @@ export function lookOf(car) {
 }
 
 /* the player's car with the pet that rides along (v1.40): in races, on Main Street's road and on the Garage's stage */
-export const rideOf = car => ({ ...lookOf(car), pet: S.pet });
+export const rideOf = car => ({ ...lookOf(car), pet: S.pet, hat: S.hat });   // 🎩 v1.60 and the hat it wears
 
 /* ❓ A car you can't buy yet (a cup or boss prize, a building, the Driver School, or a world that isn't open) stays a
    mystery everywhere: "???" and a dark shape, until it's yours or in the shop. */
@@ -136,7 +136,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     const far = car.world && !worldOpen(S, car.world) && !owned, buyable = car.price != null && !far;
     // ✔ Driving only shows a state, so it is a flat mark, not a sign that looks like a button (v1.15.1 review)
     btn.className = "big-btn " + (driving ? "state" : owned ? "go" : buyable && S.coins >= car.price ? "gold" : "");
-    btn.textContent = howToGet(car); $("g-horn").hidden = !driving || S.horns.length < 2;   // 📯 v1.56 beside the car that honks it
+    btn.textContent = howToGet(car); $("g-horn").hidden = !driving || S.horns.length < 2; $("g-hat").hidden = !driving || !S.hats.length;   // 🎩 v1.60 // 📯 v1.56 beside the car that honks it
     document.querySelectorAll("[data-gtab]").forEach(b => b.classList.toggle("on", b.dataset.gtab === tab));
     $("g-ups").hidden = tab !== "up"; $("g-paint").hidden = tab !== "paint"; $("g-pets").hidden = tab !== "pets";
     { const b = document.querySelector('[data-gtab="pets"]'); b.hidden = !petsOpen(S); b.classList.toggle("fresh", !b.hidden && !!petsNew?.()); b.parentElement.classList.toggle("three", !b.hidden); }
@@ -263,7 +263,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.88, W * 0.48, H * 0.14, 0, 0, 7); ctx.fill();
     const pet = !!S.pet && S.owned.includes(car.id);
     const w = petCarW(car, W, H, pet) * (1 + zoom * (pet ? 0 : 0.08));
-    drawCarOrMystery(ctx, W / 2, H * 0.9 + Math.sin(t * 3) * 3, w, car, { t, steer: Math.sin(t * 1.3) * 0.5, nitro: Math.sin(t * 0.8) > 0.6, pet, petCheer: petT > 0 ? Math.min(1, petT / 0.25) : 0 });
+    drawCarOrMystery(ctx, W / 2, H * 0.9 + Math.sin(t * 3) * 3, w, car, { t, steer: Math.sin(t * 1.3) * 0.5, nitro: Math.sin(t * 0.8) > 0.6, pet: pet || (!!S.hat && S.owned.includes(car.id)), petCheer: petT > 0 ? Math.min(1, petT / 0.25) : 0 });
     if (!S.owned.includes(car.id) && carKnown(car)) { ctx.font = `${Math.round(H * 0.16)}px system-ui`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; drawEmojiText(ctx, "🔒", W - 8, H * 0.2); }
   }
 

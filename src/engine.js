@@ -3,6 +3,7 @@ import { THEMES, RIVALS, PHYSICS, diffOf, MPH, is3d } from "./data.js";
 import { drawEmojiText, fitWord } from "./emoji.js";
 import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { startPet, tickPet, petCheer } from "./pet.js";
+import { drawDareBadge, startDare, tickDare } from "./hats.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
@@ -15,7 +16,7 @@ import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knoc
 import { drawOutSign } from "./knock-draw.js";
 import { drawSpill } from "./chase-draw.js";
 import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, tickChase } from "./chase.js";
-import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
+import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP, hatTop } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare, lapTop } from "./physics-common.js";
@@ -347,7 +348,7 @@ export class Race {
     startChase(this, opts, SEG, BASE_MAX * this.phys.top * (this.phys.rival || 1), { offset: 0, lane: 0 }, car);   // 🚚 v1.49: just you and the Coin Truck (src/chase.js)
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
-    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
+    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "", hat: "" };
     if (this.trial) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
@@ -373,7 +374,7 @@ export class Race {
       }
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
-    startPet(this);
+    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
     this.tape.start(this);
   }
 
@@ -479,7 +480,7 @@ export class Race {
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
 
-  update(dt) { this.step(dt); tickPet(this, dt); this.tape.add(this); }
+  update(dt) { this.step(dt); tickPet(this, dt); tickDare(this); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks;
@@ -1200,10 +1201,12 @@ export class Race {
       } else if (c.mood && !ghost && w > 10 && faceShow(this) > 0 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
         // on the start grid every rival shows its face over the car (it takes the target badge's place for a moment)
         ctx.save(); ctx.globalAlpha *= faceShow(this); drawFaceBubble(ctx, x, y - w * 0.6 - 2, Math.max(12, Math.min(34, w * 0.26)), c.mood, c.def); ctx.restore();
-      } else if (c.week && !this.shot && !ghost && w > 10 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
+      } else if (c.week && !this.dare && !this.shot && !ghost && w > 10 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
         // 🎯 the rival of the week wears a target badge (the horn bubble takes its place while it honks). Its tail
         // touches the roof (CAR_TOP leaves room for tall trucks and left it floating over a low car). 📷 A photo has no badge.
         drawTargetBadge(ctx, x, y - w * 0.6 - 2, Math.max(11, Math.min(28, w * 0.22)));
+      } else if (c.dare && !this.shot && !ghost && w > 5 && w < 90 && x - w * 0.5 > 0 && x + w * 0.5 < this.canvas.width) {
+        drawDareBadge(ctx, x, y - w * (hatTop(c.def) - 0.08) - 2, Math.max(15, Math.min(30, w * 0.4)), c.def.hat);   // 🎩 v1.60 far up the road the hat itself is small. Up close it is not needed
       }
     });
   }

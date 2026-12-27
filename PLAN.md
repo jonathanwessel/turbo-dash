@@ -2639,6 +2639,10 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.
 - [ ] **The third week.** From visit 18 on the newcomer reads 11 minutes and more with nothing new again (treasures and horns are found by then, at Rank 5 to 6). Read visits 15 to 28 first, with what Cups, their cars and Lab tier 2
   bring, before anything is made. Then its own target here.
+  Working on (2026-12-27): read first, 12 seeds, 28 visits: from visit 17 the middle visit goes 15 minutes with nothing new. The bot's own habit was turned first (it never saves for the 20000 coin car): saving moves
+  nothing. So **hats**: a rival of a race or cup race wears a funny hat, and finishing ahead of it wins the hat for the player's car (the pet wears it when one rides). From Rank 6, after four quiet races, 18 hats
+  (`src/hats.js`). Read in a copy: something new in each visit to 26. After a lost dare a slower rival has the hat. Card before the race, a mark in the race, New hat! after it, a button in the Garage. Save v36.
+  Stopped at (2026-12-27): built and tested, helper read the frames (ok, its fixes are in), 5 sizes ok in sizes.mjs. Left: the full sweep, the release check, the release.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster

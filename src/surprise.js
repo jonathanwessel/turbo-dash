@@ -14,7 +14,7 @@ export const POOL = [...PAINTS.filter(p => p.price > 0 && p.price < SURPRISE.pri
 const mine = (S, q) => q.kind === "paint" ? S.paints : q.kind === "horn" ? S.horns : S.stickers, has = (S, q) => mine(S, q).includes(q.id);
 
 /* how many things the player has found, opened, won or bought. A race with a higher count than the one before had something new */
-export const newCount = S => S.owned.length + (S.pets?.length || 0) + S.paints.length + S.stickers.length + (S.book?.got.length || 0) + S.rank
+export const newCount = S => S.owned.length + (S.pets?.length || 0) + (S.hats?.length || 0) + S.paints.length + S.stickers.length + (S.book?.got.length || 0) + S.rank
   + Object.keys(S.bosses || {}).length + TRACKS.filter(t => trackOpen(S, t)).length;
 
 /* a race starts: what came since the last one (a rank, a car, a pet) was new too, and the quiet races count from here */

@@ -30,6 +30,7 @@ import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
 import { GAP, drawGap, gapOf, gapX } from "./gap.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
 import { HORN, MY_HORNS, drawHornBubble, hornOf } from "./horn.js";
+import { HATS, dareFor, dareResult, drawHat, hatOf, wearHat } from "./hats.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
 import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, setEngineVoice, setHorn, setRain } from "./audio.js";
 import { S, load, save, exportSave, importSave, upsOf, resetSave, whenSaved, whenSaveFails, hasBefore, restoreBefore, loadGhost, saveGhost } from "./save.js";
@@ -263,7 +264,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-horns", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-horns", "s-hats", "s-dare", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -278,7 +279,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-horns", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
+  const bars = id && !["s-horns", "s-hats", "s-dare", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -446,11 +447,14 @@ function startRace(track) {
     if (toyFailed) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); return; }
     if (toyWaiting) return;   // a second tap while it loads
     toyWaiting = true; toast("🧸 Shrinking down to toy size…");
-    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip"].includes(screen)) startRace(track); }); return;
+    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-dare"].includes(screen)) startRace(track); }); return;
   }
+  if (!isPreview() && !track.built) surpriseBefore(S);   // 🎁 v1.53
+  // before engineFor: it makes the other engine the one the frame loop draws, and an engine with no race set up in it stopped the whole game under the card
+  const dare = dareOf(track); if (dare && dareShown !== dare.hat + dare.i) { dareShown = dare.hat + dare.i; openDare(dare, track); return; }   // 🎩 v1.60 the card says which rival to beat, then starts this race
+  raceDare = dare;
   if (!engineFor(track)) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); engineFor(TRACKS[0]); return; }
   clearTimeout(resultT); tiltZero = null;
-  if (!isPreview() && !track.built) surpriseBefore(S);   // 🎁 v1.53
   if (!isPreview() && track.world !== "earth" && !S.seen["w:" + track.world]) { const w = WORLDS.find(x => x.id === track.world); S.seen["w:" + track.world] = true; if (w) museumAdd(w.icon, `First race in ${w.name}`); }
   currentTrack = track; if (!isPreview() && !track.built) { S.lastTrack = track.id; save(); }   // 🔧 a built track is never the last track (it is not in TRACKS)
   const pw = isPreview() && WORLDS.find(x => x.id === run.world), pcar = pw && worldCar(pw);
@@ -470,7 +474,7 @@ function startRace(track) {
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
   const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
   const treasure = isPreview() || boss || trial || stunt || knock || chase ? null : treasureFor(track, S, rare);   // 🔑 v1.57 the running treasure chest, in races and cup races
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -1483,7 +1487,8 @@ function showResult(r) {
   chipToast(S.chips > chipsBefore);
   // 🎯 finished ahead of the rival of the week: they get faster, and the first beats of the week pay a bonus
   const wk = raceWeek && r.standings ? weekRivalResult(S, currentTrack, r.standings, diff, new Date(raceStartAt || Date.now())) : null;
-  paintRivalRow(wk);
+  const hat = raceDare && r.standings ? { ...raceDare, won: dareResult(S, raceDare, r.standings) } : null; raceDare = null;   // 🎩 v1.60
+  paintDareRow(hat && !hat.won ? hat : null); paintRivalRow(hat && !hat.won ? null : wk);   // one line about a rival
   // the rivals ahead of the player are happy, the ones behind are grumpy (and still are on the next start grid)
   const faced = !bossRace && r.standings?.length === RIVALS.length + 1;
   paintFaces(faced ? r.standings : null); if (faced) lastMoods = raceMoods(r.standings, RIVALS.length);
@@ -1531,6 +1536,7 @@ function showResult(r) {
   } else lastRun = run.kind === "cup" ? null : RACE(run.diff);
   endedRace = bossRace && r.place === 1 || lastRun === null ? null : { track: currentTrack, diff, boss: bossRace, won: r.place === 1 };   // 🐢 v1.54: its ways on show once the gift is picked
   surprise = surpriseAfter(S); save();   // 🎁 v1.53: last, once all the race won is in the save
+  if (hat?.won) surprise = { kind: "hat", ...hatOf(hat.hat) };   // 🎩 its card opens after the gift, like a surprise. The hat is in the save already
   countUp($("r-prize"), total);
   if (run.kind === "cup") { paintCupResult(); $("btn-next").hidden = false; $("btn-again").hidden = true; $("btn-next").textContent = run.i < 2 ? "Next race ▶" : "🏆 Cup results!"; }
   else { $("btn-next").hidden = !nowOpen; $("btn-again").hidden = false; $("btn-next").textContent = "Next ▶"; }
@@ -1553,7 +1559,7 @@ document.querySelectorAll(".chest").forEach(c => c.addEventListener("click", () 
   paintWays(endedRace);   // after the gift, whose coins may pay for an upgrade
   // 🎁 v1.53 a surprise in it: the player's at once, and its card opens before the buttons come, so no quick tap on Next skips it
   const got = surprise; surprise = null;
-  if (takeSurprise(S, got)) { save(); setTimeout(() => { $("r-btns").hidden = false; if (screen === "s-result") openSurprise(got); }, 1000); }
+  if (got?.kind === "hat" || takeSurprise(S, got)) { save(); setTimeout(() => { $("r-btns").hidden = false; if (screen === "s-result") openSurprise(got); }, 1000); }
   else setTimeout(() => { $("r-btns").hidden = false; }, 600);
 }));
 /* 🐢 v1.54 the ways out after a lost race (the rules in src/ways.js). Easier takes the green button's place after the second race in a row without a win, with
@@ -1576,19 +1582,52 @@ $("btn-faster").onclick = () => { sfx("click"); run = RACE(); menuDemo(); openGa
 let suItem = null, dueNext = false;   // dueNext: a check asked for a surprise in the next result (window.__td)
 function openSurprise(q) {
   suItem = q;
-  const horn = q.kind === "horn", car = CARS.find(c => c.id === S.car), wear = horn ? null : wearSurprise(S.look[car.id], q), cv = $("su-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height);
+  const horn = q.kind === "horn", hat = q.kind === "hat", car = CARS.find(c => c.id === S.car), wear = horn || hat ? null : wearSurprise(S.look[car.id], q), cv = $("su-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height);
   const glow = cx.createRadialGradient(120, 126, 6, 120, 126, 112); glow.addColorStop(0, "rgba(255,255,255,0.55)"); glow.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = glow; cx.fillRect(0, 0, cv.width, cv.height);
-  drawCar(cx, cv.width / 2, cv.height - 6, cv.width * 0.7, { ...applyLook(car, wear || S.look[car.id], PAINTS), dirt: 0 }, { t: 0.4 });
+  drawCar(cx, cv.width / 2, cv.height - 6, cv.width * 0.7, { ...(hat ? rideOf(car) : applyLook(car, wear || S.look[car.id], PAINTS)), dirt: 0, ...(hat ? { hat: q.id } : {}) }, { t: 0.4 });
   if (horn) drawHornBubble(cx, 176, 100, 38, drawEmojiText, q.icon);   // 📯 v1.56 the car honks its new horn
-  $("su-head").textContent = horn ? "New horn!" : q.kind === "paint" ? "New paint!" : "New car sticker!"; $("su-name").textContent = q.name;
-  $("su-icon").innerHTML = q.kind === "paint" ? `<i class="paint-dot" style="background:${q.color}"></i>` : q.icon;
-  $("su-icon").hidden = horn;   // it is in the bubble
-  $("su-wear").hidden = !wear && !horn; $("su-wear").textContent = horn ? "Use it!" : "Put it on!";   // a car with all the stickers it can hold keeps them
+  $("su-head").textContent = horn ? "New horn!" : hat ? "New hat!" : q.kind === "paint" ? "New paint!" : "New car sticker!"; $("su-name").textContent = q.name;
+  $("su-icon").innerHTML = hat ? "" : q.kind === "paint" ? `<i class="paint-dot" style="background:${q.color}"></i>` : q.icon;
+  $("su-icon").hidden = horn || hat;   // it is in the bubble
+  $("su-wear").hidden = !wear && !horn && !hat; $("su-wear").textContent = horn ? "Use it!" : "Put it on!";   // a car with all the stickers it can hold keeps them
   sfx("chest"); confetti(90); show("s-surprise");
   if (horn) setTimeout(() => { if (screen === "s-surprise" && suItem === q) sfx("honk-" + q.id); }, 700);   // after the gift's own sound
 }
-$("su-wear").onclick = () => { if (suItem?.kind === "horn") { useHorn(suItem.id); sfx("horn"); show("s-result"); return; } const w = suItem && wearSurprise(S.look[S.car], suItem); if (w) { S.look[S.car] = w; save(); } sfx("buy"); show("s-result"); };
+$("su-wear").onclick = () => { if (suItem?.kind === "hat") { if (S.hat !== suItem.id) wearHat(S, suItem.id); save(); sfx("buy"); show("s-result"); return; } if (suItem?.kind === "horn") { useHorn(suItem.id); sfx("horn"); show("s-result"); return; } const w = suItem && wearSurprise(S.look[S.car], suItem); if (w) { S.look[S.car] = w; save(); } sfx("buy"); show("s-result"); };
 $("su-ok").onclick = () => { sfx("click"); show("s-result"); };
+/* 🎩 v1.60 hats (the rules in src/hats.js). The dare of a race that is about to start, in races and cup races */
+let raceDare = null, dareShown = "", dareNext = null;   // dareShown: the last dare whose card was seen, so a second try starts at once
+function dareOf(track) {
+  if (dareNext && run.kind === "race") return dareNext;   // a check asked for one (window.__td)
+  if (run.kind !== "race" && run.kind !== "cup") return null;
+  const rare = rareFor(track, S); return dareFor(track, S, { rare, treasure: treasureFor(track, S, rare), week: weekRivalRace(S, run.kind) });
+}
+function openDare(d, track) {
+  const cv = $("da-pic"), cx = cv.getContext("2d"), W = cv.width, H = cv.height, r = RIVALS[d.i]; cx.clearRect(0, 0, W, H);
+  drawCar(cx, W * 0.24, H - 8, 150, { ...r, hat: d.hat }, { t: 0 });
+  drawCar(cx, W * 0.78, H - 8, 150, { ...rideOf(CARS.find(c => c.id === S.car)), dirt: 0, hat: d.hat }, { t: 0 });
+  cx.beginPath(); cx.moveTo(W * 0.46, H * 0.56); cx.lineTo(W * 0.52, H * 0.56); cx.lineTo(W * 0.52, H * 0.44); cx.lineTo(W * 0.575, H * 0.63); cx.lineTo(W * 0.52, H * 0.82); cx.lineTo(W * 0.52, H * 0.7); cx.lineTo(W * 0.46, H * 0.7); cx.closePath();
+  cx.lineJoin = "round"; cx.lineWidth = 8; cx.strokeStyle = "#10142a"; cx.stroke(); cx.fillStyle = "#ffd400"; cx.fill();
+  $("da-say").textContent = `Beat ${r.name}!`; $("da-go").onclick = () => { sfx("click"); startRace(track); };
+  sfx("chest"); show("s-dare");
+}
+/* the rival kept its hat: its happy face with the hat on */
+function paintDareRow(d) {
+  $("r-dare").hidden = !d; if (!d) return;
+  const cv = $("r-dare-face"), cx = cv.getContext("2d"); cx.clearRect(0, 0, 96, 112); drawFace(cx, 48, 76, 32, "happy", RIVALS[d.i]); drawHat(cx, 48, 52, 52, d.hat, 0);
+  $("r-dare-say").textContent = `${RIVALS[d.i].name} keeps the hat!`;
+}
+const hatPic = (cv, id) => { const cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height); drawHat(cx, cv.width / 2, cv.height * 0.95, cv.width * 0.92, id, 0); };
+function paintHatBtn() { if (S.hats.length) hatPic($("g-hat").firstElementChild, S.hat || S.hats[0]); }
+/* the card with all the hats: the player's own to tap, and a gift for each one still to win */
+function paintHats() {
+  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far"><b>?</b></span>`).join("");
+  for (const b of $("ht-grid").querySelectorAll("[data-hat]")) hatPic(b.firstElementChild, b.dataset.hat);
+  paintHatBtn();
+}
+$("g-hat").onclick = () => { sfx("click"); paintHats(); show("s-hats"); };
+$("ht-grid").addEventListener("click", e => { const b = e.target.closest("[data-hat]"); if (!b || !wearHat(S, b.dataset.hat)) return; save(); sfx(S.hat ? "buy" : "click"); buzz(15); paintHats(); });
+$("ht-ok").onclick = () => { sfx("click"); show("s-garage"); };
 /* 📯 v1.56 the horn the player picked: its sound, and its picture on the race's horn button and the Garage's */
 function paintHorn() { const h = hornOf(S.horn); setHorn(h.id); $("btn-horn").textContent = h.icon; $("g-horn").innerHTML = h.icon + (h.id === "classic" ? "" : "<small>📯</small>"); }   // the Garage's has a little 📯 on it: a duck alone read as a pet
 function useHorn(id) { if (!S.horns.includes(id)) return; S.horn = id; save(); paintHorn(); }
@@ -2032,7 +2071,7 @@ $("ptt-ok").onclick = () => { sfx("click"); show("s-paint"); painter.paint(); };
 const TRAIT_CARS = { fast: "zippy", grippy: "bolt", tough: "monster" };
 /* ⚡🛞💪 v1.21: the round track sign as it looks on a track card, for the lines that name it */
 const kindDot = kind => TRAITS[kind] ? `<i class="kind-dot" data-kind="${kind}">${TRAITS[kind].icon}</i>` : "";
-function openGarage(id) { paintHorn(); garage.open(id); show("s-garage"); if (!tipSeen("traits")) openTraits(CARS.find(c => c.id === S.car), $("g-trait")); }
+function openGarage(id) { paintHorn(); paintHatBtn(); garage.open(id); show("s-garage"); if (!tipSeen("traits")) openTraits(CARS.find(c => c.id === S.car), $("g-trait")); }
 /* spot: the thing that glows after OK (the Garage's trait pill, or a track card's kind badge, v1.21), back: the
    screen OK goes back to */
 let traitSpot = null, traitBack = "s-garage";
@@ -2471,7 +2510,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 if (import.meta.env.DEV) import("./dev/audit.js");
 if (import.meta.env.DEV) window.__td = { firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
-  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
+  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace: t => { startRace(t); if (screen === "s-dare" && !dareNext) $("da-go").onclick(); } /* 🎩 a check that starts a race gets the race, not the card before it */, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place
   build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; }, get buildPieces() { return buildPieces; },
   myTracks: () => openMyTracks(), openBuild: () => openBuild(),
@@ -2490,6 +2529,8 @@ if (import.meta.env.DEV) window.__td = { firstHub: () => { raceShown = false; $(
   builtResult: place => { run = { kind: "built" }; currentTrack = builtTrack("SSSLSLSSSLSL"); showBuiltResult({ place, coins: 0, time: 40 }); },
   // 🎁 v1.53 sweep: a race's result with a surprise due in its gift, and the card of any one
   surpriseDue: () => { surpriseBefore(S); S.gifts.quiet = 98; dueNext = true; }, openSurprise: id => openSurprise(POOL.find(q => q.id === id)), SURPRISES: POOL,
+  // 🎩 v1.60 sweep: a race with this hat on this rival (null: back to the rules), its card opened again, a result whose race had it, and a hat's card
+  dare: d => { dareNext = d; dareShown = ""; }, dareResult: d => { raceDare = d; }, openHat: id => openSurprise({ kind: "hat", ...hatOf(id) }), HATS,
   // 👑 v1.15 sweep: a boss's intro after `wins` wins, and a boss race's result card (the sweep and probes only)
   bossIntro: (id, wins) => { const b = BOSSES.find(x => x.id === id); if (wins) { S.bosses[id] = wins; if (!S.owned.includes(b.car)) grantCar(S, b.car); } else delete S.bosses[id]; openBossIntro(b); },
   bossResult: (id, place) => { const b = BOSSES.find(x => x.id === id), keep = currentTrack; run = { kind: "boss", boss: b }; currentTrack = TRACKS.find(t => t.id === b.track); showResult({ place, coins: 90, time: 60, stats: { stunts: 0, turbos: 2, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: place === 1 ? [0, 1] : [1, 0] }); currentTrack = keep; } };   // the track goes back, so later sweep cards are not on the boss's track

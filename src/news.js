@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.60.0",
+    pics: [["👒", "Beat a rival and win its hat"], ["🐶", "Your car or your pet wears it"]],
+    notes: [
+      "From Rank 6 a rival sometimes brings a funny hat to a race. Finish ahead of that rival to win the hat.",
+      "There are 18 hats, such as a crown, a pizza and a rubber duck. A round button in the Garage changes them.",
+      "From visit 17 a new player could go 15 minutes with nothing new. Now it is about 9 at most.",
+      "Not checked on a real tablet yet. Please see if it is clear which car has the hat.",
+    ],
+  },
+  {
     v: "1.59.0",
     pics: [["🛞", "Tires make you fast in turns"], ["🚀", "More Turbo with each upgrade"]],
     notes: [

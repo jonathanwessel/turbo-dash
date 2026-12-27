@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.60.0 — Win the hat! 🎩
+
+- **A rival with a hat.** From Rank 6, after four races in a row with nothing new, a rival comes to a race or a cup race with a funny hat on its car. A card shows the hat and who has it. Finish ahead of that rival, in any place,
+  and the hat is won. A gold mark shows the car from far away, and a word says when it is passed. If the hat gets away, a slower rival has it next time.
+- **18 hats,** from a party hat to a unicorn horn, all drawn in code. The car wears it on its roof, and when a pet rides along the pet wears it. A round button in the Garage opens all the hats. They work in every world, 3D too,
+  and change nothing about speed, places or coins. A save from before finds them too. Save v36.
+- **One car to chase.** In a race with a hat the rival of the week shows no target. Its bonus still counts.
+- **For the grown-ups:** the check of a newcomer's visits covers the first 25, not 14. Visits 17 to 25 read 15 minutes and more with nothing new before, and 9 at most now.
+- Polish: something new to see, the hats. Something new to use, the hats in the Garage.
+
 ## v1.59.0 — Tires and Turbo you can feel 🛞
 
 - **Tires are for turns.** Each level adds speed in a turn, in every world, and sparks fly off the back wheels on the classic roads. Before, five levels of Tires were worth nothing, and for a new player

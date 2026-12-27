@@ -9,6 +9,7 @@ import { strollAt, STROLL, toyPoint, sampleAt, DS, HW, WALL_H, startArch, startL
 import { drawEmojiText, fitWord } from "../emoji.js";
 import { drawHornBubble } from "../horn.js";
 import { drawTargetBadge } from "../rival-week.js";
+import { drawDareBadge, drawHat } from "../hats.js";
 import { drawFaceBubble, faceShow } from "../faces.js";
 import { stamp, shade } from "../draw.js";
 import { isOut, nextLine } from "../knock.js";
@@ -209,8 +210,12 @@ export function carMesh(def) {
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; blob.scale.set(1, 1.6, 1); g.add(blob);
   if (def.pet) { extra.pet = petMesh(def.pet); extra.pet.position.set(0, def.load != null ? ride + 1.32 : ["racer", "sport", "galaxy"].includes(type) ? ride + 0.97 : ride + 0.6, def.load != null ? 1.5 : 1.24);   // 🚚 on the rim of the truck's box
     body.add(extra.pet); posePet(extra.pet, 0, 0); }
+  if (def.hat) {   // 🎩 v1.60 the hat's own drawing on a card that faces the camera: on the roof, or on the pet's head
+    const k = def.pet ? 0.72 : 1.15, h = extra.hat = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(192, 192, (c, w) => drawHat(c, w / 2, w * 0.97, w * 0.94, def.hat, 0)), alphaTest: 0.4 }));
+    h.userData.ownPic = true; h.scale.set(k, k, 1); h.center.set(0.5, 0.03); h.position.set(0, def.pet ? 0.86 : ride + (def.load != null ? 1.45 : type === "fire" || type === "patrol" ? 1.12 : 1.02), def.pet ? 0.3 : def.load != null ? 0.72 : 0.5); (def.pet ? extra.pet : body).add(h);
+  }
   // every part that doesn't move on its own: one mesh per material
-  const used = mergeStatic(body, new Set([...extra.flames, extra.prop, extra.red, extra.blue, extra.pet, ...(extra.loads || [])].filter(Boolean)));
+  const used = mergeStatic(body, new Set([...extra.flames, extra.prop, extra.red, extra.blue, extra.pet, extra.hat, ...(extra.loads || [])].filter(Boolean)));
   g.userData = { wheels, wr, extra, paint: used.get(paint) || paint, rainbow: !!def.rainbow, body, spring: { y: 0, v: 0, pitch: 0, pv: 0 }, blob };
   return g;
 }
@@ -692,13 +697,13 @@ export class ToyView {
     }
     // free the old cars (and the old shield) so GPU memory doesn't grow race after race
     const free = o => o.traverse(m => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => x?.dispose?.()); });
-    for (const g of this.cars.values()) { this.scene.remove(g); free(g); }
+    for (const g of this.cars.values()) { this.scene.remove(g); g.traverse(m => { if (m.userData.ownPic) m.material.map?.dispose(); }); free(g); }
     if (this.shield) { this.scene.remove(this.shield); free(this.shield); }
     this.friendFor(race);   // 🌴 v1.45 this race's rare friend, or none
     this.cars = new Map();
     const make = (key, def, ghost) => { const g = carMesh(def); this.carShadows(g); if (ghost) g.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.4; m.castShadow = false; } }); this.scene.add(g); this.cars.set(key, g); return g; };
     const me = make("p", race.player.def); if (T.track.night) me.add(headlights());   // 💤 headlights on at bedtime
-    race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); if (c.week) g.add(this.targetBadge()); });
+    race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); if (c.week && !race.dare) g.add(this.targetBadge()); if (c.dare) g.add(this.dareBadge(c.def.hat)); });
     if (race.trial && race.ghost) make("g", race.ghostDef, true);
     if (this.gate) { this.scene.remove(this.gate); this.gate.traverse(m => [].concat(m.material || []).forEach(x => x.map?.dispose())); free(this.gate); this.gate = null; }
     if (race.knock) { this.gate = outGate(); this.scene.add(this.gate); }   // 💥 v1.48 the next line of Last Car Out
@@ -792,6 +797,12 @@ export class ToyView {
     s.scale.set(1.3, 1.625, 1); s.position.set(0, 3.1, 0); s.renderOrder = 2; s.userData.badge = true;
     return s;
   }
+  /* 🎩 v1.60 the mark over the rival with a hat, in the same way (its picture is this hat's, freed with the car) */
+  dareBadge(id) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 160, (x, w) => drawDareBadge(x, w / 2, 154, 46, id)), transparent: true, depthWrite: false }));
+    s.scale.set(1.5, 1.875, 1); s.position.set(0, 4, 0); s.renderOrder = 2; s.userData.badge = s.userData.ownPic = true;
+    return s;
+  }
   /* fade a whole car toward an opacity (1 = solid). Each car has its own materials, so only this car changes. */
   fadeCar(g, to, dt) {
     const d = g.userData, was = d.fade ?? 1;
@@ -883,7 +894,7 @@ export class ToyView {
       g.visible = !(phCam && way) && !isOut(c);   // 📷 a car in the way of the photo camera is left out (see-through, it read as a glitch in a still picture)
       this.fadeCar(g, way && !phCam ? 0.2 : 1, this.shot ? 1 : dt);
       if (g.userData.extra.loads) g.userData.extra.loads.forEach((q, i) => { q.visible = i < c.def.load; });   // 🚚
-      if (c.week) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !this.shot && !(c.mood && faceShow(race) > 0); }   // the face shows first; 📷 a photo has no badge
+      if (c.week || c.dare) { const b = g.children.find(o => o.userData.badge); if (b) b.visible = !this.shot && !(c.mood && faceShow(race) > 0); }   // the face shows first; 📷 a photo has no badge
       const up = g.userData.wasAir > 0.3 && !(c.air > 0.3); g.userData.wasAir = c.air || 0;
       this.bounce(g, dt, up ? 8 : 0, c.speed, 0);
     });

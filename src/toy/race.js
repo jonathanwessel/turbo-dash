@@ -12,6 +12,7 @@ import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus,
 import { buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
+import { startDare, tickDare } from "../hats.js";
 import { weekBase } from "../rival-week.js";
 import { STUNT, landing } from "../stunt.js";
 import { raceStickers } from "../book.js";
@@ -66,7 +67,7 @@ export class ToyRace {
     this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
     startChase(this, opts, 1, V0 * this.phys.rival, { x: 0, lane: 0 }, car);   // 🚚 v1.49 the Coin Truck (src/chase.js)
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
-    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "" };
+    this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "", hat: "" };
     if (this.trial || this.stunt) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
@@ -77,7 +78,7 @@ export class ToyRace {
     if (mode === "demo") this.player.dist = 2;
     this.prevIdx = sampleAt(T, this.player.dist);
     this.lastPad = null; this.stompAt = 0;
-    startPet(this);
+    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial && !this.stunt ? opts.dare : null);   // 🎩 v1.60
     this.bringFriend(mode === "race" ? opts.rare : null);   // 🌴 v1.45
     this.tape.start(this);
     this.view?.reset?.(this);
@@ -128,7 +129,7 @@ export class ToyRace {
     return clamp((target - p.x) * (0.6 + L / 60) + T.k[i] * p.speed * 0.6 * (L / 100), -1, 1);
   }
 
-  update(dt) { this.step(dt); tickPet(this, dt); this.tape.add(this); }
+  update(dt) { this.step(dt); tickPet(this, dt); tickDare(this); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks, T = this.T, N = T.N;

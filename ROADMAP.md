@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.60.0 🎩 Win the hat! (shipped)
+A rival brings a hat to a race and finishing ahead of it wins the hat (`src/hats.js`, both engines). It fills visits 17 to 25 of a new player.
+- Lesson: a card that opens on the way into a race must come before `engineFor`. That call makes the other engine the one the frame loop draws, and an engine with no race in it stops the game.
+
 ### v1.59.0 🛞 Tires and Turbo you can feel (shipped)
 Tires add speed in turns (`curveTop` in `src/stats.js`, `curveShare` in `src/physics-common.js`, both engines) and Turbo fills faster and lasts longer. One table, `UPS`, says what a level of each gives, and
 `scripts/test-upgrades.mjs` gates each one alone.

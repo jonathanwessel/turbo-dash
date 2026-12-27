@@ -1,18 +1,19 @@
-// 📅 The first 14 visits of a new save (M13, v1.56, 14 since v1.57): the newcomer bot of scripts/first-hour.mjs plays one visit of 15 minutes a day, and this prints for each visit
+// 📅 The first 25 visits of a new save (M13, v1.56, 14 since v1.57, 25 since v1.60): the newcomer bot of scripts/first-hour.mjs plays one visit of 15 minutes a day, and this prints for each visit
 // what was new, what was bought, the races won and what the player was close to when it ended.
-//   node scripts/first-week.mjs             -> 12 seeds, 14 visits, 15 minutes each (a few seconds)
+//   node scripts/first-week.mjs             -> 12 seeds, 25 visits, 15 minutes each (12 seconds)
 //   node scripts/first-week.mjs 12 21 20    -> 12 seeds, 21 visits, 20 minutes each
 // New is counted as in the first hour: a track, car, pet, paint, boss or sticker, a surprise in a gift, and what a Racer Rank opens. Left out, as there: school laps and
 // Main Street. WEEK_FULL=1 prints every visit of every seed.
-// It fails when a visit has nothing new, or a stretch inside one with nothing new is longer than GAP minutes (part of npm run check since v1.56). Before the horns in the gifts
+// It fails when a visit has nothing new, or a stretch inside one with nothing new is longer than gapOf(visit) minutes (part of npm run check since v1.56). Before the horns in the gifts
 // (src/surprise.js) 12 seeds read up to 16.6 minutes from visit 5 on. With them 24 seeds read 6.8 at most: three races, or two and a Time Trial, which has no gift.
 // Visits 8 to 14 read 15 minutes and more until the running treasure chests (v1.57, src/treasure.js), and 7.0 at most on 24 seeds with them.
+// Visits 17 to 25 read 15 minutes until the hats of the rivals (v1.60, src/hats.js), with none new in some. Their line is 10 minutes: a hat comes in the race after four quiet ones.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-const GAP = 7;
-const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || 14), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
+const WEEKS = 14, GAP = 7, LATER = 10, gapOf = visit => visit <= WEEKS ? GAP : LATER;
+const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || 25), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
 const runs = await Promise.all(Array.from({ length: SEEDS }, (_, i) => new Promise((ok, no) => {
   const file = join(dir, i + ".json");
   spawn(process.execPath, [join(root, "scripts/career.mjs"), "200", String(DAYS + 1), "0"], { cwd: root, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, CAREER_HOUR: String(MIN), CAREER_VISITS: String(DAYS), CAREER_SEED: String(i + 1), CAREER_JSON: file } })
@@ -30,11 +31,11 @@ const tell = p => `${p.races.length} races, ${p.wins} won, Rank ${p.v.rank}, ${p
 for (const r of process.env.WEEK_FULL ? runs : runs.slice(0, 2)) { console.log(`Seed ${r.seed}:`); r.visits.forEach((_, i) => console.log(`  Visit ${i + 1}: ` + tell(part(r, i)))); }
 const mid = a => [...a].sort((x, y) => x - y)[a.length >> 1], span = a => `${Math.min(...a)} to ${Math.max(...a)} (middle ${mid(a)})`, one = n => +n.toFixed(1);
 console.log(`\nEach visit on ${SEEDS} seeds, least to most:`);
-const red = []; let worst = 0;
+const red = [], worst = [0, 0];
 for (let i = 0; i < DAYS; i++) {
   const p = runs.map(r => part(r, i));
-  p.forEach((q, k) => { worst = Math.max(worst, q.gap); if (!q.news.length) red.push(`seed ${k + 1}: nothing new in visit ${i + 1}`); if (!(q.gap <= GAP)) red.push(`seed ${k + 1}: ${q.gap.toFixed(1)} minutes with nothing new in visit ${i + 1} (${GAP} at most)`); });
+  p.forEach((q, k) => { const late = i >= WEEKS ? 1 : 0; worst[late] = Math.max(worst[late], q.gap); if (!q.news.length) red.push(`seed ${k + 1}: nothing new in visit ${i + 1}`); if (!(q.gap <= gapOf(i + 1))) red.push(`seed ${k + 1}: ${q.gap.toFixed(1)} minutes with nothing new in visit ${i + 1} (${gapOf(i + 1)} at most)`); });
   console.log(`  Visit ${i + 1}: won ${span(p.map(q => q.wins))} of ${span(p.map(q => q.races.length))}, new ${span(p.map(q => q.news.length))}, new and not a gift or a sticker ${span(p.map(q => q.big.length))}, none of those on ${p.filter(q => !q.big.length).length} seeds, bought ${span(p.map(q => q.buys.length))}, longest with nothing new ${span(p.map(q => one(q.gap)))} min, Rank ${span(p.map(q => q.v.rank))}`);
 }
 if (red.length) { console.log("\n✖ " + red.join("\n✖ ")); process.exit(1); }
-console.log(`\n✔ The first ${DAYS} visits on ${SEEDS} seeds: something new in every one, and ${worst.toFixed(1)} minutes at most with nothing new (${GAP} at most).`);
+console.log(`\n✔ The first ${DAYS} visits on ${SEEDS} seeds: something new in every one, ${worst[0].toFixed(1)} minutes at most with nothing new in the first ${WEEKS} (${GAP} at most) and ${worst[1].toFixed(1)} after them (${LATER} at most). Hats won: ${span(runs.map(r => r.dares.filter(q => q[3]).length))}, dares lost ${runs.flatMap(r => r.dares).filter(q => !q[3]).length} of ${runs.flatMap(r => r.dares).length}.`);

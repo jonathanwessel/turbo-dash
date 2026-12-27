@@ -15,6 +15,7 @@ import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { treasureFor } from "../src/treasure.js";
+import { HATS, dareFor, dareResult } from "../src/hats.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { surpriseAfter, surpriseBefore, surpriseTrial, takeSurprise } from "../src/surprise.js";
 import { easierRace, goalTrack } from "../src/ways.js";
@@ -68,7 +69,7 @@ const S = {
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
   bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
-  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
+  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
 // ⏱️ v1.52 CAREER_HOUR=60 plays the first minutes of a new save in one sitting and prints them by the minute (scripts/first-hour.mjs). A minute here is
 // a real one: the race's own seconds at the game's pace, and 35 seconds of cards and menus after each race
@@ -77,7 +78,8 @@ const HOUR = +process.env.CAREER_HOUR || 0, VISITS = +process.env.CAREER_VISITS 
 let hourSecs = 0, visitFrom = 0;
 const bought = (kind, id, cost) => { if (HOUR) hourBuys.push([day, kind, id, cost]); };
 const seenNew = (k, at = hourSecs) => { if (HOUR) hourNew.push([k, at / 60, day]); };
-const surprises = [];
+const surprises = [], dares = [];   // 🎩 v1.60 dares: [day, rank, track, won], one for each race a rival brought a hat to
+let dareNow = null;
 const today = () => dayKey(new Date(2027, 0, 1 + day)), yesterday = () => dayKey(new Date(2027, 0, day));
 let day = 0, clock = 0, raceNo = 0, lastRankDay = 0;
 const gates = [], bestDay = {}, closest = {}, placeDays = {};
@@ -104,6 +106,8 @@ function reward(track, r, diff, opts = {}) {
   raceReward(S, track, r, { diff, day: today(), now: clock * 1000, ...opts });   // clock: race seconds, so the 30-minute Good Student bonus covers the first races of the day
   const chests = chestValues(S, track, diff); S.coins += chests[Math.floor(Math.random() * 3)];   // he picks one of three
   for (const t of TRACKS) if (trackOpen(S, t)) gate("open:" + t.id, `Opened ${t.name}`);
+  // 🎩 v1.60 a rival came with a hat, and the bot was ahead of it or not
+  if (dareNow && r.standings) { const won = dareResult(S, dareNow, r.standings); dares.push([day, S.rank, track.id, won]); if (won) { seenNew("hat:" + dareNow.hat); if (S.hats.length === HATS.length) gate("hats", `Won all ${HATS.length} hats`); } } dareNow = null;
   // 🎁 v1.53 the surprise in the gift. Its paints and stickers count in the first hour's reading, not in the waits of days below
   const gift = surpriseAfter(S); if (gift && takeSurprise(S, gift)) { surprises.push([gift.id, raceNo, S.rank, day]); seenNew("gift:" + gift.name); }
 }
@@ -139,7 +143,7 @@ let weekBonus = 0, weekBeats = 0, rematchWins = 0;
 const carWorld = () => TRACKS.reduce((a, t) => trackOpen(S, t) && t.diff > (a?.diff ?? -1) ? t : a, null)?.world;
 const race = (track, diff) => {
   const week = weekRivalRace(S, "race", date());
-  const r = drive(track, car => { const rare = rareFor(track, S); return runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rare, { treasure: treasureFor(track, S, rare) }); });
+  const r = drive(track, car => { const rare = rareFor(track, S), treasure = treasureFor(track, S, rare); dareNow = dareFor(track, S, { rare, treasure, week }); return runRace(track, car, S.ups[car.id], diff, driver(), S.research, lv("autoSteer"), null, false, weatherFor(track), week, rare, { treasure, dare: dareNow }); });
   if (week && r.standings) { const w = weekRivalResult(S, track, r.standings, diff, date()); weekBonus += w.bonus; weekBeats += w.up; }
   return r;
 };
@@ -344,7 +348,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
 }
 
 if (HOUR) {   // its own short report, and no gate of the long career
-  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned, visits, buys: hourBuys }) + "\n");
+  writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned, visits, buys: hourBuys, dares }) + "\n");
   process.exit(0);
 }
 const months = d => d < 60 ? `day ${d}` : `day ${d} (~${(d / 30).toFixed(1)} months)`;

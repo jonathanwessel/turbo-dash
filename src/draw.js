@@ -1,6 +1,7 @@
 // Procedural art: cars, roadside things, coins and the sky. No image files, so it loads instantly and works offline.
 import { STAMP_R } from "./paint.js";
-import { drawPet, PET_H } from "./pet.js";
+import { drawPet, petHop, PET_H } from "./pet.js";
+import { drawHat, HAT_PET, HAT_TALL, HAT_W } from "./hats.js";
 import { drawLoad, boxColors, truckTall } from "./chase-draw.js";
 
 const shadeCache = new Map();
@@ -43,12 +44,18 @@ export function backPanel(w, def) {
    its tail reaches 0.73 to the right, past the room the cards leave for a car, so there it is drawn a little smaller (v1.44). 🚚 The Coin
    Truck's coins stand up to 1.27 over the ground (v1.50) */
 export function carFit(ctx, x, yb, w, def) {
-  if (!(def.dino || def.load != null) || !(ctx.canvas?.width > 0)) return w;
-  const [tall, side] = def.dino ? [1.07, 0.74] : [truckTall(def.load) + 0.01, 0.53];
+  if (!(def.dino || def.load != null || def.hat) || !(ctx.canvas?.width > 0)) return w;
+  let [tall, side] = def.dino ? [1.07, 0.74] : def.load != null ? [truckTall(def.load) + 0.01, 0.53] : [0, 0.53];
+  if (def.hat) tall = Math.max(tall, hatTop(def));   // 🎩 v1.60
   const m = ctx.getTransform?.() || { a: 1, d: 1, e: 0, f: 0 };
   return Math.max(4, Math.min(w, (m.d * yb + m.f - 2) / (tall * m.d), (ctx.canvas.width - 2 - m.a * x - m.e) / (side * m.a)));
 }
 
+/* 🎩 v1.60 where a hat sits, in car widths over the ground: on the roof and what stands on it, or on the head of the pet that rides (HEAD of the pet's height). hatTop: how high the
+   tallest hat reaches there, with the pet hopping */
+const HEAD = 0.8;
+const hatSeat = def => { const p = backPanel(1, def); return def.pet ? -p.top - 0.012 + PET_H * HEAD : def.load != null ? truckTall(def.load) - 0.1 : -p.top + 0.215 + (def.type === "fire" ? 0.12 : def.type === "patrol" ? 0.06 : def.roof ? 0.04 : 0); };
+export const hatTop = def => hatSeat(def) + (def.pet ? HAT_PET : HAT_W) * HAT_TALL + (def.pet ? PET_H * 0.14 : 0);
 /* A car seen from behind. (x, yb) = middle of the ground under it, w = width in pixels. */
 export function drawCar(ctx, x, yb, w, def, o = {}) {
   if (!o.road) w = carFit(ctx, x, yb, w, def);   // on the road nothing is held back: a car may run off the screen
@@ -258,6 +265,8 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
   if (def.stamps?.length && w > 16) for (const st of def.stamps) stamp(ctx, st.k, st.x * w, top + st.y * bh, w * STAMP_R);
   // 🐾 v1.40 the player's pet sits on the ledge under the rear window, in front of a spoiler, clear of the back panel
   if (def.pet && w > 24) drawPet(ctx, cx * 0.5, top + w * 0.012, w * PET_H, def.pet, { t, cheer: o.petCheer || 0 });
+  // 🎩 v1.60 the hat, on the roof or on the pet's head
+  if (def.hat && w > 8) { const pet = def.pet && w > 24; drawHat(ctx, pet ? cx * 0.5 : cx, -hatSeat(pet ? def : { ...def, pet: "" }) * w - (pet ? petHop(t, o.petCheer || 0) * w * PET_H : 0), w * (pet ? HAT_PET : HAT_W), def.hat, t); }
   if (o.nitro) for (const s of [-1, 1]) flame(ctx, s * w * 0.2, by - w * 0.02, w * 0.075, t, 2.5);
   ctx.restore();
 }
