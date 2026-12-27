@@ -2579,6 +2579,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   16 broken copies of the game and its rules, each seen red. The audit found two faults in the book with one more row (the coin counter over its page, OK pushed out), in the minute of `sizes.mjs` before the sweep.
   Helper: the chest and what to do read at once. The "golden" ticket was red (Fair ticket now) and the space goo could not be named (a fallen star now). Left, look only: a "?!" or BOOST! under the found treasure.
   Full sweep clean at 8 sizes in 859 s (12 lanes, 766 steps a size), then those two swapped and the book checked again at every size. Not checked on a real tablet.
+  Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 986 s: the first hour 3.7 minutes at most, the first 14 visits 6.9, Rank 50 on
+  day 954 (moon 97, ocean 167, glacier 259, toy 375, cloud 541, jungle 750), no 3D Rank 35 on day 359, strategy bots +12%, +4%, +1%, +0%.
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
   Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
   closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.
@@ -2623,6 +2625,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.57.0 picture review leftovers** (look only). In the sticker book's Treasure row the gray fireworks could be a sun, and the gray magic wand is a stick with dots on a phone. In a race the "?!" after a power-up box says nothing
+  to a reader (older than v1.57.0).
 - [ ] **v1.55.0 picture review leftovers** (older than v1.55.0). The Trophies bar counts more than the cups the Trophy Room shows. "Rank 3" under the locked Hard button is tiny and dim. The settings gear is gray on dark gray
   and looks switched off. "More worlds" has a dashed outline, like an empty slot. "Tricky bonus!" does not say hard. "Racer Rank" crosses the edge of the board behind it. On a wide screen a hard line crosses Main Street's sky.
   The brain beside the coins has no name. The "Hi!" pop-up lies over the first Free Gift card.
