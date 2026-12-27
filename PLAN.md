@@ -2563,19 +2563,30 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Full sweep clean at 8 sizes in 839 s (12 lanes, 760 steps a size). Not checked on a real tablet.
   Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 986 s: the first hour 3.7 minutes at most, the first week 6.8, Rank 50 on
   day 958 (moon 98, ocean 170, glacier 262, toy 379, cloud 545, jungle 753), no 3D Rank 35 on day 356.
-- [ ] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by visit 8 or 9, and visits 9 to 14 read about 15 minutes with nothing new again (17 at most), while Rank 4 to Rank 5 (Cups) takes from
+- [x] **The second week.** Read already with `node scripts/first-week.mjs 12 14`: the horns are all found by visit 8 or 9, and visits 9 to 14 read about 15 minutes with nothing new again (17 at most), while Rank 4 to Rank 5 (Cups) takes from
   visit 6 to visit 12 or so on wins alone (40). Find what holds it by turning one thing at a time (the wins asked, the price of the Shark Fin, more to find in the gifts), then fix that. More of the same in the gifts is the last choice, not the first.
   Turned already (2026-12-26, 12 seeds, one thing at a time in a copy): 30% fewer wins asked brings Rank 5 at visit 8 and helps visits 9 and 10 (9 and 11 minutes in the middle), then 15 to 16 again from visit 11. The Shark Fin at 5000
   coins moves nothing much. A horn every fifth quiet race makes the horns last to visit 11 but visits 7 to 11 read 10 minutes. So the first weeks lack things to find, not speed. Not read yet: the bot's Cups are
   tied to Rank 5 in `scripts/career.mjs` (a number of its own, not `OPEN_RANK.cups`), so turning that rank in the game moved nothing. Make the bot read the game's number first, then try Cups at Rank 4.
-  Working on (2026-12-26): the bot reads `OPEN_RANK.cups` now. Cups at Rank 4 fills visits 6 to 8 a little and leaves 9 to 14 at about 15 minutes, so the ranks stay. The fix is a treasure chest on legs
-  (`src/treasure.js`): from Rank 4, after two quiet races, it runs down an Earth road ahead of the car, and driving into it finds one of 24 treasures, a new row in the sticker book. Two chests, then a horn's turn.
-  Stopped at: rules, race, bot, tests, audit step and sweep frames are written and `npm test` is green. Then: the found treasure has a place of its own, the book opens at a new sticker below the fold, every new check seen red (16 broken copies), release entries written. Left: the picture helper, the full sweep, the check, the release. Not swept yet.
+  Notes: done in v1.57.0. The bot reads `OPEN_RANK.cups` now. Cups at Rank 4 filled visits 6 to 8 a little and left 9 to 14 at about 15 minutes, so the ranks stay. The fix is a thing to do and not more in the gifts: a
+  treasure chest on legs (`src/treasure.js`) runs down an Earth road ahead of the car from Rank 4, after two quiet races, and driving into it finds one of 24 treasures, a new row in the sticker book.
+  Read on 24 seeds: something new in each of the first 14 visits, and 7.0 minutes at most without, but for one seed a hair over the line in visit 9 (two races, a Time Trial and the chest's race, which cannot come sooner).
+  The gate's 12 seeds pass. From visit 18 on it reads 11 minutes and more again (12 seeds, 18 visits).
+  Turned on the way: treasures bound to their track ran out while others waited on roads nobody picked, so a road with nothing of its own left gives any. Two chests to a horn, so that a horn is there in the gift when a chest gets
+  away: with one to one the horns ran out first and a miss read 8.4 minutes. A Time Trial counts as a quiet race now. The chest picks a stretch that ends straight and is seen at least 2.0 s on every Earth track at three sizes.
+  `node scripts/probes/chest.mjs` reads the catches: the newcomer 94 in 100, the kid 100.
+  Decisions: it changes nothing in the race (no coins, no speed). No picture card before it: the first one says what to do as it comes near, with an arrow over it, like the other things on the road. No save change, the treasures are stickers.
+  16 broken copies of the game and its rules, each seen red. The audit found two faults in the book with one more row (the coin counter over its page, OK pushed out), in the minute of `sizes.mjs` before the sweep.
+  Helper: the chest and what to do read at once. The "golden" ticket was red (Fair ticket now) and the space goo could not be named (a fallen star now). Left, look only: a "?!" or BOOST! under the found treasure.
+  Full sweep clean at 8 sizes in 859 s (12 lanes, 766 steps a size), then those two swapped and the book checked again at every size. Not checked on a real tablet.
 - [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
   Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
   closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.
-- [ ] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
+- [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
+  Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) stays open, and comes next.
+- [ ] **The third week.** From visit 18 on the newcomer reads 11 minutes and more with nothing new again (treasures and horns are found by then, at Rank 5 to 6). Read visits 15 to 28 first, with what Cups, their cars and Lab tier 2
+  bring, before anything is made. Then its own target here.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -3362,3 +3373,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
 - 2026-12-26 (v1.56.0): M13's **Read the first seven visits** and **Funny horns in the gifts**. The first reading blamed the game for two habits of the bot (a track it could not win, coins it never spent), the third time a bot's own
   rule stood in front of the game's (v1.51.0, v1.52.0). Turned one at a time in seconds, both were real habits, and the empty visits were still there without them. What came back: a changed rule broke older audit steps that stood on a
   late save, found by a red sweep and not by the minute of `sizes.mjs` before it (a rule now). Next is **The second week**, whose first turns are read already.
+- 2026-12-26 (v1.57.0): M13's **The second week** and its **Target**. The numbers were read before anything was drawn, and the first version filled visits 8 to 11 within minutes of being written. Each gap left had one cause that a trace
+  of single races named. What came back: a longer list (the book's seventh row) broke a screen at sizes no one looks at first, for the fourth time after v1.22.0, v1.24.1 and v1.28.1, and the minute of `sizes.mjs` caught it before the sweep. That
+  probe waited a fixed 3 seconds and blamed the page with a stack trace: it waits for the game now and says when it did not start. Added **The third week**. Next is **A track to almost win, at every garage**.
