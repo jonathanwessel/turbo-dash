@@ -18,7 +18,7 @@ import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, t
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
-import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare } from "./physics-common.js";
+import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare, lapTop } from "./physics-common.js";
 export { BASE_MAX };   // starter car top speed (world units / s)
 const RUMBLE = 3, ROAD_W = 2000, CAM_H = 1000, LANES = 3;   // the draw distance is per quality level (past 60% of it: no lane dashes)
 /* picture quality (v1.10, set by the game from how fast this device draws; Settings > Effects can pin it):
@@ -352,7 +352,7 @@ export class Race {
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
     const wk = mode === "race" && !opts.boss && !this.trial && opts.weekRival, wr = wk && this.rivals[wk.i];
-    if (wr) { wr.base = weekBase(wr.base, wk.boost, stats.maxSpeed * this.home * this.phys.top); wr.week = true; }
+    if (wr) { wr.base = weekBase(wr.base, wk.boost, lapTop(stats) * this.home * this.phys.top); wr.week = true; }
     // the start grid faces (src/faces.js): only a picture, never part of the race
     this.rivals.forEach((c, i) => { c.mood = mode === "race" && !opts.boss && !this.trial && opts.moods ? opts.moods[i] || "ready" : null; });
     if (mode === "demo") this.player.dist = 2 * SEG;

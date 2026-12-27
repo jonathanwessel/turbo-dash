@@ -72,5 +72,10 @@ for (const [name, eng, track, fast] of [["classic", race, TRACKS.find(t => t.id 
   check(name + " boss", eng.rivals.length === 1 && !eng.rivals[0].week, "the boss became the rival of the week");
 }
 
+{ // v1.59: Tires add their speed in turns, not to maxSpeed, and the room counts it: Rosie gets her whole boost against a full Rocket Rex on Snowy Peaks, as in v1.58
+  const rex = statsFor(CARS.find(c => c.id === "rocket"), { engine: 5, turbo: 5, tires: 5, magnet: 0 }, {}), snow = TRACKS.find(t => t.id === "snow"), base = w => { race.setup(snow, "race", CARS[0], rex, w ? { weekRival: { i: 0, boost: 1.05 } } : {}); return race.rivals[0].base; };
+  check("room with Tires", Math.abs(base(true) / base(false) - 1.05) < 1e-9, `the rival of the week is ${(base(true) / base(false)).toFixed(3)} times as fast on Snowy Peaks, not 1.05`);
+}
+
 console.log(failed ? `\n${failed} rival of the week check(s) FAILED` : "✔ Rival of the week: weeks, turns, levels, the cap, the bonus and both engines");
 process.exit(failed ? 1 : 0);

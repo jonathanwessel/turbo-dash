@@ -50,6 +50,9 @@ export const bonusWord = (car, track) => {
 /* 🛞 v1.59 how much of a turn this is, 0 on a straight to 1 in a sharp one: Tires add their top speed by it. The classic road's curve, or the 3D track's k x 150 */
 export const curveShare = curve => Math.min(1, Math.abs(curve) / 1.5);
 export const TOY_CURVE = 150;
+/* a car's top speed over a lap, for what is held under it (the rival of the week): the straights' and about 0.4 of what Tires add in a sharp turn. Even upgrades read as in v1.58.
+   With the straights alone the rival got no boost at all on some tracks (Rosie on Snowy Peaks) */
+export const lapTop = S => S.maxSpeed + 0.4 * (S.curveTop || 0);
 
 /* 💪 a bump keeps this share of the car's speed: keep is the normal share, and a Tough car (stats.tough 0.5) feels
    only half of the loss (v1.16 car traits) */

@@ -121,7 +121,10 @@ else if (mode === "rival") {
     console.log(`  ${t.id.padEnd(12)} today ${ladder[k].name.padEnd(24)} one up ${up.name.padEnd(16)} wins ${base}/${N}, with Rosie at the cap ${w}/${N}`);
     if (w < PASS) {
       while (k < ladder.length - 1 && wins(t, ladder[k], null, MORE) < MORE / 2) k++;
-      up = oneUp(); w = wins(t, up, cap, MORE); const ok = w >= MORE * PASS / N;
+      // v1.59: the next car up is one that wins half of its races with no rival of the week, like today's car. A car faster by its top speed only, that loses there without
+      // the rival too, says nothing about the rival (Raptor Racer slides on Log Bridge: 23 wins in 100 with Rosie and 23 without). The fastest car is taken as it is
+      up = oneUp(); while (ladder.indexOf(up) < ladder.length - 1 && wins(t, up, null, MORE) < MORE / 2) { console.log(`  ${"".padEnd(12)} ${up.name} loses here without the rival too, so the next one`); up = ladder[ladder.indexOf(up) + 1]; }
+      w = wins(t, up, cap, MORE); const ok = w >= MORE * PASS / N;
       console.log(`  ${"".padEnd(12)} close, raced again: today ${ladder[k].name}, one up ${up.name} wins ${w}/${MORE} with Rosie at the cap (${MORE * PASS / N} needed)`);
       if (!ok) bad.push(`${t.name}: ${up.name} wins ${w} of ${MORE} with the rival of the week at the cap`);
     }

@@ -185,6 +185,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   the game imports reads it as a whole (`import * as`), or a new table stops the script that would write it.
 - **A stronger number runs the gates that guess with it first** (v1.59.0). A change to `statsFor` runs `npm run sim -- best` (7 minutes) before anything is drawn or written up, since the Best rule is a guess about those numbers.
 - **A sweep picture of a moment stands still** (v1.59.0). The picture is taken 0.7 s after its step, so a thing that lasts less (sparks, a pop) is gone. The step stops the race (`r.update = () => {}`), and the next one lets it go.
+- **A number that changes its meaning is looked up everywhere** (v1.59.0). When a part of a car's speed moved out of `maxSpeed`, everything that reads `maxSpeed` as "how fast this car is" went a little wrong: the Best rule, the rival of
+  the week's limit, the Garage's bar. Grep every reader in the step that moves it.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2623,6 +2625,9 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   This was the swing of 1.5% to 2% "with where it comes down after each gap" of the Asteroid Alley box below. **Ice:** the bots never earned the Snow Cat (100 drifts), since a car passes a bend sooner now and a third of the drifts
   were lost. The hold is 0.72 s and not 0.8 (`DRIFT`): 250 drifts where v1.58 made 201. Both are in `scripts/test-upgrades.mjs`, seen red on the old rules.
   The Green Machine held its track for 3 days on some seeds (8 in v1.58, 5 needed). At speed 0.16 and not 0.12 it holds it for 58 or more on 12 seeds, and no other car moved (`places.mjs 12 90`).
+  The first release check was red on the rival of the week, and hid a third fault: the rival is held under 95% of the player's top speed, that number no longer holds all of a car's speed, and Rosie got no boost at all on some tracks
+  (Snowy Peaks with a full Rocket Rex). The limit counts 0.4 of the Tires' speed now (`lapTop`), with a test seen red. The red itself was Raptor Racer on Log Bridge, 23 wins in 100 with the rival and 23 without (0 in v1.58): it slides there. The gate's
+  next car up must win half its races without the rival, the same rule today's car has had since v1.40. Changed in the open, green on 3 seeds, and red with the limit taken away and a rival 40% faster.
   Decisions: sparks at the back wheels in a turn show Tires at work, on the classic roads only (the 3D worlds have the speed, no sparks yet). A rare friend's name shows from 52 pieces ahead, not 48, since cars come nearer faster.
   Helper: the first sparks read as scratches and whiskers on a phone, the second as sparks at every size. The sweep's own picture of them showed none, since it is taken 0.7 s later: the race stands still for it now.
   Full sweep clean at 8 sizes in 881 s (12 lanes), then "Boost more" for Turbo and the Garage checked again at every size. Not checked on a real tablet.
