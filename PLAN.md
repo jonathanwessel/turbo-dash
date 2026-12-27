@@ -2689,7 +2689,9 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   9 broken copies: 8 red, and one green (Earth's pairs on the Moon), so the test asks now that every twist met is that world's own, and it is red too. The audit step was seen red on a road with no stars.
   Helper: two halves of the double card read as two roads to pick from (a plus now, first red on white like a first-aid sign, then dark on yellow), and tiny cars on it were specks on a phone (bigger now). Read again: both together.
   Look only, left: the target over the rival of the week has no words, and the farthest tiny cars are still small on a phone.
-  Full sweep clean at 8 sizes (12 lanes). Career on a copy: Rank 50 on day 946 (941 before), no 3D Rank 35 on day 352 (346). Not checked on a real tablet.
+  Full sweep clean at 8 sizes (12 lanes). Not checked on a real tablet.
+  Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1036 s, green the first time: Rank 50 on day 941 (moon 94, ocean 162, glacier 253, toy 367, cloud 531, jungle 738), no 3D Rank 35 on day 354,
+  the first 40 visits as before (12.9 minutes at most), Best badges 98.4% right, strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
 - [ ] **Crazy races in Deep Blue and Glacier Rink.** The classic engine too, so the work is each world's own twist, card look and pace. Read each world's pace beside its plain race first (a number from another world may do nothing there). Guesses for the own twist:
   bubbles all over the road in Deep Blue, and snowballs on the ice. A new thing on the road keeps clear of vents, currents, whirlpools and snowbanks (`free` in `crazyRoad` does not look for them yet).
 - [ ] **Crazy races in the 3D worlds.** The 3D engine needs sizes and coins of its own. One world at a time.
