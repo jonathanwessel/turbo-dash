@@ -187,6 +187,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A sweep picture of a moment stands still** (v1.59.0). The picture is taken 0.7 s after its step, so a thing that lasts less (sparks, a pop) is gone. The step stops the race (`r.update = () => {}`), and the next one lets it go.
 - **A number that changes its meaning is looked up everywhere** (v1.59.0). When a part of a car's speed moved out of `maxSpeed`, everything that reads `maxSpeed` as "how fast this car is" went a little wrong: the Best rule, the rival of
   the week's limit, the Garage's bar. Grep every reader in the step that moves it.
+- **A card on the way into a race comes before the engine is picked** (v1.60.0). `engineFor` makes the other engine the one the frame loop draws. A card shown after it, before `setup`, stops the game for good on a device that has driven
+  no 3D race yet. A new card there gets the audit step `s-dare:toy` does: `td.race` is the same under the card.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2637,12 +2639,23 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
   Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.
-- [ ] **The third week.** From visit 18 on the newcomer reads 11 minutes and more with nothing new again (treasures and horns are found by then, at Rank 5 to 6). Read visits 15 to 28 first, with what Cups, their cars and Lab tier 2
+- [x] **The third week.** From visit 18 on the newcomer reads 11 minutes and more with nothing new again (treasures and horns are found by then, at Rank 5 to 6). Read visits 15 to 28 first, with what Cups, their cars and Lab tier 2
   bring, before anything is made. Then its own target here.
-  Working on (2026-12-27): read first, 12 seeds, 28 visits: from visit 17 the middle visit goes 15 minutes with nothing new. The bot's own habit was turned first (it never saves for the 20000 coin car): saving moves
-  nothing. So **hats**: a rival of a race or cup race wears a funny hat, and finishing ahead of it wins the hat for the player's car (the pet wears it when one rides). From Rank 6, after four quiet races, 18 hats
-  (`src/hats.js`). Read in a copy: something new in each visit to 26. After a lost dare a slower rival has the hat. Card before the race, a mark in the race, New hat! after it, a button in the Garage. Save v36.
-  Stopped at (2026-12-27): built and tested, helper read the frames (ok, its fixes are in), 5 sizes ok in sizes.mjs. Left: the full sweep, the release check, the release.
+  Notes: done in v1.60.0. **Read** (12 seeds, 28 visits): from visit 18 the middle visit goes 15 to 16 minutes with nothing new, and visits 22 to 26 have nothing at all on most seeds. The bot's habit was turned first: it never saves for the
+  20000 coin Rocket Rex. With saving it gets that car and loses more races, and the waits stay at 16 minutes. So the game lacks things there.
+  **Hats** (`src/hats.js`): a rival brings a hat to a race or cup race, and finishing ahead of it wins the hat. A thing to do in every race, that needs no win. From Rank 6, after four quiet races, 18 hats. 12, 16, 18 and 20 hats and 3, 4
+  and 5 quiet races were read side by side. In races only, cup days had none, so cups count too. After a lost dare a slow rival has the hat: the longest stretch went from 12.7 minutes to 9.2.
+  Read with the game's own rules: something new in each of the first 25 visits, 6.8 minutes at most in the first 14 and 9.2 after them. On 24 seeds one visit of one seed reads 11.0 (seed 18, visit 20).
+  Decisions: the card shows each time a new hat comes, and not again for a second try. When a pet rides, the pet wears the hat, since its head stands before the roof. In 3D the hat is its 2D drawing on a card that faces the camera. The rival
+  of the week shows no target in a race with a hat (the helper saw two cars to chase).
+  A fault found by looking at a picture, with every test green: the card before a 3D race stopped the whole game when no 3D race had been driven yet, since `engineFor` came first. The first audit step for it stayed green on the broken copy
+  (the step itself had driven a 3D race), and asks now that the engine is the same one under the card. Seen red. 14 broken copies of the rules seen red too.
+  Helper: every card and mark read right, the hats named but three guessed (propeller, alien eyes, builder), its two real findings fixed. Left, look only: the hat button in the Garage is small and has no word.
+  Full sweep in 934 s (12 lanes, 808 steps a size): seven sizes clean, one overlap at 1000x448 (the lost hat's line), fixed and the result card's steps run again at all 8. Not checked on a real tablet.
+- [x] **Target:** on 12 newcomer seeds, something new in each of visits 15 to 25, and 10 minutes at most in one with nothing new. 10 and not 7: a hat comes in the race after four quiet ones, and a visit there holds two.
+  Notes: passed at v1.60.0 and gated (`scripts/first-week.mjs` in `npm run check`).
+- [ ] **The fourth week.** From visit 26 on the newcomer reads 15 minutes and more with nothing new again, at Rank 8 to 9, with Big Bruno near. The first rare friend comes at Rank 10. Read visits 26 to 40 first. Two guesses to turn alone: the rare
+  friends one or two ranks sooner, and what a kind of thing that does not run out could be (a hat race for a hat already won pays nothing today). More hats is the last choice.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -3446,3 +3459,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   files it writes itself (a rule too). The Time Trial's pace, the rivals and the prices stayed as they were, and the career moved by 13 days of 955. Next is **The third week**, which reads visits 15 to 28 first.
   The late gates were worth their time: each red one was a fault in the game (cars braked for being too fast, a third of the drifts gone, the rival of the week with no boost) and not in the gate, but for one line. The home play server did
   not answer at the end of the run, and a run never starts it.
+- 2026-12-27 (v1.60.0): M13's **The third week** and its **Target**. Six settings were read side by side in the time of one, before a line of the game was written. What came back: a new card on the way into a race met the two engines, and only a
+  picture showed it (a rule now). The check written for it was green on the broken copy at first, the reason every new check is seen red. Next is **The fourth week**.

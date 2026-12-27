@@ -1810,7 +1810,7 @@ body.on-pause #controls { visibility: hidden; }
 .g-hat canvas { width: 36px; height: 36px; } .hats-card { max-width: 700px; } .hn-grid.ht-grid { grid-template-columns: repeat(6, 1fr); }
 .hn.ht { height: 78px; } .hn.ht canvas { width: 62px; height: 62px; } .hn.ht.far b { font-size: 24px; }
 #da-pic { width: min(100%, 69vh, 440px); height: auto; display: block; margin: 4px auto; }
-.r-dare { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; } .r-dare[hidden] { display: none; } .r-dare canvas { width: 42px; height: 49px; margin: -6px 0; } @media (max-height: 430px) { .r-dare canvas { width: 27px; height: 32px; margin: 0; } }
+.r-dare { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; } .r-dare[hidden] { display: none; } .r-dare canvas { width: 36px; height: 42px; } @media (max-height: 620px) { .r-dare canvas { width: 27px; height: 32px; } }
 .hn-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 8px 0 12px; }
 .hn { min-width: 0; height: 84px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px; background: #2f4470; border: 3px solid #8fa3d8; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink); color: #fff; }
 .hn i { font-style: normal; font-size: 34px; line-height: 1.1; } .hn b { font-size: 14px; line-height: 1.1; }
