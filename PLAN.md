@@ -2652,10 +2652,14 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   (the step itself had driven a 3D race), and asks now that the engine is the same one under the card. Seen red. 14 broken copies of the rules seen red too.
   Helper: every card and mark read right, the hats named but three guessed (propeller, alien eyes, builder), its two real findings fixed. Left, look only: the hat button in the Garage is small and has no word.
   Full sweep in 934 s (12 lanes, 808 steps a size): seven sizes clean, one overlap at 1000x448 (the lost hat's line), fixed and the result card's steps run again at all 8. Not checked on a real tablet.
+  Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1006 s, green the first time: the first hour 3.7 minutes at most, Best badges 98.4% right (3.2%
+  off at worst), Rank 50 on day 944 (moon 92, ocean 161, glacier 253, toy 366, cloud 532, jungle 742), no 3D Rank 35 on day 351, strategy bots +13%, +1%, +1%, +1%.
 - [x] **Target:** on 12 newcomer seeds, something new in each of visits 15 to 25, and 10 minutes at most in one with nothing new. 10 and not 7: a hat comes in the race after four quiet ones, and a visit there holds two.
   Notes: passed at v1.60.0 and gated (`scripts/first-week.mjs` in `npm run check`).
 - [ ] **The fourth week.** From visit 26 on the newcomer reads 15 minutes and more with nothing new again, at Rank 8 to 9, with Big Bruno near. The first rare friend comes at Rank 10. Read visits 26 to 40 first. Two guesses to turn alone: the rare
   friends one or two ranks sooner, and what a kind of thing that does not run out could be (a hat race for a hat already won pays nothing today). More hats is the last choice.
+  Read already (2026-12-27, `first-week.mjs 12 40`, 20 s): visits 30 to 40 have 0 new things in the middle and 15 to 16 minutes without one, with Ranks 9 to 12, so it is a stretch of 11 visits and more. A pile of things to find would need 20 or
+  more again. Look for something to do each visit that is new by itself.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
