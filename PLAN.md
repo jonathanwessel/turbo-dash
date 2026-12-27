@@ -177,6 +177,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   thing and seen the effect move (`scripts/probes/ablate.mjs`). A box said tires and grip on Asteroid Alley, and tires were worth 0.0%.
 - **Each case in a gate has its own seed** (v1.40.0). A sim gate that races many tracks or cars seeds each one from its
   own name, never from one stream they share, and races a close call at least 40 more times before it says red.
+- **A picture of a result card has its 📺 Replay** (v1.58.0). A card made with no race behind it hides that button, and a new thing was placed under it in nine pictures the helper called fine. A new picture of a card
+  shows every button a real race gives it (`r-replay`), and a check that finds a thing covered names what covers it, a passing line of text (`#toast`) too.
 - **A changed rule runs its old steps too** (v1.56.0). A change to a rule or a card runs every audit step of that card in `sizes.mjs` before the full sweep, not only the new ones. The horns
   came first from Rank 4 on, the older steps of the gift's card stood on a late save and waited for a paint, and a 14 minute sweep came back red at every size for it. A step sets every number its rule reads (here the rank).
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2581,19 +2583,22 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Full sweep clean at 8 sizes in 859 s (12 lanes, 766 steps a size), then those two swapped and the book checked again at every size. Not checked on a real tablet.
   Released 2026-12-26 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 986 s: the first hour 3.7 minutes at most, the first 14 visits 6.9, Rank 50 on
   day 954 (moon 97, ocean 167, glacier 259, toy 375, cloud 541, jungle 750), no 3D Rank 35 on day 359, strategy bots +12%, +4%, +1%, +0%.
-- [ ] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
+- [x] **A track to almost win, at every garage.** `node scripts/probes/newcomer-wall.mjs` (45 s) reads wins in 100 by car, upgrades and track. A Mega Monster at level 2 wins Pirate Port 92 times, Snowy Peaks 5 and
   Autumn Forest 8, and one level more wins both nine times in ten. So a track is all won or all lost, and one upgrade is the whole race. Read what the next track up looks like for each garage (the places too), and whether a
   closer field (rivals that hang back a little more on a first try) gives races lost by a little and not by a lot. Keep "winning is earned" and run every sim gate.
   Notes: done in v1.58.0. A race on the next track up was lost by 1.3 to 3.1 seconds in the middle, and two tracks up by 4 to 6. On Normal a rival far ahead now eases to 86% of its speed (`WAIT_AHEAD`), and the
-  next track up is lost by 0.5 to 1.0 s. Turned both ways first (92% and 86%, and 60% in the new test): wins move by a few in 100 at every number, so winning is still earned. Hands-off driving places as before on 16 tracks.
+  next track up is lost by 0.5 to 1.0 s. Turned both ways first (92% and 86%, and 60% in the new test): wins move by a few in 100 at every number, so winning is still earned. Hands-off driving places as before on 21 tracks (1 race of 504 moved, and it was still 3rd at best with Turbo pressed at random).
   `scripts/test-gap.mjs` gates five garages at 1.6 s, and fails if they win more than 3 races in 10 there. Seen red at the old 98%.
   The other half: the player sees it. The result card draws the way to the winner as a small road (`src/gap.js`), and says "So close!" at 1 s or less, not at random.
   The cliff in the box was partly the probe's: a level in it is four purchases. One at a time (`WALL_GARAGES`), Engine alone is the step (Mega Monster on Snowy Peaks 5 in 100, 83 with one Engine more), and Tires or Turbo
   move little. A box of its own below.
   Decisions: every Normal race and not only a first try, so a track does not change under the player after a win. Last Car Out keeps its old numbers, since its levels were tuned with them.
   Helper: the road reads as "how far behind the winner I was". A title that broke as "So / close!" is fixed.
-  Stopped at: built, tests and the result card's audit steps green at 8 sizes, helper: ok. The full sweep and the release check have not run.
-- [ ] **Turbo and Tires that a player can feel.** One Engine level takes a car from 5 wins in 100 to 83 on the track it almost wins, one of Tires from 5 to 5, and Turbo moves a few (newcomer bot, `WALL_GARAGES="monster:222 monster:322
+  Found on the way: the first pictures of the card had no Replay button, which every real race has, and it lay over the road at every size. The audit knew. The card is wider now, and on an upright phone the road goes under the button.
+  Read on a copy before the sweep: first hour 3.7 minutes at most, first 14 visits 6.9, Rank 50 on day 951 (moon 98, ocean 168, glacier 260, toy 376, cloud 540, jungle 749), no 3D Rank 35 on day 352, strategy bots +17%, +6%, +2%, +1%.
+  Full sweep clean at 8 sizes (869 s, 12 lanes, 775 steps a size): four sizes at once, and the four landscape ones again after the check learned to wait for a passing line of text.
+  Not checked on a real tablet.
+- [ ] **Turbo and Tires that a player can feel.** One Engine level takes a car from 5 wins in 100 to 83 on the track it almost wins, one Turbo level from 5 to 5, and one of Tires from 88 to 85. On a Blue Bolt at County Fair Turbo is worth 53 to 70 (newcomer bot, 40 races, `engine turbo tires` in `WALL_GARAGES="monster:222 monster:322
   monster:232 monster:223" node scripts/probes/newcomer-wall.mjs 60 new,kid`). They cost the same coins, so two of the three upgrades look like a trap. Read each one alone on more garages and tracks first (the kid and the good
   bot too, and curvy tracks), then make Tires and Turbo worth a real part of an Engine level, with Engine a little less if it must be. It touches every gate: `sim`, `best`, `career` and the bots.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
@@ -2637,7 +2642,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
-- [ ] **v1.58.0 picture review leftovers** (look only). The medal pushes the little road right of the card's middle. The open gift boxes stand close over the buttons on a tablet. The row of faces never says it is the finishing order (older).
+- [ ] **v1.58.0 picture review leftovers** (look only). After a car wash the Sparkly car bonus line lies over the little road for 2.6 s on a short phone, once the car has driven in. The medal pushes the little road right of the card's middle. The open gift boxes stand close over the buttons on a tablet. The row of faces never says it is the finishing order (older).
 - [ ] **v1.57.0 picture review leftovers** (look only). In the sticker book's Treasure row the gray fireworks could be a sun, and the gray magic wand is a stick with dots on a phone. In a race the "?!" after a power-up box says nothing
   to a reader (older than v1.57.0).
 - [ ] **v1.55.0 picture review leftovers** (older than v1.55.0). The Trophies bar counts more than the cups the Trophy Room shows. "Rank 3" under the locked Hard button is tiny and dim. The settings gear is gray on dark gray
@@ -3393,3 +3398,7 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
 - 2026-12-26 (v1.57.0): M13's **The second week** and its **Target**. The numbers were read before anything was drawn, and the first version filled visits 8 to 11 within minutes of being written. Each gap left had one cause that a trace
   of single races named. What came back: a longer list (the book's seventh row) broke a screen at sizes no one looks at first, for the fourth time after v1.22.0, v1.24.1 and v1.28.1, and the minute of `sizes.mjs` caught it before the sweep. That
   probe waited a fixed 3 seconds and blamed the page with a stack trace: it waits for the game now and says when it did not start. Added **The third week**. Next is **A track to almost win, at every garage**.
+- 2026-12-27 (v1.58.0): M13's **A track to almost win**. Reading the seconds behind the winner, and not only the wins, changed the question: wins were a cliff at every setting, but how far a race is lost by could be turned with one
+  number and nothing else moving. The cliff itself was partly the probe's (a level in it is four purchases), the fourth time the reader stood in front of the game. One purchase at a time showed that Engine is nearly the whole race, so
+  **Turbo and Tires that a player can feel** is a new box, before The third week, since every coin a new player spends goes through it. What came back: a new thing was drawn under a button the test pictures did not have (a rule now),
+  and a check said "covered" without saying by what, against our own rule from v1.48.0, which cost a second sweep.
