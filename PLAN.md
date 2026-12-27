@@ -190,6 +190,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **Things that take turns are listed in one order** (v1.61.0). What a race can bring comes in this order: a rare friend, a treasure chest, a crazy race or a hat (in turns), nothing. A check or a save that waits for one of them first has everything before it found, or it waits for ever.
   An audit step never loops until luck helps it: it sets the save so the thing comes on the first try.
 - **A gate of its own runs last, on the last code** (v1.61.0). A new line that reads within 10% of its limit is read on 24 seeds before the release check, and again after the last edit of any rule, however small: bigger coins moved every seed's luck and cost a 16 minute check.
+- **A number taken to another world is read there again, beside the plain race** (v1.62.0). Earth's rival speeds for a crazy race did nothing on the Moon, where the plain rivals drive as fast already. Every check was green, and only the probe's plain line showed it.
 - **A card on the way into a race comes before the engine is picked** (v1.60.0). `engineFor` makes the other engine the one the frame loop draws. A card shown after it, before `setup`, stops the game for good on a device that has driven
   no 3D race yet. A new card there gets the audit step `s-dare:toy` does: `td.race` is the same under the card.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2679,10 +2680,19 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   no 3D Rank 35 on day 346, strategy bots +13%, +2%, +0%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
 - [x] **Target:** on 12 newcomer seeds, something new in each of visits 26 to 40, and 14 minutes at most in one with nothing new. 14 and not 10: a cup is three races in a row, with no twist and no hat in the middle one's wait.
   Notes: passed at v1.61.0 and gated (`scripts/first-week.mjs` in `npm run check`).
-- [ ] **Crazy races in the other worlds.** They are on Earth's roads only, and a player past Rank 20 races mostly elsewhere. Read first how often the career's bot meets one from the Moon on (`crazies` in its JSON). Some twists carry over as they are (giant, tiny, turbo, coins),
-  Moon jumps do not on the Moon, and the 3D engine needs sizes and coins of its own. One world at a time.
-  Notes: Working on (2026-12-27): the Moon first. Each world names its own twists and pace numbers in `src/crazy.js`. The Moon gets giant, tiny, coins, pads, boxes and turbo, and one of its own, Star road (the fallen stars of Meteor Shower all over).
-  Stopped at: v1.62.0 built (rules, card, audit, pictures, budget, release texts), npm test green, the crazy steps green at 8 sizes. Left: the full sweep, the check, the release. Helper: the cards read right, its three real findings fixed and read again.
+- [x] **Crazy races on the Moon.** (Was "in the other worlds": one box for each world now.) They were on Earth's roads only, and a player past Rank 20 races mostly elsewhere.
+  Notes: done in v1.62.0. **Read** (6 seeds, 260 days): 213 to 231 crazy races from Rank 20 on, all on Earth, and none in about 700 races on the Moon. Now 142 to 172 there, 80 to 99 of them never met before on that road.
+  Each world names its own twists and pace numbers (`PACES` in `src/crazy.js`). The Moon has giant, tiny, coins, pads, boxes, turbo and Star road of its own, and 14 pairs. Moon jumps are nothing new there, and long flights would miss the next ramps of a Jump road.
+  At Earth's pace numbers a Moon crazy race was the plain race (kid bot 94 and 94 in 100), since the Moon's rivals are as fast already. Read at six speeds (`WORLD=moon node scripts/probes/twists.mjs`, 30 s): 95 in 100 at 1.22, 63 at 1.32, 24 at 1.42.
+  At 1.28 to 1.30 the kid bot wins 94 in 100 in a Moon car, over all twists. The garages are the career's own at Ranks 20, 22 and 24.
+  Decisions: the kid bot is the one tuned for, since Rank 20 is three months in. The Star road is the one met first there. No change to the save.
+  9 broken copies: 8 red, and one green (Earth's pairs on the Moon), so the test asks now that every twist met is that world's own, and it is red too. The audit step was seen red on a road with no stars.
+  Helper: two halves of the double card read as two roads to pick from (a plus now, first red on white like a first-aid sign, then dark on yellow), and tiny cars on it were specks on a phone (bigger now). Read again: both together.
+  Look only, left: the target over the rival of the week has no words, and the farthest tiny cars are still small on a phone.
+  Full sweep clean at 8 sizes (12 lanes). Career on a copy: Rank 50 on day 946 (941 before), no 3D Rank 35 on day 352 (346). Not checked on a real tablet.
+- [ ] **Crazy races in Deep Blue and Glacier Rink.** The classic engine too, so the work is each world's own twist, card look and pace. Read each world's pace beside its plain race first (a number from another world may do nothing there). Guesses for the own twist:
+  bubbles all over the road in Deep Blue, and snowballs on the ice. A new thing on the road keeps clear of vents, currents, whirlpools and snowbanks (`free` in `crazyRoad` does not look for them yet).
+- [ ] **Crazy races in the 3D worlds.** The 3D engine needs sizes and coins of its own. One world at a time.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 
@@ -3493,3 +3503,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
 - 2026-12-27 (v1.61.0): M13's **The fourth week** and its **Target**. Both guesses in the box were turned on copies in one minute and dropped. Reading who won, and not only what was new, showed that Rank 8 has no races left to lose, so the new thing is a close race too.
   What came back: a check that passed on the broken copy (Hard rivals), which this time meant that the line it guarded did nothing, so the line went and not the check. And an audit step that did not know what comes before its own thing (treasure chests before crazy races).
   Next is **Crazy races in the other worlds**.
+- 2026-12-27 (v1.62.0): M13's **Crazy races on the Moon**, with the other worlds in boxes of their own. What came back: a number tuned in one place was taken to another and did nothing, which only the reading beside the plain race showed (a rule now, close to v1.43.0's
+  "turned both ways first"). And a test that counted how many things were met, and never which, passed on a broken copy. Next is **Crazy races in Deep Blue and Glacier Rink**.
