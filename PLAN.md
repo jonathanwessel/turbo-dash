@@ -184,6 +184,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **One script writes one file, and starts when a number is new** (v1.59.0, seen three times in one release). `src/best-table.js` was written by two scripts, and the second dropped the first one's table. A script that writes a file
   the game imports reads it as a whole (`import * as`), or a new table stops the script that would write it.
 - **A stronger number runs the gates that guess with it first** (v1.59.0). A change to `statsFor` runs `npm run sim -- best` (7 minutes) before anything is drawn or written up, since the Best rule is a guess about those numbers.
+- **A sweep picture of a moment stands still** (v1.59.0). The picture is taken 0.7 s after its step, so a thing that lasts less (sparks, a pop) is gone. The step stops the race (`r.update = () => {}`), and the next one lets it go.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2623,7 +2624,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   were lost. The hold is 0.72 s and not 0.8 (`DRIFT`): 250 drifts where v1.58 made 201. Both are in `scripts/test-upgrades.mjs`, seen red on the old rules.
   The Green Machine held its track for 3 days on some seeds (8 in v1.58, 5 needed). At speed 0.16 and not 0.12 it holds it for 58 or more on 12 seeds, and no other car moved (`places.mjs 12 90`).
   Decisions: sparks at the back wheels in a turn show Tires at work, on the classic roads only (the 3D worlds have the speed, no sparks yet). A rare friend's name shows from 52 pieces ahead, not 48, since cars come nearer faster.
-  Helper: the first sparks read as scratches and whiskers on a phone, the second as sparks at every size.
+  Helper: the first sparks read as scratches and whiskers on a phone, the second as sparks at every size. The sweep's own picture of them showed none, since it is taken 0.7 s later: the race stands still for it now.
+  Full sweep clean at 8 sizes in 881 s (12 lanes), then "Boost more" for Turbo and the Garage checked again at every size. Not checked on a real tablet.
   Read before the release: first hour and first 14 visits pass (6.8 minutes at most), Rank 50 on day 942 (moon 95, ocean 164, glacier 254, toy 364, cloud 530, jungle 737), no 3D Rank 35 on day 345.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
@@ -2666,6 +2668,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.59.0 picture review leftovers** (older than v1.59.0). In the All cars list a ring with "0 / 500", "Catch it 0 / 24", "Fire Station, Rank 15" and "20 School laps" do not say what to do. "SPLASH!", "+5" and GO! can lie over each other at the start, and GO! over the car on an upright phone. "Best" in the Garage does not say best at what.
 - [ ] **v1.58.0 picture review leftovers** (look only). After a car wash the Sparkly car bonus line lies over the little road for 2.6 s on a short phone, once the car has driven in. The medal pushes the little road right of the card's middle. The open gift boxes stand close over the buttons on a tablet. The row of faces never says it is the finishing order (older).
 - [ ] **v1.57.0 picture review leftovers** (look only). In the sticker book's Treasure row the gray fireworks could be a sun, and the gray magic wand is a stick with dots on a phone. In a race the "?!" after a power-up box says nothing
   to a reader (older than v1.57.0).

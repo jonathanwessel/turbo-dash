@@ -209,7 +209,7 @@ export const buildingOpen = (S, id) => S.rank >= (BUILDINGS.find(b => b.id === i
 
 export const UPGRADES = [
   { id: "engine", name: "Engine", icon: "🔥", desc: "Go faster" },
-  { id: "turbo",  name: "Turbo",  icon: "🚀", desc: "More turbo" },
+  { id: "turbo",  name: "Turbo",  icon: "🚀", desc: "Boost more" },
   { id: "tires",  name: "Tires",  icon: "🛞", desc: "Fast in turns" },
   { id: "magnet", name: "Magnet", icon: "🧲", desc: "Grab coins" },
 ];
