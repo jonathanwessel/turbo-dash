@@ -3402,3 +3402,4 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   number and nothing else moving. The cliff itself was partly the probe's (a level in it is four purchases), the fourth time the reader stood in front of the game. One purchase at a time showed that Engine is nearly the whole race, so
   **Turbo and Tires that a player can feel** is a new box, before The third week, since every coin a new player spends goes through it. What came back: a new thing was drawn under a button the test pictures did not have (a rule now),
   and a check said "covered" without saying by what, against our own rule from v1.48.0, which cost a second sweep.
+  A change to how rivals drive moves the guard's race pictures too, so it runs `npm run guard` before the release commit, as an edit of the track list does.

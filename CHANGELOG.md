@@ -6,7 +6,8 @@
   keeps its medal beside it. So a faster car is seen to get closer from try to try. A tap plays it again. One second or less says "So close!", and only then (it was said at random before).
 - **Closer races on Normal.** Rivals far ahead ease to 86% of their speed, not 98% (93% on the first tracks). Who wins hardly changes, but the next track up is lost by about 1 second in the middle
   race, where it was 1.3 to 3.1. This holds in every world. Easy, Hard, bosses, the Coin Truck and Last Car Out race as before.
-- **For the grown-ups:** a new check plays five garages on the next track up, and fails when the middle loss is over 1.6 seconds or when the waiting gives races away.
+- **For the grown-ups:** a new check plays five garages on the next track up, and fails when the middle loss is over 1.6 seconds or when the waiting gives races away. The picture guard's Moon race is accepted anew, since the rivals far
+  up the road are nearer in it.
 - Polish: something new to see, the road. Something new to use, a tap on it.
 
 ## v1.57.0 — The running treasure chest 🔑
