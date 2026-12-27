@@ -2598,9 +2598,14 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Read on a copy before the sweep: first hour 3.7 minutes at most, first 14 visits 6.9, Rank 50 on day 951 (moon 98, ocean 168, glacier 260, toy 376, cloud 540, jungle 749), no 3D Rank 35 on day 352, strategy bots +17%, +6%, +2%, +1%.
   Full sweep clean at 8 sizes (869 s, 12 lanes, 775 steps a size): four sizes at once, and the four landscape ones again after the check learned to wait for a passing line of text.
   Not checked on a real tablet.
+  Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 989 s, after one red picture guard (the Moon's far rivals stand nearer, accepted):
+  the first hour 3.7 minutes at most, the first 14 visits 6.9, Rank 50 on day 955 (moon 96, ocean 169, glacier 261, toy 377, cloud 543, jungle 752), no 3D Rank 35 on day 359, strategy bots +17%, +6%, +2%, +1%.
 - [ ] **Turbo and Tires that a player can feel.** One Engine level takes a car from 5 wins in 100 to 83 on the track it almost wins, one Turbo level from 5 to 5, and one of Tires from 88 to 85. On a Blue Bolt at County Fair Turbo is worth 53 to 70 (newcomer bot, 40 races, `engine turbo tires` in `WALL_GARAGES="monster:222 monster:322
   monster:232 monster:223" node scripts/probes/newcomer-wall.mjs 60 new,kid`). They cost the same coins, so two of the three upgrades look like a trap. Read each one alone on more garages and tracks first (the kid and the good
   bot too, and curvy tracks), then make Tires and Turbo worth a real part of an Engine level, with Engine a little less if it must be. It touches every gate: `sim`, `best`, `career` and the bots.
+  Read already (2026-12-27, 40 races each, 24 s): one Engine level beats three of Turbo nearly everywhere (newcomer, Mega Monster on Snowy Peaks 5 in 100, 83 with Engine 3, 23 with Turbo 5). And **three levels of Tires make the newcomer
+  win less**: Blue Bolt at County Fair 75 to 48, Shark Fin on Piqua River Run 85 to 33 and on Snowy Peaks 73 to 40. The kid and the good bot read about the same with them. An upgrade that makes a car worse is a fault, so start there. Guess, not turned
+  yet: the newcomer steers a third of a second late, so a car that turns harder swings past the middle. Read its time on the grass with Tires 2 and 5 first, and whether that is the bot's steering or what a young player does too.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
   Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.
