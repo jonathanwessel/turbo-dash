@@ -2606,7 +2606,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Not checked on a real tablet.
   Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 989 s, after one red picture guard (the Moon's far rivals stand nearer, accepted):
   the first hour 3.7 minutes at most, the first 14 visits 6.9, Rank 50 on day 955 (moon 96, ocean 169, glacier 261, toy 377, cloud 543, jungle 752), no 3D Rank 35 on day 359, strategy bots +17%, +6%, +2%, +1%.
-- [ ] **Turbo and Tires that a player can feel.** One Engine level takes a car from 5 wins in 100 to 83 on the track it almost wins, one Turbo level from 5 to 5, and one of Tires from 88 to 85. On a Blue Bolt at County Fair Turbo is worth 53 to 70 (newcomer bot, 40 races, `engine turbo tires` in `WALL_GARAGES="monster:222 monster:322
+- [x] **Turbo and Tires that a player can feel.** One Engine level takes a car from 5 wins in 100 to 83 on the track it almost wins, one Turbo level from 5 to 5, and one of Tires from 88 to 85. On a Blue Bolt at County Fair Turbo is worth 53 to 70 (newcomer bot, 40 races, `engine turbo tires` in `WALL_GARAGES="monster:222 monster:322
   monster:232 monster:223" node scripts/probes/newcomer-wall.mjs 60 new,kid`). They cost the same coins, so two of the three upgrades look like a trap. Read each one alone on more garages and tracks first (the kid and the good
   bot too, and curvy tracks), then make Tires and Turbo worth a real part of an Engine level, with Engine a little less if it must be. It touches every gate: `sim`, `best`, `career` and the bots.
   Read already (2026-12-27, 40 races each, 24 s): one Engine level beats three of Turbo nearly everywhere (newcomer, Mega Monster on Snowy Peaks 5 in 100, 83 with Engine 3, 23 with Turbo 5). And **three levels of Tires make the newcomer
@@ -2631,7 +2631,9 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Decisions: sparks at the back wheels in a turn show Tires at work, on the classic roads only (the 3D worlds have the speed, no sparks yet). A rare friend's name shows from 52 pieces ahead, not 48, since cars come nearer faster.
   Helper: the first sparks read as scratches and whiskers on a phone, the second as sparks at every size. The sweep's own picture of them showed none, since it is taken 0.7 s later: the race stands still for it now.
   Full sweep clean at 8 sizes in 881 s (12 lanes), then "Boost more" for Turbo and the Garage checked again at every size. Not checked on a real tablet.
-  Read before the release: first hour and first 14 visits pass (6.8 minutes at most), Rank 50 on day 942 (moon 95, ocean 164, glacier 254, toy 364, cloud 530, jungle 737), no 3D Rank 35 on day 345.
+  Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 992 s, the second one after a red rival gate: the first hour 3.7 minutes at most, the
+  first 14 visits 6.8, Best badges 98.4% right (3.2% off at worst), Rank 50 on day 940 (moon 93, ocean 162, glacier 254, toy 365, cloud 530, jungle 736), no 3D Rank 35 on day 349, strategy bots +10%, +1%, +1%, +0%, 38 of 38 cars.
+  Read once and worth a look later: a full Champion X won Moon Launch 3 times in 40 in v1.58 and 40 in 40 now, so full garages reach one track farther. The career's days hardly moved.
 - [x] **Target:** on 12 newcomer seeds, something new in every one of the first 14 visits, and 7 minutes at most in a visit with nothing new. The first seven are gated since v1.56.0 (`scripts/first-week.mjs` in `npm run check`).
   7 minutes and not the first hour's 4: it is three races, or two and a Time Trial, which has no gift.
   Notes: passed at v1.57.0 and gated for all 14 visits. The box above it (a track to almost win) was done in v1.58.0.
@@ -3438,3 +3440,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
 - 2026-12-27 (v1.59.0): M13's **Turbo and Tires that a player can feel**. Turning the two halves of Tires one at a time named the fault in seconds (quicker steering is worse for a slow hand), where the guess in the box said the time on
   the grass. What came back: a red gate late in the run (the Best badges) after the change was drawn and written up, a third of the run's time, so that gate now runs first (a rule above). The table's own script broke three times on
   files it writes itself (a rule too). The Time Trial's pace, the rivals and the prices stayed as they were, and the career moved by 13 days of 955. Next is **The third week**, which reads visits 15 to 28 first.
+  The late gates were worth their time: each red one was a fault in the game (cars braked for being too fast, a third of the drifts gone, the rival of the week with no boost) and not in the gate, but for one line. The home play server did
+  not answer at the end of the run, and a run never starts it.
