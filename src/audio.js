@@ -90,6 +90,7 @@ export function sfx(name) {
     case "go": tone(880, 0.5, "square", 0.18); break;
     case "boost": noise(0.6, 0.35, 400, 0, 6); tone(300, 0.5, "sawtooth", 0.08, 0, 3); break;
     case "nitro": noise(0.9, 0.45, 300, 0, 8); tone(200, 0.8, "sawtooth", 0.12, 0, 4); break;
+    case "pop": noise(0.07, 0.5, 2600, 0, 0.5); tone(760, 0.09, "triangle", 0.16, 0, 0.35); break;   // 🎈 v1.65 a balloon
     case "bump": tone(120, 0.15, "square", 0.15, 0, 0.5); break;
     case "draft": noise(0.5, 0.12, 1800, 0, 0.6); break;
     case "scrape": noise(0.25, 0.18, 3200, 0, 0.7); tone(900, 0.12, "sawtooth", 0.04, 0, 0.8); break;

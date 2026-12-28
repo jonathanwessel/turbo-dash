@@ -491,7 +491,7 @@ function startRace(track) {
   whirlTip = !!track.whirls && !tipSeen("whirl");   // 🌀 v1.25: the first Whirlpool Way race says to steer away, at GO
   ballTip = !!track.snowballs && !tipSeen("balls");   // ⛄ v1.26: the first Snowball Roll race says to steer around the snowballs, at GO
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
-  skyTip = track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
+  skyTip = crazy ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
   show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
   if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
@@ -568,6 +568,7 @@ function tickCoach(dt, h) {
   if (coach.stage === "flip" && !h.fly) { coach.jumps++; coach.stage = h.flips || coach.jumps >= 4 ? "done" : "fwait"; if (coach.stage === "done") markTip("flip"); paintCoach(); }
   if (h.state === "done") { coach.stage = "done"; paintCoach(); }
 }
+// skyTip: none in a crazy race, whose card said what to do (v1.65: "Drive onto a cloud" with its balloon lay over a Rainbow ride). It waits for the next plain race
 let chestTip = false, starTip = false, whirlTip = false, ballTip = false, skyTip = null;
 const SKY_TIPS = { rainbow: "🌟 Stay on the rainbow to zoom!", clouds: "🎈 Drive onto a ☁️ to bounce up high!", wind: "💨 Wind pushes your car. Steer back!",
   vines: "🪢 Drive into the red bar to swing!", mud: "🐷 Mud is slow. Drive around it!", logs: "🪵 The bridge is thin. Stay in the middle!", herd: "👣 Run with the dinosaurs!" };

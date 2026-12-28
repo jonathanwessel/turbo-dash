@@ -152,12 +152,17 @@ export function buildToyTrack(track, road = "") {
 // 🧱 v1.64 Block road: towers of toy blocks in the lanes. A car that drives into one smashes it: it flies off, gives BLOCKS.kick seconds
 // of more top speed (on top of Turbo, which burns most of a race by then), and stands there again BLOCKS.back seconds later. half: how far from its middle a car still hits it. It never slows a car
 export const BLOCKS = { kick: 0.7, back: 5, half: 1.5, size: 1.55, high: 2 };
+// 🎈 v1.65 Balloon road: balloons in threes, one behind the other in a lane. A car pops them by driving into them, and every third one gives BALLOONS.kick seconds of more
+// top speed. They are kept in T.blocks, so a hit goes on the tape as a smashed tower does. Rivals leave them alone. high: a car above this flies over them
+export const BALLOONS = { of: 3, step: 9, gap: 26, kick: 1.6, high: 3.2 };
+// 🌈 v1.65 Rainbow ride: one rainbow all along the road, weaving wider than a plain one, so a car that only holds the middle leaves it at every bend of it
+export const RIDE = { amp: 1.7, wave: 170, least: 30 };
 /* v1.64 a copy of a built track with coins, ? boxes or towers of blocks all over it. No luck in it: the same road each time. The road
    itself (its shape, loops, gaps and boosters) is shared with the plain track */
 export function crazyToy(T0, road) {
   const T = { ...T0, road, coins: T0.coins.map(c => ({ ...c, taken: false })), boxes: T0.boxes.map(b => ({ ...b, until: [0, 0, 0] })), blocks: [] }, { N } = T;
   // clear road from a units before s to b units after it: no loop, gap or booster, and none of its own boxes
-  const clear = (s, a, b) => { for (let q = s - a; q <= s + b; q += DS) if (T.flag[sampleAt(T, q)] & (3 | 4)) return false; return T.boxes.every(x => Math.abs(x.s - s) > 7); };
+  const clear = (s, a, b) => { for (let q = s - a; q <= s + b; q += DS) if (T.flag[sampleAt(T, q)] & (3 | 4 | 16)) return false; return T.boxes.every(x => Math.abs(x.s - s) > 7); };
   const end = T.L - 24;
   if (road === "coins") {   // two rows that weave, one on each side, in place of the road's own rows (the ones on a loop or over a gap stay)
     T.coins = T.coins.filter(c => c.loop || c.air);
@@ -167,6 +172,16 @@ export function crazyToy(T0, road) {
   if (road === "boxes") for (let s = 45; s < end; s += 40) { let q = s; while (q < s + 24 && !clear(q, 8, 4)) q += 2; if (q >= s + 24 || q >= end) continue; T.boxes.push({ s: q, i: sampleAt(T, q), xs: [-2.4, 0, 2.4], until: [0, 0, 0] }); }
   if (road === "blocks") { const rows = [[-2.2], [0, 2.2], [0], [-2.2, 2.2], [2.2], [-2.2, 0]]; let n = 0;
     for (let s = 45; s < end; s += 20) { let q = s; while (q < s + 12 && !clear(q, 8, 5)) q += 2; if (q >= s + 12 || q >= end) continue; for (const x of rows[n % rows.length]) T.blocks.push({ s: q, i: sampleAt(T, q), x, hitAt: -99, dir: 0, v: 0 }); n++; } }
+  if (road === "balloons") { const lanes = [-2.2, 0, 2.2, 0], { of, step, gap } = BALLOONS, len = (of - 1) * step; let n = 0;
+    for (let s = 45; s + len < end; s += 2) { if (!clear(s, 8, len + 5)) continue; for (let j = 0; j < of; j++) T.blocks.push({ s: s + j * step, i: sampleAt(T, s + j * step), x: lanes[n % 4], n, hitAt: -99, dir: 0, v: 0 }); n++; s += len + gap - 2; }
+    T.coins = T.coins.filter(c => c.h || c.loop || !T.blocks.some(b => Math.abs(b.s - c.s) < 3 && Math.abs(b.x - c.x) < 1.6)); }
+  if (road === "rainbows") {   // between the loops, gaps, boosters and clouds, in place of the road's own rainbows, with its coins down its middle
+    T.flag = T0.flag.map(f => f & ~8); T.rainbows = []; const open = s => !(T.flag[sampleAt(T, s)] & (3 | 4 | 16));
+    for (let s = 20; s < T.L - 12; s += DS) { if (!open(s)) continue; let e = s; while (e < T.L - 12 && open(e + DS)) e += DS; if (e - s > RIDE.least) T.rainbows.push({ s0: s + 2, s1: e - 2, amp: RIDE.amp, wave: RIDE.wave }); s = e; }
+    T.coins = T.coins.filter(c => c.h || c.loop);
+    for (const rb of T.rainbows) { for (let i = Math.floor(rb.s0 / DS); i <= Math.floor(rb.s1 / DS); i++) T.flag[i % N] |= 8; for (let s = rb.s0 + 6; s < rb.s1 - 4; s += 11) T.coins.push({ s, x: rainbowX(rb, s), h: 0, taken: false }); }
+    T.coins.sort((a, b) => a.s - b.s); for (const c of T.coins) c.i = Math.floor(c.s / DS) % N;
+  }
   if (road === "pillows") {   // the bouncy clouds of Cloud Kingdom as pillows, on both sides or in the middle, with an arc of coins over each
     T.flag = T0.flag.slice(); T.clouds = []; const rows = [[-2.2, 2.2], [0]]; let n = 0;   // never side by side: two in one read as an open book
     for (let s = 40; s < T.L - CLOUD.reach - 14; s += 4) { if (!clear(s, 22, CLOUD.reach + 10)) continue;   // (22: a car that lands from a gap would fly over it)

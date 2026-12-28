@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.65.0 — Crazy races in Cloud Kingdom ☁️
+
+- **Crazy races in Cloud Kingdom.** A sky track the player has already won can come with a twist too: six twists and eight pairs of them, 56 different races.
+- **Balloon road,** a twist only this world has: balloons stand in rows of three, each row in one color and one lane. Every third pop makes the car zoom.
+- **Rainbow ride,** a twist only this world has: one rainbow weaves along the whole road, wider than the plain ones, so the player steers to stay on it and go faster.
+- **Giant rivals, tiny cars, Coin road and Box road** come there too. Pillow road stays in Toy Track World, since the sky has clouds that bounce a car already.
+- **Close races in every garage.** The rivals' pace follows Rainbow Shine and the Cloud Puff's zoom too, and a crazy race on the 3D engine is no longer held at the track's own rival speed, which a car from another world could not beat on Cloud Bounce.
+- **For the grown-ups:** the 3D frame gate has three new cases and the replay test two new races. Prizes, prices, the save and the plain races are the same as before.
+- Polish: something new to see, the balloons bursting. Something new to use, the long rainbow.
+
 ## v1.64.0 — Crazy races in Toy Track World 🧸
 
 - **Crazy races in Toy Track World.** A toy track the player has already won can come with a twist too, the first ones on the 3D engine: six twists and eight pairs of them, 112 different races.

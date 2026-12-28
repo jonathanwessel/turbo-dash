@@ -423,7 +423,7 @@ export function pillowPads(T) {
 }
 /* 🧱 v1.64 Block road: every toy block of the towers in one mesh, each in its own color */
 export function blockMesh(T, tex) {
-  if (!T.blocks?.length) return null;
+  if (T.road !== "blocks" || !T.blocks.length) return null;
   const n = T.blocks.length * BLOCKS.high, m = new THREE.InstancedMesh(new RoundedBoxGeometry(BLOCKS.size, BLOCKS.size, BLOCKS.size, 2, 0.14), std("#ffffff", { map: tex, roughness: 0.4 }), n), c = new THREE.Color();
   for (let i = 0; i < n; i++) m.setColorAt(i, c.set(["#ff4f4f", "#3f9dff", "#3fd65a", "#b46cff", "#ff8a1f"][(i * 3 + (i >> 1)) % 5]));
   m.castShadow = true; m.frustumCulled = false; return m;
@@ -444,6 +444,30 @@ export function placeBlocks(m, T, dist, t, all) {
     }
   }
   if (hi >= 0) { const im = m.instanceMatrix; im.clearUpdateRanges(); if (!all) im.addUpdateRange(lo * 16, (hi - lo + 1) * 16); im.needsUpdate = true; }
+}
+/* 🎈 v1.65 Balloon road: every balloon on its string in one mesh, and the scraps of the popped ones in another, each three in one color */
+export function balloonMesh(T) {
+  if (T.road !== "balloons") return null;
+  const body = new THREE.SphereGeometry(1, 20, 16); body.scale(1, 1.18, 1); const knot = new THREE.ConeGeometry(0.22, 0.32, 8); knot.translate(0, -1.28, 0); const line = new THREE.CylinderGeometry(0.045, 0.045, 1.5, 5); line.translate(0, -2.1, 0);
+  const bits = []; for (let k = 0; k < 18; k++) { const a = k * 2.4, y = 1 - 2 * (k + 0.5) / 18, r = Math.sqrt(1 - y * y), g = new THREE.TetrahedronGeometry(0.12 + 0.05 * (k % 3)); g.rotateX(k); g.rotateZ(k * 1.7); g.translate(Math.cos(a) * r, y, Math.sin(a) * r); bits.push(g); }
+  const n = T.blocks.length, c = new THREE.Color(), grp = new THREE.Group(), whole = new THREE.InstancedMesh(mergeGeometries([body, knot, line]), std("#ffffff", { roughness: 0.18, emissive: "#ffffff", emissiveIntensity: 0.04 }), n), pop = new THREE.InstancedMesh(mergeGeometries(bits), new THREE.MeshBasicMaterial({ color: "#ffffff" }), n);
+  for (let i = 0; i < n; i++) { c.set(["#ff2f45", "#ffd21f", "#1f8cff", "#25c95a"][T.blocks[i].n % 4]); whole.setColorAt(i, c); pop.setColorAt(i, c); }
+  for (const m of [whole, pop]) { m.frustumCulled = false; grp.add(m); } whole.castShadow = true; return { grp, whole, pop };
+}
+/* how big a balloon is drawn, ahead: how far it is before the car. One the car drove past stands between the camera and the car and hid all of it, so it shrinks away right behind the car */
+export const balloonSize = ahead => Math.min(1, Math.max(0, 1 + (ahead + 0.5) / 1.5));
+/* the balloons near a car at dist, at the race's time t: bobbing on their strings, or in scraps for a moment after a pop (all of it follows from the moment of the pop, so a replay shows it too) */
+export function placeBalloons(M, T, dist, t, all) {
+  let lo = Infinity, hi = -1;
+  for (let k = 0; k < T.blocks.length; k++) {
+    const b = T.blocks[k], d = (((b.s - dist) % T.L) + T.L) % T.L; if (!all && d > 230 && d < T.L - 40) continue;
+    const u = t - b.hitAt, i = b.i, burst = u >= 0 && u < 0.4, size = u >= 0 && u < BLOCKS.back - 0.3 ? 0 : u >= 0 && u < BLOCKS.back ? (u - BLOCKS.back + 0.3) / 0.3 : balloonSize(d > T.L / 2 ? d - T.L : d); lo = Math.min(lo, k); hi = Math.max(hi, k);
+    bA.set(T.rx[i], T.ry[i], T.rz[i]); bU.set(T.ux[i], T.uy[i], T.uz[i]); bF.set(-T.fx[i], -T.fy[i], -T.fz[i]); bQ.setFromRotationMatrix(bB.makeBasis(bA, bU, bF)); bR.copy(bQ).multiply(bT.setFromEuler(bE.set(0, 0, 0.09 * Math.sin(t * 2.2 + k))));
+    toyPoint(T, b.s, b.x, 2.75 + 0.12 * Math.sin(t * 2.6 + k * 1.3), bAt); M.whole.setMatrixAt(k, bM.compose(bP.set(bAt[0], bAt[1], bAt[2]), bR, bS.setScalar(size)));
+    // the scraps fly on with the car for a moment, wider and wider, and shrink away
+    toyPoint(T, b.s + (burst ? b.v * 0.9 * u : 0), b.x + (burst ? b.dir * 3 * u : 0), 2.75 + 2 * u, bAt); M.pop.setMatrixAt(k, bM.compose(bP.set(bAt[0], bAt[1], bAt[2]), bQ, bS.setScalar(burst ? 0.9 + 5 * u : 0)));
+  }
+  if (hi >= 0) for (const m of [M.whole, M.pop]) { const im = m.instanceMatrix; im.clearUpdateRanges(); if (!all) im.addUpdateRange(lo * 16, (hi - lo + 1) * 16); im.needsUpdate = true; }
 }
 /* 💨 wind flags: a pole on each side of the track every 14 units along a wind stretch, its flag pointing the way the wind
    blows, so the player sees the wind coming before the car feels it. Small, red and yellow, and high on its pole: big
@@ -731,6 +755,7 @@ export class ToyView {
       this.herd = herdMeshes(T); if (this.herd) this.world.add(this.herd.grp);   // 👣 v1.43
       this.coins = new THREE.InstancedMesh(this.coinGeo, this.coinMat, T.coins.length); this.coins.castShadow = true; this.world.add(this.coins);
       this.blocks = blockMesh(T, this.blockTex); if (this.blocks) this.world.add(this.blocks);   // 🧱 v1.64
+      this.balloons = balloonMesh(T); if (this.balloons) this.world.add(this.balloons.grp);   // 🎈 v1.65
       const nb = T.boxes.length * 3;
       this.boxes = new THREE.InstancedMesh(new RoundedBoxGeometry(1.6, 1.6, 1.6, 2, 0.25), plastic("#ffffff", { map: this.boxTex, transparent: true, opacity: 0.95 }), Math.max(1, nb));
       this.boxes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, nb) * 3), 3); this.world.add(this.boxes);
@@ -981,6 +1006,7 @@ export class ToyView {
     }));
     this.boxes.instanceMatrix.needsUpdate = true; if (this.boxes.instanceColor) this.boxes.instanceColor.needsUpdate = true;
     if (this.blocks) { placeBlocks(this.blocks, T, p.dist, t, this.blocksFor !== race.raceSeq); this.blocksFor = race.raceSeq; }   // 🧱 v1.64
+    if (this.balloons) { placeBalloons(this.balloons, T, p.dist, t, this.blocksFor !== race.raceSeq); this.blocksFor = race.raceSeq; }   // 🎈 v1.65
     for (const w of this.tm.wheels) w.rotation.y += dt * 14;
     if (this.train) placeTrain(this.train, T, trainAt(T, p.dist), dt, trainRolling(T, p.dist));
     // ☁️ a cloud squashes flat and springs back when the player bounces off it, and breathes a little otherwise

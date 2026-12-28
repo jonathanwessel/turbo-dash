@@ -65,6 +65,10 @@ const CASES = [
   { name: "crazy blocks low (min, Simple)", world: "toy", track: "kitchen", car: "toyRacer", tier: "min", lite: true, crazy: "giant+blocks", line: { median: 16.7, p90: 25, script: 13 } },
   { name: "crazy coins (light)", world: "toy", track: "kitchen", car: "toyRacer", tier: "light", lite: false, crazy: "coins", line: { median: 16.7, p90: 25, script: 16 } },
   { name: "crazy pillows (light)", world: "toy", track: "kitchen", car: "toyRacer", tier: "light", lite: false, crazy: "pillows", line: { median: 16.7, p90: 25, script: 16 } },
+  // ☁️ v1.65 the same in Cloud Kingdom: balloons in threes, and one rainbow all along the road
+  { name: "crazy balloons (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, crazy: "giant+balloons", line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "crazy balloons low (min, Simple)", world: "cloud", track: "storm", car: "glider", tier: "min", lite: true, crazy: "giant+balloons", line: { median: 16.7, p90: 25, script: 13 } },
+  { name: "crazy rainbow (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, crazy: "rainbows", line: { median: 16.7, p90: 25, script: 16 } },
   // 📺 v1.39 the Replay: the race's own 3D draw with a moment of the tape put back on it each frame
   { name: "replay, toy default", world: "toy", car: "toyRacer", tier: "light", lite: false, replay: true, line: { median: 16.7, p90: 25, script: 16 } },
 ];

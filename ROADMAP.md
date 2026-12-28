@@ -387,6 +387,10 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.65.0 ☁️ Crazy races in Cloud Kingdom (shipped)
+A won sky track can come with a twist too (`crazyToy` in `src/toy/track.js`). Balloon road and Rainbow ride are its own. What we learned: a floor under a number ("never slower than the track's own rivals") can hold it for one garage alone, and a thing
+beside the car needs a look at the moment it is passed, not only while it is ahead.
+
 ### v1.63.0 🌊 Crazy races in Deep Blue and Glacier Rink (shipped)
 Each has a twist of its own (Bubble road, Snowball road) and its own pace in `PACES`.
 - Lesson: a pace number can do nothing for a second reason. On Snowball road the rivals lost so much speed to the snowballs that no number made them faster, and only a count of who hit what (`scripts/probes/balls.mjs`) showed it.

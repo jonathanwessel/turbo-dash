@@ -2726,6 +2726,15 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit green the first time: Rank 50 on day 942 (moon 94, ocean 164, glacier 254, toy 367, cloud 533, jungle 738), no 3D Rank 35 on day 350,
   the first 40 visits as before (12.9 minutes at most), strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
 - [ ] **Crazy races in Cloud Kingdom.** As in Toy Track World, with a twist of its own. Read the pace beside its plain race first.
+  Notes: built as v1.65.0. Giant, tiny, coins and boxes, and two of its own: Balloon road (balloons in rows of three, POP 1, POP 2, ZOOM!) and Rainbow ride (one rainbow over 80% to 84% of the road, weaving wide enough that a car that only holds the middle leaves it). 8 pairs, 56 races.
+  The balloons are kept in `T.blocks`, so the tape and the replay know them already. No Pillow road: the sky's own clouds bounce a car (and count toward the Cloud Puff in a crazy race too).
+  **Read** (`WORLD=cloud`, the career's own garages at Ranks 40, 42 and 45): the plain race is won 100 in 100, the rivals 80 to 340 behind. The pace moves the wins at once here (100 at 1.24, 73 at 1.28, 21 at 1.32, 3 at 1.4 with giants).
+  The Wind-Up, the car a player comes with, won every second race on Cloud Bounce at any number. Counted why: a crazy race was never slower than the track's own rivals, and those are fast in the sky and speed up 2.5 times as fast in a crazy race. The 3D engine goes under that floor now (0.8), and every garage breaks even at 1.28 to 1.34, a sky car with no upgrades too.
+  Rainbow Shine is worth 0.05 on a Rainbow ride and the Cloud Puff's zoom about 0.045 everywhere, so both are in the pace (`lift3d`). At 1.257 to 1.262 (balloons 1.375, rainbows 1.27) the kid bot wins 96 in 100, at least 68 on every road.
+  17 broken copies seen red. One was green at first (the pace without Rainbow Shine), and got its own check.
+  Found by looking: a balloon the car drove past stood between the camera and the car and filled the whole screen (it shrinks away behind the car now, with a check that reads the drawn size). Helper: "Drive onto a cloud", with a balloon in it, lay over a Rainbow ride (a crazy race shows no world tip now), and nothing counted the pops.
+  The three new frame cases read 4.3 to 5.9 ms (line 16.7). Not checked on a real tablet.
+  Stopped at: all of the box is built and `npm test` is green, the full sweep and the release are left.
 - [ ] **Crazy races in Dino Jungle.** The same.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.

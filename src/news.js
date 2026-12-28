@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.65.0",
+    pics: [["🎈", "Pop three balloons to zoom"], ["🌈", "Ride one long rainbow"]],
+    notes: [
+      "Crazy races come in Cloud Kingdom now too, on the sky tracks the player has already won.",
+      "Balloon road has balloons in rows of three. Popping the third one makes the car zoom.",
+      "Rainbow ride has one long rainbow that weaves along the road. The car is faster while it stays on it.",
+      "Giant rivals, tiny cars, coins and mystery boxes come there too, and then two at once.",
+      "Not checked on a real tablet yet. Please see if the 3D stays smooth and the races are fun.",
+    ],
+  },
+  {
     v: "1.64.0",
     pics: [["🧱", "Smash the toy blocks"], ["🛏️", "Bounce on big pillows"]],
     notes: [
