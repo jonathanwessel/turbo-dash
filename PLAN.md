@@ -2781,7 +2781,8 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
   9 broken copies, all red the first time. Helper, three reads: the flying car read as a tiny car behind the giants (higher now, with a dashed trail from the road, and the giants lower), and "boosts" beside "Turbo" read as one thing ("fast stripes" now).
   Look only, left: giants on the card can read as cars that are nearer, and the planets and saucers beside Space Road clutter the far road (older).
   Full sweep clean at 8 sizes (12 lanes, 1105 s), then the card's flying car changed and the crazy steps run again at every size. Not checked on a real tablet.
-
+  Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1167 s, green the first time: Rank 50 on day 936 (moon 93, ocean 162, glacier 250, toy 363, cloud 526, jungle 733), no 3D Rank 35 on day 351,
+  the first 120 visits 14.4 minutes at most, the favorite road's 60 visits 12.9, Best badges 98.4% right, strategy bots +13%, +3%, +1%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
 - [x] **Read visits 61 to 180.** The same newcomer (`first-week.mjs 12 180`), through the Moon and into Deep Blue. Which visits have nothing new, and what the bot was saving for. Turn the bot's own habits first (this box's lesson came four times). Write fix boxes from it.
   Notes: done 2026-12-28, no change to the game. 12 seeds, 180 visits (72 s): something new in every visit, 14.5 minutes at most without (3 of 2160 visits over their line, 10 may be). v1.66.0 was the same to visit 120, so the crazy races in every world did it and not the threes. No fix box came out of it.
 - [ ] **A polish release.** The leftovers under "Picture leftovers" hold 18 lists. Judge them as one list with fresh eyes: take the five a child would notice most, and drop the ones that later releases fixed.
