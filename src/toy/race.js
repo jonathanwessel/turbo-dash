@@ -9,7 +9,7 @@
 // hand puts you back. Jumps fly over gaps; too slow and you drop in (the hand again). Booster stations fling you.
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep, curveShare, TOY_CURVE, lapTop } from "../physics-common.js";
-import { lift3d, paceFor, sizeIn3d, twistOf } from "../crazy.js";
+import { SIZE3D, lift3d, paceFor, sizeIn3d, twistOf } from "../crazy.js";
 import { BLOCKS, buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
@@ -38,7 +38,7 @@ export class ToyRace {
   }
 
   setup(track, mode, car, stats, opts = {}) {
-    const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = sizeIn3d(Q?.rival); this.mySize = sizeIn3d(Q?.me);   // v1.64 a crazy race (src/crazy.js)
+    const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = sizeIn3d(Q?.rival); this.mySize = this.rivalSize > 1 ? SIZE3D.beside : sizeIn3d(Q?.me);   // v1.64 a crazy race (src/crazy.js)
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
     const T = this.T = buildToyTrack(track, Q?.road);
     this.track = track; this.mode = mode; this.stats = stats; this.home = trackBonus(car, track); this.bonusWord = bonusWord(car, track);   // 🏠 v1.11, ⚡🛞💪 v1.21: the home bonus and the track's kind

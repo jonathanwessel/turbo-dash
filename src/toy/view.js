@@ -749,7 +749,8 @@ export class ToyView {
     const make = (key, def, ghost) => { const g = carMesh(def); this.carShadows(g); if (ghost) g.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.4; m.castShadow = false; } }); this.scene.add(g); this.cars.set(key, g); return g; };
     const me = make("p", race.player.def); me.scale.setScalar(race.mySize || 1);   // v1.64 tiny cars, giant rivals
     if (T.track.night) me.add(headlights());   // 💤 headlights on at bedtime
-    race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); g.scale.setScalar(race.rivalSize || 1); if (c.week && !race.dare) g.add(this.targetBadge()); if (c.dare) g.add(this.dareBadge(c.def.hat)); });
+    race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); g.scale.setScalar(race.rivalSize || 1); if (c.week && !race.dare) g.add(this.targetBadge()); if (c.dare) g.add(this.dareBadge(c.def.hat));
+      const Z = race.rivalSize || 1, b = Z !== 1 && g.children.find(o => o.userData.badge); if (b) { b.position.y = 1.9 + (b.position.y - 1.9) / Z; b.scale.divideScalar(Z); } });   // the mark keeps its own size, right over a giant's or a tiny car's roof
     if (race.trial && race.ghost) make("g", race.ghostDef, true);
     if (this.gate) { this.scene.remove(this.gate); this.gate.traverse(m => [].concat(m.material || []).forEach(x => x.map?.dispose())); free(this.gate); this.gate = null; }
     if (race.knock) { this.gate = outGate(); this.scene.add(this.gate); }   // 💥 v1.48 the next line of Last Car Out

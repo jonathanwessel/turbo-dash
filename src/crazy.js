@@ -22,7 +22,7 @@ export const TWISTS = [
   { id: "pillows", name: "Pillow road!", say: "Bounce up to the coins", word: "PILLOW ROAD!", road: "pillows" },   // 🧸 v1.64
 ];
 /* v1.64 how big cars are in the 3D worlds, whose road is narrower. A giant holds a player up for half a second a race, less than plain rivals do */
-export const SIZE3D = { giant: 2.2, tiny: 0.6 };
+export const SIZE3D = { giant: 2.2, tiny: 0.6, beside: 0.75 };   // beside: the player's own car beside giants, since the camera sits right behind it and it looked as big as they did
 export const sizeIn3d = k => !k || k === 1 ? 1 : k > 1 ? SIZE3D.giant : SIZE3D.tiny;
 /* The worlds with crazy races, the twists each one has, and their pace: the fastest rival's speed as a share of the player's own top speed. A player who has won a road wins it
    again every time, so a crazy race is a close one again. Read by scripts/probes/twists.mjs, one world at a time: the newcomer bot wins about 7 in 10 on Earth and the kid bot 9 in 10. On the Moon the kid bot is
