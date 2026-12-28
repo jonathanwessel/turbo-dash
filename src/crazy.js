@@ -172,7 +172,7 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "balls") { ball(X(-0.55, 0.2), at(0.2), half(0.2) * 0.42, -1); ball(X(0.6, 0.45), at(0.45), half(0.45) * 0.38, 1); ball(X(-0.62, 0.78), at(0.78), half(0.78) * 0.34, -1); car(me, 0.3, 0.97, 0.19, { nitro: true }); if (!two) draw.tank(ctx, W * 0.9, H * 0.76, H * 0.34); }
   else if (id === "blocks") { tower(-0.6, 0.16, "#3f9dff", "#ff4f4f"); tower(0.1, 0.3, "#3fd65a", "#b46cff"); tower(0.62, 0.5, "#ff4f4f", "#3f9dff"); car(me, -0.3, 0.97, 0.2, { nitro: true }); const r = half(0.7) * 0.17 + 3; block(X(-0.95, 0.62), at(0.36), r, "#b46cff", -0.5); block(X(0.25, 0.7), at(0.55), r, "#3fd65a", 0.6); }
   else if (id === "pillows") { pillow(-0.6, 0.14, "#8a5cff"); pillow(0.55, 0.34, "#19b8d8"); pillow(-0.3, 0.92, "#ff5fa8"); lift(X(-0.3, 0.66), at(0.62), W * 0.17); car(me, -0.3, 0.62, 0.19, { up: 0.16 }); for (const [x, y] of [[0.52, 0.4], [0.6, 0.27], [0.69, 0.2]]) draw.coin(ctx, W * x, H * y, H * 0.12, 0, 0); }
-  else if (id === "balloons") { for (const u of [0.04, 0.4, 0.95]) balloon(-0.78, u, "#1f8cff"); car(me, 0.3, 0.97, 0.2, { nitro: true }); }
+  else if (id === "balloons") { for (const u of [0.02, 0.25, 0.55]) balloon(-0.55, u, "#1f8cff"); car(me, -0.38, 0.97, 0.2, { nitro: true }); }
   else if (id === "rainbows") { bow(); car(me, band(0.8), 0.97, 0.2, { nitro: true }); }
   else if (id === "boxes") { for (const [u, t] of [[0.2, 0], [0.5, 2]]) for (const l of [-0.62, 0, 0.62]) draw.box(ctx, X(l, u), at(u) - half(u) * 0.2, half(u) * 0.36 + 4, t, l); car(me, 0.1, 0.98, 0.2); }
   ctx.restore(); return q;

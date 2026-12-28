@@ -196,6 +196,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   v1.64.0, the fourth time (Toy Track World, rivals still speeding up): a new world's pace probe starts with the rivals' speed over time (`toy-pace.mjs`), and the pace is read on the first garage there and the last one, not on one in the middle.
 - **A reward is worth something at the ranks it comes at** (v1.64.0). Before a reward is built, count what the player there already has of it. Blocks that filled Turbo were worth nothing where Turbo burns 87% of the race.
 - **A probe that checked nothing says so** (v1.64.0). `sizes.mjs` said ok at 8 sizes for a step name that does not exist. A tool that takes names fails when none of them ran.
+- **A floor under a number is read on the weakest garage** (v1.65.0). A `Math.max` around a pace or a price holds it for one kind of player and nobody sees it in the mean. When one garage does not move with the number, look for the limit before the number is turned.
+- **A thing on the road is looked at as the car passes it** (v1.65.0). The chase camera is 7 behind the car, so a tall thing the car drove by stands before the camera. A new thing on a 3D road gets a check of its drawn size right behind the car, and a picture taken there.
+- **A world's own tip is not for a race with its own rule** (v1.65.0). A tip shows only where the thing it names is the thing to do. A crazy race has its card, so the world's tips wait for the next plain race.
 - **A list the save keeps has room for all there is** (v1.63.0). The save cut the crazy races met at 900 with 1072 to meet, and nothing would have said so. A `slice` in `src/save.js` on a list that grows with the game has a test that fills it with everything the game can put in it.
 - **A thing's shade is not its background's color** (v1.63.0). The snowball's shaded side was the sky's own blue, so it read as a see-through bubble. Two spots side by side on a round thing are eyes: use three uneven ones.
 - **A card on the way into a race comes before the engine is picked** (v1.60.0). `engineFor` makes the other engine the one the frame loop draws. A card shown after it, before `setup`, stops the game for good on a device that has driven
@@ -2725,7 +2728,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Full sweep clean at 8 sizes (12 lanes, 1125 s), then the giants changed and the toy steps run again at every size. The four new frame cases read 6.6 to 7.6 ms (line 16.7). The sims and the career ran green on a copy beside the sweep. Not checked on a real tablet.
   Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit green the first time: Rank 50 on day 942 (moon 94, ocean 164, glacier 254, toy 367, cloud 533, jungle 738), no 3D Rank 35 on day 350,
   the first 40 visits as before (12.9 minutes at most), strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
-- [ ] **Crazy races in Cloud Kingdom.** As in Toy Track World, with a twist of its own. Read the pace beside its plain race first.
+- [x] **Crazy races in Cloud Kingdom.** As in Toy Track World, with a twist of its own. Read the pace beside its plain race first.
   Notes: built as v1.65.0. Giant, tiny, coins and boxes, and two of its own: Balloon road (balloons in rows of three, POP 1, POP 2, ZOOM!) and Rainbow ride (one rainbow over 80% to 84% of the road, weaving wide enough that a car that only holds the middle leaves it). 8 pairs, 56 races.
   The balloons are kept in `T.blocks`, so the tape and the replay know them already. No Pillow road: the sky's own clouds bounce a car (and count toward the Cloud Puff in a crazy race too).
   **Read** (`WORLD=cloud`, the career's own garages at Ranks 40, 42 and 45): the plain race is won 100 in 100, the rivals 80 to 340 behind. The pace moves the wins at once here (100 at 1.24, 73 at 1.28, 21 at 1.32, 3 at 1.4 with giants).
@@ -2734,8 +2737,9 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   17 broken copies seen red. One was green at first (the pace without Rainbow Shine), and got its own check.
   Found by looking: a balloon the car drove past stood between the camera and the car and filled the whole screen (it shrinks away behind the car now, with a check that reads the drawn size). Helper: "Drive onto a cloud", with a balloon in it, lay over a Rainbow ride (a crazy race shows no world tip now), and nothing counted the pops.
   The three new frame cases read 4.3 to 5.9 ms (line 16.7). Not checked on a real tablet.
-  Stopped at: all of the box is built and `npm test` is green, the full sweep and the release are left.
-- [ ] **Crazy races in Dino Jungle.** The same.
+  Helper, three reads: no child stuck. The card's three balloons read as four, then two, then three. Look only, left: a coin on the rainbow can hide half of the player's car for a moment, and the player's cars on the double card are tiny on a phone.
+  Full sweep clean at 8 sizes (12 lanes alone, 1078 s). The first try timed out with the strategy bots beside it: only the four sims or one career run go beside a sweep. The career ran green on a copy (Rank 50 on day 945).
+- [ ] **Crazy races in Dino Jungle.** The same: the pace with both ends of its garages (`toy-even.mjs`), and a twist of its own. Vines, mud, log bridges and the herd are on its roads already, so `clear` in `crazyToy` has to keep off mud pools, vines and bridges first (flags 64 and 128, `T.bridges`).
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 
@@ -3554,3 +3558,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   one broken copy that stayed green pointed at the one bug of the run that had no check. The crazy race test runs side by side (15 s, not 51). Next is **Crazy races in the 3D worlds**, one world at a time.
 - 2026-12-28 (v1.64.0): M13's **Crazy races in Toy Track World**, with a box each for Cloud Kingdom and Dino Jungle. What came back: a pace number that did nothing, for the fourth time, and this time the count came right after the first reading, so it cost minutes. New: one pace for a
   whole world hides that the first garage there always loses, so both ends are read now. A probe said ok without checking anything (it fails now), and the full sweep had covered those steps. Next is **Crazy races in Cloud Kingdom**, whose tracks have bounces of their own already, so Pillow road is no news there.
+- 2026-12-28 (v1.65.0): M13's **Crazy races in Cloud Kingdom**. What came back: a pace number that did nothing, for the fifth time, but for one garage only, and the reading by garage and road showed it at once. New: a balloon that hid the car was found by the first picture and by no
+  check, and three rounds of the card came from the helper counting balloons. Three rules above. Next is **Crazy races in Dino Jungle**, then **The seventh week**.
