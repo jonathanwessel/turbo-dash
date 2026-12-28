@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 globalThis.Image = class { constructor() { this.complete = true; this.naturalWidth = 72; this.naturalHeight = 72; } };
 const { Race } = await import("../src/engine.js");
-const { ToyRace } = await import("../src/toy/race.js");
+const { ToyRace } = await import("../src/toy/race.js"), { BLOCKS } = await import("../src/toy/track.js");
 const { Replay, REPLAY } = await import("../src/replay.js");
 const { CARS, TRACKS, PACE } = await import("../src/data.js");
 const { statsFor } = await import("../src/stats.js");
@@ -104,13 +104,13 @@ const body = src.slice(src.indexOf("  draw(race) {"), src.indexOf("export const 
 const reads = (re) => [...new Set([...body.matchAll(re)].map(m => m[1]))];
 const raceReads = reads(/\brace\.(\w+)/g), playerReads = reads(/\bp\.(\w+)/g), rivalReads = reads(/\bc\.(\w+)/g);
 const probe = new ToyRace(null, hooks()), F = probe.tape.f, has = (g, k) => F[g].some(([n]) => n === k);
-const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq", "chase"], player: [], rival: ["def", "mood", "week", "dare", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
+const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq", "chase", "mySize", "rivalSize"], player: [], rival: ["big", "def", "mood", "week", "dare", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
 for (const [g, list] of [["race", raceReads], ["player", playerReads], ["rival", rivalReads]]) for (const k of list) check(has(g, k) || STILL[g].includes(k), `the 3D view reads ${g}.${k}, which the tape does not keep`);
 check(raceReads.length > 8 && playerReads.length > 6 && rivalReads.length > 6, "the view's source was not read");
-for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"]]) {
+for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"], ["kitchen", { crazy: "blocks" }], ["grandprix", { crazy: "pillows" }]]) {   // 🧱 v1.64 smashed towers
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
   const race = new ToyRace(null, hooks());
-  const shoot = r => [...F.race.map(([n]) => r[n]), ...F.player.map(([n]) => r.player[n]), ...r.rivals.flatMap(c => F.rival.map(([n]) => c[n])), JSON.stringify(r.bounceAt), r.T.coins.map(c => +c.taken).join(""), r.T.boxes.map(b => b.until.map(u => u > r.t)).join(), ...r.popups.flatMap(q => [q.text, q.color, q.x, q.age])];
+  const shoot = r => [...F.race.map(([n]) => r[n]), ...F.player.map(([n]) => r.player[n]), ...r.rivals.flatMap(c => F.rival.map(([n]) => c[n])), JSON.stringify(r.bounceAt), r.T.coins.map(c => +c.taken).join(""), r.T.boxes.map(b => b.until.map(u => u > r.t)).join(), JSON.stringify((r.T.blocks || []).map(b => r.t - b.hitAt < BLOCKS.back && [b.hitAt, b.dir, b.v])), ...r.popups.flatMap(q => [q.text, q.color, q.x, q.age])];
   const { frames, draw } = drive(race, track, CARS.find(c => c.id === "toyRacer"), opts, 60 * 9 * PACE, shoot);
   check(race.tape.ready, `${id}: no tape after the finish`); if (!race.tape.ready) continue;
   const before = everything(race), marks = race.tape.marks.length, rp = new Replay(race); let n = 0, bad = null;

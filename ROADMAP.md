@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.64.0 🧸 Crazy races in Toy Track World (shipped)
+The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
+race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
+
 ### v1.63.0 🌊 Crazy races in Deep Blue and Glacier Rink (shipped)
 Each has a twist of its own (Bubble road, Snowball road) and its own pace in `PACES`.
 - Lesson: a pace number can do nothing for a second reason. On Snowball road the rivals lost so much speed to the snowballs that no number made them faster, and only a count of who hit what (`scripts/probes/balls.mjs`) showed it.

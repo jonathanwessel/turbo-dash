@@ -2,7 +2,7 @@
 // their boxes or fall off the screen. In the dev server console: await __sweep() checks every screen at the current
 // window size; await __sweepAll() also tries a brand-new, a mid-game and the current save (and every garage car).
 // __audit("#s-result") checks one. Besides layout it flags broken words (null, undefined, NaN) anywhere on screen. Run it at a few sizes (e.g. 1000x448, 1024x600, 1280x800) before a release.
-import { RESEARCH, CARS } from "../data.js";
+import { RESEARCH, CARS, DEVICE } from "../data.js";
 import { port } from "../save.js";
 import { BACK_BUTTON } from "../backkey.js";
 import { BOOK, bookCount, sticker } from "../book.js";
@@ -1044,13 +1044,17 @@ window.__sweep = async (only) => {
     const top = el => { const r = el.getBoundingClientRect(); return !el.hidden && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("button") === el; }, farm = td.TRACKS.find(t => t.id === "farm"), leave = async () => { press($("btn-pause"), "⏸"); await wait(250); press($("btn-quit"), "🏠 Home"); await wait(300); };
     localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(tips || "{}"), horn: 1, traits: 1 }));
     Object.assign(S, { car: "zippy", owned: ["zippy"], pet: "", dirt: {} }); td.goHub(); await wait(60);
-    for (const id of [...td.TWISTS.filter(q => !["stars", "bubbles", "balls"].includes(q.id)).map(q => q.id), "giant+turbo"]) await go("s-crazy:" + id, async () => { td.goHub(); td.crazy(id); td.startRace(farm); await wait(120); if ($("s-crazy").hidden || !top($("cz-go")) || !top($("cz-no")) || !$("cz-name").textContent || !$("cz-say").textContent) throw new Error("no card for the twist, or one of its buttons is not on top"); }, "#s-crazy");
+    for (const id of [...td.TWISTS.filter(q => !["stars", "bubbles", "balls", "blocks", "pillows"].includes(q.id)).map(q => q.id), "giant+turbo"]) await go("s-crazy:" + id, async () => { td.goHub(); td.crazy(id); td.startRace(farm); await wait(120); if ($("s-crazy").hidden || !top($("cz-go")) || !top($("cz-no")) || !$("cz-name").textContent || !$("cz-say").textContent) throw new Error("no card for the twist, or one of its buttons is not on top"); }, "#s-crazy");
     const crater = td.TRACKS.find(t => t.id === "crater");   // 🌙 v1.62 the same on the Moon, whose Star road lies in its race and not on the plain road
     for (const id of ["stars", "giant+turbo"]) await go("s-crazy:moon-" + id, async () => { td.goHub(); td.crazy(id); td.startRace(crater); await wait(120); if ($("s-crazy").hidden || !top($("cz-go")) || !top($("cz-no")) || !$("cz-name").textContent || !$("cz-say").textContent) throw new Error("no card for the twist, or one of its buttons is not on top"); }, "#s-crazy");
     // 🌊❄️ v1.63 Deep Blue and Glacier Rink: a card with their own twist on it, and that twist in the race
     for (const [id, two, on, has, least] of [["bubbles", "tiny+bubbles", "kelp", s => s.ventTop, 22], ["balls", "moon+balls", "frozenlake", s => s.ball, 30]]) { const t = td.TRACKS.find(q => q.id === on);
       await go("s-crazy:" + two, async () => { td.goHub(); td.crazy(two); td.startRace(t); await wait(120); if ($("s-crazy").hidden || !top($("cz-go")) || !top($("cz-no")) || !$("cz-name").textContent || !$("cz-say").textContent) throw new Error("no card for the twist, or one of its buttons is not on top"); }, "#s-crazy");
       await go("race:crazy-" + id, async () => { td.goHub(); td.crazy(id); td.startRace(t); await wait(120); press($("cz-go"), "Race!"); await wait(400); const k = td.race.T.segs.filter(has).length; if (td.race.crazy?.id !== id || k < least) throw new Error(`${k} of its things on the road of ${id}`); await leave(); }, "#s-hub"); }
+    // 🧸 v1.64 Toy Track World, on the 3D engine
+    if (!DEVICE.no3d) { const t = td.TRACKS.find(q => q.id === "kitchen");
+      for (const id of ["blocks", "pillows", "tiny+blocks"]) await go("s-crazy:toy-" + id, async () => { td.goHub(); td.crazy(id); td.startRace(t); for (let i = 1; i < 60 && $("s-crazy").hidden; i++) { await wait(100); if (i % 15 === 0 && $("s-crazy").hidden) td.startRace(t); } if ($("s-crazy").hidden || !top($("cz-go")) || !top($("cz-no")) || !$("cz-name").textContent || !$("cz-say").textContent) throw new Error("no card for the twist, or one of its buttons is not on top"); }, "#s-crazy");
+      await go("race:crazy-blocks", async () => { td.goHub(); td.crazy("giant+blocks"); td.startRace(t); await wait(120); press($("cz-go"), "Race!"); await wait(500); if (td.race.crazy?.id !== "giant+blocks" || td.race.rivalSize < 1.5 || !(td.race.T.blocks?.length >= 48)) throw new Error("the 3D race has no twist"); await leave(); }, "#s-hub"); }
     await go("race:crazy-stars", async () => { td.goHub(); td.crazy("stars"); td.startRace(crater); await wait(120); press($("cz-go"), "Race!"); await wait(400); if (td.race.crazy?.id !== "stars" || td.race.T.segs.filter(s => s.star != null).length < 25) throw new Error("the Star road has no stars"); await leave(); }, "#s-hub");
     await go("race:crazy", async () => { td.goHub(); td.crazy("giant"); td.startRace(farm); await wait(120); press($("cz-go"), "Race!"); await wait(400); if (td.race.crazy?.id !== "giant" || td.race.rivalSize < 1.5) throw new Error("the race has no twist"); await leave();
       td.startRace(farm); await wait(200); if (!$("s-crazy").hidden || td.race.crazy?.id !== "giant") throw new Error("the card came twice for one race, or the twist is gone"); await leave(); }, "#s-hub");

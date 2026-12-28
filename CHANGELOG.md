@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.64.0 — Crazy races in Toy Track World 🧸
+
+- **Crazy races in Toy Track World.** A toy track the player has already won can come with a twist too, the first ones on the 3D engine: six twists and eight pairs of them, 112 different races.
+- **Block road,** a twist only this world has: towers of toy blocks stand all over the road. Smashing one sends the blocks flying and makes the car faster for a moment.
+- **Pillow road,** a twist only this world has: big soft pillows bounce the car up to an arc of coins.
+- **Giant rivals, tiny cars, Coin road and Box road** come there too, in sizes made for the narrower toy track. Moon jumps, Jump road, Boost road and Turbo party stay out: a long flight would cross the next loop, and by these ranks
+  Turbo burns most of a race already.
+- **Close races in every garage.** The rivals speed up faster than in a plain toy race, and their pace follows the player's Turbo time and Booster Tune. The kid bot wins about 9 in 10, from the first car there to the last.
+- **For the grown-ups:** the 3D frame gate has four new cases and the replay test two new races. Prizes, prices, the save and the plain races are the same as before.
+- Polish: something new to see, the blocks flying off the road. Something new to use, the pillows.
+
 ## v1.63.0 — Crazy races in Deep Blue and Glacier Rink 🌊
 
 - **Crazy races in Deep Blue and Glacier Rink.** A track the player has already won there can come with a twist too, with each world's own look on its card: 168 different races in Deep Blue and 272 in Glacier Rink.

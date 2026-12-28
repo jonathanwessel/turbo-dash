@@ -2709,7 +2709,12 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Helper, four reads: no child stuck and no wrong fact. Full sweep clean at 8 sizes (12 lanes, 1009 s). Not checked on a real tablet.
   Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1076 s, green the first time: Rank 50 on day 943 (moon 94, ocean 161, glacier 253, toy 368, cloud 532, jungle 739), no 3D Rank 35 on day 352,
   the first 40 visits as before (12.9 minutes at most), Best badges 98.4% right, strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
-- [ ] **Crazy races in the 3D worlds.** The 3D engine needs sizes and coins of its own. One world at a time.
+- [ ] **Crazy races in Toy Track World.** (Was "in the 3D worlds": one box for each world now.) The 3D engine needs sizes, coins and boxes of its own.
+  Notes: Working on (2026-12-28, v1.64.0): giant, tiny, coins, turbo and boxes, and Block road of its own (toy blocks all over the road, smashing one fills some Turbo). No Moon jumps, Jump road or Boost road (a long flight would cross the
+  loops, and a booster is a whole gateway). The road is a copy of the plain T with its own coins, boxes and blocks (`crazyToy` in `src/crazy.js`), sizes in `src/toy/race.js` and the view, pace read with `WORLD=toy scripts/probes/twists.mjs`.
+  Stopped at: built, tests green, 14 broken copies seen red, frame gate green for its four cases, audit steps ok at 8 sizes. Helper read once (giants not giant, pillows an open book, both changed since). Left: the full sweep, the helper on the new frames, the release.
+- [ ] **Crazy races in Cloud Kingdom.** As in Toy Track World, with a twist of its own. Read the pace beside its plain race first.
+- [ ] **Crazy races in Dino Jungle.** The same.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 

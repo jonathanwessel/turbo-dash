@@ -135,7 +135,9 @@ export const MAX_BEND = 0.055;
 // built tracks are kept, so building many in one sitting does not fill the memory.
 const cache = new Map(), BUILT_KEEP = 8;
 const cacheKey = track => track.pieces ? "built:" + track.pieces : track.id;
-export function buildToyTrack(track) {
+/* road: what a crazy race (src/crazy.js) puts all over it, on a copy, so the plain track stays as it is */
+export function buildToyTrack(track, road = "") {
+  if (road) { const key = cacheKey(track) + "~" + road; if (!cache.has(key)) cache.set(key, crazyToy(buildToyTrack(track), road)); return cache.get(key); }
   const key = cacheKey(track);
   if (cache.has(key)) return cache.get(key);
   const r = rng(track.seed * 7919);
@@ -144,6 +146,37 @@ export function buildToyTrack(track) {
   const T = finishTrack(track, r, { P, NP, step, KS, loops, jumps, big, boosts, hills, rainbows, clouds, winds, muds, vines, bridges, used, nC });
   if (track.pieces) { const built = [...cache.keys()].filter(k => k.startsWith("built:")); if (built.length >= BUILT_KEEP) cache.delete(built[0]); }
   cache.set(key, T);
+  return T;
+}
+
+// 🧱 v1.64 Block road: towers of toy blocks in the lanes. A car that drives into one smashes it: it flies off, gives BLOCKS.kick seconds
+// of more top speed (on top of Turbo, which burns most of a race by then), and stands there again BLOCKS.back seconds later. half: how far from its middle a car still hits it. It never slows a car
+export const BLOCKS = { kick: 0.7, back: 5, half: 1.5, size: 1.55, high: 2 };
+/* v1.64 a copy of a built track with coins, ? boxes or towers of blocks all over it. No luck in it: the same road each time. The road
+   itself (its shape, loops, gaps and boosters) is shared with the plain track */
+export function crazyToy(T0, road) {
+  const T = { ...T0, road, coins: T0.coins.map(c => ({ ...c, taken: false })), boxes: T0.boxes.map(b => ({ ...b, until: [0, 0, 0] })), blocks: [] }, { N } = T;
+  // clear road from a units before s to b units after it: no loop, gap or booster, and none of its own boxes
+  const clear = (s, a, b) => { for (let q = s - a; q <= s + b; q += DS) if (T.flag[sampleAt(T, q)] & (3 | 4)) return false; return T.boxes.every(x => Math.abs(x.s - s) > 7); };
+  const end = T.L - 24;
+  if (road === "coins") {   // two rows that weave, one on each side, in place of the road's own rows (the ones on a loop or over a gap stay)
+    T.coins = T.coins.filter(c => c.loop || c.air);
+    for (let s = 30; s < end; s += 8) if (clear(s, 1, 1)) for (const side of [-1, 1]) T.coins.push({ s, x: side * (1.6 + 0.8 * Math.sin(s * 0.06)), h: 0, taken: false, big: 1.1 });
+    T.coins.sort((a, b) => a.s - b.s); for (const c of T.coins) c.i = Math.floor(c.s / DS) % N;
+  }
+  if (road === "boxes") for (let s = 45; s < end; s += 40) { let q = s; while (q < s + 24 && !clear(q, 8, 4)) q += 2; if (q >= s + 24 || q >= end) continue; T.boxes.push({ s: q, i: sampleAt(T, q), xs: [-2.4, 0, 2.4], until: [0, 0, 0] }); }
+  if (road === "blocks") { const rows = [[-2.2], [0, 2.2], [0], [-2.2, 2.2], [2.2], [-2.2, 0]]; let n = 0;
+    for (let s = 45; s < end; s += 20) { let q = s; while (q < s + 12 && !clear(q, 8, 5)) q += 2; if (q >= s + 12 || q >= end) continue; for (const x of rows[n % rows.length]) T.blocks.push({ s: q, i: sampleAt(T, q), x, hitAt: -99, dir: 0, v: 0 }); n++; } }
+  if (road === "pillows") {   // the bouncy clouds of Cloud Kingdom as pillows, on both sides or in the middle, with an arc of coins over each
+    T.flag = T0.flag.slice(); T.clouds = []; const rows = [[-2.2, 2.2], [0]]; let n = 0;   // never side by side: two in one read as an open book
+    for (let s = 40; s < T.L - CLOUD.reach - 14; s += 4) { if (!clear(s, 22, CLOUD.reach + 10)) continue;   // (22: a car that lands from a gap would fly over it)
+      for (const x of rows[n % 2]) { T.clouds.push({ s0: s, s1: s + CLOUD.len, x, id: T.clouds.length }); for (let j = 0; j < 4; j++) { const u = (j + 0.5) / 4; T.coins.push({ s: s + CLOUD.len + 32 * u, x, h: 12 * u * (1 - u), air: true, taken: false }); } }
+      for (let i = Math.floor(s / DS); i <= Math.floor((s + CLOUD.len) / DS); i++) T.flag[i % N] |= 16; n++; s += CLOUD.reach + 6; }
+    T.coins = T.coins.filter(c => c.h || c.loop || !T.clouds.some(q => c.s > q.s0 - 3 && c.s < q.s1 + 2)).sort((a, b) => a.s - b.s); for (const c of T.coins) c.i = Math.floor(c.s / DS) % N;
+  }
+  T.coinsAt = new Map(); for (const c of T.coins) { if (!T.coinsAt.has(c.i)) T.coinsAt.set(c.i, []); T.coinsAt.get(c.i).push(c); }
+  T.boxAt = new Map(T.boxes.map(b => [b.i, b]));
+  T.blockAt = new Map(); for (const b of T.blocks) { if (!T.blockAt.has(b.i)) T.blockAt.set(b.i, []); T.blockAt.get(b.i).push(b); }
   return T;
 }
 

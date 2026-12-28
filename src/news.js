@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.64.0",
+    pics: [["🧱", "Smash the toy blocks"], ["🛏️", "Bounce on big pillows"]],
+    notes: [
+      "Crazy races come in Toy Track World now too, on the toy tracks the player has already won.",
+      "Block road has towers of toy blocks. Smashing one makes the car faster for a moment.",
+      "Pillow road has big pillows that bounce the car up to coins.",
+      "Giant rivals, tiny cars, coins and mystery boxes come there too, and then two at once.",
+      "Not checked on a real tablet yet. Please see if the 3D stays smooth and the races are fun.",
+    ],
+  },
+  {
     v: "1.63.0",
     pics: [["🌊", "Bubble road in Deep Blue"], ["❄️", "Snowball road on the ice"]],
     notes: [

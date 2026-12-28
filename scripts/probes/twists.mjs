@@ -9,11 +9,12 @@ const [n = "30", bots = "new,kid", paces = "own", one] = process.argv.slice(2);
 const WORLD = process.env.WORLD || "earth";
 // the Moon's are the career's own at Ranks 20, 22 and 24 (CAREER_SNAP), with the Lab it has by then, and one car with fewer upgrades
 // v1.63: Deep Blue's at Ranks 26, 28 and 30, Glacier Rink's at Ranks 31, 33 and 35, all their upgrades bought by then
-const LABS = { earth: {}, ocean: { headStart: 5, turboTanks: 10, magnetField: 10, bumper: 5, bigRamps: 5, moonTires: 1, thrusters: 3, ringMagnet: 3, snorkel: 1, propellers: 2, fins: 2, pearlDiver: 2 },
+// v1.64: Toy Track World's at Ranks 36, 38 and 40
+const LABS = { earth: {}, toy: { headStart: 5, turboTanks: 10, magnetField: 10, bumper: 5, bigRamps: 5, loopGrip: 3, boosterTune: 3, wallBumpers: 3 }, ocean: { headStart: 5, turboTanks: 10, magnetField: 10, bumper: 5, bigRamps: 5, moonTires: 1, thrusters: 3, ringMagnet: 3, snorkel: 1, propellers: 2, fins: 2, pearlDiver: 2 },
   glacier: { headStart: 5, turboTanks: 10, magnetField: 10, bumper: 5, bigRamps: 5, moonTires: 1, thrusters: 5, ringMagnet: 5, snorkel: 1, propellers: 4, fins: 4, pearlDiver: 4, iceStuds: 1, snowChains: 3, driftMaster: 3, snowplow: 3 },
   moon: { headStart: 5, turboTanks: 9, magnetField: 9, bumper: 5, bigRamps: 5, moonTires: 1, thrusters: 2, ringMagnet: 2 } };
 const LAB = LABS[WORLD];
-const CASES = WORLD === "ocean" ? [["sub", 5, ["kelp", "reef"]], ["diver", 5, ["sunken", "whirlpool", "wreck"]], ["kraken", 5, ["turtles", "trench", "midnight"]]]
+const CASES = WORLD === "toy" ? [["buggy", 5, ["bedroom", "blocks"]], ["loopLegend", 5, ["kitchen", "double", "toybox"]], ["windup", 5, ["grandprix", "choochoo", "bedtime"]]] : WORLD === "ocean" ? [["sub", 5, ["kelp", "reef"]], ["diver", 5, ["sunken", "whirlpool", "wreck"]], ["kraken", 5, ["turtles", "trench", "midnight"]]]
   : WORLD === "glacier" ? [["frost", 5, ["icecave", "frozenlake"]], ["snowcat", 5, ["snowball", "penguins", "summit"]], ["polar", 5, ["icebridge", "aurora", "snowstorm"]]] : WORLD === "moon" ? [["champX", 5, ["crater", "moonbase"]], ["rover", 3, ["crater", "meteor"]], ["comet", 5, ["asteroid", "launch"]], ["starfire", 5, ["earthrise", "bigcrater", "darkside"]]] : [["shark", 3, ["farm", "fair", "snow"]], ["champX", 3, ["river", "autumn", "candy"]], ["champX", 5, ["night", "lava", "space"]]];
 if (one === undefined) { process.stderr.setMaxListeners(0);
   const jobs = ["", ...(process.env.TWO ? doublesIn : singlesIn)(WORLD).flatMap(q => paces.split(",").map(p => q.id + "@" + p))], out = {}; let k = 0;
