@@ -192,17 +192,17 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     jumps: () => { ramp(0.2); ramp(0.5); ramp(0.98); },
     stars: () => { for (const [l, u] of [[0.5, 0.12], [-0.5, 0.32], [0.55, 0.62]]) star(X(l, u), at(u), half(u) * 0.34 + 4); falling(W * 0.62, H * 0.17, H * 0.075); },
     bubbles: () => { vent(X(-0.6, 0.25), at(0.25), half(0.25) * 0.36, H * 0.24); vent(X(0.62, 0.55), at(0.55), half(0.55) * 0.34, H * 0.36); vent(X(-0.3, 0.98), at(0.96), half(1) * 0.3, H * 0.3); },
-    balls: () => { ball(X(-0.55, 0.2), at(0.2), half(0.2) * 0.42, -1); ball(X(0.6, 0.45), at(0.45), half(0.45) * 0.38, 1); ball(X(-0.62, 0.78), at(0.78), half(0.78) * 0.34, -1); },
+    balls: (far = true) => { if (far) ball(X(-0.55, 0.2), at(0.2), half(0.2) * 0.42, -1); ball(X(0.6, 0.45), at(0.45), half(0.45) * 0.38, 1); ball(X(-0.62, 0.78), at(0.78), half(0.78) * 0.34, -1); },
     boxes: () => { for (const [u, t] of [[0.2, 0], [0.5, 2]]) for (const l of [-0.62, 0, 0.62]) draw.box(ctx, X(l, u), at(u) - half(u) * 0.2, half(u) * 0.36 + 4, t, l); },
     pearls: () => { for (const [x, y] of [[0.47, 0.27], [0.56, 0.15], [0.66, 0.1]]) pearl(W * x, H * y, H * 0.055); },
   };
   if (q.three) {   // v1.67 all three in one road, so it does not read as three roads to pick from. In thirds of a phone's card each would be a speck
     const fly = has("moon");   // no ramp under the flying car: it hid what lies on the road
-    if (q.road) lay[q.road]();
-    if (has("giant")) { car(rivals[3], -1.15, 0.34, 0.2); car(rivals[0], 0.95, 0.5, 0.25); }
+    if (q.road) lay[q.road](!fly);   // no far snowball, which the flying car hung over
+    if (has("giant")) { const low = fly ? 0.26 : 0; car(rivals[3], -1.15 + low / 2, 0.34 + low, 0.2); car(rivals[0], 0.95, 0.5 + low, 0.25); }   // lower under a flying car, which was level with them and read as one that drives behind
     if (has("tiny")) { car(rivals[1], -0.5, 0.4, 0.07); car(rivals[2], 0.35, 0.5, 0.08); car(rivals[0], 0.62, 0.78, 0.1); }
     if (has("turbo")) draw.tank(ctx, W * (fly ? 0.12 : 0.88), H * 0.26, H * 0.38);
-    const w = has("tiny") ? 0.13 : has("giant") ? 0.17 : 0.2, up = 0.42;
+    const w = has("tiny") ? 0.11 : has("giant") ? 0.17 : 0.2, up = 0.54;
     if (fly) {   // its shadow, and white dashes from the road up to the car: high over the road between giants it read as one more tiny car
       const x = X(0, 0.9), y = at(0.9); lift(x, y, W * w * 1.3); ctx.save(); ctx.lineCap = "round"; ctx.setLineDash([H * 0.05, H * 0.065]);
       for (const [c, k] of [["#10142a", 0.055], ["#ffffff", 0.032]]) { ctx.strokeStyle = c; ctx.lineWidth = H * k; ctx.beginPath(); ctx.moveTo(x - W * 0.17, H * 0.97); ctx.quadraticCurveTo(x - W * 0.02, H * 0.9, x, y - H * up + H * 0.05); ctx.stroke(); }
