@@ -615,7 +615,7 @@ function trackMeshes(T, pal, sky = false) {
       const a0 = P(i, ax, ah), b0 = P(i, bx, bh), a1 = P(i + 1, ax, ah), b1 = P(i + 1, bx, bh);
       pos.push(...a0, ...b0, ...a1, ...b0, ...b1, ...a1);
       const piece = Math.floor(i * DS / PIECE), isJoint = (i * DS) % PIECE < DS * 1.2;
-      const c = e === 1 || e === 5 ? edge : isJoint ? joint : piece % 2 ? c2 : c1;
+      const c = e === 1 || e === 5 ? edge : isJoint ? joint : piece % 2 && e !== 3 ? c2 : c1;   // v1.68 the floor keeps one color: floor and walls changing together read as a glass wall across the road
       for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
     }
   }

@@ -1,5 +1,5 @@
 // Garage: browse and buy cars, buy upgrades, buy paint and stickers. All prices are in coins earned by racing.
-import { CARS, CUPS, WORLDS, shown, worldShown, BOSSES, BUILDINGS, UPGRADES, UPGRADE_MAX, PAINTS, STICKERS, TRACKS, upgradeCost, worldOpen, trackOpen, traitOf, perkOf, earnLine } from "./data.js";
+import { CARS, CUPS, WORLDS, shown, worldShown, BOSSES, BUILDINGS, UPGRADES, UPGRADE_MAX, PAINTS, TRACKS, upgradeCost, worldOpen, trackOpen, traitOf, perkOf, earnLine } from "./data.js";
 import { bestTracks } from "./best.js";
 import { drawCar, carFit } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
@@ -7,7 +7,7 @@ import { carWay } from "./ways.js";
 import { S, save, upsOf } from "./save.js";
 import { UPS } from "./stats.js";
 import { worldOf, homeNote } from "./physics-common.js";
-import { applyLook, addStamp } from "./paint.js";
+import { applyLook } from "./paint.js";
 import { PETS, petHere, petList, petPrice, petsOpen, adoptPet, ridePet, drawPet, petCarW } from "./pet.js";
 
 /* A car with its paints (body, roof, wheels) and stickers applied (src/paint.js). */
@@ -81,7 +81,7 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
       const buy = !owned && c.price != null && !(c.world && !worldOpen(S, c.world));
       drawCar(x, 80, 88, 96, lookOf(c), { t: 0, noShadow: !owned });
       if (!owned) {
-        x.globalCompositeOperation = "source-atop"; x.fillStyle = buy ? "rgba(20,10,50,0.45)" : MYSTERY; x.fillRect(0, 0, 160, 95); x.globalCompositeOperation = "source-over";
+        x.globalCompositeOperation = "source-atop"; x.fillStyle = buy ? `rgba(20,10,50,${S.coins >= c.price ? 0 : 0.45})` : MYSTERY; x.fillRect(0, 0, 160, 95); x.globalCompositeOperation = "source-over";
         x.font = "26px system-ui"; x.textAlign = "right"; x.textBaseline = "top"; if (!buy || S.coins < c.price) drawEmojiText(x, buy ? "🔒" : "❓", 156, 2);   // v1.68 no padlock on a car the coins cover
       }
       // ⚡🛞💪 the car's trait in the top left corner, for a car that is no longer a mystery
@@ -106,10 +106,9 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
 
   function render() {
     const car = CARS[idx], owned = S.owned.includes(car.id), driving = S.car === car.id;
-    // v1.68 a mystery car has nothing to upgrade or paint and no speed to show: no tabs, and no four empty bars
-    if (!carKnown(car)) tab = "up";
-    document.querySelector("#s-garage .g-tabs").hidden = !carKnown(car); $("g-stats").style.visibility = carKnown(car) ? "" : "hidden";
-    if (tab === "paint" && owned && onPaint) tab = "up";   // 🎨 an owned car is painted in the painter, not here
+    // v1.68 a car that is not the player's yet cannot be upgraded or painted, so it has no tabs (its price read as an upgrade's), and a mystery car has no four empty bars
+    if (!owned) tab = "up";
+    document.querySelector("#s-garage .g-tabs").hidden = !owned; $("g-stats").style.visibility = carKnown(car) ? "" : "hidden";
     $("g-name").textContent = carName(car); $("g-name").classList.toggle("long", carName(car).length > 14);   // a long name and the trait pill share one line $("g-name").title = carKnown(car) && homeNote(car) ? homeNote(car).text : "";
     $("g-home").hidden = !carKnown(car) || !homeNote(car); $("g-home").textContent = homeNote(car)?.text || "";
     const pk = perkOf(car); $("g-perk").hidden = !carKnown(car) || !pk; $("g-perk").textContent = pk ? `${pk.icon} ${pk.line}` : "";   // 🌟 v1.19
@@ -143,9 +142,9 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     btn.className = "big-btn " + (driving ? "state" : owned || leads ? "go" : buyable && S.coins >= car.price ? "gold" : "");
     btn.textContent = leads ? way.say + " ▶" : howToGet(car); btn.classList.toggle("leads", leads); $("g-horn").hidden = !driving || S.horns.length < 2; $("g-hat").hidden = !driving || !S.hats.length;   // 🎩 v1.60 // 📯 v1.56 beside the car that honks it
     document.querySelectorAll("[data-gtab]").forEach(b => b.classList.toggle("on", b.dataset.gtab === tab));
-    $("g-ups").hidden = tab !== "up"; $("g-paint").hidden = tab !== "paint"; $("g-pets").hidden = tab !== "pets";
+    $("g-ups").hidden = tab !== "up"; $("g-pets").hidden = tab !== "pets";
     { const b = document.querySelector('[data-gtab="pets"]'); b.hidden = !petsOpen(S); b.classList.toggle("fresh", !b.hidden && !!petsNew?.()); b.parentElement.classList.toggle("three", !b.hidden); }
-    if (tab === "up") renderUps(car, owned); else if (tab === "pets") renderPets(); else renderPaint(car, owned);
+    if (tab === "up") renderUps(car, owned); else renderPets();
   }
 
   // on an upright phone the pets sit below the car: the tab brings their buttons up onto the screen
@@ -194,24 +193,6 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     }).join("");
   }
 
-  function renderPaint(car, owned) {
-    const look = S.look[car.id] || {}, cur = look.paint || "stock", onCar = new Set((look.stamps || []).map(s => s.k));
-    const swatch = p => p.rainbow ? "conic-gradient(#ff3d3d,#ff9d00,#ffe600,#3ddc5a,#2fa8ff,#8a3cff,#ff3d3d)" : (p.color || car.body);
-    const label = (has, price) => has ? "" : `<small class="${S.coins >= price ? "" : "poor"}">🪙${price}</small>`;
-    $("g-paint").innerHTML = (owned ? "" : `<div class="g-note">Buy ${car.name} first to paint it!</div>`) +
-      `<div class="sw-title">🎨 Paint</div><div class="swatches">` +
-      // 👑 a boss paint (v1.15) is never sold: it shows a crown until it is won in Round 2 against that boss
-      PAINTS.filter(p => !p.boss || shown(BOSSES.find(b => b.id === p.boss))).map(p => { const has = S.paints.includes(p.id), lab = p.lab && !S.research[p.lab], boss = (p.boss || p.win) && !has; return `<button class="sw ${cur === p.id ? "on" : ""} ${has ? "" : "locked"} ${lab || boss ? "lablock" : ""}" data-paint="${p.id}" title="${p.name}"><i style="background:${swatch(p)}">${lab ? "🔬" : boss ? (p.win || "👑") : ""}</i>${lab ? "<small>Lab</small>" : boss ? `<small>${p.win ? "Win" : "Boss"}</small>` : label(has, p.price)}</button>`; }).join("") +
-      `</div><div class="sw-title">✨ Stickers</div><div class="swatches">` +
-      STICKERS.map(k => { const has = S.stickers.includes(k.id); return `<button class="sw st ${(k.id === "none" ? !onCar.size : onCar.has(k.id)) ? "on" : ""} ${has ? "" : "locked"}" data-sticker="${k.id}" title="${k.name}"><i>${k.icon}</i>${label(has, k.price)}</button>`; }).join("") +
-      `</div>`;
-  }
-
-  function setLook(key, id) {
-    const car = CARS[idx];
-    S.look[car.id] = { ...(S.look[car.id] || {}), [key]: id }; save();
-  }
-
   $("g-worlds").addEventListener("click", e => {
     const b = e.target.closest("[data-gworld]"); if (!b) return;
     const i = CARS.findIndex(c => worldOf(c) === b.dataset.gworld); if (i < 0) return;
@@ -222,10 +203,10 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   const step = d => { do idx = (idx + d + CARS.length) % CARS.length; while (!shown(CARS[idx])); };
   $("g-prev").onclick = () => { sfx("click"); step(-1); zoom = 1; render(); };
   $("g-next").onclick = () => { sfx("click"); step(1); zoom = 1; render(); };
-  // 🎨 v1.35: Paint on a car the player owns opens the car painter; on one not owned yet it shows the paints, locked
+  // 🎨 v1.35: Paint opens the car painter
   document.querySelectorAll("[data-gtab]").forEach(b => b.onclick = () => {
     sfx("click");
-    if (b.dataset.gtab === "paint" && onPaint && S.owned.includes(CARS[idx].id)) { tab = "up"; render(); onPaint(CARS[idx]); return; }
+    if (b.dataset.gtab === "paint") { tab = "up"; render(); onPaint?.(CARS[idx]); return; }
     tab = b.dataset.gtab; render();
     if (tab === "pets") { seePets(); onPets?.(CARS[idx]); }
   });
@@ -253,24 +234,6 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     $("g-ups").querySelector(`[data-up="${id}"]`)?.classList.add("flash");
     if (ups[id] === UPGRADE_MAX) celebrate();
   });
-  $("g-paint").addEventListener("click", e => {
-    const b = e.target.closest("[data-paint],[data-sticker]"); if (!b) return;
-    const car = CARS[idx];
-    if (!S.owned.includes(car.id)) { sfx("nope"); return; }
-    const isPaint = !!b.dataset.paint, id = b.dataset.paint || b.dataset.sticker;
-    const list = isPaint ? S.paints : S.stickers, item = (isPaint ? PAINTS : STICKERS).find(x => x.id === id);
-    if (item.lab && !S.research[item.lab]) { sfx("nope"); return; }
-    if (item.price == null && !list.includes(id)) { sfx("nope"); return; }   // 👑 a boss paint is won, never bought
-    if (!list.includes(id)) {
-      if (!spend(item.price)) return;
-      list.push(id); sfx("buy"); celebrate();
-    } else sfx("click");
-    // 🎨 v1.35: a sticker goes on the car at the next free spot (✖ takes them all off)
-    if (isPaint) setLook("paint", id);
-    else { const l = S.look[car.id] || {}; S.look[car.id] = id === "none" ? { ...l, stamps: [] } : addStamp({ stamps: [], ...l }, id); save(); }
-    zoom = 1; render();
-  });
-
   function draw(dt) {
     t += dt; zoom = Math.max(0, zoom - dt * 3); petT = Math.max(0, petT - dt);
     const W = cvs.width, H = cvs.height, car = CARS[idx];

@@ -20,6 +20,7 @@ const ALL = ["740x360", "915x412", "1000x448", "1024x600", "1280x800", "1920x108
 const sizes = args.filter(a => /^\d+x\d+$/.test(a)).length ? args.filter(a => /^\d+x\d+$/.test(a)) : ALL;
 const outArg = args.indexOf("--out"), out = resolve(root, outArg >= 0 ? args[outArg + 1] : ".sweep");
 const RACES = !args.includes("--no-race");
+{ const KNOWN = ["--out", "--no-race", "--race", "--lanes", "--probe", "--pics"], odd = args.find(a => a.startsWith("--") && !KNOWN.includes(a)); if (odd) { console.log(`✖ no option ${odd}: ${KNOWN.join(" ")}`); process.exit(1); } }   // v1.68: --help started a full sweep
 const raceArg = args.indexOf("--race"), ONLY = raceArg >= 0 ? args[raceArg + 1].split(",") : null;   // v1.27: only these race frames, and no screens
 const laneArg = args.indexOf("--lanes"), LANES = laneArg >= 0 ? Math.max(1, +args[laneArg + 1]) : 3;
 const DEV = 5184, CDP = 9334, URL0 = `http://127.0.0.1:${DEV}/`;

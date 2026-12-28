@@ -6,7 +6,7 @@
 - **Its button goes there.** The cup's list, the boss's list, the world's tracks, the School, Racer Rank or a peek at the world. It only shook before.
 - **After a lost race, Again is the green button** when there is no Next and no Easier. Home was the brightest one, and it is blue now.
 - **One sky over Main Street.** On a tablet the sky ended in a hard line and started again. The settings gear stands on a light sign, and the Bank's red mark sits on the Bank.
-- **Smaller fixes:** no padlock on a car the coins cover, a star on every rank lock, "Level 26 is easier" after a lost chase, the next rank's prize on a light sign (the panda read as a skull), and softer joints on the toy tracks.
+- **Smaller fixes:** no padlock on a car the coins cover, a star on every rank lock, "Level 26 is easier" after a lost chase, the next rank's prize on a light sign (the panda read as a skull), and no more glass wall on the 3D roads (their floor changed color from piece to piece, and that read as a pane across the road).
 - **Two words never lie on each other.** "BOING!" covered "A FLYING PIG!". A word keeps clear of a rare friend's name now.
 - Prizes, prices, the save and the races are the same as before.
 - Polish: something new to see, the card with the way to each car. Something new to use, its button.

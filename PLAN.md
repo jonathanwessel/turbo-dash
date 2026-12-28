@@ -207,6 +207,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A thing's shade is not its background's color** (v1.63.0). The snowball's shaded side was the sky's own blue, so it read as a see-through bubble. Two spots side by side on a round thing are eyes: use three uneven ones.
 - **A card on the way into a race comes before the engine is picked** (v1.60.0). `engineFor` makes the other engine the one the frame loop draws. A card shown after it, before `setup`, stops the game for good on a device that has driven
   no 3D race yet. A new card there gets the audit step `s-dare:toy` does: `td.race` is the same under the card.
+- **A button names what its tap does** (v1.68.0). Not the place, the price or the count behind it. A thing the player cannot have yet shows the way to it, and its button goes there. An audit step taps it and reads where it lands.
+- **All screens are judged at once now and then** (v1.68.0). Single picture reads look at what a release changed. A helper that ranked every main screen as one list found that Home was brighter than Again after every loss, which no read of one card had named. Once a milestone.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2785,12 +2787,18 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
   the first 120 visits 14.4 minutes at most, the favorite road's 60 visits 12.9, Best badges 98.4% right, strategy bots +13%, +3%, +1%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
 - [x] **Read visits 61 to 180.** The same newcomer (`first-week.mjs 12 180`), through the Moon and into Deep Blue. Which visits have nothing new, and what the bot was saving for. Turn the bot's own habits first (this box's lesson came four times). Write fix boxes from it.
   Notes: done 2026-12-28, no change to the game. 12 seeds, 180 visits (72 s): something new in every visit, 14.5 minutes at most without (3 of 2160 visits over their line, 10 may be). v1.66.0 was the same to visit 120, so the crazy races in every world did it and not the threes. No fix box came out of it.
-- [ ] **A polish release.** The leftovers under "Picture leftovers" hold 18 lists. Judge them as one list with fresh eyes: take the five a child would notice most, and drop the ones that later releases fixed.
-  Working on (2026-12-28, v1.68.0): a car not owned yet shows its way on the Garage's right side (a big picture, a bar) in place of four upgrade cards nobody can buy, and its button goes there (`carWay` in src/ways.js, with a test);
-  no line across Main Street's sky; the gear on a light sign; no padlock on a car the coins cover; a level that went down says easier. A helper that sees only the pictures ranks the rest first.
-  Stopped at: all built, tests green, the new Garage steps green at 8 sizes. Helper: first read found buttons that named a locked place, fixed, second read asked for. Not swept at every size yet, then the check and the release.
+- [x] **A polish release.** The leftovers under "Picture leftovers" hold 18 lists. Judge them as one list with fresh eyes: take the five a child would notice most, and drop the ones that later releases fixed.
+  Notes: built as v1.68.0. A helper ranked 46 pictures as one list. Taken: Home brighter than Again after a lost race, the panda that read as a skull on Racer Rank, the mystery car's four upgrade cards nobody can buy, "BOING!" over "A FLYING PIG!", and the line across Main Street's sky.
+  Small ones with them: the gear, the Bank's red mark, padlocks on cars the coins cover, a star on rank locks, a level that went down, and the glass wall across the 3D roads (read by helpers since v1.29.0).
+  The glass wall's cause was guessed wrong first: softer joints changed nothing. With the floor alone in one color from piece to piece it was gone, in every toy, sky and jungle frame.
+  The way to each car (`carWay` in `src/ways.js`): cup, boss, special car, School, building, shut world, or coins, with a test over every car at 14 ranks, and 8 audit steps that tap the button and the card and look where they land.
+  Decision: a car the player does not have has no Upgrades and Paint tabs. Nothing under them could be used, and two reads took the car's price for an upgrade's. The Garage's own paint list went out with them (the painter has it since v1.35.0).
+  Helper, reads two to four: "Fire Station, Rank 15" on the button named a place that is shut, "137 / 500" named nothing to do, and a gray price did nothing. The buttons name what the tap does now (Rank up, Get rings, Win coins).
+  6 broken copies, all red. The street's and the toy road's reference pictures changed on purpose. Look only, left: see the list below.
+  Full sweep at 8 sizes (12 lanes, 1200 s): two audit steps still asked for the old words and an old state, fixed and run again at all 8 sizes, and the 3D photo check failed once at 800x1280 and ran green twice after (its race drives by the wall clock). The car list and the 44 3D race frames were shot again after the last two edits, all clean. No change to speed, prizes, prices or the save. Not checked on a real tablet.
 - [ ] **One road and nothing else.** From v1.67.0's reading: a child who races one road 9 times in 10 has met all 51 of its crazy races after about 390 races, and about half of the visits after that have nothing new (`CAREER_FAV=farm:0.9`). Read first what such a child still gets there (treasure, hats, ranks).
-  A guess, not turned yet: a prize for a full set, shown on the road's own card on the track list. Also read a favorite in a 3D world, whose roads have 14 crazy races and no threes. Low: few children race one road 400 times.
+  Read 2026-12-28 (3 seeds, 75 visits): the first empty visit is 48 to 53, then 14 to 18 of the next 25 are empty. What still comes there is hats, gifts and ranks. Rank stands at 14 to 16, held by Research (51 / 54 for ten visits), with 10000 to 26000 coins in the bank and every open track won.
+  Turn the bot's own habit first: it saves for a car of 40000 while Research waits. A guess, not turned yet: a prize for a full set, shown on the road's own card on the track list. Also read a favorite in a 3D world, whose roads have 14 crazy races and no threes. Low: few children race one road 400 times.
 - [x] **Target:** on 12 newcomer seeds, something new in each of visits 61 to 120, by the same line as visits 26 to 60. If the reading shows the new things run out first, the number moves in the open.
   Notes: passed at v1.67.0 and gated: `first-week.mjs` in `npm run check` reads 120 visits now, not 60.
 
@@ -2827,233 +2835,21 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
   and Best row both name the home track (two facts: faster there, and the best of the player's cars there).
 
 ### Picture leftovers (take one or two as any release's polish)
-Things the picture reviews found that were already on screen before the release that found them, so that release
-shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
-- [ ] **v1.66.0 picture review leftovers** (look only). On Volcano Night the headlight beam has a jagged edge and lies around an egg like a second outline (older, it shows on any thing there). A coin seen half from the side has a thick brown band, like two coins stuck together.
-  On a phone the coins before a vine cover part of its red bar (older). "Rivals" on the double card is a hard word. The "th" in 6th gets lost before tree trunks on a phone.
-- [ ] **v1.64.0 picture review leftovers** (look only). The dark joint between two pieces of toy track reads as a wall or a glass gate across the road when it stands still (older, three reads). Two coins beside the car on Coin road can look like golden wheels. The "th" of "6th" is crowded by the speedometer on a phone (older).
-- [ ] **v1.63.0 picture review leftovers** (look only). In a race the three spots on a snowball can still read as a face as it turns. A pearl can lie over the rival of the week's target on the sea road. Tiny cars on a double card look like cars far away on a phone.
-- [ ] **v1.59.0 picture review leftovers** (older than v1.59.0). In the All cars list a ring with "0 / 500", "Catch it 0 / 24", "Fire Station, Rank 15" and "20 School laps" do not say what to do. "SPLASH!", "+5" and GO! can lie over each other at the start, and GO! over the car on an upright phone. "Best" in the Garage does not say best at what.
-- [ ] **v1.58.0 picture review leftovers** (look only). After a car wash the Sparkly car bonus line lies over the little road for 2.6 s on a short phone, once the car has driven in. The medal pushes the little road right of the card's middle. The open gift boxes stand close over the buttons on a tablet. The row of faces never says it is the finishing order (older).
-- [ ] **v1.57.0 picture review leftovers** (look only). In the sticker book's Treasure row the gray fireworks could be a sun, and the gray magic wand is a stick with dots on a phone. In a race the "?!" after a power-up box says nothing
-  to a reader (older than v1.57.0).
-- [ ] **v1.55.0 picture review leftovers** (older than v1.55.0). The Trophies bar counts more than the cups the Trophy Room shows. "Rank 3" under the locked Hard button is tiny and dim. The settings gear is gray on dark gray
-  and looks switched off. "More worlds" has a dashed outline, like an empty slot. "Tricky bonus!" does not say hard. "Racer Rank" crosses the edge of the board behind it. On a wide screen a hard line crosses Main Street's sky.
-  The brain beside the coins has no name. The "Hi!" pop-up lies over the first Free Gift card.
-- [ ] **v1.54.0 picture review leftovers** (older than v1.54.0). On a lost chase's or Last Car Out's card, "Level 27 → Level 26" does not show that the level went down or why, and Next
-  is as green as after a win. The gifts not picked look tappable, and the picked one nearly touches the buttons. On an upright phone "try!" stands alone.
-- [ ] **v1.53.0 picture review leftovers** (older than v1.53.0). The New car! card's OK beside Drive it! can be read as "yes, drive it", as OK on the gift's card was (Later there now). In What's new, "Find it on
-  the Boss tab" stands twice with the same crown when several releases show at once, and "it" names nothing. "Win 5 times for a new paint" does not say at what.
-- [ ] **v1.51.0 picture review leftovers** (all older than v1.51.0). A "Rank 22" lock says no way to rank up, on a track, a boss and a mode alike (a ⭐ before
-  it is what the Racer Rank button wears). A locked track card on an upright phone reads as two cards, light and dark. A mystery car in the Garage
-  has empty bars and locked prices under it.
-- [ ] **v1.36.0 picture review leftovers** (the race's own layout, seen for the first time because the pause card got
-  its first sweep picture). At 740x360 the race's rocket button shows past the pause card's bottom right corner. The
-  race in portrait shows no pause button in its top bar (landscape has one): check whether an upright phone can pause.
-  The player's spoiler bar on the classic road reads as a yellow stripe floating over the roof from behind. On the
-  pause card the 🏠 on Home is small and pale on its dark button, and under the card the race's rocket button glows as
-  the brightest thing on screen, as if it were the next tap.
-  Working on (2026-12-13, v1.36.1's polish): measured in headless Edge, the race's ⏸ sits at x 369 to 415 on a 360 px
-  upright phone (off the screen), and with the fullest top bar (🤖 Auto Steer, the 📚 Good Student tag, 999 coins) at
-  x 726 to 772 on a 740x360 phone too. Fix: the top bar's middle (lap and progress bar) may shrink and its buttons never
-  do; in portrait the bar is a grid with ⏸ and 🤖 in a row under the coins and the 📚 tag under the coin count. The
-  race's touch buttons hide under the pause card (the glowing rocket). An audit check fills the top bar and proves
-  every HUD part is on screen with a gap, and the photo check now pauses with a tap on ⏸, not from a script.
-  Stopped at (2026-12-13): the top bar and the pause card parts done, not yet swept at every size. `__photoCheck`'s
-  `race:hud` step fills the bar and measures every part; seen red on the old styles at 360x740 (coins, 🤖 and ⏸ off the
-  screen) and at 740x360 (⏸ at x 726 to 772), and its new pause-card line red there too (◀, 🚀 and ▶ showing on the
-  card). Green at both sizes after the fix. The check also loads Toy Track World before its 3D race now: run on its own
-  (`npm run sweep -- 360x740 --probe "__photoCheck()"`) the 3D race never started and the check read Main Street.
-  Left in this box: the spoiler bar from behind, and the 🏠 on the pause card's Home button.
-  Working on (2026-12-14): the 🏠 on Home stands on the same white dot as Photo's 📷 (`.ph-chip`), so the row reads
-  alike and the house is not pale on dark blue. Then the full sweep, the helper's read and the release as v1.36.1.
-  Swept clean at 8 sizes in 3584 s after the 🏠 dot. The sweep has no race frame on a phone, so a probe shot the race
-  with the fullest top bar at 360x740 and 740x360 (⏸ at x 300 to 348 and 680 to 728, on screen at both).
-  Helper, first read (the two probe shots, the pause card at 3 sizes, a classic and a 3D race frame): ⏸ is on screen
-  and reads as a button at every size; the 🏠 is still small and pale, cream walls on the white dot; on an upright
-  phone ▶ Go! is the narrowest of the three buttons, though it is the one to tap. Working on: the 🏠 on a sky-blue dot
-  and the three buttons one width in portrait.
-  Swept clean at 360x740, 800x1280 and 740x360 (1567 s); the audit's new Go-width line seen red on the old style at
-  360x740 (Go 117 px wide). Helper, second read: Go is still the narrowest in the sideways row (about three quarters of
-  the others), and the house is still washed out, cream on pale blue. Two reads, the same finding: fixed, not argued.
-  Working on: a strong blue dot (#2f80d1) under the 🏠, and the three buttons one width in a row too (three equal
-  columns), with the audit's Go-width line covering the row as well as the stack.
-  Stopped at: both done; the Go-width line seen red on the old row at 740x360 (Go 117 px), green at 740x360 and
-  360x740. Not swept yet at every size: the full sweep, the helper's third read and the release are next.
-  Done in v1.36.1: ⏸ on screen at every size with a full bar, the race's buttons hidden under the pause card, and the
-  🏠 on its own dot. Left in this box: the spoiler bar from behind (the race's own drawing, a picture guard change).
-- [ ] **v1.44.0 picture review leftovers** (older than v1.44.0, on every world's boss tab). A locked boss's line "Open Volcano Night" reads
-  as a button to tap and does not say how: name the race that opens it. The special car's chip said neither what to collect
-  nor what it wins (done in v1.46.0). A mystery car's ❓ is dark red on purple and sits off to one side (done in v1.47.0).
-- [ ] **v1.37.0 picture review leftovers** (new in v1.37.0). While the album's first card is open on an upright screen,
-  the wall above it is dimmed like the rest of the room, so "here" points at a dark wall (lift the wall over the dim
-  layer and light it while the card is open, upright only). The wall keeps the hidden ◀'s place, an empty gap before the
-  first picture. A picture cut by the wall's scroll edge beside ▶ can read as under ▶ (measured: ▶ sits beside the
-  scroller, and the audit's overlap check is green at 8 sizes).
-- [ ] **v1.38.0 picture review leftovers** (older than v1.38.0, seen in its Trophy Room shots). The goals' coin
-  prizes sit in round pills that read as buy buttons. One goal reads "Auto Steer level", a grown-up's line the child
-  cannot act on from the room. The goals' small "15 / 51" counters are the smallest text in the room. On the result
-  card, confetti falls over the gifts and the prize on an upright screen, and at 1000x448 the card shows a scrollbar
-  with the gifts at its bottom edge when it has an unlock line.
-- [ ] **v1.39.0 picture review leftovers** (older than v1.39.0). A built track's result card has no 🏠, unlike the
-  other result card, so a child who wants to leave must guess Build (done in v1.42.1, with one arrow on Again and one size for all three). Its 🔁 Again is a blue square where the other card has
-  a plain arrow, and its wrench touches the word Build. On an upright phone "5th place. Good try!" breaks before "try!".
-  "Upgrade your car and try again, Racer!" is long for the player (done in v1.41.0, "Make your car faster, Racer!"). The picked gift says its coins twice (the line and the tile).
-- [ ] **v1.36.1 picture review leftovers** (all older than v1.36.1). In a 3D race frame a faded BOOSTER! word pop-up
-  sits behind the LAP pill and the progress bar, two BAM! words stack one above the other, a faded target shape floats
-  over the water, and the steer buttons are see-through brown on the orange track. On the pause card 📷 Photo and 🏠
-  Home are navy buttons on a navy card and read as panels. On an upright phone ⏸ and 🤖 are the same dark square side
-  by side, so ⏸ does not stand out. The horn's 📯 is a post horn a young child may not read as a horn. On a tablet ⏸
-  is the smallest control on the race screen. A tool gap found with them: the sweep has no race frame on a phone, so
-  v1.36.1's top bar fix was shot by a probe; the sweep should shoot the race with the fullest top bar at every size.
-- [ ] **v1.15.1 picture review leftovers** (all on screen before v1.15.1, so that release shipped). Garage: the
-  green "✓ Driving" looks like a button but only shows a state (make it a flat mark like MAX!), at 360x740 the
-  "Garage" title touches the back button, and the world chips' "🚗 13/13" is small. Lab words a young child may not
-  follow: "Robot plug", "Softer bonks", "Brain Chip Socket". The result card's "Upgrade your car and try again,
-  Racer!" leaves "Racer!" alone on a line at 360 px. "More worlds" has a dashed outline and does not read as a
-  button. The track and cup lists show a gray scrollbar in desktop browsers (thin or hidden, the cards still
-  scroll). Main Street at 1280x800 has a hard color seam in the sky. On a 360 px phone a long track name such as
-  "Beach Boardwalk" shrinks to about 14 px (the shrink rule is sized for landscape cards). Done in v1.16.0: "✓ Driving" is a flat
-  green mark. Done in v1.17.0: the track, cup, boss and trial lists have a thin yellow scrollbar instead of the gray one. Decided to leave: the rival chip and the
-  boss card's prize row are pictures without words (decided in v1.13.0 and v1.15.0), Super Paint has no level bar
-  (it has one level), and the player's name and the home town stay (owner decision).
-  Added from the v1.18.0 picture review (all on screen before v1.18.0): the world preview card says "Opens with Rank 20
-  and the Moon Tires research" ("research" is a grown-up word) and "Take a peek! One lap of Crater Hop in a mystery
-  car. No coins or prizes in a preview." (three sentences, the last one reads like a manual); its mystery car's roof
-  is cut flat under the words at 1024x600 and 1280x800; the car kinds card leaves "roads." and "much." alone on a line
-  at 1024x600 and 1280x800; the small "Not yet" and "OK" buttons have small words in a narrow box; at 360x740 the
-  rival and preview cards run edge to edge and the preview arrows touch the screen's edge.
-  Added in v1.19.0: the special car's counter ("⭕ 137 / 500") only shows in the Garage. Show it where the child
-  collects (for example a small ⭕ counter with the car's dark shape on the world's track list or the result card).
-  Done in v1.20.0: a chip on each world's track list with the car's mystery shape and its counter (`earnLine`, the
-  same words as the Garage, a test says so), and a tap opens the Garage on that car.
-  From the v1.20.0 picture review (all older than v1.20.0 unless said): the Garage on a mystery car shows the four
-  upgrade cards with padlocks and prices the player could pay, so a tap seems to do nothing (hide them or show one
-  big padlock); "This car is still a mystery!" is pale pink and easy to miss; at 740x360 the button under the bars
-  ("✓ Driving", or the counter on a mystery car) is cut by the screen's bottom edge; Garage labels ("Go faster", the
-  13/13 and 0/4 counts, Speed, Power, Turning, Turbo) are about 10 to 11 px at 740x360 and 1024x600; "137 / 500" is
-  a big number for a young child (a bar that fills toward the car may read better, on the chip too, new in v1.20.0);
-  the rival chip and the counter chip both use circles and look alike side by side (new in v1.20.0); on the boss card
-  the crowns do not show how many rounds are left. Fixed in v1.20.0: the Garage's sideways scroll at 360 px.
-  From the v1.19.0 picture review (older than v1.19.0 unless said): on the All cars grid a price the player can't
-  pay yet is white, not red ("have / need, red when short") (done in v1.28.2, paint and sticker prices too); "Deep Blue, Rank 25" under a far world's car reads like
-  a manual; the ⭕ counter picture is red while the Moon's boost rings are blue (new in v1.19.0); the home and power
-  lines under a car's name are about 12 px at 740x360 and 360x740. Decided to leave: the Fast / Grippy / Tough pill
-  looks like a button because it is one (it opens the car kinds card), and the world icon after a car's name is the
-  home mark.
-- [ ] **v1.21.0 picture review leftovers** (all older than v1.21.0, so it shipped; take one or two as a release's
-  polish). On a 360 px upright phone the rival of the week's card runs to both screen edges and its border is cut,
-  and the Garage title sits against the ◀ button. The Garage's world chips wrap Moon Base and Deep Blue onto two lines
-  while Earth stays on one. The Best card says "faster here than Zippy" to a child who may not know the car's name
-  (a picture of the car being driven would say it). The What's new card scrolls when many releases are listed, so a
-  child who cannot read never sees the lower lines. Done in v1.23.0: the Best card ends "faster here than" with a small
-  picture of the car being driven and its name, kept together on one line.
-  From the v1.22.0 picture review (all older than v1.22.0): on the Toy curve frame "BOOSTED!" and "BAM!" show at the
-  same time, faded and stacked, so neither can be read (done in v1.27.0: a Toy popup stays solid until near its end); cars at the left edge of a race pass under the horn and steer
-  buttons, and the gray steer arrow is faint on Glacier snow; the track list's corner signs and the special car's
-  counter chip have no word, and "Trials" is a grown-up word; the 1280x800 and 1920x1080 sky seam (also in the box at
-  the top of M2).
-  From the v1.23.0 picture review (older than v1.23.0 unless said): the What's new card has no 🔊 speaker, and it is
-  the card with the most words. It is also missing from the sweep (it never shows on the dev server, `VERSION` is
-  "dev"), so only the update test's one picture at one size ever checks it: open it from `__td` in the sweep at every
-  size; its ⚡ 🛞 💪 line shows the tire small and gray. Done in v1.24.1: the card has a 🔊 speaker, more than four
-  lines go in two columns on a wide screen, and the sweep opens the fullest card a device can get (`fullest` in
-  src/news.js, nine lines) at every size and fails when it scrolls or OK or the 🔊 is off screen. Also from the v1.21.0
-  box above: the What's new card no longer scrolls. On the Best card the tree and the
-  kind badge mean nothing without a word. The small car picture inside "faster here than 🚗 Zippy" leaves a wide gap
-  at 740x360 (new in v1.23.0). The Garage's world chips' "13/13" and "1/4" are tiny and don't say they count cars. In
-  race frames the yellow spoiler bar floats a little above the player's car. Fixed in v1.23.0: the What's new lines
-  for v1.23.0 said the same thing as v1.22.0's and "slower" pointed the wrong way.
-  From the v1.24.1 picture review (older than v1.24.1): the Best card's "OK" beside "Drive it!" does not say it keeps
-  the car being driven, and at 1280x800 it is a tall narrow box with small text; "LAP 1/2" may read as a half to a
-  young child; the 😠 beside "See who you beat" doesn't fit the line; at 360x740 the Garage's back button almost
-  touches its title. The yellow spoiler bar (above) also peeks out under the Best card at 1280x800.
-  From the v1.24.0 picture review (older than v1.24.0): a locked track's "Win 🌑 first!" leans on a tiny gray track
-  icon (done in v1.25.0: the track to win sits on a white badge in its own colors); the rival of the week chip and the ⭕ counter chip have no word; the coin marks under Easy, Normal and Hard are
-  tiny on a 360 px phone. Fixed in v1.24.0 after the review: the rocket stood far from the road and was already high
-  in the sky, the crater could not be seen, the stars were small and dim, and the dark side still had a sun.
-  From the v1.25.0 picture review: the Midnight Zone reads as dim night more than deep water, and the player's own
-  headlights throw no beam a child would notice (the Moon's Dark Side Dash shares the headlight drawing, so check
-  both); at 740x360 the track picture on the "Win 🌑 first!" badge is about 25 px; a Turtle Cove turtle can pass over
-  the yellow arrow signs and blur into them; at 360x740 a locked card's "Win 🌑 first!" sits below the screen's edge
-  until the list is scrolled.
-  From the v1.27.0 picture review (new in v1.27.0 unless said): from the chase camera the double loop reads as one
-  tall pink half-pipe, cut at the top; a car in the air over the toy box has no shadow below it, so it seems to sit on
-  the box; the Wind-Up Rocket's gold key reads as a blob when it covers another car (older); a lighter wedge shows at
-  the top of the night room's picture; the booster gate's black blocks under its bar look like stray tires (older).
-  From the v1.28.0 picture review (new in v1.28.0 unless said): the stunt points on the HUD are a small yellow italic
-  number with no box on the pale playroom sky; the `toy-stunt-tip` frame catches the car at the ramp's lip, so it does
-  not yet read as flying; the `toy-stunt-flip` frame catches the car nose up at a quarter turn, which reads as a wheelie
-  (a frame at half a turn, upside down, would read as a flip); the best points on a Trials or Stunts card are pale cyan
-  with a white outline, faint on the tan ground and the sky at 360 px (older, from Time Trials); the Boost Buggy's
-  "🎢 0 / 80" chip has no word and sits off center when the difficulty row is hidden (older); in portrait the hidden
-  difficulty row leaves an empty gap above the cards, so a 360x740 phone shows one and a half cards (older, Trials too);
-  a locked Stunts or Trials card says "Open this track first" where a race card shows "Win 🧱 first!" (older; done in v1.31.0, one `lockLine` for all three lists); at
-  360x740 the result card's "Stunt Show — 🛏️ Bedroom Loop" leaves "Loop" alone on a line, and at 740x360 the result
-  card scrolls (Again and 🏠 stay in view). Fixed in v1.28.0 after the review: the coin count popups ("+15") read as
-  stunt points beside a counter at 0, so a stunt run has none.
-  From the v1.28.1 picture review (new in v1.28.1 unless said): with four worlds or more the world buttons show only
-  their pictures below 1200x700, and a child may not tell that 🌊 is Deep Blue or 🧊 is Glacier Rink (a short word under
-  each picture, if two rows still fit); the Garage's ??? cards' "0 / 900" pearl picture is too small to recognize at
-  740x360 (older); "Beat Fang the Ice Wolf" leaves "Wolf" alone on a line at 360x740 (older); at 800x1280 the track
-  cards lay out their stars and trophy two different ways (older); the 🧠 count shows on Racer Rank with no word (older).
-  The other findings were already listed: white prices the player cannot pay yet, and no word on the rival chip, the
-  kind badges or the coin prize.
-  From the v1.28.2 picture review (older): on Racer Rank "Win 6 more races!" sits beside "Wins 574 / 640", and a
-  reader who does the sum expects 66 (the hint counts to the next ten wins on purpose, since v1.11.3; a small "next"
-  mark on the gauge at the step, or "6 more wins to 580", would say so); at 740x360 the Research gauge sits half under
-  the screen's bottom edge until the list scrolls; "Racer Rank" is drawn over the scoreboard's dots.
-  From the v1.29.0 step 3 picture reviews (older, Toy Track World too): the coins on a 3D track are a dull
-  mustard-brown, "like mud splats" (every pass; the counter's coin is shiny gold), likely the metal coin with no
-  reflection map on the tablet look; a faint lighter rectangle on the road ahead reads as a glass wall (it shows beside
-  the cars in the Toy frame too); the "?" boxes far ahead are tiny; "BOING!" and other word pop-ups are pale on a pale
-  sky and say nothing to a child who cannot read; a pole beside a curve can cross the road ahead in the picture; the
-  far castle can sit behind a cloud.
-  From the v1.29.0 release review (older than v1.29.0 unless said): the rival of the week chip in its red frame has no
-  word and the red reads as an error; the coins under Easy, Normal and Hard look like prices; "Win ★ first!" with a star
-  icon (Rainbow Bridge's 🌟, new) can read as "win a star"; on What's new, "Top rank shows full bars" and "Red price means
-  save up" are too abstract, "Tap in the air to flip" has the rocket, and nine lines is a lot; on Racer Rank "Top rank for
-  now! More ranks are coming." talks about the game, the rank number in a red ring looks like a speed sign, the 🧠 count
-  has no word; in the Lab a background sign shows "ZOOM" between the cards, the tier numbers mean nothing to a child and
-  the kangaroo of Bigger Ramps reads as an animal; at GO the big see-through GO! covers the cars and the ghost car reads as
-  a glitch.
-  From the v1.28.2 price pictures: a car the player can pay for still wears the same orange padlock as one they
-  cannot, so the padlock outweighs the small gold price (a coin mark, or no padlock, on a car the coins cover); prices
-  under the cars and swatches are about 11 px; "Boss" under a paint does not say which boss (a face would); on a
-  360x740 phone only one row of paints shows below the car until the screen scrolls.
-  From the v1.31.0 picture review (new in v1.31.0 unless said): on a 360 px phone the ramps on the builder's board are
-  small (a dark bar with stripes, the flight arc hard to see); the built race's result card has no 🔊; a gray bar shows
-  through the panel above the builder's undo and broom on a 360 px phone (the menu race's car behind the panel, older);
-  in a built race's first frame the see-through ghost car covers the left steer button (older, the same GO finding).
-  Done in v1.32.0: the built race's result card has a 🔊 (and a picture of the track raced).
-  From the v1.32.0 picture review (new in v1.32.0 unless said): the My tracks shelf's pictures have different shapes
-  (each is cropped to its own track, so some have bands above and below); the board's pink rings and boost arrows are
-  tiny on a 360 px phone (older, the ramps the same); the undo picture (an arrow pulling a piece away) is a guess for a
-  young child (older). The race font's "i" dot barely shows, so "wait" reads as "walt" and "Again" as "Agaln" (older,
-  every card); "Your tracks wait here" leaves "here" alone on a line at 740x360 and 360x740 (done in v1.33.0: the builder's
-  cards balance their lines).
-  From the v1.33.0 picture review (new in v1.33.0 unless said): the rainbow band covers about a third of the road in
-  the race, and the playroom rug's rainbow bands make it hard to pick out; a cloud piece on a sideways stretch of the
-  board can read as a white wall across the road; a faint "?" box from the menu race shows through the builder's panel
-  (older, the same as the gray bar). From its second read: on an upright phone the new pieces card's pictures are about
-  25 by 45 px (the builder cards' pictures take 26% of a row there, and an upright piece uses the middle of its picture;
-  the game is played in landscape, where they read); the `toy-built-cloud` frame catches the car in the puffs before it
-  lifts, with no BOING; the rainbow race frame shows nothing of going fast; a car on every hill on the board could read
-  as a car parked there.
-  From the v1.34.0 picture review (new in v1.34.0 unless said): on a 360 px phone "🎁 A new track!" breaks onto two
-  lines; a very long code scrolls inside the code box on a phone; the code box shows dashes when they are typed while
-  the share card shows spaces (both are read the same); "One letter is wrong" cannot say which letter (the check letter
-  only knows that one is); the My tracks button's stack of tracks still does not say what it does, and next to "🎁 A new
-  track!" a child may think it saves the friend's track (older, from v1.32.0).
-  From the v1.35.0 picture review (new in v1.35.0 unless said): nothing in the painter says a sticker can be dragged
-  once its first card is closed (a small hand on the first sticker placed would); the 🧹 does not say it takes stickers
-  off until it is tried; the fourth row of paints is cut in half by the list's edge, so the Lab and Boss paints are
-  found only by scrolling; the Black paint's swatch is dark on a dark ring and looks like an empty spot (older, the
-  Garage too); the first card's pictures are about 60 px wide on an upright phone (older, every builder card too).
-  From the v1.35.0 third read: the roof's part button reads weakly (its ring around the cabin and wing could be read
-  as the wing or the window; a filled roof would say it), and the 🧹 looks faded enough to read as broken. The pale
-  star sticker is hard to see on a yellow stripe or a blue car.
-
+One list since v1.68.0, judged by a helper that saw all the screens at once. The 18 lists before it are in this file's history (`git show c47b1f7:PLAN.md`): what later releases fixed went out, and so did every look-only line a child would not notice.
+A picture review adds to this list only what a child would notice, in one line, and a line goes out when it is done. Worst first:
+- [ ] **Boss cards** are a stack of small pictures (face, track, crowns, round, prize). One big scene and one prize would do. Last Car Out's card has no car in it.
+- [ ] **The rival of the week's chip and the counter chip** stand in the row of Easy, Normal and Hard with bright outlines and read as buttons of the same kind.
+- [ ] **Mystery cars look alike** in All cars, and a tile's "Deep Blue, Rank 25" and "Coin Truck 0 / 24" do not say what to do. The Garage's own card does since v1.68.0.
+- [ ] **What's new** with many releases is a lot of lines, and "Find it on the Boss tab" can stand twice.
+- [ ] **The gifts not picked** look tappable, and the picked one stands close over the buttons.
+- [ ] **On an upright phone ⏸ and 🤖** are the same dark square side by side. On a tablet ⏸ is the smallest control of a race.
+- [ ] **Volcano Night:** the headlight beam has a jagged edge.
+- [ ] **A coin or a pearl** can hide a friend, a rival's target mark or half of the player's car for a moment.
+- [ ] **The Garage's cup card:** its pictures of tracks can read as buttons, and the Green Cup is gold.
+- [ ] **Race words:** "?!" after a power-up box says nothing, and GO! lies over the car on an upright phone.
+- [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
+- [ ] **Goals in the Trophy Room:** the coin prizes sit in pills that read as buy buttons.
+- [ ] **The album's first card** on an upright screen points at a dark wall.
 
 ## Waiting for the owner (do not act on these)
 - **Saves across devices, for every game** (owner, 2026-11-20: wanted at some point, not now). Google Save
@@ -3617,3 +3413,6 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   v1.64.0's Turbo, found this time by a test that raced a catcher against a misser (a rule now). A guard that never fired on 84 layouts went out, as in v1.61.0. A check run over many layouts is kept short: 10 seeds a track, not 40, when each one builds a whole road. **The seventh week** came right after, with no release: the empty visits were one line of the bot's, so M13 is done and M14 is planned. Next is **A favorite road**.
 - 2026-12-28 (v1.67.0): M14's **A favorite road**, its reading of visits 61 to 180 and its **Target**. What went well: the reading came first and one idea was turned on it in half a minute, before anything was drawn. The second box needed no work at all, since v1.66.0 passed it already, so a reading box is worth running before the boxes that hang on it.
   What came back: a picture finding that two readers made the same way was real (the flying car), and it was fixed on a copy while the sweep ran. A release note claimed "about twice as long" for 200 races against 280, so a number in a note is worked out from the reading before it is written (a rule now). Next is **A polish release**.
+- 2026-12-28 (v1.68.0): M14's **A polish release**. The 18 lists of leftovers are one list of 13 lines now, worst first. What came back: a new screen's words were fine to the run that wrote them and wrong to a reader (four reads), so the rule about buttons is written down. A sweep was stopped halfway because the
+  helper's read came after it had started: the new pictures go to the helper before the full sweep, not beside it. Next is **One road and nothing else**, whose first reading is in its box.
+  The sweep started by accident from an unknown flag (--help): it stops on one now.

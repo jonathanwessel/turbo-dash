@@ -131,6 +131,7 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
   // dark, and the stars on the walls ignore the fog (fogged, they went gray). Seen red at 0.35.
   const envNight = +((src.match(/environmentIntensity = night \? ([\d.]+)/) || [])[1]);
   check(envNight > 0 && envNight <= 0.12 && src.includes("std(dusk, { map: floorTex") && src.includes("std(dusk, { map: canvasTex") && src.includes("map: nightPaper(), fog: false"), `the night room is dark (room reflection ${envNight}, floor and rug tinted, stars glow through the fog)`);
+  check(/piece % 2 && e !== 3 \? c2 : c1/.test(src) && src.includes("[-HW, 0], [HW, 0]"), "the road's floor keeps one color from piece to piece (with two it read as a glass wall across the road)");   // v1.68, seen red on the old line
   // the popups are solid for most of their second (two at once were both faded and hard to read), seen red on 1 - age
   check(view.popupAlpha(0) === 1 && view.popupAlpha(0.6) === 1 && view.popupAlpha(0.95) < 0.2 && view.popupAlpha(1) === 0 && src.includes("ctx.globalAlpha = popupAlpha(q.age)"), "a Toy popup stays solid until near its end, then fades");
   check(["toyBox(T)", "trainMeshes(T)", "this.mood(", "headlights()"].every(k => reset.includes(k)) && src.includes("placeTrain(this.train"), "the view's reset builds the toy box, the train, the night lights and the headlights, and draw moves the train");

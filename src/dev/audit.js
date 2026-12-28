@@ -469,9 +469,8 @@ window.__sweep = async (only) => {
   await go("s-garage:painted", async () => { const car = td.painter.car; press(document.querySelector("#s-paint [data-back]"), "◀"); await wait(300);
     if (document.getElementById("s-garage").hidden || td.garage.carId() !== car.id) throw new Error("◀ did not go back to the Garage on the painted car");
     const k = window.__paintKeep; Object.assign(td.S, { stickers: k.stickers, paints: k.paints, look: JSON.parse(k.look), coins: k.coins, owned: window.__paintOwned }); }, "#s-garage");
-  await go("s-garage:paint", async () => { let n = 0; while (td.S.owned.includes(td.garage.carId()) && n++ < 60) document.getElementById("g-next").click();
-    press(document.querySelector('[data-gtab="paint"]'), "Paint"); await wait(100);
-    if (document.getElementById("g-paint").hidden) throw new Error("Paint on a car not owned did not show the paints"); swatchPrices(); }, "#s-garage");
+  await go("s-garage:paint", async () => { let n = 0; td.garage.open(td.garage.carId()); while (td.S.owned.includes(td.garage.carId()) && n++ < 60) document.getElementById("g-next").click();
+    await wait(100); if (!document.querySelector("#s-garage .g-tabs").hidden || !document.querySelector("#g-ups .g-way")) throw new Error("a car not owned has tabs, or no way card"); }, "#s-garage");
   // 🐾 v1.40 the pets: the Pets tab opens its first card once, each pet has its price (gold when the coins cover it), a
   // bought pet rides at once, a tap on Ride! swaps it, a tap on Riding leaves the car alone, and the car on the stage
   // is drawn with it and stays inside its picture, also the tallest one with the pet cheering
@@ -608,7 +607,7 @@ window.__sweep = async (only) => {
     await go("s-knocktip", async () => { forgetTip("knock"); document.querySelector("[data-knock]").click(); await wait(300); if ($("s-knocktip").hidden || !seen($("kt-ok"))) throw new Error("the first tap did not open the first card with Race! on top"); }, "#s-knocktip");
     for (const [k, place, knock, paints] of [["win", 1, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["paint", 1, { lvl: 12, best: 12, wins: 4, races: 9 }, ["stock"]], ["out", 5, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["second", 2, { lvl: 12, best: 12, wins: 9, races: 9 }, ["stock", "blaze"]]])
       await go("s-result:knock-" + k, async () => { Object.assign(td.S, { rank: 11, world: "earth", knock: { ...knock }, paints: [...paints] }); td.knockResult(place, 140); await wait(900);
-        const lv = $("r-cup").querySelector(".kn-lvl .me").textContent; if (lv !== "Level " + td.S.knock.lvl) throw new Error("the card says " + lv + " and the save level " + td.S.knock.lvl);
+        const lv = $("r-cup").querySelector(".kn-lvl .me").textContent; if (lv.replace(" is easier", "") !== "Level " + td.S.knock.lvl || !!$("r-cup").querySelector(".kn-lvl .me.down") !== / is easier$/.test(lv)) throw new Error("the card says " + lv + " and the save level " + td.S.knock.lvl);
         if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if ($("r-faces").hidden) throw new Error("no row of faces"); if (!seen($("btn-next"))) throw new Error("Next is under " + (document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".screen")?.id || "something")); }, "#s-result");
     await go("hud:knock", async () => { td.startKnock(td.TRACKS.find(t => t.id === "sunny")); await wait(200); const r = td.race; r.state = "race"; r.player.dist = 9000; r.rivals.forEach((c, i) => { c.dist = i ? 9000 + i * 900 : -5e7; }); await wait(300);
       if (document.querySelectorAll("#h-track u").length !== 4) throw new Error("the race bar has no four lines"); if (!document.querySelector(".hud-pos").classList.contains("last") || $("h-pos").textContent !== "5") throw new Error("the last of five is not red");
@@ -643,7 +642,7 @@ window.__sweep = async (only) => {
     await go("s-chasetip", async () => { document.querySelector("[data-chase]").click(); await wait(300); if ($("s-chasetip").hidden || !seen($("ct-ok"))) throw new Error("the first tap did not open the first card with Race! on top"); }, "#s-chasetip");
     for (const [k, bumps, chase, paints] of [["win", 5, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["paint", 5, { lvl: 12, best: 12, wins: 14, races: 19 }, ["stock"]], ["lost", 3, { lvl: 88, best: 88, wins: 2, races: 9 }, ["stock"]], ["close", 4, { lvl: 12, best: 12, wins: 9, races: 9 }, ["stock", "chocolate"]]])
       await go("s-result:chase-" + k, async () => { Object.assign(td.S, { rank: 14, world: "earth", chase: { ...chase }, paints: [...paints] }); td.chaseResult(bumps, 140); await wait(900);
-        const lv = $("r-cup").querySelector(".kn-lvl .me").textContent; if (lv !== "Level " + td.S.chase.lvl) throw new Error("the card says " + lv + " and the save level " + td.S.chase.lvl);
+        const lv = $("r-cup").querySelector(".kn-lvl .me").textContent; if (lv.replace(" is easier", "") !== "Level " + td.S.chase.lvl || !!$("r-cup").querySelector(".kn-lvl .me.down") !== / is easier$/.test(lv)) throw new Error("the card says " + lv + " and the save level " + td.S.chase.lvl);
         if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if (!$("r-faces").hidden) throw new Error("a row of faces with no rivals"); if (!seen($("btn-next"))) throw new Error("Next is under " + (document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".screen")?.id || "something")); }, "#s-result");
     // 🚚 v1.50 the count toward the truck itself, once the paint is won, then the win that gives it and its card
     await go("s-tracks:chase-car", async () => { td.S.owned = td.S.owned.filter(id => id !== "coinTruck"); await tab(14, { lvl: 88, best: 88, wins: 23, races: 60 }, ["stock", "chocolate"]); await boss(); const c = document.querySelector("[data-chase]"); c.scrollIntoView({ inline: "center", block: "nearest" }); await wait(200);
