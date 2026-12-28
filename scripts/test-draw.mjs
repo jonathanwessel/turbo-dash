@@ -147,7 +147,7 @@ for (const [name, want, paint] of [["coin", COIN_TOP, (c, t) => drawCoin(c, 0, 0
   const onlyIce = (s, c) => has(s, c) && !has(ice, c);
   const bridge = paints("icebridge"), ball = paints("snowball"), pens = paints("penguins"), storm = paints("snowstorm");
   check(onlyIce(bridge, "#0f2f5c") && onlyIce(bridge, "#5fa0d8") && onlyIce(bridge, "#8fd0f5") && onlyIce(bridge, "#5fa8de"), "the ice bridges (the deep crack, the bridge's side, the ice rails) are not drawn on Ice Bridge");
-  check(onlyIce(ball, "#a9cbe6") && onlyIce(ball, "#6f9cc4") && onlyIce(ball, "rgba(255,255,255,0.8)"), "the rolling snowballs and their snow puffs are not drawn on Snowball Roll");
+  check(onlyIce(ball, "#7fb0d8") && onlyIce(ball, "#3a6fa8") && onlyIce(ball, "rgba(255,255,255,0.8)"), "the rolling snowballs and their snow puffs are not drawn on Snowball Roll");
   check(onlyIce(pens, "rgba(240,248,255,0.85)"), "the penguins sliding on their bellies are not drawn on Penguin Slide");
   check(onlyIce(storm, "stroke:rgba(255,255,255,0.75)") && !has(storm, "#e8fbff"), "the Snowstorm Run's blowing snow is not drawn, or its sun still shows");
   // 🔦 v1.26: on a dark track the headlights throw a pool of light on the road ahead (a picture review leftover)

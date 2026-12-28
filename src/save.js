@@ -227,7 +227,7 @@ export function port(d) {
   s.hats = [...new Set(arr(d.hats).filter(id => typeof id === "string" && hatOf(id)))];
   s.hat = s.hats.includes(d.hat) ? d.hat : ""; s.dareLost = Math.round(num(d.dareLost, 0, 0, 99));
   // v37 (1.61): crazy races. An older save has raced none
-  s.crazy = (q => { const met = [...new Set(arr(q.met).filter(crazyKey))].slice(0, 900); return { n: Math.max(met.length, Math.round(num(q.n, 0, 0, 1e6))), met }; })(obj(d.crazy));
+  s.crazy = (q => { const met = [...new Set(arr(q.met).filter(crazyKey))].slice(0, 4000); return { n: Math.max(met.length, Math.round(num(q.n, 0, 0, 1e6))), met }; })(obj(d.crazy));
   s.v = SAVE_VERSION;
   return s;
 }

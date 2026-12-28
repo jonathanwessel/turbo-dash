@@ -716,7 +716,8 @@ export class Race {
       else if (this.segAt(c.dist).ramp && c.speed > BASE_MAX * 0.3) { c.air = 1; c.vy = JUMP_VY * jumpFor(c.speed) * this.jumpK; }
       else if (this.segAt(c.dist).gap) { c.air = 1; c.vy = JUMP_VY * 0.55; c.speed *= 0.7; }
       else if (this.segAt(c.dist).vent != null && Math.abs(c.offset - this.segAt(c.dist).vent) < 0.4) { c.air = 1; c.vy = JUMP_VY * 0.85; }
-      else { const rs = this.segAt(c.dist); if (rs.snow != null && c.snowAt !== rs.index && Math.abs(c.offset - rs.snow) < 0.4) { c.snowAt = rs.index; c.speed *= 0.88; }
+      // ❄️ v1.63 on a Snowball road a ball costs a rival little: a player with Turbo loses nothing to them, so it was a sure win at any speed of the rivals (scripts/probes/balls.mjs)
+      else { const rs = this.segAt(c.dist); if (rs.snow != null && c.snowAt !== rs.index && Math.abs(c.offset - rs.snow) < 0.4) { c.snowAt = rs.index; c.speed *= this.crazy?.road === "balls" ? 0.97 : 0.88; }
         if (rs.whirl != null && Math.abs(rs.index - rs.whirlC) <= 2 && c.whirlAt !== rs.whirlC && Math.abs(c.offset - rs.whirl) < 0.3) { c.whirlAt = rs.whirlC; c.speed *= 0.9; } }
       if (this.state !== "demo" && !c.finished && c.dist >= this.finishDist) { c.finished = true; this.order.push(c); this.wonAt ??= this.raceTime; }
 
@@ -1311,13 +1312,13 @@ export class Race {
         ctx.fillStyle = "rgba(255,255,255,0.8)";
         for (let k = 1; k <= 3; k++) { const px = x + s.ball * r0 * (0.9 + k * 0.55), pr = r0 * (0.32 - k * 0.07); ctx.beginPath(); ctx.arc(px, y - pr, pr, 0, 7); ctx.fill(); }
       }
-      ctx.fillStyle = "#6f9cc4"; ctx.beginPath(); ctx.arc(x, y - r0, r0 * 1.07, 0, 7); ctx.fill();   // a blue rim, so it stands out on the pale ice
+      ctx.fillStyle = "#3a6fa8"; ctx.beginPath(); ctx.arc(x, y - r0, r0 * 1.11, 0, 7); ctx.fill();   // a blue rim, so it stands out on the pale ice (thinner and paler until v1.63: it read as a soap bubble)
       ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y - r0, r0, 0, 7); ctx.fill();
-      ctx.fillStyle = "#cfe6f7"; ctx.beginPath(); ctx.arc(x + r0 * 0.25, y - r0 * 0.85, r0 * 0.8, 0, 7); ctx.arc(x, y - r0, r0, 0, 7, true); ctx.fill("evenodd");
+      ctx.fillStyle = "#a9cdec"; ctx.beginPath(); ctx.arc(x + r0 * 0.06, y - r0 * 1.1, r0 * 0.94, 0, 7); ctx.arc(x, y - r0, r0, 0, 7, true); ctx.fill("evenodd");
       if (r0 > 5) {
-        // two lumps of packed snow that turn as it rolls
-        ctx.fillStyle = "#a9cbe6";
-        for (const a of [spin, spin + Math.PI * 0.9]) { ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r0 * 0.55, y - r0 + Math.sin(a) * r0 * 0.55, r0 * 0.16, r0 * 0.1, a, 0, 7); ctx.fill(); }
+        // lumps of packed snow that turn as it rolls (three uneven ones since v1.63: two side by side were eyes)
+        ctx.fillStyle = "#7fb0d8";
+        for (const [q, d, w] of [[0.7, 0.58, 0.2], [2.5, 0.3, 0.13], [4.3, 0.62, 0.24]]) { const a = spin + q; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r0 * d, y - r0 + Math.sin(a) * r0 * d, r0 * w, r0 * w * 0.62, a, 0, 7); ctx.fill(); }
       }
     });
   }
@@ -1477,12 +1478,14 @@ export class Race {
     if (rw < 1.5) return;
     this.clipped(ctx, s, y, () => {
       ctx.fillStyle = "#1c2a33"; ctx.beginPath(); ctx.ellipse(x, y, rw, rw * 0.22, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = "#7fd8ff"; ctx.lineWidth = Math.max(1, rw * 0.06); ctx.stroke();
-      ctx.fillStyle = "rgba(191,246,255,0.25)"; ctx.beginPath(); ctx.ellipse(x, y - rw * 0.5, rw * 0.8, rw * 0.9, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = "rgba(240,255,255,0.85)";
+      ctx.strokeStyle = "#7fd8ff"; ctx.lineWidth = Math.max(1.5, rw * 0.09); ctx.stroke();
+      // v1.63: the bubbles are filled, so a vent far ahead shows, and right before the car they fade out (they were big empty rings all over the view)
+      const near = clamp(1.6 - rw / (this.canvas.width * 0.16), 0, 1); if (!near) return;
+      ctx.fillStyle = `rgba(191,246,255,${(0.25 * near).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(x, y - rw * 0.5, rw * 0.8, rw * 0.9, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(240,255,255,${(0.95 * near).toFixed(2)})`; ctx.fillStyle = `rgba(191,246,255,${(0.5 * near).toFixed(2)})`;
       for (let k = 0; k < 9; k++) {
-        const ph = (t * 0.9 + k / 9) % 1, by = y - ph * sc * 1600 * F, bx = x + Math.sin(t * 3 + k * 2.1) * rw * 0.35, br = Math.max(1, sc * (40 + (k % 3) * 25) * F);
-        ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.stroke();
+        const ph = (t * 0.9 + k / 9) % 1, by = y - ph * sc * 1600 * F, bx = x + Math.sin(t * 3 + k * 2.1) * rw * 0.35, br = Math.max(1.2, sc * (55 + (k % 3) * 30) * F);
+        ctx.lineWidth = Math.max(1, br * 0.14); ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill(); ctx.stroke();   // v1.63 the line grows with the bubble: right before the car they were thick white rings
       }
     });
   }

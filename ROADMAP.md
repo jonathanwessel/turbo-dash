@@ -383,6 +383,10 @@ the release check.
   upgrade. Strategy only matters early, so the gate compares Rank 10, 20 and 30 too, and the real gap it found is the
   end-game garage (one car is best everywhere).
 
+### v1.63.0 🌊 Crazy races in Deep Blue and Glacier Rink (shipped)
+Each has a twist of its own (Bubble road, Snowball road) and its own pace in `PACES`.
+- Lesson: a pace number can do nothing for a second reason. On Snowball road the rivals lost so much speed to the snowballs that no number made them faster, and only a count of who hit what (`scripts/probes/balls.mjs`) showed it.
+
 ### v1.62.0 🌟 Crazy races on the Moon (shipped)
 Each world names its own twists and how fast their rivals are (`PACES` in `src/crazy.js`). The Moon has seven, one of them its own, and 14 pairs.
 - Lesson: a number that makes a race close in one world does nothing in another. At Earth's numbers the Moon's own rivals were as fast already, and only the reading beside the plain race showed it.

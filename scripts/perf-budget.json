@@ -158,5 +158,25 @@
   "ops": 4352,
   "area": 3.46,
   "grads": 7.8
+ },
+ "kelp~bubbles:3": {
+  "ops": 7521,
+  "area": 2.5,
+  "grads": 15.8
+ },
+ "kelp~bubbles:1": {
+  "ops": 6493,
+  "area": 2.5,
+  "grads": 5.4
+ },
+ "icecave~balls:3": {
+  "ops": 9290,
+  "area": 2.82,
+  "grads": 18.8
+ },
+ "icecave~balls:1": {
+  "ops": 6476,
+  "area": 2.52,
+  "grads": 1
  }
 }

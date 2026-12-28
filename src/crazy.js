@@ -1,6 +1,6 @@
-// v1.61 crazy races (M13, the fourth week), on the Moon too since v1.62. Now and then a race on a track the player has already won comes with a twist: giant rivals, Moon jumps, coins all
+// v1.61 crazy races (M13, the fourth week), on the Moon too since v1.62, in Deep Blue and Glacier Rink since v1.63. Now and then a race on a track the player has already won comes with a twist: giant rivals, Moon jumps, coins all
 // over the road. It comes from the races, never from a chance: after three races in a row with nothing new (S.gifts.quiet, src/surprise.js), in turns with the rivals' hats
-// while hats are left (src/hats.js). Eight twists, and then two at once, on every Earth road are more than 400 different races (and 160 more on the Moon), so it does not run out as a pile of things to find does.
+// while hats are left (src/hats.js). Eight twists, and then two at once, on every Earth road are more than 400 different races (and 600 more in the three worlds after it), so it does not run out as a pile of things to find does.
 // Only on a track won on that level before, so a twist never opens a track or makes a first win easy.
 // Pure rules and one drawing: the race engine, the card before the race and the career run use these (scripts/test-crazy.mjs).
 import { HATS } from "./hats.js";
@@ -16,6 +16,8 @@ export const TWISTS = [
   { id: "turbo", name: "Turbo party!", say: "Press Turbo again and again", word: "TURBO PARTY!", fill: 4 },
   { id: "boxes", name: "Box road!", say: "What will you get?", word: "BOX ROAD!", road: "boxes" },
   { id: "stars", name: "Star road!", say: "Drive into the fallen stars", word: "STAR ROAD!", road: "stars" },   // 🌙 v1.62
+  { id: "bubbles", name: "Bubble road!", say: "Float up to the pearls", word: "BUBBLE ROAD!", road: "bubbles" },   // 🌊 v1.63
+  { id: "balls", name: "Snowball road!", say: "Steer around them or use Turbo", word: "SNOWBALLS!", road: "balls" },   // ❄️ v1.63
 ];
 /* The worlds with crazy races, the twists each one has, and their pace: the fastest rival's speed as a share of the player's own top speed. A player who has won a road wins it
    again every time, so a crazy race is a close one again. Read by scripts/probes/twists.mjs, one world at a time: the newcomer bot wins about 7 in 10 on Earth and the kid bot 9 in 10. On the Moon the kid bot is
@@ -24,8 +26,11 @@ export const TWISTS = [
 export const PACES = {
   earth: { giant: 1.17, coins: 1.18, moon: 1.17, pads: 1.21, tiny: 1.17, jumps: 1.25, turbo: 1.19, boxes: 1.18, "moon+jumps": 1.17 },   // in long Moon jumps a car misses the next ramps, so many ramps are no help there
   moon: { giant: 1.28, coins: 1.28, pads: 1.29, tiny: 1.28, turbo: 1.3, boxes: 1.29, stars: 1.29 },   // at Earth's numbers the Moon's own rivals were as fast already, and a crazy race was the plain one. At 1.32 the kid bot wins 6 in 10
+  // v1.63: a car floats half the way in Deep Blue already, so no Moon jumps and no Jump road there. The bots never steer around a snowball, so Snowball road is easier for a player who does
+  ocean: { giant: 1.27, coins: 1.27, pads: 1.27, tiny: 1.27, turbo: 1.27, boxes: 1.27, bubbles: 1.27 },
+  glacier: { giant: 1.35, coins: 1.36, moon: 1.34, pads: 1.36, tiny: 1.35, jumps: 1.35, turbo: 1.36, boxes: 1.37, balls: 1.36 },
 };
-const TWO = { earth: 1.18, moon: 1.285 };   // two at once: what each adds over this
+const TWO = { earth: 1.18, moon: 1.285, ocean: 1.27, glacier: 1.355 };   // two at once: what each adds over this
 export const paceFor = (q, world) => { const P = PACES[world] || PACES.earth; return P[q.id] ?? (q.two ? +(P[q.two[0].id] + P[q.two[1].id] - TWO[world]).toFixed(3) : TWO[world]); };
 export const CRAZY = { rank: 8, quiet: 3 };
 /* two twists at once ("giant+moon"), for a road that had all the single ones: not two that change the road, and not giant and tiny */
@@ -55,14 +60,20 @@ export const crazyNo = S => { S.gifts.quiet = 0; };
 export const crazyKey = k => typeof k === "string" && !!twistOf(k.split(":")[0]) && /^[a-z+]+:[a-zA-Z0-9_-]{1,24}$/.test(k);
 
 /* ---------- the road ---------- */
-/* Puts coins, boost stripes, ramps or boxes all over a road just built (its own copy, see buildTrack). start: the segment of the start line. No luck in it: the same road each time */
+/* Puts coins, boost stripes, ramps, boxes, stars, bubble vents or snowballs all over a road just built (its own copy, see buildTrack). start: the segment of the start line. No luck in it: the same road each time */
 export function crazyRoad(segs, road, start, rampLen) {
-  const LANES = [-0.55, 0, 0.55, 0], free = (i, n) => { for (let k = i - 2; k < i + n; k++) { const s = segs[k]; if (!s || s.ramp || s.gap || s.boxes || s.boost !== null || s.coins.length || s.star != null || s.finish) return false; } return true; };
+  const LANES = [-0.55, 0, 0.55, 0], free = (i, n) => { for (let k = i - 2; k < i + n; k++) { const s = segs[k]; if (!s || s.ramp || s.gap || s.boxes || s.boost !== null || s.coins.length || s.star != null || s.vent != null || s.whirl != null || s.snow != null || s.finish) return false; } return true; };
   const end = segs.length - 30; let n = 0;
   if (road === "coins") { for (const s of segs) if (s.coins.length) s.coins = s.coins.filter(c => c.h); }   // its own rows take the place of the road's (the ones over a ramp stay)
   if (road === "coins") for (let i = start + 12; i < end; i += 6) if (free(i, 2)) for (const s of [-1, 1]) segs[i].coins.push({ offset: s * (0.38 + 0.24 * Math.sin(i * 0.045)), taken: false, big: 1.6 });   // two rows that weave, one on each side
   if (road === "pads") for (let i = start + 25; i < end; i += 34) { if (!free(i, 8)) continue; for (let j = 0; j < 6; j++) { segs[i + j].boost = LANES[n % 4]; segs[i + j].padId = 1000 + n; } n++; }
   if (road === "stars") for (let i = start + 25; i < end; i += 26) if (free(i, 3)) segs[i].star = LANES[n++ % 4];   // 🌙 v1.62 they fall as the car comes, as on Meteor Shower
+  // 🌊 v1.63 bubble vents, each with one pearl at the top of the way up (a plain vent has five, and there are few of those: with three here a race paid four times as much)
+  if (road === "bubbles") { const low = i => { for (let k = i - 3; k < i + 4; k++) { const s = segs[k]; if (!s || s.ramp || s.gap || s.boxes || s.boost !== null || s.vent != null || s.whirl != null || s.finish || s.coins.some(c => !c.h)) return false; } return true; };
+    for (let i = start + 30; i < end - 45; i += 30) { let k = i; while (k < i + 24 && !low(k)) k++; if (k >= i + 24 || k >= end - 45) continue; const lane = LANES[n++ % 4]; segs[k].vent = segs[k + 1].vent = lane; segs[k].ventTop = true;
+      segs[k + 30].coins.push({ offset: lane, taken: false, pearl: true, h: 585 }); i = k; } }
+  // ❄️ v1.63 snowballs that roll in from beside the road, as on Snowball Roll. In a tunnel or on a bridge nothing can roll in, so a snowbank lies there. None right behind a boost stripe or a ramp, which would push the car into it
+  if (road === "balls") for (let i = start + 40; i < end; i += 34) { let k = i; while (k < i + 20 && !free(k - 10, 14)) k++; if (k >= i + 20 || k >= end) continue; segs[k].snow = LANES[n % 4]; if (!segs[k].tunnel && !segs[k].bridge) segs[k].ball = n % 2 ? 1 : -1; n++; i = k; }
   if (road === "boxes") for (let i = start + 25; i < end; i += 34) if (free(i, 3)) segs[i].boxes = [-0.6, 0, 0.6].map(offset => ({ offset, until: 0 }));
   if (road === "jumps") for (let i = start + 30; i < end; i += 46) {
     let k = i; while (k < i + 40 && !(free(k, rampLen + 2) && Math.abs(segs[k].curve) < 1.2)) k++;
@@ -82,14 +93,25 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     const r = H * 0.15, bar = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(W / 2 - a, H / 2 - b, a * 2, b * 2); ctx.fillRect(W / 2 - b, H / 2 - a, b * 2, a * 2); }; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r * 1.15, 0, 7); ctx.fill(); ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill(); bar(r * 0.62, r * 0.17, "#10142a"); return q;   // not red on white, which is a first-aid sign
   }
   const sky = H * 0.4, at = u => sky + (H - sky) * u, half = u => W * (0.05 + 0.37 * u);   // u: 0 at the horizon, 1 at the card's edge
-  ctx.save(); const base = world === "moon"; ctx.fillStyle = base ? "#141b40" : "#7fd0ff"; ctx.fillRect(0, 0, W, sky); ctx.fillStyle = base ? "#8f95a3" : "#5fd068"; ctx.fillRect(0, sky, W, H);
+  ctx.save(); const base = world === "moon", sea = world === "ocean", ice = world === "glacier", [air, land, tar] = { moon: ["#141b40", "#8f95a3", "#3d4250"], ocean: ["#0e5f8c", "#d8c08a", "#3a5566"], glacier: ["#1c3f86", "#f4faff", "#8cc4e6"] }[world] || ["#7fd0ff", "#5fd068", "#6b6f78"];
+  ctx.fillStyle = air; ctx.fillRect(0, 0, W, sky); ctx.fillStyle = land; ctx.fillRect(0, sky, W, H);
+  const oval = (x, y, a, b, c, turn = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, 7); ctx.fill(); }, tri = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); };
+  if (sea) {   // 🌊 v1.63 under water: kelp beside the road, two fish and a few bubbles
+    for (const [x, u, h] of [[0.04, 0.12, 0.42], [0.12, 0.02, 0.3], [0.93, 0.04, 0.34], [0.98, 0.3, 0.5]]) { ctx.strokeStyle = "#2fa85a"; ctx.lineCap = "round"; ctx.lineWidth = H * 0.035; ctx.beginPath(); for (let k = 0; k <= 8; k++) ctx.lineTo(W * x + Math.sin(k * 1.1) * H * 0.025, at(u) - H * h * k / 8); ctx.stroke(); }
+    for (const [x, y, c] of [[0.27, 0.13, "#ff8a3d"], [0.74, 0.24, "#ffd400"]]) { const r = H * 0.05; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(W * x - r * 1.1, H * y); ctx.lineTo(W * x - r * 2.1, H * y - r * 0.8); ctx.lineTo(W * x - r * 2.1, H * y + r * 0.8); ctx.closePath(); ctx.fill(); oval(W * x, H * y, r * 1.4, r * 0.85, c); oval(W * x + r * 0.7, H * y - r * 0.2, r * 0.2, r * 0.2, "#10142a"); }
+  }
+  if (ice) {   // ❄️ v1.63 northern lights, snowy mountains and pines
+    ctx.lineCap = "round"; for (const [y, c] of [[0.09, "rgba(90,240,170,0.55)"], [0.16, "rgba(120,200,255,0.45)"]]) { ctx.strokeStyle = c; ctx.lineWidth = H * 0.05; ctx.beginPath(); for (let k = 0; k <= 12; k++) ctx.lineTo(W * k / 12, H * y + Math.sin(k * 0.9) * H * 0.03); ctx.stroke(); }
+    for (const [x, w, h] of [[0.16, 0.2, 0.22], [0.82, 0.24, 0.26]]) { tri(W * x, sky, W * w, H * h, "#a9cdec"); tri(W * x, sky - H * h * 0.55, W * w * 0.45, H * h * 0.45, "#ffffff"); }
+    for (const [x, u, h] of [[0.05, 0.28, 0.3], [0.95, 0.2, 0.26]]) for (const k of [0, 1, 2]) tri(W * x, at(u) - H * h * k * 0.27, H * h * (0.34 - k * 0.07), H * h * 0.45, k % 2 ? "#2f8f78" : "#257a68");
+  }
   if (base) {   // 🌙 the Moon's own look: small stars, the Earth in the sky and a few craters
     ctx.fillStyle = "#ffffff"; for (let k = 0; k < 16; k++) { ctx.beginPath(); ctx.arc((k * 0.618 % 1) * W, (k * k * 0.383 % 0.93) * sky, H * 0.007, 0, 7); ctx.fill(); }
     const ex = Math.min(W * 0.16, H * 0.3), ey = H * 0.19, er = H * 0.12; ctx.fillStyle = "#2f8fff"; ctx.beginPath(); ctx.arc(ex, ey, er, 0, 7); ctx.fill(); ctx.fillStyle = "#4fd06a"; for (const [x, y, a, b] of [[-0.3, -0.25, 0.45, 0.32], [0.35, 0.35, 0.35, 0.28]]) { ctx.beginPath(); ctx.ellipse(ex + x * er, ey + y * er, a * er, b * er, 0.4, 0, 7); ctx.fill(); }
     ctx.fillStyle = "#747a89"; for (const [x, u, r] of [[0.07, 0.3, 0.05], [0.9, 0.22, 0.04], [0.95, 0.62, 0.05], [0.03, 0.75, 0.035]]) { ctx.beginPath(); ctx.ellipse(W * x, at(u), W * r, W * r * 0.35, 0, 0, 7); ctx.fill(); }
   }
-  if (id === "moon") { ctx.fillStyle = "#fff6cf"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, H * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = "#e6d9a0"; for (const [x, y, r] of [[0.84, 0.17, 0.03], [0.885, 0.23, 0.025]]) { ctx.beginPath(); ctx.arc(W * x, H * y, H * r, 0, 7); ctx.fill(); } }
-  ctx.fillStyle = base ? "#3d4250" : "#6b6f78"; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
+  if (id === "moon") { ctx.fillStyle = ice ? "#ffdf6b" : "#fff6cf"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, H * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = ice ? "#e0b63c" : "#e6d9a0"; for (const [x, y, r] of [[0.84, 0.17, 0.03], [0.885, 0.23, 0.025]]) { ctx.beginPath(); ctx.arc(W * x, H * y, H * r, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
   const X = (lane, u) => W / 2 + lane * half(u);
   const stripes = (lane, u) => { for (let k = 0; k < 6; k++) { const a = u + k * 0.045 * (0.4 + u), b = u + (k + 1) * 0.045 * (0.4 + u); ctx.fillStyle = k % 2 ? "#ffd400" : "#ff7a00"; ctx.beginPath(); ctx.moveTo(X(lane, a) - half(a) * 0.3, at(a)); ctx.lineTo(X(lane, a) + half(a) * 0.3, at(a)); ctx.lineTo(X(lane, b) + half(b) * 0.3, at(b)); ctx.lineTo(X(lane, b) - half(b) * 0.3, at(b)); ctx.closePath(); ctx.fill(); } };   // as on the road
   // as on the road: red and yellow bands over the whole width, with white arrows
@@ -100,6 +122,10 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   const star = (x, y, r) => { ctx.fillStyle = "rgba(255,225,77,0.35)"; ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.35, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#ff9d1a"; points(x, y - r * 0.85, r); ctx.fillStyle = "#ffe14d"; points(x, y - r * 0.85, r * 0.7); };
   const falling = (x, y, r) => { ctx.strokeStyle = "#ffb04a"; ctx.lineCap = "round"; ctx.lineWidth = r * 0.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r * 2.6, y - r * 1.6); ctx.stroke(); ctx.fillStyle = "#ffe14d"; points(x, y, r * 1.3); };
   const lift = (x, y, w) => { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(x, y, w * 0.4, w * 0.07, 0, 0, 7); ctx.fill(); };
+  // 🌊 as on the road: a dark grate with bubbles streaming up. ❄️ a big snowball with a blue rim, rolling in from the side with its puffs
+  const vent = (x, y, r, up) => { oval(x, y, r, r * 0.24, "#7fd8ff"); oval(x, y, r * 0.88, r * 0.18, "#1c2a33"); for (let k = 0; k < 7; k++) { const q = r * (0.13 + (k % 3) * 0.06), bx = x + Math.sin(k * 2.1) * r * 0.45, by = y - up * (k + 0.6) / 7; oval(bx, by, q, q, "rgba(191,246,255,0.45)"); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1.5, r * 0.05); ctx.stroke(); } };
+  const pearl = (x, y, r) => { oval(x, y, r, r, "#ff9ad8"); oval(x, y, r * 0.84, r * 0.84, "#ffe6f6"); oval(x - r * 0.28, y - r * 0.3, r * 0.26, r * 0.22, "#ffffff"); };
+  const ball = (x, y, r, from) => { oval(x, y, r * 1.1, r * 0.18, "rgba(40,90,150,0.3)"); for (let k = 1; from && k < 4; k++) oval(x + from * r * (0.9 + k * 0.5), y - r * 0.3, r * (0.34 - k * 0.07), r * (0.34 - k * 0.07), "#ffffff"); oval(x, y - r, r * 1.08, r * 1.08, "#3a6fa8"); oval(x, y - r, r, r, "#ffffff"); for (const [a, b, q] of [[0.42, -0.6, 0.2], [-0.2, -0.88, 0.12], [-0.42, -1.5, 0.23]]) oval(x + a * r, y + b * r, r * q, r * q * 0.62, "#7fb0d8", a); };
   // in half a picture tiny cars were specks on a phone, so they are drawn bigger there, and the other half's car is tiny too
   const size = !two ? 1 : id === "tiny" ? 1.7 : two.some(t => t.id === "tiny") ? 0.75 : 1;
   const car = (def, lane, u, w, o = {}) => draw.car(ctx, X(lane, u), at(u) - (o.up || 0) * H, W * w * size, def, { road: true, t: 0.4, noShadow: !!o.up, ...o });
@@ -111,6 +137,8 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "jumps") { ramp(0.2); ramp(0.5); ramp(0.98); lift(X(-0.55, 0.62), at(0.64), W * 0.17); car(me, -0.55, 0.62, 0.18, { up: 0.12 }); }
   else if (id === "turbo") { draw.tank(ctx, W * 0.86, H * 0.32, H * 0.42); car(rivals[1], 0.45, 0.4, 0.1); car(me, -0.05, 0.94, 0.23, { nitro: true }); }
   else if (id === "stars") { for (const [l, u] of [[0.5, 0.12], [-0.5, 0.32], [0.55, 0.62]]) star(X(l, u), at(u), half(u) * 0.34 + 4); falling(W * 0.62, H * 0.17, H * 0.075); car(me, -0.3, 0.97, 0.2, { nitro: true }); }
+  else if (id === "bubbles") { vent(X(-0.6, 0.25), at(0.25), half(0.25) * 0.36, H * 0.24); vent(X(0.62, 0.55), at(0.55), half(0.55) * 0.34, H * 0.36); vent(X(-0.3, 0.98), at(0.96), half(1) * 0.3, H * 0.3); car(me, -0.35, 0.62, 0.19, { up: 0.14 }); for (const [x, y] of [[0.47, 0.27], [0.56, 0.15], [0.66, 0.1]]) pearl(W * x, H * y, H * 0.055); }
+  else if (id === "balls") { ball(X(-0.55, 0.2), at(0.2), half(0.2) * 0.42, -1); ball(X(0.6, 0.45), at(0.45), half(0.45) * 0.38, 1); ball(X(-0.62, 0.78), at(0.78), half(0.78) * 0.34, -1); car(me, 0.3, 0.97, 0.19, { nitro: true }); if (!two) draw.tank(ctx, W * 0.9, H * 0.76, H * 0.34); }
   else if (id === "boxes") { for (const [u, t] of [[0.2, 0], [0.5, 2]]) for (const l of [-0.62, 0, 0.62]) draw.box(ctx, X(l, u), at(u) - half(u) * 0.2, half(u) * 0.36 + 4, t, l); car(me, 0.1, 0.98, 0.2); }
   ctx.restore(); return q;
 }

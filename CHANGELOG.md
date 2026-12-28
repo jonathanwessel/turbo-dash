@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.63.0 — Crazy races in Deep Blue and Glacier Rink 🌊
+
+- **Crazy races in Deep Blue and Glacier Rink.** A track the player has already won there can come with a twist too, with each world's own look on its card: 168 different races in Deep Blue and 272 in Glacier Rink.
+- **Bubble road,** a twist only Deep Blue has: bubbles all over the road lift the car up to a pearl. Moon jumps and Jump road stay out of Deep Blue, where a car floats a long way already.
+- **Snowball road,** a twist only Glacier Rink has: big snowballs roll in from the side. Steer around them, or smash through with Turbo.
+- **Close races.** The rivals of a crazy race are faster than the track's own. The kid bot wins about 9 in 10 of them.
+- **Fixed:** the save kept 900 crazy races at most, and there are 1072 now. It keeps them all.
+- **For the grown-ups:** the crazy race test runs its worlds side by side (15 seconds, it was 51), the drawing budget has two new cases, and the replay test two new races. Prizes and prices are the same as before.
+- Polish: something new to see, snowballs with a strong blue rim and bubbles that are filled, on every track that has them. Something new to use, the bubbles that lift the car to a pearl.
+
 ## v1.62.0 — Crazy races on the Moon 🌙
 
 - **Crazy races on the Moon.** They came on Earth's roads only, and a player past Rank 20 races mostly elsewhere. Now a Moon track the player has already won can come with a twist too, with the Moon's own look on its card.

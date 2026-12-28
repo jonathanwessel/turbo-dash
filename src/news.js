@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.63.0",
+    pics: [["🌊", "Bubble road in Deep Blue"], ["❄️", "Snowball road on the ice"]],
+    notes: [
+      "Crazy races come in Deep Blue and Glacier Rink now too, on the tracks the player has already won there.",
+      "Deep Blue has Bubble road. Bubbles all over the road lift the car up to a pearl.",
+      "Glacier Rink has Snowball road. Big snowballs roll in, and the player steers around them or uses Turbo.",
+      "Snowballs and bubbles are easier to see on every track that has them.",
+      "Not checked on a real tablet yet. Please see if the new crazy races are fun and not too hard.",
+    ],
+  },
+  {
     v: "1.62.0",
     pics: [["🌙", "Crazy races on the Moon"], ["⭐", "Drive into the fallen stars"]],
     notes: [
