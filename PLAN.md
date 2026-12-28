@@ -2707,6 +2707,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   11 broken copies: 10 red the first time, and one green (the 12% ball), which got its own check. `test-crazy.mjs` runs its worlds side by side (51 s before, 15 s now).
   Found by looking: a vent right before the car drew thick white rings over the view (older), a snowball read as a soap bubble (its shade was the sky's own color), then as a face (two spots side by side), and balls lay right behind boost stripes. All fixed, with the last one a check.
   Helper, four reads: no child stuck and no wrong fact. Full sweep clean at 8 sizes (12 lanes, 1009 s). Not checked on a real tablet.
+  Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1076 s, green the first time: Rank 50 on day 943 (moon 94, ocean 161, glacier 253, toy 368, cloud 532, jungle 739), no 3D Rank 35 on day 352,
+  the first 40 visits as before (12.9 minutes at most), Best badges 98.4% right, strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
 - [ ] **Crazy races in the 3D worlds.** The 3D engine needs sizes and coins of its own. One world at a time.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
