@@ -191,6 +191,10 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   An audit step never loops until luck helps it: it sets the save so the thing comes on the first try.
 - **A gate of its own runs last, on the last code** (v1.61.0). A new line that reads within 10% of its limit is read on 24 seeds before the release check, and again after the last edit of any rule, however small: bigger coins moved every seed's luck and cost a 16 minute check.
 - **A number taken to another world is read there again, beside the plain race** (v1.62.0). Earth's rival speeds for a crazy race did nothing on the Moon, where the plain rivals drive as fast already. Every check was green, and only the probe's plain line showed it.
+- **A number that moves nothing is counted, not raised** (v1.63.0, the third time: v1.43.0's rivals past difficulty 14, v1.62.0's pace on the Moon, and Snowball road). When wins stay the same at a much higher number, a probe counts what holds
+  the cars back (hits, share of their own speed) before the number is turned again, and the test that guards it turns the number up and wants losses.
+- **A list the save keeps has room for all there is** (v1.63.0). The save cut the crazy races met at 900 with 1072 to meet, and nothing would have said so. A `slice` in `src/save.js` on a list that grows with the game has a test that fills it with everything the game can put in it.
+- **A thing's shade is not its background's color** (v1.63.0). The snowball's shaded side was the sky's own blue, so it read as a see-through bubble. Two spots side by side on a round thing are eyes: use three uneven ones.
 - **A card on the way into a race comes before the engine is picked** (v1.60.0). `engineFor` makes the other engine the one the frame loop draws. A card shown after it, before `setup`, stops the game for good on a device that has driven
   no 3D race yet. A new card there gets the audit step `s-dare:toy` does: `td.race` is the same under the card.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
@@ -2692,7 +2696,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Full sweep clean at 8 sizes (12 lanes). Not checked on a real tablet.
   Released 2026-12-27 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1036 s, green the first time: Rank 50 on day 941 (moon 94, ocean 162, glacier 253, toy 367, cloud 531, jungle 738), no 3D Rank 35 on day 354,
   the first 40 visits as before (12.9 minutes at most), Best badges 98.4% right, strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
-- [ ] **Crazy races in Deep Blue and Glacier Rink.** The classic engine too, so the work is each world's own twist, card look and pace. Read each world's pace beside its plain race first (a number from another world may do nothing there). Guesses for the own twist:
+- [x] **Crazy races in Deep Blue and Glacier Rink.** The classic engine too, so the work is each world's own twist, card look and pace. Read each world's pace beside its plain race first (a number from another world may do nothing there). Guesses for the own twist:
   bubbles all over the road in Deep Blue, and snowballs on the ice. A new thing on the road keeps clear of vents, currents, whirlpools and snowbanks (`free` in `crazyRoad` does not look for them yet).
   Notes: built as v1.63.0. **Read** (`WORLD=ocean` and `WORLD=glacier` with `scripts/probes/twists.mjs`, the career's own garages at Ranks 26 to 35): at Earth's and at 1.2 the kid bot won 100 in 100 in both worlds. Deep Blue is at 1.27 (92 to 95 in 100, 78 at 1.3), Glacier Rink at 1.34 to 1.37 (86 to 97, 40 at 1.5).
   Deep Blue has giant, coins, pads, tiny, turbo, boxes and Bubble road, and 14 pairs. No Moon jumps and no Jump road there: a car floats half the way already. Glacier Rink has Earth's eight and Snowball road, and 25 pairs. The kid bot wins 94 and 90 in 100 over all of them.
@@ -2702,6 +2706,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   The career, 330 days on two seeds: 132 crazy races in Deep Blue and 104 on the ice (none before), 52 to 62 of them never met on that road in each world, and the worlds open on the same days.
   11 broken copies: 10 red the first time, and one green (the 12% ball), which got its own check. `test-crazy.mjs` runs its worlds side by side (51 s before, 15 s now).
   Found by looking: a vent right before the car drew thick white rings over the view (older), a snowball read as a soap bubble (its shade was the sky's own color), then as a face (two spots side by side), and balls lay right behind boost stripes. All fixed, with the last one a check.
+  Helper, four reads: no child stuck and no wrong fact. Full sweep clean at 8 sizes (12 lanes, 1009 s). Not checked on a real tablet.
 - [ ] **Crazy races in the 3D worlds.** The 3D engine needs sizes and coins of its own. One world at a time.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
@@ -2741,6 +2746,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 ### Picture leftovers (take one or two as any release's polish)
 Things the picture reviews found that were already on screen before the release that found them, so that release
 shipped. Work them as the "Polish" piece of a release, oldest first, and write "Done in v..." on each line.
+- [ ] **v1.63.0 picture review leftovers** (look only). In a race the three spots on a snowball can still read as a face as it turns. A pearl can lie over the rival of the week's target on the sea road. Tiny cars on a double card look like cars far away on a phone.
 - [ ] **v1.59.0 picture review leftovers** (older than v1.59.0). In the All cars list a ring with "0 / 500", "Catch it 0 / 24", "Fire Station, Rank 15" and "20 School laps" do not say what to do. "SPLASH!", "+5" and GO! can lie over each other at the start, and GO! over the car on an upright phone. "Best" in the Garage does not say best at what.
 - [ ] **v1.58.0 picture review leftovers** (look only). After a car wash the Sparkly car bonus line lies over the little road for 2.6 s on a short phone, once the car has driven in. The medal pushes the little road right of the card's middle. The open gift boxes stand close over the buttons on a tablet. The row of faces never says it is the finishing order (older).
 - [ ] **v1.57.0 picture review leftovers** (look only). In the sticker book's Treasure row the gray fireworks could be a sun, and the gray magic wand is a stick with dots on a phone. In a race the "?!" after a power-up box says nothing
@@ -3515,3 +3521,5 @@ shipped. Work them as the "Polish" piece of a release, oldest first, and write "
   Next is **Crazy races in the other worlds**.
 - 2026-12-27 (v1.62.0): M13's **Crazy races on the Moon**, with the other worlds in boxes of their own. What came back: a number tuned in one place was taken to another and did nothing, which only the reading beside the plain race showed (a rule now, close to v1.43.0's
   "turned both ways first"). And a test that counted how many things were met, and never which, passed on a broken copy. Next is **Crazy races in Deep Blue and Glacier Rink**.
+- 2026-12-27 (v1.63.0): M13's **Crazy races in Deep Blue and Glacier Rink**. What came back: a pace number that did nothing, for a new reason each time, so the rule says to count first now. The save's limit was found by adding up the races before the first line was written, and the
+  one broken copy that stayed green pointed at the one bug of the run that had no check. The crazy race test runs side by side (15 s, not 51). Next is **Crazy races in the 3D worlds**, one world at a time.
