@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.67.0",
+    pics: [["🎉", "Three crazy things at once"]],
+    notes: [
+      "Crazy races can have three twists at once now, like giant rivals, coins and moon jumps.",
+      "They come on a road that has had all the others, so a favorite road stays new for longer.",
+      "They come on Earth, the Moon, Deep Blue and Glacier Rink, and not in the 3D worlds.",
+      "Not checked on a real tablet yet. Please see if a race with three twists is fun and not too much at once.",
+    ],
+  },
+  {
     v: "1.66.0",
     pics: [["🥚", "Drive into dino eggs"], ["🌴", "Swing from vine to vine"]],
     notes: [

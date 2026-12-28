@@ -1,9 +1,9 @@
 // How each crazy race (v1.61, src/crazy.js) compares with the same race without it: wins in 100, the middle place, coins from the road and seconds.
 // One process per twist, side by side (about a minute). It is where TWISTS' pace numbers come from.
 //   node scripts/probes/twists.mjs [races each] [bot,bot] [pace,pace]   -> each twist at these paces instead of its own
-//   WORLD=moon node scripts/probes/twists.mjs                           -> that world's twists on its own roads, with the garages of its ranks (v1.62)
+//   WORLD=moon node scripts/probes/twists.mjs                           -> that world's twists on its own roads, with the garages of its ranks (v1.62). TWO=1 reads its pairs, THREE=1 its threes (v1.67)
 import { spawn } from "node:child_process"; import { availableParallelism } from "node:os";
-import { pinRaces, runRace } from "../racebot.mjs"; import { CARS, TRACKS } from "../../src/data.js"; import { PACES, doublesIn, singlesIn } from "../../src/crazy.js"; import { rng } from "../../src/physics-common.js";
+import { pinRaces, runRace } from "../racebot.mjs"; import { CARS, TRACKS } from "../../src/data.js"; import { PACES, doublesIn, singlesIn, triplesIn } from "../../src/crazy.js"; import { rng } from "../../src/physics-common.js";
 const [n = "30", bots = "new,kid", paces = "own", one] = process.argv.slice(2);
 // garages of Rank 8 to 12, each on roads it wins and on ones it almost wins
 const WORLD = process.env.WORLD || "earth";
@@ -19,7 +19,7 @@ const LAB = LABS[WORLD];
 const CASES = WORLD === "jungle" ? [["stormCrown", 5, ["vines", "stampede"]], ["digger", 5, ["stampede", "logs"]], ["jeep", 5, ["logs", "volcano", "vines"]]] : WORLD === "cloud" ? [["windup", 5, ["rainbow", "bounce"]], ["puff", 5, ["bounce", "windy"]], ["stormCrown", 5, ["windy", "storm", "rainbow"]]] : WORLD === "toy" ? [["buggy", 5, ["bedroom", "blocks"]], ["loopLegend", 5, ["kitchen", "double", "toybox"]], ["windup", 5, ["grandprix", "choochoo", "bedtime"]]] : WORLD === "ocean" ? [["sub", 5, ["kelp", "reef"]], ["diver", 5, ["sunken", "whirlpool", "wreck"]], ["kraken", 5, ["turtles", "trench", "midnight"]]]
   : WORLD === "glacier" ? [["frost", 5, ["icecave", "frozenlake"]], ["snowcat", 5, ["snowball", "penguins", "summit"]], ["polar", 5, ["icebridge", "aurora", "snowstorm"]]] : WORLD === "moon" ? [["champX", 5, ["crater", "moonbase"]], ["rover", 3, ["crater", "meteor"]], ["comet", 5, ["asteroid", "launch"]], ["starfire", 5, ["earthrise", "bigcrater", "darkside"]]] : [["shark", 3, ["farm", "fair", "snow"]], ["champX", 3, ["river", "autumn", "candy"]], ["champX", 5, ["night", "lava", "space"]]];
 if (one === undefined) { process.stderr.setMaxListeners(0);
-  const jobs = ["", ...(process.env.TWO ? doublesIn : singlesIn)(WORLD).flatMap(q => paces.split(",").map(p => q.id + "@" + p))], out = {}; let k = 0;
+  const jobs = ["", ...(process.env.THREE ? triplesIn : process.env.TWO ? doublesIn : singlesIn)(WORLD).flatMap(q => paces.split(",").map(p => q.id + "@" + p))], out = {}; let k = 0;
   await Promise.all(Array.from({ length: Math.min(jobs.length, availableParallelism() - 4) }, async () => { while (k < jobs.length) { const id = jobs[k++]; out[id] = await new Promise((ok, no) => { let s = ""; const p = spawn(process.execPath, [import.meta.filename, n, bots, paces, id || "-"]); p.stdout.on("data", d => s += d); p.stderr.pipe(process.stderr); p.on("close", c => c ? no(new Error(id + " stopped")) : ok(JSON.parse(s))); }); } }));
   for (const b of bots.split(",")) for (const id of jobs) { const q = out[id][b]; console.log(`${b} ${(id || "plain").padEnd(11)} wins ${q.win.toFixed(0).padStart(3)} in 100, place ${q.place.toFixed(1)}, coins ${q.coins.toFixed(0)}, ${q.time.toFixed(1)} s, by case ${q.by.join(" ")}`); }
 } else {

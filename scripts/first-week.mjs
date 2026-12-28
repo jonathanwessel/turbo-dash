@@ -1,6 +1,6 @@
-// 📅 The first 60 visits of a new save (M13, v1.56, 14 since v1.57, 25 since v1.60, 40 since v1.61, 60 since 2026-12-28): the newcomer bot of scripts/first-hour.mjs plays one visit of 15 minutes a day, and this prints for each visit
+// 📅 The first 120 visits of a new save (M13, v1.56, 14 since v1.57, 25 since v1.60, 40 since v1.61, 60 since 2026-12-28, 120 since v1.67): the newcomer bot of scripts/first-hour.mjs plays one visit of 15 minutes a day, and this prints for each visit
 // what was new, what was bought, the races won and what the player was close to when it ended.
-//   node scripts/first-week.mjs             -> 12 seeds, 60 visits, 15 minutes each (30 seconds)
+//   node scripts/first-week.mjs             -> 12 seeds, 120 visits, 15 minutes each (a minute). CAREER_FARM=1 races one favorite road every second time (gated at 60 visits)
 //   node scripts/first-week.mjs 12 21 20    -> 12 seeds, 21 visits, 20 minutes each
 // New is counted as in the first hour: a track, car, pet, paint, boss or sticker, a surprise in a gift, and what a Racer Rank opens. Left out, as there: school laps and
 // Main Street. WEEK_FULL=1 prints every visit of every seed.
@@ -16,7 +16,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 const WEEKS = 14, GAP = 7, LATER = 10, HATS_TO = 25, LAST = 14, gapOf = visit => visit <= WEEKS ? GAP : visit <= HATS_TO ? LATER : LAST;
-const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || 60), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
+const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || (process.env.CAREER_FARM === "1" ? 60 : 120)), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
 const runs = await Promise.all(Array.from({ length: SEEDS }, (_, i) => new Promise((ok, no) => {
   const file = join(dir, i + ".json");
   spawn(process.execPath, [join(root, "scripts/career.mjs"), "200", String(DAYS + 1), "0"], { cwd: root, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, CAREER_HOUR: String(MIN), CAREER_VISITS: String(DAYS), CAREER_SEED: String(i + 1), CAREER_JSON: file } })

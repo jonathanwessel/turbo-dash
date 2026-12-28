@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.67.0 — Triple crazy 🎉
+
+- **Three twists at once.** A road that has had every single twist and every pair gets crazy races with three of them, like giant rivals, coins and moon jumps. There are 22 on every Earth road, 8 on every Moon and Deep Blue track and 27 on every Glacier Rink track.
+- **A favorite road stays new for longer.** A player who races one road every second time used to run out of new races there after about 200 races. Now it takes about 280.
+- **One picture with all of it.** The card shows one road with all three things on it, and not three small pictures.
+- **Close races.** The rivals' pace is added up from the three twists. The newcomer bot wins about 8 in 10 on Earth, and the kid bot about 9 in 10 in the other worlds.
+- **For the grown-ups:** the release check has a new gate, a newcomer with one favorite road who finds something new in each of the first 60 visits, and the plain newcomer is read for 120 visits now, not 60. Prizes, prices, the save and the plain races are the same as before. The 3D worlds have no threes, since each pair there is a size and a road already.
+- Polish: something new to see, the card with three twists on one road. Something new to use, 22 more races on every Earth road.
+
 ## v1.66.0 — Crazy races in Dino Jungle 🌴
 
 - **Crazy races in Dino Jungle,** the last world without them. A jungle track the player has already won can come with a twist too: six twists and eight pairs of them, 56 different races.

@@ -105,6 +105,12 @@ const EXTRA = {
   "s-crazy-eggs": toyCard("eggs", "stampede"),
   "s-crazy-vines": toyCard("vines", "vines"),
   "s-crazy-wildtwo": toyCard("giant+eggs", "stampede"),
+  "s-crazy-three": crazyCard("giant+coins+moon", "farm"),   // v1.67 three at once: one road with all of it
+  "s-crazy-three2": crazyCard("pads+tiny+turbo", "space"),
+  "s-crazy-three3": crazyCard("moon+jumps+turbo", "candy"),
+  "s-crazy-moonthree": crazyCard("giant+turbo+stars", "crater"),
+  "s-crazy-seathree": crazyCard("tiny+turbo+bubbles", "kelp"),
+  "s-crazy-icethree": crazyCard("moon+tiny+balls", "frozenlake"),
   "s-crazy-balls": crazyCard("balls", "frozenlake"),
   "s-crazy-icetwo": crazyCard("moon+balls", "frozenlake"),
   "s-race-crazy-giant": `(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); if (__td.race.update && Object.hasOwn(__td.race, "update")) { delete __td.race.update; document.getElementById("btn-pause").click(); await w(200); document.getElementById("btn-quit").click(); await w(300); } __td.goHub(); __td.crazy("giant"); __td.startRace(__td.TRACKS.find(t => t.id === "farm")); await w(100); document.getElementById("cz-go").click(); await w(300); const r = __td.race; r.state = "race"; r.player.dist = 60 * 200; r.rivals.forEach((c, i) => { c.dist = r.player.dist + (4 + i * 7) * 200; c.offset = c.lane = [0.5, -0.5, 0.1, 0.55, -0.4][i]; c.mood = null; }); r.raceTime = 9; r.player.speed = 9000; r.update(1 / 60); r.popups = []; r.update = () => {}; return r.crazy.id === "giant"; })()`,
@@ -117,6 +123,8 @@ const EXTRA = {
   "s-race-crazy-bubbles": crazyRace("bubbles", "kelp", "r.T.segs.findIndex((s, k) => k > 60 && s.ventTop && s.vent && r.T.segs.slice(k, k + 70).filter(q => q.ventTop).length > 1 && r.T.segs.slice(k - 14, k + 60).every(q => Math.abs(q.p2.world.y - r.T.segs[k].p1.world.y) < 700 && Math.abs(q.curve) < 2.5)) - 1", 22),
   "s-race-crazy-balls": crazyRace("balls", "frozenlake", "r.T.segs.findIndex((s, k) => k > 60 && s.ball && r.T.segs.slice(k, k + 80).filter(q => q.ball).length > 2) + 6", 30),
   // 🧸 v1.64 the 3D ones (at: the player's place along the track, more: what happens before the picture)
+  "s-race-crazy-three": crazyRace("giant+coins+moon", "farm", "r.T.segs.findIndex((s, k) => k > 60 && r.T.segs.slice(k, k + 40).filter(q => q.coins.some(c => c.big)).length > 5)", 14),   // v1.67
+  "s-race-crazy-three2": crazyRace("pads+tiny+turbo", "farm", "r.T.segs.findIndex((s, k) => k > 60 && s.boost !== null) - 12", 14),
   "s-race-crazy-blocks": crazyToy("blocks", "toybox", "r.T.blocks[15].s - 26", 60),
   "s-race-crazy-smash": crazyToy("blocks", "kitchen", "r.T.blocks[8].s - 1", 60, "r.player.x = r.T.blocks[8].x; r.player.speed = 60; for (let i = 0; i < 16; i++) r.update(1 / 60);"),
   "s-race-crazy-pillows": crazyToy("pillows", "kitchen", "(r.T.clouds.find(q => q.s0 > 470 && q.x) || r.T.clouds[0]).s0 - 13", 70),

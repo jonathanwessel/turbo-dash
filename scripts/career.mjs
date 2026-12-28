@@ -211,7 +211,9 @@ const WAYS_ON = process.env.CAREER_WAYS !== "0";
 // 🎯 v1.56 half the newcomer's races are on the track with the gold frame, as Main Street's sign says, and it upgrades the car it drives before the others.
 // Without the first it raced Candy Land 190 times in seven visits for 12 wins, and without the second it sat on 3000 coins (CAREER_GOAL, CAREER_MAIN)
 const GOAL_SHARE = +(process.env.CAREER_GOAL ?? 0.5), OWN_FIRST = process.env.CAREER_MAIN !== "0";
+const FAV = process.env.CAREER_FAV ? process.env.CAREER_FAV.split(":") : null;   // v1.67 CAREER_FAV=farm:0.9 races that road 9 times in 10 once it is won (a child with one favorite road)
 function pickRace() {
+  if (FAV && S.bestD[FAV[0] + ":normal"] === 1 && Math.random() < +FAV[1]) return { track: TRACKS.find(t => t.id === FAV[0]), diff: "normal" };
   const way = HOUR && WAYS_ON && lastPick?.track && easierRace(S, lastPick.track, lastPick.diff); if (way) return way;
   const goal = HOUR && GOAL_SHARE && Math.random() < GOAL_SHARE && goalTrack({ ...S, world: "earth" }); if (goal) return { track: goal.track, diff: "normal" };
   // v1.29: only the tracks the player can see (a world still coming soon has tracks no one can win yet)
