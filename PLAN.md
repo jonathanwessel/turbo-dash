@@ -2739,6 +2739,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   The three new frame cases read 4.3 to 5.9 ms (line 16.7). Not checked on a real tablet.
   Helper, three reads: no child stuck. The card's three balloons read as four, then two, then three. Look only, left: a coin on the rainbow can hide half of the player's car for a moment, and the player's cars on the double card are tiny on a phone.
   Full sweep clean at 8 sizes (12 lanes alone, 1078 s). The first try timed out with the strategy bots beside it: only the four sims or one career run go beside a sweep. The career ran green on a copy (Rank 50 on day 945).
+  Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit green the first time: Rank 50 on day 951 (moon 96, ocean 166, glacier 256, toy 370, cloud 537, jungle 747), no 3D Rank 35 on day 350,
+  the first 40 visits 12.9 minutes at most, strategy bots +13%, +2%, +1%, +0%.
 - [ ] **Crazy races in Dino Jungle.** The same: the pace with both ends of its garages (`toy-even.mjs`), and a twist of its own. Vines, mud, log bridges and the herd are on its roads already, so `clear` in `crazyToy` has to keep off mud pools, vines and bridges first (flags 64 and 128, `T.bridges`).
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
