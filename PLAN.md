@@ -2719,10 +2719,12 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Turbo burns 87% of a race at these ranks, so Turbo party and blocks that fill Turbo changed nothing (25.4 s either way). Turbo party is out, and a smash gives speed instead (2 s a race).
   At one pace the first car there lost 9 in 10 where the last one always won. `scripts/probes/toy-even.mjs` finds the pace each garage breaks even at: Booster Tune is worth 0.08 and Turbo time 0.025 a second, Loop Grip and the Wind-Up Motor nothing.
   With those two in the pace (`lift3d`) every garage breaks even at 1.29 to 1.34, on every twist. At 1.265 (Block road 1.42) the kid bot wins 89 in 100, at least 70 in each garage.
-  16 broken copies seen red in the end. Two were green at first: a line that did nothing went out (and came back as a clamp on the lane when giants grew, found by its test), and the pace test asks every garage now.
+  13 broken copies seen red in the end. Two were green at first: a line that did nothing went out (and came back as a clamp on the lane when giants grew, found by its test), and the pace test asks every garage now.
   Helper, three reads: giants read as plain cars twice (2.2 times now, with the player's own car at 0.75), pillows side by side read as an open book (never side by side now), and a giant's target mark floated far over it (on its roof now).
   A giant holds the player up for 0.5 s a race, less than plain rivals do (0.8).
   Full sweep clean at 8 sizes (12 lanes, 1125 s), then the giants changed and the toy steps run again at every size. The four new frame cases read 6.6 to 7.6 ms (line 16.7). The sims and the career ran green on a copy beside the sweep. Not checked on a real tablet.
+  Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit green the first time: Rank 50 on day 942 (moon 94, ocean 164, glacier 254, toy 367, cloud 533, jungle 738), no 3D Rank 35 on day 350,
+  the first 40 visits as before (12.9 minutes at most), strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
 - [ ] **Crazy races in Cloud Kingdom.** As in Toy Track World, with a twist of its own. Read the pace beside its plain race first.
 - [ ] **Crazy races in Dino Jungle.** The same.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
