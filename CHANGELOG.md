@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.66.0 — Crazy races in Dino Jungle 🌴
+
+- **Crazy races in Dino Jungle,** the last world without them. A jungle track the player has already won can come with a twist too: six twists and eight pairs of them, 56 different races.
+- **Egg road,** a twist only this world has: dinosaur eggs stand on the road. The car hatches one by driving into it, a baby dinosaur runs along beside the wall, and the car is faster while it does. An egg hops over a rival, so the eggs are the player's.
+- **Vine road,** a twist only this world has: vine after vine, each over its own pool, in place of the road's own vines and mud. Each swing gives the car a push.
+- **Giant rivals, tiny cars, Coin road and Box road** come there too, clear of the mud, the swings and the log bridges.
+- **Close races in every garage.** The rivals' pace follows a jungle car's home bonus, Mud Flaps and the Jungle Jeep's love of mud.
+- **For the grown-ups:** the 3D frame gate has three new cases and the replay test two new races. Prizes, prices, the save and the plain races are the same as before.
+- Polish: something new to see, the baby dinosaurs. Something new to use, a road full of vines.
+
 ## v1.65.0 — Crazy races in Cloud Kingdom ☁️
 
 - **Crazy races in Cloud Kingdom.** A sky track the player has already won can come with a twist too: six twists and eight pairs of them, 56 different races.

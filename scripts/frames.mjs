@@ -69,6 +69,10 @@ const CASES = [
   { name: "crazy balloons (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, crazy: "giant+balloons", line: { median: 16.7, p90: 25, script: 16 } },
   { name: "crazy balloons low (min, Simple)", world: "cloud", track: "storm", car: "glider", tier: "min", lite: true, crazy: "giant+balloons", line: { median: 16.7, p90: 25, script: 13 } },
   { name: "crazy rainbow (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, crazy: "rainbows", line: { median: 16.7, p90: 25, script: 16 } },
+  // 🌴 v1.66 the same in Dino Jungle: eggs with their babies beside giants, and vine after vine
+  { name: "crazy eggs (light)", world: "jungle", track: "stampede", car: "digger", tier: "light", lite: false, crazy: "giant+eggs", line: { median: 16.7, p90: 25, script: 16 } },
+  { name: "crazy eggs low (min, Simple)", world: "jungle", track: "stampede", car: "digger", tier: "min", lite: true, crazy: "giant+eggs", line: { median: 16.7, p90: 25, script: 13 } },
+  { name: "crazy vines (light)", world: "jungle", track: "vines", car: "digger", tier: "light", lite: false, crazy: "vines", line: { median: 16.7, p90: 25, script: 16 } },
   // 📺 v1.39 the Replay: the race's own 3D draw with a moment of the tape put back on it each frame
   { name: "replay, toy default", world: "toy", car: "toyRacer", tier: "light", lite: false, replay: true, line: { median: 16.7, p90: 25, script: 16 } },
 ];

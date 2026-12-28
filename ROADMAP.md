@@ -387,6 +387,10 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.66.0 🌴 Crazy races in Dino Jungle (shipped)
+Every world has crazy races now (`crazyToy` in `src/toy/track.js`). Egg road and Vine road are its own. What we learned: a thing to catch has to be worth more than missing it at the ranks it comes at. With Mud Flaps a missed vine cost
+0.3 seconds in a whole race, so a swing gives a push there now.
+
 ### v1.65.0 ☁️ Crazy races in Cloud Kingdom (shipped)
 A won sky track can come with a twist too (`crazyToy` in `src/toy/track.js`). Balloon road and Rainbow ride are its own. What we learned: a floor under a number ("never slower than the track's own rivals") can hold it for one garage alone, and a thing
 beside the car needs a look at the moment it is passed, not only while it is ahead.

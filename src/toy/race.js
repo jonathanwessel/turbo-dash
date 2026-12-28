@@ -10,7 +10,7 @@
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep, curveShare, TOY_CURVE, lapTop } from "../physics-common.js";
 import { SIZE3D, lift3d, paceFor, sizeIn3d, twistOf } from "../crazy.js";
-import { BALLOONS, BLOCKS, buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
+import { BALLOONS, BLOCKS, EGGS, VINES, buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
 import { startDare, tickDare } from "../hats.js";
@@ -58,7 +58,7 @@ export class ToyRace {
     this.nitro = Math.min(1, 0.35 + (stats.startNitro || 0)); this.nitroT = 0; this.boostT = 0; this.kickT = 0; this.wallCD = 0; this.bumpCD = 0;
     this.coins = 0; this.popups = []; this.fx = []; this.order = []; this.honks = []; this.hornAt = undefined;
     this.steerIn = 0; this.drafting = false; this.draftShown = false;
-    this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, rainbows: 0, swings: 0, muds: 0, smashes: 0, pops: 0 };
+    this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, rainbows: 0, swings: 0, muds: 0, smashes: 0, pops: 0, eggs: 0 };
     this.lastRainbow = null; this.onRainbow = false; this.wind = 0; this.bounceAt = null; this.lastMud = null; this.inMud = false;
     const slot = k => ({ dist: -(Math.floor(k / 2) + 1) * 5 * Math.max(1, this.rivalSize * 0.8), x: k % 2 ? 1.7 : -1.7 });
     this.player = { isPlayer: true, def: car, speed: mode === "demo" ? V0 * 1.2 : 0, finished: false, air: 0, vy: 0, airT: 0, fly: false, fallT: 0, landV: 0, landN: 0, flipA: 0, flipTo: 0, vine: -1, vineFrom: 0, swung: false, ...slot(5),
@@ -69,7 +69,7 @@ export class ToyRace {
     this.rivals = RIVALS.map((def, i) => ({ def, ...slot(i), speed: mode === "demo" ? V0 : 0, lane: slot(i).x, laneT: 1 + i, knockT: 0, finished: false, air: 0,
       base: V0 * rivalBase(d, i) * this.phys.rival * (mode === "demo" ? 0.8 : this.diff.rival) }));
     // a crazy race is a close one: the fastest rival drives at a share of this car's own top speed (v1.65: slower than the track's own too, when the car is. They speed up so much sooner here that the Wind-Up lost every second race on Cloud Bounce at any number), the others in step behind it
-    if (Q) { const up = Math.max(0.8, lapTop(stats) / BASE_MAX * V0 * (this.home || 1) * (paceFor(Q, track.world) + lift3d(stats, Q.road)) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
+    if (Q) { const up = Math.max(0.8, lapTop(stats) / BASE_MAX * V0 * (this.home || 1) * (paceFor(Q, track.world) + lift3d(stats, Q.road, this.phys.wild ? this.home || 1 : 0)) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).x, laneT: 2, knockT: 0, finished: false, air: 0,
       base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
     this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
@@ -309,6 +309,7 @@ export class ToyRace {
     if (p.airT > 0.35) {
       this.coins += 3; this.runStats.stunts++;
       if (!wobble) { this.boostT = Math.max(this.boostT, 0.9 * (p.cloud ? this.stats.cloudBoost || 1 : p.swung ? this.stats.vineSprings || 1 : 1)); this.nitro = Math.min(1, this.nitro + 0.1); }
+      if (p.swung && this.T.road === "vines") this.kickT = Math.max(this.kickT, VINES.kick);   // 🪢 v1.66 on a Vine road a swing is a push too
       // 🎈 the Cloud Puff's power (v1.30): a Cloud Kingdom landing flings it like a booster (its popup in place of
       // the jump's, so two words never stack)
       const zoom = !wobble && this.stats.zoom && this.phys.sky;
@@ -368,6 +369,7 @@ export class ToyRace {
     const bs = T.blockAt?.get(k);
     if (bs && T.road === "balloons") { if (p.air < BALLOONS.high) for (const b of bs) if (this.smash(b, p)) {   // 🎈 v1.65 every third one is a push
       h.sfx("pop"); if (++this.runStats.pops % BALLOONS.of === 0) { this.kickT = Math.max(this.kickT, BALLOONS.kick); p.speed = Math.max(p.speed, this.topSpeed() * (1 + KICK)); h.sfx("boost"); this.fx.push({ type: "boost", t: this.t }); this.popup("ZOOM!", "#ffe14d"); } else this.popup("POP " + this.runStats.pops % BALLOONS.of, "#ffffff"); } }   // it counts for the player: POP 1, POP 2, ZOOM!
+    else if (bs && T.road === "eggs") { if (p.air < EGGS.high) for (const b of bs) if (this.smash(b, p)) { this.kickT = Math.max(this.kickT, EGGS.kick); h.sfx("hatch"); if (++this.runStats.eggs % 4 === 1) this.popup("CRACK!", "#ffe14d"); } }   // 🥚 v1.66 a baby dinosaur runs along (the view draws it), and the car is faster as long as it does
     else if (bs && p.air < BLOCKS.size * BLOCKS.high) for (const b of bs) if (this.smash(b, p)) { this.runStats.smashes++; this.kickT = Math.max(this.kickT, BLOCKS.kick); h.sfx("bump"); if (this.runStats.smashes % 5 === 1) this.popup("SMASH!", "#ffd400"); }
     const b = T.boxAt.get(k);
     if (b && p.air < 1.6) b.xs.forEach((bx, n) => {
@@ -419,7 +421,7 @@ export class ToyRace {
         if (need > 0) { const dir = dx > 0 || (dx === 0 && c.dist > o.dist) ? 1 : -1, k = Math.min(need, dt * 6) / 2; c.x = clamp(c.x + dir * k, -LIM, LIM); o.x = clamp(o.x - dir * k, -LIM, LIM); }
       }
       c.dist += c.speed * dt;
-      if (T.blocks?.length && T.road !== "balloons" && this.state !== "demo") { const to = sampleAt(T, c.dist); for (let q = ci; q !== to; q = (q + 1) % T.N) { const bs = T.blockAt.get((q + 1) % T.N); if (bs && !(c.air > 0.3)) for (const b of bs) this.smash(b, c); } }   // 🧱 rivals smash them too
+      if (T.blocks?.length && T.road === "blocks" && this.state !== "demo") { const to = sampleAt(T, c.dist); for (let q = ci; q !== to; q = (q + 1) % T.N) { const bs = T.blockAt.get((q + 1) % T.N); if (bs && !(c.air > 0.3)) for (const b of bs) this.smash(b, c); } }   // 🧱 rivals smash them too
       // over a gap rivals fly in a neat arc (they never miss)
       const g = (T.flag[ci] & 2) && T.gaps.find(g => c.dist % T.L >= g.s0 && c.dist % T.L <= g.s1);
       c.air = g ? (g.big ? 8 : 4.5) * Math.sin(Math.PI * ((c.dist % T.L) - g.s0) / (g.s1 - g.s0)) : 0;

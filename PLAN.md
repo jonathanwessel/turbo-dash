@@ -2742,6 +2742,15 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit green the first time: Rank 50 on day 951 (moon 96, ocean 166, glacier 256, toy 370, cloud 537, jungle 747), no 3D Rank 35 on day 350,
   the first 40 visits 12.9 minutes at most, strategy bots +13%, +2%, +1%, +0%.
 - [ ] **Crazy races in Dino Jungle.** The same: the pace with both ends of its garages (`toy-even.mjs`), and a twist of its own. Vines, mud, log bridges and the herd are on its roads already, so `clear` in `crazyToy` has to keep off mud pools, vines and bridges first (flags 64 and 128, `T.bridges`).
+  Notes: built as v1.66.0. Giant, tiny, coins and boxes, and two of its own: Egg road (a hit hatches a baby dinosaur that runs beside the wall for 1.5 s, and the car has more top speed for just as long) and Vine road (4 to 11 vines a lap, each over its own pool, in place of the road's own vines and mud). 8 pairs, 56 races.
+  Eggs are kept in `T.blocks`, so the tape and the replay know them. Coins, boxes and eggs keep off mud, swings and log bridges (`clear` in `crazyToy`). An egg hops over a rival, since only the player hatches them.
+  **Read** (`WORLD=jungle`, the career's own Lab at Ranks 45 and 47): the pace moves the wins at once here (100 in 100 at 1.2, 80 at 1.3, 6 at 1.4 with giants), since jungle rivals speed up twice as fast already.
+  `toy-even.mjs` with 13 garages: even at 1.27 in the Wind-Up and at 1.40 in a full Jungle Jeep. It follows the home bonus (0.6 of it), and on a Vine road Mud Flaps and the Jeep's love of mud too, so all three are in the pace (`lift3d`). After it: 1.25 to 1.31, eggs 1.40 to 1.48, vines 1.26 to 1.35.
+  A caught vine was worth nothing at first: a player who steered to them was 0.3 s ahead of one who missed them all, since Mud Flaps take most of the pool away. A swing on a Vine road gives 1.2 s of more top speed now.
+  At 1.2 to 1.225 (eggs 1.32) the kid bot wins 97 in 100, at least 70 in every garage.
+  19 broken copies seen red but one: a rule that kept a vine's trees off the road never fired on 84 layouts, so it went, and its test stayed.
+  Helper: "Hatch baby dinos to go faster" did not say how, with whole eggs in the picture. It says "Drive into the eggs" now, and the card shows a baby in a broken egg. A baby ran in front of the next egg (it takes the other side now, with a check).
+  Stopped at: tests green, the new audit steps ok at 4 sizes. Not swept yet.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 

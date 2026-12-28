@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.66.0",
+    pics: [["🥚", "Drive into dino eggs"], ["🌴", "Swing from vine to vine"]],
+    notes: [
+      "Crazy races come in Dino Jungle now too, so every world has them.",
+      "Egg road has dinosaur eggs. Drive into one and a baby dino hops out and the car goes faster.",
+      "Vine road has vine after vine to swing on. Each swing makes the car faster.",
+      "Giant rivals, tiny cars, coins and mystery boxes come there too, and then two at once.",
+      "Not checked on a real tablet yet. Please see if the 3D stays smooth and the races are fun.",
+    ],
+  },
+  {
     v: "1.65.0",
     pics: [["🎈", "Pop three balloons to zoom"], ["🌈", "Ride one long rainbow"]],
     notes: [

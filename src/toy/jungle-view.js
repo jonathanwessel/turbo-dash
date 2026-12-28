@@ -3,8 +3,9 @@
 // Bright flat colors and chunky shapes, like the rest of the game. Trees and bushes are instanced, so a whole jungle is
 // a handful of draw calls.
 import * as THREE from "three";
-import { std, canvasTex, rng, mergeStatic } from "./view.js";
-import { toyPoint, DS, HW, VINE, LOGS, HERD, LIMIT, CAR_HW, limitAt, swingAt, herdAt, strollAt, strollBase, strollX, STROLL } from "./track.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { std, canvasTex, rng, mergeStatic, balloonSize } from "./view.js";
+import { toyPoint, BLOCKS, EGGS, DS, HW, VINE, LOGS, HERD, LIMIT, CAR_HW, limitAt, swingAt, herdAt, strollAt, strollBase, strollX, STROLL } from "./track.js";
 import { SHAPES, reach } from "./wild.js";
 import { wildOf } from "../rare.js";
 
@@ -342,6 +343,57 @@ export function placeVines(vm, T, race, t) {
     for (const s of [0, 1]) if (mine) bit(k.line, VINE_BITS + s, vE.copy(vA).addScaledVector(side, s ? BAR : -BAR), vF.set(...toyPoint(T, p.dist, p.x + (s ? 0.95 : -0.95), p.air + 0.75)), 0.45); else k.line.setMatrixAt(VINE_BITS + s, vM.makeScale(0, 0, 0));
     k.line.instanceMatrix.needsUpdate = k.lv.instanceMatrix.needsUpdate = true;
   }
+}
+/* 🥚 v1.66 Egg road: every egg with its colored spots, the two halves of a shell that flies open, and the baby dinosaur that hops out and runs ahead of the
+   car. Eggs are instanced, and the shells and babies are a small pool, since only the last few eggs hatched have one */
+export const BABIES = 10, EGG_COLORS = ["#ff8a2a", "#3fb0e8", "#b06be0", "#28c4a0", "#ff6fa8"], EGG_BIG = 1.12, EGG_UP = 1.22 * EGG_BIG;
+export function eggMeshes(T) {
+  if (T.road !== "eggs") return null;
+  const grp = new THREE.Group(), n = T.blocks.length, night = !!T.track.night, ball = new THREE.SphereGeometry(1, 12, 9), glow = c => night ? { emissive: c, emissiveIntensity: 0.35 } : {};
+  const eggy = g => { const pts = g.attributes.position; for (let k = 0; k < pts.count; k++) { const y = pts.getY(k), w = y > 0 ? 1 - 0.2 * y * y : 1; pts.setXYZ(k, pts.getX(k) * w * 1.02, y * (y > 0 ? 1.42 : 1.22), pts.getZ(k) * w * 1.02); } g.computeVertexNormals(); return g; };
+  const put = (geo, x, y, z, a, b = a, c = a) => geo.clone().scale(a, b, c).translate(x, y, z), paint = (g, c) => { const k = new THREE.Color(c), m = g.attributes.position.count, a = new Float32Array(m * 3); for (let j = 0; j < m; j++) a.set([k.r, k.g, k.b], j * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g; };
+  // spots all around the egg, three sizes
+  const dots = []; for (let k = 0; k < 13; k++) { const a = k * 2.4 + 0.5, y = 0.78 - 1.5 * k / 12, r = Math.sqrt(1 - y * y), w = y > 0 ? 1 - 0.2 * y * y : 1; dots.push(put(ball, Math.cos(a) * r * w * 0.93, y * (y > 0 ? 1.42 : 1.22) * 0.95, Math.sin(a) * r * w * 0.93, 0.19 + 0.06 * (k % 3))); }
+  // half a shell with a jagged rim
+  const half = new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2); { const pts = half.attributes.position; for (let k = 0; k < pts.count; k++) if (pts.getY(k) < 0.02) pts.setY(k, k % 2 ? 0.2 : -0.12); }
+  // the baby, facing +z: a big head, a round body and a tail. Its skin takes the color of the egg's spots
+  const skin = mergeGeometries([put(ball, 0, 1.1, 0, 0.62, 0.62, 0.78), put(ball, 0, 2.15, 0.42, 0.68, 0.6, 0.68), put(ball, 0, 1.98, 1.02, 0.42, 0.32, 0.42), put(ball, 0, 1.2, -0.75, 0.36, 0.34, 0.5), put(ball, 0, 1.4, -1.2, 0.22, 0.22, 0.42), put(ball, 0.6, 1.25, 0.5, 0.13, 0.13, 0.32), put(ball, -0.6, 1.25, 0.5, 0.13, 0.13, 0.32)]);
+  const face = mergeGeometries([paint(put(ball, 0, 1.0, 0.2, 0.48, 0.5, 0.66), "#fff6dc"), ...[-1, 1].flatMap(s => [paint(put(ball, s * 0.4, 2.42, 0.82, 0.24, 0.28, 0.2), "#ffffff"), paint(put(ball, s * 0.45, 2.44, 0.98, 0.13, 0.17, 0.1), "#1b1b22")]), ...[0, 1, 2, 3].map(k => paint(new THREE.ConeGeometry(0.2 - k * 0.02, 0.44, 5).translate(0, [2.9, 2.55, 1.85, 1.72][k], [0.2, -0.2, -0.5, -0.95][k]), "#ffe14d"))]);
+  const leg = mergeGeometries([new THREE.CylinderGeometry(0.2, 0.15, 0.7, 7).translate(0, -0.32, 0), put(ball, 0, -0.66, 0.14, 0.22, 0.13, 0.34)]);
+  const im = (geo, mat, k) => { const m = new THREE.InstancedMesh(geo, mat, k); m.frustumCulled = false; grp.add(m); return m; }, tint = { roughness: 0.6, ...(night ? { emissive: "#ffffff", emissiveIntensity: 0.12 } : {}) };
+  const M = { grp, egg: im(eggy(new THREE.SphereGeometry(1, 18, 14)), std("#fff1cf", { roughness: 0.45, ...glow("#fff1cf") }), n), dots: im(mergeGeometries(dots), std("#ffffff", tint), n), shell: im(eggy(half), std("#fff1cf", { roughness: 0.5, side: THREE.DoubleSide, ...glow("#fff1cf") }), BABIES * 2),
+    skin: im(skin, std("#ffffff", tint), BABIES), face: im(face, std("#ffffff", { vertexColors: true, roughness: 0.5 }), BABIES), legs: im(leg, std("#ffffff", tint), BABIES * 2) };
+  const tone = new THREE.Color(); for (let k = 0; k < n; k++) M.dots.setColorAt(k, tone.set(EGG_COLORS[T.blocks[k].n % 5])); for (let k = 0; k < BABIES; k++) { M.skin.setColorAt(k, tone.set("#ffffff")); M.legs.setColorAt(k * 2, tone); M.legs.setColorAt(k * 2 + 1, tone); }
+  M.egg.castShadow = M.skin.castShadow = true; return M;
+}
+const gA = V(), gU = V(), gF = V(), gP = V(), gS = V(), gB = new THREE.Matrix4(), gM = new THREE.Matrix4(), gN = new THREE.Matrix4(), gQ = new THREE.Quaternion(), gR = new THREE.Quaternion(), gE = new THREE.Euler(), gC = new THREE.Color(), gAt = [0, 0, 0];
+/* the road's own directions at s, as a turn: x to the left, y up, z ahead (the way a baby faces) */
+const ahead = (T, s) => { const i = Math.floor((((s % T.L) + T.L) % T.L) / DS) % T.N; return gQ.setFromRotationMatrix(gB.makeBasis(gA.set(-T.rx[i], -T.ry[i], -T.rz[i]), gU.set(T.ux[i], T.uy[i], T.uz[i]), gF.set(T.fx[i], T.fy[i], T.fz[i]))); };
+/* where the baby of egg b is, u seconds after it hatched, for a car at dist: { s, x, h, size }. It hops out, runs beside the wall a little ahead of the car, and jumps off the road
+   at the end. From the moment of the hit and the car's place alone, so a replay shows it too */
+export function babyAt(b, u, dist, out = {}) {
+  const side = b.side, go = Math.min(1, u / 0.35), off = Math.max(0, (u - EGGS.kick + 0.4) / 0.4), at = 6 + (b.n % 3) * 2.4;
+  out.s = dist + 1.5 + (at - 1.5) * go * (2 - go); out.x = b.x + (side * 3.05 - b.x) * go + side * 4 * off; out.h = (go < 1 ? 1.8 * Math.sin(Math.PI * go) : 0.5 * Math.abs(Math.sin(u * 13 + b.n))) + 3 * Math.sin(Math.PI * 0.75 * off); out.size = 0.88 * Math.min(1, 0.4 + go) * (off > 0.75 ? (1 - off) * 4 : 1); return out;
+}
+/* the eggs near the player, whole or hatched. An egg a rival drives at hops over it, since only the player hatches them */
+export function placeEggs(M, T, race, t, all) {
+  const dist = race.player.dist; let lo = Infinity, hi = -1, slot = 0; const o = {};
+  for (let k = 0; k < T.blocks.length; k++) {
+    const b = T.blocks[k], d = (((b.s - dist) % T.L) + T.L) % T.L, u = t - b.hitAt;
+    if (u >= 0 && u < EGGS.kick && slot < BABIES) {
+      gC.set(EGG_COLORS[b.n % 5]); babyAt(b, u, dist, o); toyPoint(T, o.s, o.x, o.h, gAt); ahead(T, o.s); gN.compose(gP.set(...gAt), gQ, gS.setScalar(o.size)); M.skin.setMatrixAt(slot, gN); M.face.setMatrixAt(slot, gN); M.skin.setColorAt(slot, gC);
+      for (const s of [0, 1]) { gM.compose(gP.set(s ? 0.32 : -0.32, 0.72, 0), gR.setFromEuler(gE.set((s ? 1 : -1) * 0.9 * Math.sin(u * 26), 0, 0)), gS.setScalar(1)).premultiply(gN); M.legs.setMatrixAt(slot * 2 + s, gM); M.legs.setColorAt(slot * 2 + s, gC);
+        // the shell's halves fly up and to the sides with the car, and shrink away
+        const f = Math.max(0, 1 - u / 0.55), q = s ? 1 : -1; toyPoint(T, b.s + b.v * 0.95 * u, b.x + q * (0.5 + 5 * u), EGG_UP + 4.5 * u - 7 * u * u, gAt); ahead(T, b.s); gQ.multiply(gR.setFromEuler(gE.set(u * 5, 0, q * (0.5 + 6 * u)))); M.shell.setMatrixAt(slot * 2 + s, gM.compose(gP.set(...gAt), gQ, gS.setScalar(f * EGG_BIG))); }
+      slot++;
+    }
+    if (!all && d > 230 && d < T.L - 40) continue; lo = Math.min(lo, k); hi = Math.max(hi, k);
+    const gone = u >= 0 && u < BLOCKS.back, size = gone ? Math.max(0, (u - BLOCKS.back + 0.3) / 0.3) : balloonSize(d > T.L / 2 ? d - T.L : d); let hop = 0;
+    for (const c of race.rivals) { const g = Math.abs(((c.dist - b.s) % T.L + T.L * 1.5) % T.L - T.L / 2); if (g < 6 && Math.abs(c.x - b.x) < 2) hop = Math.max(hop, 2.6 * (1 - (g / 6) ** 2)); }
+    ahead(T, b.s).multiply(gR.setFromEuler(gE.set(0, b.n * 1.3, 0.1 * Math.sin(t * 5 + k * 1.7)))); toyPoint(T, b.s, b.x, EGG_UP * size + hop, gAt); gM.compose(gP.set(...gAt), gQ, gS.setScalar(size * EGG_BIG)); M.egg.setMatrixAt(k, gM); M.dots.setMatrixAt(k, gM);
+  }
+  if (hi >= 0) for (const m of [M.egg, M.dots]) { const im = m.instanceMatrix; im.clearUpdateRanges(); if (!all) im.addUpdateRange(lo * 16, (hi - lo + 1) * 16); im.needsUpdate = true; }
+  M.skin.count = M.face.count = slot; M.shell.count = M.legs.count = slot * 2; for (const m of [M.skin, M.face, M.shell, M.legs]) m.instanceMatrix.needsUpdate = true; M.skin.instanceColor.needsUpdate = M.legs.instanceColor.needsUpdate = true;
 }
 /* the dinosaurs' necks sway, each in its own time, and Volcano Night's lava rocks fly up and fall */
 export function jungleTick(land, t) {

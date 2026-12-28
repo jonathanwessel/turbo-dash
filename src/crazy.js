@@ -1,4 +1,4 @@
-// v1.61 crazy races (M13, the fourth week), on the Moon too since v1.62, in Deep Blue and Glacier Rink since v1.63, in Toy Track World since v1.64, in Cloud Kingdom since v1.65. Now and then a race on a track the player has already won comes with a twist: giant rivals, Moon jumps, coins all
+// v1.61 crazy races (M13, the fourth week), on the Moon too since v1.62, in Deep Blue and Glacier Rink since v1.63, in Toy Track World since v1.64, in Cloud Kingdom since v1.65, in Dino Jungle since v1.66. Now and then a race on a track the player has already won comes with a twist: giant rivals, Moon jumps, coins all
 // over the road. It comes from the races, never from a chance: after three races in a row with nothing new (S.gifts.quiet, src/surprise.js), in turns with the rivals' hats
 // while hats are left (src/hats.js). Eight twists, and then two at once, on every Earth road are more than 400 different races (and 600 more in the three worlds after it), so it does not run out as a pile of things to find does.
 // Only on a track won on that level before, so a twist never opens a track or makes a first win easy.
@@ -22,6 +22,8 @@ export const TWISTS = [
   { id: "pillows", name: "Pillow road!", say: "Bounce up to the coins", word: "PILLOW ROAD!", road: "pillows" },   // 🧸 v1.64
   { id: "balloons", name: "Balloon road!", say: "Pop three to zoom", word: "BALLOON ROAD!", road: "balloons" },   // ☁️ v1.65
   { id: "rainbows", name: "Rainbow ride!", say: "Stay on the rainbow to go faster", word: "RAINBOW RIDE!", road: "rainbows" },   // ☁️ v1.65
+  { id: "eggs", name: "Egg road!", say: "Drive into the eggs to go faster", word: "EGG ROAD!", road: "eggs" },   // 🦕 v1.66
+  { id: "vines", name: "Vine road!", say: "Swing from vine to vine", word: "VINE ROAD!", road: "vines" },   // 🦕 v1.66
 ];
 /* v1.64 how big cars are in the 3D worlds, whose road is narrower. A giant holds a player up for half a second a race, less than plain rivals do */
 export const SIZE3D = { giant: 2.2, tiny: 0.6, beside: 0.75 };   // beside: the player's own car beside giants, since the camera sits right behind it and it looked as big as they did
@@ -40,12 +42,15 @@ export const PACES = {
   toy: { giant: 1.265, coins: 1.265, tiny: 1.265, boxes: 1.265, blocks: 1.42, pillows: 1.265 },
   // v1.65: no Pillow road in Cloud Kingdom, whose own clouds bounce a car already
   cloud: { giant: 1.262, coins: 1.257, tiny: 1.257, boxes: 1.257, balloons: 1.375, rainbows: 1.27 },
+  // v1.66: no Pillow, Balloon or Rainbow road in Dino Jungle, which has vines of its own
+  jungle: { giant: 1.205, coins: 1.205, tiny: 1.2, boxes: 1.2, eggs: 1.32, vines: 1.225 },
 };
-const TWO = { earth: 1.18, moon: 1.285, ocean: 1.27, glacier: 1.355, toy: 1.265, cloud: 1.257 };   // two at once: what each adds over this
+const TWO = { earth: 1.18, moon: 1.285, ocean: 1.27, glacier: 1.355, toy: 1.265, cloud: 1.257, jungle: 1.203 };   // two at once: what each adds over this
 export const paceFor = (q, world) => { const P = PACES[world] || PACES.earth; return P[q.id] ?? (q.two ? +(P[q.two[0].id] + P[q.two[1].id] - TWO[world]).toFixed(3) : TWO[world]); };
 /* v1.64 in the 3D worlds a car drives boosted for most of a race, so the pace also follows how long its Turbo burns and its Booster Tune. Without it the car bought
    first there lost 9 in 10 at the number the last one always won at (scripts/probes/toy-even.mjs). Loop Grip and the Wind-Up Motor are worth nothing here. v1.65: Rainbow Shine is, on a road that is one long rainbow, and so is the Cloud Puff's zoom at every landing */
-export const lift3d = (stats, road = "") => (road === "rainbows" ? 0.55 * (stats.rainbowShine || 0) : 0) + (stats.zoom ? 0.045 : 0) + 0.3 * ((stats.boosterTune || 1) - 1) + 0.025 * (stats.nitroTime - 6.5);
+// v1.66 wild: the car's home bonus in Dino Jungle, which is worth more there than the top speed it gives (a car speeds up again after every puddle and swing). On a Vine road the cars that mud does not stop lose less at a missed vine
+export const lift3d = (stats, road = "", wild = 0) => (wild ? 0.6 * (wild - 1) + (stats.mudder ? 0.012 : 0) + (road === "vines" ? 0.08 * (stats.mudFlaps || 0) + (stats.mudder ? 0.04 : 0) : 0) : 0) + (road === "rainbows" ? 0.55 * (stats.rainbowShine || 0) : 0) + (stats.zoom ? 0.045 : 0) + 0.3 * ((stats.boosterTune || 1) - 1) + 0.025 * (stats.nitroTime - 6.5);
 export const CRAZY = { rank: 8, quiet: 3 };
 /* two twists at once ("giant+moon"), for a road that had all the single ones: not two that change the road, and not giant and tiny */
 export const DOUBLES = TWISTS.flatMap((a, i) => TWISTS.slice(i + 1).filter(b => !(a.road && b.road) && !(a.rival && b.rival)).map(b => ({ ...a, ...b, id: a.id + "+" + b.id, two: [a, b], name: "Double crazy!", say: `${a.name.slice(0, -1)} and ${b.name[0].toLowerCase()}${b.name.slice(1, -1)}`, word: "DOUBLE CRAZY!" })));
@@ -107,7 +112,7 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     const r = H * 0.15, bar = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(W / 2 - a, H / 2 - b, a * 2, b * 2); ctx.fillRect(W / 2 - b, H / 2 - a, b * 2, a * 2); }; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r * 1.15, 0, 7); ctx.fill(); ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill(); bar(r * 0.62, r * 0.17, "#10142a"); return q;   // not red on white, which is a first-aid sign
   }
   const sky = H * 0.4, at = u => sky + (H - sky) * u, half = u => W * (0.05 + 0.37 * u);   // u: 0 at the horizon, 1 at the card's edge
-  ctx.save(); const base = world === "moon", sea = world === "ocean", ice = world === "glacier", toy = world === "toy", cloud = world === "cloud", [air, land, tar] = { moon: ["#141b40", "#8f95a3", "#3d4250"], ocean: ["#0e5f8c", "#d8c08a", "#3a5566"], glacier: ["#1c3f86", "#f4faff", "#8cc4e6"], toy: ["#bfe4ff", "#d9a066", "#ff8a2e"], cloud: ["#6cc0ff", "#a8dcff", "#8f74f0"] }[world] || ["#7fd0ff", "#5fd068", "#6b6f78"];
+  ctx.save(); const base = world === "moon", sea = world === "ocean", ice = world === "glacier", toy = world === "toy", cloud = world === "cloud", wild = world === "jungle", [air, land, tar] = { moon: ["#141b40", "#8f95a3", "#3d4250"], ocean: ["#0e5f8c", "#d8c08a", "#3a5566"], glacier: ["#1c3f86", "#f4faff", "#8cc4e6"], toy: ["#bfe4ff", "#d9a066", "#ff8a2e"], cloud: ["#6cc0ff", "#a8dcff", "#8f74f0"], jungle: ["#8fe0f2", "#5fbb45", "#e0a63c"] }[world] || ["#7fd0ff", "#5fd068", "#6b6f78"];
   ctx.fillStyle = air; ctx.fillRect(0, 0, W, sky); ctx.fillStyle = land; ctx.fillRect(0, sky, W, H);
   const oval = (x, y, a, b, c, turn = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, 7); ctx.fill(); }, tri = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); };
   if (sea) {   // 🌊 v1.63 under water: kelp beside the road, two fish and a few bubbles
@@ -127,6 +132,12 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   if (cloud) {   // ☁️ v1.65 up in the sky: a pink castle far off, and clouds all around the road
     for (const [x, w, h] of [[0.78, 0.05, 0.2], [0.86, 0.07, 0.29], [0.94, 0.05, 0.2]]) { ctx.fillStyle = "#ffc4e4"; ctx.fillRect(W * x - H * w, sky - H * h, H * w * 2, H * h); tri(W * x, sky - H * h, H * w * 1.4, H * 0.11, "#8a5cff"); }
     for (const [x, y, r] of [[0.1, 0.12, 0.07], [0.42, 0.07, 0.05], [0.86, 0.42, 0.11], [0.14, 0.44, 0.1], [0.04, 0.66, 0.13], [0.97, 0.68, 0.14]]) for (const [a, b, q] of [[-1, 0.15, 0.7], [0, -0.2, 1], [1, 0.15, 0.7]]) oval(W * x + a * r * H, H * (y + b * r), r * q * H, r * q * H * 0.75, "#ffffff");
+  }
+  if (wild) {   // 🌴 v1.66 a volcano with lava on it far off, and round trees and palms beside the road
+    tri(W * 0.8, sky, W * 0.2, H * 0.27, "#8d6a55"); ctx.fillStyle = "#ff7a1a"; ctx.beginPath(); ctx.moveTo(W * 0.768, sky - H * 0.226); ctx.lineTo(W * 0.8, sky - H * 0.29); ctx.lineTo(W * 0.832, sky - H * 0.226); ctx.lineTo(W * 0.815, sky - H * 0.17); ctx.lineTo(W * 0.8, sky - H * 0.21); ctx.lineTo(W * 0.785, sky - H * 0.15); ctx.closePath(); ctx.fill();
+    for (const [x, u, h, palm] of [[0.2, 0.02, 0.24, 0], [0.33, 0, 0.18, 0], [0.62, 0, 0.17, 0], [0.96, 0.02, 0.26, 0], [0.06, 0.2, 0.42, 1], [0.95, 0.3, 0.44, 1]]) { const X = W * x, y = at(u), r = H * h; ctx.fillStyle = "#8a5a30"; ctx.fillRect(X - r * 0.07, y - r * 0.8, r * 0.14, r * 0.8);
+      if (palm) { ctx.strokeStyle = "#2f9e44"; ctx.lineCap = "round"; ctx.lineWidth = r * 0.11; for (const [a, b] of [[-0.55, 0.12], [-0.4, -0.2], [0, -0.3], [0.4, -0.2], [0.55, 0.12]]) { ctx.beginPath(); ctx.moveTo(X, y - r * 0.8); ctx.quadraticCurveTo(X + a * r * 0.6, y - r * 1.12, X + a * r, y - r * (0.8 - b)); ctx.stroke(); } }
+      else for (const [a, b, q] of [[-0.25, 0.72, 0.28], [0.25, 0.72, 0.28], [0, 0.95, 0.33]]) oval(X + a * r, y - b * r, q * r, q * r * 0.85, a ? "#2f9e44" : "#46b84e"); }
   }
   if (base) {   // 🌙 the Moon's own look: small stars, the Earth in the sky and a few craters
     ctx.fillStyle = "#ffffff"; for (let k = 0; k < 16; k++) { ctx.beginPath(); ctx.arc((k * 0.618 % 1) * W, (k * k * 0.383 % 0.93) * sky, H * 0.007, 0, 7); ctx.fill(); }
@@ -157,6 +168,11 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   // ☁️ v1.65 as on the road: a round balloon on its string, and the rainbow that weaves along the road
   const balloon = (l, u, c) => { const r = half(u) * 0.15 + 4, x = X(l, u), y = at(u) - r * 2.5; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.beginPath(); ctx.moveTo(x, y + r); ctx.lineTo(x, at(u)); ctx.stroke(); tri(x, y + r * 1.4, r * 0.25, r * 0.4, c); oval(x, y, r, r * 1.15, c); oval(x - r * 0.35, y - r * 0.45, r * 0.2, r * 0.3, "#ffffff", 0.5); };
   const band = u => 0.4 * Math.sin(u * 5.2 + 2.4), bow = () => ["#ff3b3b", "#ff9a1f", "#ffe11f", "#3fd65a", "#2f8fff", "#9a4dff"].forEach((c, k) => { const e = j => u => X(band(u) + (j - 3) * 0.15, u); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i <= 24; i++) ctx.lineTo(e(k)(i / 24), at(i / 24)); for (let i = 24; i >= 0; i--) ctx.lineTo(e(k + 1)(i / 24), at(i / 24)); ctx.closePath(); ctx.fill(); });
+  // 🦕 v1.66 as on the road: a big egg with spots, a baby dinosaur (seen from the side, running to the right, or left with dir -1), and a vine with its red bar
+  const egg = (l, u, c) => { const r = half(u) * 0.17 + 4, x = X(l, u), y = at(u) - r * 1.2; oval(x, at(u), r * 1.05, r * 0.2, "rgba(0,0,0,0.25)"); const shell = (k, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - r * k, y + r * 0.25 * k); ctx.bezierCurveTo(x - r * k, y - r * 0.7 * k, x - r * 0.55 * k, y - r * 1.4 * k, x, y - r * 1.4 * k); ctx.bezierCurveTo(x + r * 0.55 * k, y - r * 1.4 * k, x + r * k, y - r * 0.7 * k, x + r * k, y + r * 0.25 * k); ctx.bezierCurveTo(x + r * k, y + r * 1.5 * k, x - r * k, y + r * 1.5 * k, x - r * k, y + r * 0.25 * k); ctx.fill(); }; shell(1.1, "#8a5a30"); shell(1, "#fff6dc"); for (const [a, b, q] of [[-0.4, 0.45, 0.24], [0.42, 0.05, 0.27], [-0.15, -0.6, 0.2]]) oval(x + a * r, y + b * r, r * q, r * q, c); };
+  const baby = (x, y, r, c, dir = 1) => { ctx.save(); ctx.translate(x, y); ctx.scale(dir * r, r); oval(0, 0, 0.8, 0.12, "rgba(0,0,0,0.25)"); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-1.3, -1.05); ctx.quadraticCurveTo(-0.7, -0.6, -0.3, -0.4); ctx.lineTo(-0.1, -0.95); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.lineWidth = 0.22; for (const [a, b] of [[-0.1, -0.35], [0.15, 0.5]]) { ctx.beginPath(); ctx.moveTo(a, -0.45); ctx.lineTo(b, -0.08); ctx.stroke(); } oval(0, -0.7, 0.5, 0.42, c, -0.3); oval(0.12, -0.6, 0.3, 0.27, "#fff6dc", -0.3); oval(0.42, -1.4, 0.5, 0.42, c); oval(0.8, -1.28, 0.3, 0.24, c); oval(0.5, -1.5, 0.17, 0.19, "#ffffff"); oval(0.56, -1.5, 0.09, 0.12, "#10142a"); ctx.restore(); };
+  const vine = (x, y, w, sway = 0) => { ctx.strokeStyle = "#2f7a2a"; ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, w * 0.09); ctx.beginPath(); ctx.moveTo(x + sway, 0); ctx.quadraticCurveTo(x + sway * 0.2, y * 0.5, x, y - w * 0.45); ctx.moveTo(x - w * 0.5, y); ctx.lineTo(x, y - w * 0.45); ctx.lineTo(x + w * 0.5, y); ctx.stroke(); for (let k = 1; k < 4; k++) oval(x + sway * (1 - k / 4) ** 2 + (k % 2 ? 1 : -1) * w * 0.14, (y - w * 0.45) * k / 4, w * 0.17, w * 0.08, "#8be04e", k % 2 ? 0.5 : -0.5); ctx.strokeStyle = "#ff2f3c"; ctx.lineWidth = Math.max(3, w * 0.17); ctx.beginPath(); ctx.moveTo(x - w * 0.5, y); ctx.lineTo(x + w * 0.5, y); ctx.stroke(); for (const s of [-1, 1]) oval(x + s * w * 0.55, y, w * 0.13, w * 0.13, "#ffffff"); };
   // in half a picture tiny cars were specks on a phone, so they are drawn bigger there, and the other half's car is tiny too
   const size = !two ? 1 : id === "tiny" ? 1.7 : two.some(t => t.id === "tiny") ? 0.75 : 1;
   const car = (def, lane, u, w, o = {}) => draw.car(ctx, X(lane, u), at(u) - (o.up || 0) * H, W * w * size, def, { road: true, t: 0.4, noShadow: !!o.up, ...o });
@@ -174,6 +190,10 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "pillows") { pillow(-0.6, 0.14, "#8a5cff"); pillow(0.55, 0.34, "#19b8d8"); pillow(-0.3, 0.92, "#ff5fa8"); lift(X(-0.3, 0.66), at(0.62), W * 0.17); car(me, -0.3, 0.62, 0.19, { up: 0.16 }); for (const [x, y] of [[0.52, 0.4], [0.6, 0.27], [0.69, 0.2]]) draw.coin(ctx, W * x, H * y, H * 0.12, 0, 0); }
   else if (id === "balloons") { for (const u of [0.02, 0.25, 0.55]) balloon(-0.55, u, "#1f8cff"); car(me, -0.38, 0.97, 0.2, { nitro: true }); }
   else if (id === "rainbows") { bow(); car(me, band(0.8), 0.97, 0.2, { nitro: true }); }
+  else if (id === "eggs") { egg(0.55, 0.14, "#b06be0"); egg(-0.8, 0.26, "#ff8a2a"); egg(0.62, 0.56, "#3fb0e8"); { const x = X(-0.12, 0.42), y = at(0.42), r = H * 0.105, rim = (s, x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(-r, 0); for (let k = 1; k < 7; k++) ctx.lineTo(-r + k * r / 3.5, k % 2 ? -r * 0.35 * s : 0); ctx.lineTo(r, 0); ctx.quadraticCurveTo(r, r * 1.1 * s, 0, r * 1.15 * s); ctx.quadraticCurveTo(-r, r * 1.1 * s, -r, 0); ctx.closePath(); ctx.fillStyle = "#fff6dc"; ctx.fill(); ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.stroke(); ctx.restore(); }; baby(x, y - r * 0.55, H * 0.15, "#28c4a0"); rim(1, x, y - r * 0.8, 0); rim(-1, x - r * 1.3, y - r * 3.5, -0.5); }   // it stands in its broken egg, the top half flying off
+    if (!two) baby(X(-0.78, 0.8), at(0.8), H * 0.17, "#ff6fa8"); car(me, -0.1, 0.97, 0.2, { nitro: true }); }
+  else if (id === "vines") { const pool = (u, v) => { ctx.fillStyle = "#3f9a86"; ctx.beginPath(); ctx.moveTo(X(-1, u), at(u)); ctx.lineTo(X(1, u), at(u)); ctx.lineTo(X(1, v), at(v)); ctx.lineTo(X(-1, v), at(v)); ctx.closePath(); ctx.fill(); for (const [l, q] of [[-0.7, 0.3], [0.75, 0.55], [-0.5, 0.8]]) { const w = u + (v - u) * q; oval(X(l, w), at(w), half(w) * 0.13, half(w) * 0.05, "#7ee04a"); } }; pool(0.16, 0.32); pool(0.55, 0.9); lift(X(-0.15, 0.72), at(0.74), W * 0.2);
+    vine(X(0.5, 0.36), at(0.02), H * 0.17, W * 0.03); car(me, -0.15, 0.72, 0.2, { up: 0.13 }); vine(X(-0.15, 0.72), at(0.72) - H * 0.13 - W * 0.2 * size * 0.62, H * 0.26, -W * 0.05); }
   else if (id === "boxes") { for (const [u, t] of [[0.2, 0], [0.5, 2]]) for (const l of [-0.62, 0, 0.62]) draw.box(ctx, X(l, u), at(u) - half(u) * 0.2, half(u) * 0.36 + 4, t, l); car(me, 0.1, 0.98, 0.2); }
   ctx.restore(); return q;
 }

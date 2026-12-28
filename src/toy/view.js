@@ -17,7 +17,7 @@ import { drawOutSign } from "../knock-draw.js";
 import { heapOf, drawSpill, boxColors } from "../chase-draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
-import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
+import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, eggMeshes, placeEggs, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -756,6 +756,7 @@ export class ToyView {
       this.coins = new THREE.InstancedMesh(this.coinGeo, this.coinMat, T.coins.length); this.coins.castShadow = true; this.world.add(this.coins);
       this.blocks = blockMesh(T, this.blockTex); if (this.blocks) this.world.add(this.blocks);   // 🧱 v1.64
       this.balloons = balloonMesh(T); if (this.balloons) this.world.add(this.balloons.grp);   // 🎈 v1.65
+      this.eggs = eggMeshes(T); if (this.eggs) this.world.add(this.eggs.grp);   // 🥚 v1.66
       const nb = T.boxes.length * 3;
       this.boxes = new THREE.InstancedMesh(new RoundedBoxGeometry(1.6, 1.6, 1.6, 2, 0.25), plastic("#ffffff", { map: this.boxTex, transparent: true, opacity: 0.95 }), Math.max(1, nb));
       this.boxes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, nb) * 3), 3); this.world.add(this.boxes);
@@ -1007,6 +1008,7 @@ export class ToyView {
     this.boxes.instanceMatrix.needsUpdate = true; if (this.boxes.instanceColor) this.boxes.instanceColor.needsUpdate = true;
     if (this.blocks) { placeBlocks(this.blocks, T, p.dist, t, this.blocksFor !== race.raceSeq); this.blocksFor = race.raceSeq; }   // 🧱 v1.64
     if (this.balloons) { placeBalloons(this.balloons, T, p.dist, t, this.blocksFor !== race.raceSeq); this.blocksFor = race.raceSeq; }   // 🎈 v1.65
+    if (this.eggs) { placeEggs(this.eggs, T, race, t, this.blocksFor !== race.raceSeq); this.blocksFor = race.raceSeq; }   // 🥚 v1.66
     for (const w of this.tm.wheels) w.rotation.y += dt * 14;
     if (this.train) placeTrain(this.train, T, trainAt(T, p.dist), dt, trainRolling(T, p.dist));
     // ☁️ a cloud squashes flat and springs back when the player bounces off it, and breathes a little otherwise

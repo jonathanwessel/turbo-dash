@@ -157,12 +157,18 @@ export const BLOCKS = { kick: 0.7, back: 5, half: 1.5, size: 1.55, high: 2 };
 export const BALLOONS = { of: 3, step: 9, gap: 26, kick: 1.6, high: 3.2 };
 // 🌈 v1.65 Rainbow ride: one rainbow all along the road, weaving wider than a plain one, so a car that only holds the middle leaves it at every bend of it
 export const RIDE = { amp: 1.7, wave: 170, least: 30 };
+// 🥚 v1.66 Egg road: dinosaur eggs on the road, one at a time. A car that drives into one hatches it: a baby dinosaur hops out and runs ahead of the car
+// for EGGS.kick seconds, and the car has more top speed for just as long. They are kept in T.blocks as the balloons are, and rivals leave them alone. high: a car above this flies over them
+export const EGGS = { gap: 24, kick: 1.5, high: 2.6 };
+// 🪢 v1.66 Vine road: vine after vine, every VINES.gap units where the road is free for a swing, in place of the road's own vines and mud.
+// kick: seconds of more top speed after each swing (with Mud Flaps a missed vine cost next to nothing, and then a caught one was worth nothing)
+export const VINES = { kick: 1.2, gap: 60, before: 14, after: 48 };
 /* v1.64 a copy of a built track with coins, ? boxes or towers of blocks all over it. No luck in it: the same road each time. The road
    itself (its shape, loops, gaps and boosters) is shared with the plain track */
 export function crazyToy(T0, road) {
   const T = { ...T0, road, coins: T0.coins.map(c => ({ ...c, taken: false })), boxes: T0.boxes.map(b => ({ ...b, until: [0, 0, 0] })), blocks: [] }, { N } = T;
   // clear road from a units before s to b units after it: no loop, gap or booster, and none of its own boxes
-  const clear = (s, a, b) => { for (let q = s - a; q <= s + b; q += DS) if (T.flag[sampleAt(T, q)] & (3 | 4 | 16)) return false; return T.boxes.every(x => Math.abs(x.s - s) > 7); };
+  const clear = (s, a, b) => { for (let q = s - a; q <= s + b; q += DS) if (T.flag[sampleAt(T, q)] & (3 | 4 | 16 | 64 | 128)) return false; return T.boxes.every(x => Math.abs(x.s - s) > 7) && !T.vines.some(v => s + b > v.s0 - 4 && s - a < v.s0 + VINE.reach + 4) && !T.bridges.some(q => s + b > q.s0 - LOGS.ease && s - a < q.s1 + LOGS.ease); };   // v1.66: no mud, no swing and no log bridge either
   const end = T.L - 24;
   if (road === "coins") {   // two rows that weave, one on each side, in place of the road's own rows (the ones on a loop or over a gap stay)
     T.coins = T.coins.filter(c => c.loop || c.air);
@@ -175,6 +181,21 @@ export function crazyToy(T0, road) {
   if (road === "balloons") { const lanes = [-2.2, 0, 2.2, 0], { of, step, gap } = BALLOONS, len = (of - 1) * step; let n = 0;
     for (let s = 45; s + len < end; s += 2) { if (!clear(s, 8, len + 5)) continue; for (let j = 0; j < of; j++) T.blocks.push({ s: s + j * step, i: sampleAt(T, s + j * step), x: lanes[n % 4], n, hitAt: -99, dir: 0, v: 0 }); n++; s += len + gap - 2; }
     T.coins = T.coins.filter(c => c.h || c.loop || !T.blocks.some(b => Math.abs(b.s - c.s) < 3 && Math.abs(b.x - c.x) < 1.6)); }
+  if (road === "eggs") { const lanes = [-2.2, 0, 2.2, -2.2, 2.2, 0]; let n = 0;
+    // side: where its baby runs, never in the next egg's lane
+    for (let s = 40; s < end; s += 2) { if (!clear(s, 5, 4)) continue; T.blocks.push({ s, i: sampleAt(T, s), x: lanes[n % 6], side: -Math.sign(lanes[(n + 1) % 6]) || Math.sign(lanes[n % 6]) || 1, n, hitAt: -99, dir: 0, v: 0 }); n++; s += EGGS.gap - 2; }
+    T.coins = T.coins.filter(c => c.h || c.loop || !T.blocks.some(b => Math.abs(b.s - c.s) < 3 && Math.abs(b.x - c.x) < 1.6)); }
+  if (road === "vines") {   // its own vines and mud go, and new vines come wherever a swing has room
+    T.flag = T0.flag.map(f => f & ~(64 | 128)); T.vines = []; T.muds = []; const lanes = [0, 0, -2.2, -2.2, 0, 2.2, 2.2];
+    const room = s => { for (let q = s - VINES.before; q <= s + VINES.after; q += DS) { const i = sampleAt(T, q); if (T.flag[i] & (3 | 4) || Math.abs(T.k[i]) > 0.02 || limitAt(T, q) < LIMIT) return false; }
+      return true; };
+    for (let s = 52; s + VINES.after < end; s += 2) { if (!room(s)) continue; const id = T.vines.length; T.vines.push({ s0: s, s1: s + VINE.len, x: lanes[id % lanes.length], id }); T.muds.push({ s0: s + VINE.pool[0], s1: s + VINE.pool[1], x: 0, half: HW, pool: true, id }); s += VINES.gap - 2; }
+    const mark = (a, b, bit) => { for (let i = Math.floor(a / DS); i <= Math.floor(b / DS); i++) T.flag[i % N] |= bit; }; for (const m of T.muds) mark(m.s0, m.s1, 64); for (const v of T.vines) mark(v.s0, v.s1, 128);
+    const under = (s, a) => T.vines.some(v => s > v.s0 - a && s < v.s0 + VINE.reach + 4); T.boxes = T.boxes.filter(b => !under(b.s, 8)); for (let s = 60; s < end; s += 2) if (clear(s, 10, 8) && T.boxes.every(b => Math.abs(b.s - s) > 150)) T.boxes.push({ s, i: sampleAt(T, s), xs: [-2.4, 0, 2.4], until: [0, 0, 0] });
+    T.coins = T.coins.filter(c => c.loop || (c.air ? T.flag[c.i] & 2 : !under(c.s, 18)));
+    for (const v of T.vines) { for (let s = v.s0 - 12; s < v.s0 - 3; s += 4) T.coins.push({ s, x: v.x, h: 0, taken: false }); for (let j = 0; j < 6; j++) { const u = (j + 1) / 7; T.coins.push({ s: v.s0 + VINE.reach * u, x: v.x, h: VINE.high * Math.sin(Math.PI * u), air: true, taken: false }); } }
+    T.coins.sort((a, b) => a.s - b.s); for (const c of T.coins) c.i = Math.floor(c.s / DS) % N;
+  }
   if (road === "rainbows") {   // between the loops, gaps, boosters and clouds, in place of the road's own rainbows, with its coins down its middle
     T.flag = T0.flag.map(f => f & ~8); T.rainbows = []; const open = s => !(T.flag[sampleAt(T, s)] & (3 | 4 | 16));
     for (let s = 20; s < T.L - 12; s += DS) { if (!open(s)) continue; let e = s; while (e < T.L - 12 && open(e + DS)) e += DS; if (e - s > RIDE.least) T.rainbows.push({ s0: s + 2, s1: e - 2, amp: RIDE.amp, wave: RIDE.wave }); s = e; }
