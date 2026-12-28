@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.68.0",
+    pics: [["🗺️", "The Garage shows how to win each car"]],
+    notes: [
+      "In the Garage a car the player does not have yet shows how to get it, with big pictures and a bar.",
+      "Its green button goes there, like the cup to win, the boss to beat or a race for coins.",
+      "After a lost race the bright green button is Again, or an easier race. It is not Home any more.",
+      "The line across the sky over Main Street is gone, and the settings gear no longer looks switched off.",
+      "Not checked on a real tablet yet.",
+    ],
+  },
+  {
     v: "1.67.0",
     pics: [["🎉", "Three crazy things at once"]],
     notes: [

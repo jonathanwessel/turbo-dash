@@ -101,8 +101,8 @@ export const EARN_ICON = { rings: "⭕", pearls: "🦪", drifts: "❄️", loops
 /* trucks: the chases won, which the save keeps with the Coin Truck's level and not with the race counters */
 export const earnHave = (S, car) => Math.min(car.earn.goal, (car.earn.stat === "trucks" ? S.chase?.wins : S.stats?.[car.earn.stat]) || 0);
 /* the counter's words, one source for the Garage and the track list's chip (v1.20): "⭕ 137 / 500".
-   v1.50: the Coin Truck's says what to do, since its Garage button has no world list beside it (a bare "16 / 24" read as nothing to do) */
-export const earnLine = (S, car) => `${EARN_ICON[car.earn.stat]} ${car.earn.stat === "trucks" ? "Catch it " : ""}${earnHave(S, car)} / ${car.earn.goal}`;
+   v1.50: the Coin Truck's says what to do, since its Garage button has no world list beside it (a bare "16 / 24" read as nothing to do). v1.68: by its name, since the stock 🚚 was a red van and not the purple truck to catch */
+export const earnLine = (S, car) => `${car.earn.stat === "trucks" ? "Coin Truck" : EARN_ICON[car.earn.stat]} ${earnHave(S, car)} / ${car.earn.goal}`;
 /* the special car still to win in a world (null when there is none or it is already the player's): the track list
    shows its counter there, where the child collects (v1.20) */
 export const earnCarIn = (S, world) => CARS.find(c => c.earn && c.world === world && !S.owned.includes(c.id)) || null;

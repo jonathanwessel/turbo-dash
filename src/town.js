@@ -132,7 +132,7 @@ const bank = () => { const { x, w } = B.bank, top = BASE - 200; return `
   <rect x="${cx("bank") - 20}" y="${BASE - 74}" width="40" height="60" rx="20" fill="#1f3b63"/>
   ${roofIcon(cx("bank"), top - 34, "💰", 58)}
   ${label(cx("bank"), top + 32, w - 10, "BANK", 28)}
-  ${badge("tb-bank", x + w, top - 30)}
+  ${badge("tb-bank", cx("bank") + 46, top - 64)}
 </g>`; };
 
 const carwash = () => { const { x, w } = B.carwash, top = BASE - 170; return `

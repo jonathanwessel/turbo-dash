@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.68.0 🗺️ The way to each car (shipped)
+The Garage shows how to get a car the player does not have (`carWay` in `src/ways.js`), and its button goes there. A polish release: 18 lists of picture leftovers judged as one. What we learned: a helper that ranks all the screens at once finds what single reads never named (Home was brighter than Again after every loss).
+
 ### v1.67.0 🎉 Triple crazy (shipped)
 Three twists at once (`TRIPLES` in `src/crazy.js`) for a road that had every pair, so a favorite road has 51 crazy races on Earth and not 29. What we learned: a child with one favorite road runs out of new things there long before a child who races all over, so that child has a bot and a gate of its own now.
 

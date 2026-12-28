@@ -407,7 +407,9 @@ window.__sweep = async (only) => {
   };
   const hub = g => async () => { td.goHub(); await wait(60); document.querySelector(`[data-go="${g}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })); };
   await go("s-title", () => td.show("s-title"));
-  await go("s-hub", () => td.goHub());
+  await go("s-hub", () => { td.goHub(); const box = getComputedStyle(document.getElementById("town-wrap")), sky = document.querySelector("#tsky stop").getAttribute("stop-color"), rgb = "rgb(" + [1, 3, 5].map(i => parseInt(sky.slice(i, i + 2), 16)).join(", ") + ")";
+    if (box.backgroundImage !== "none" || box.backgroundColor !== rgb) throw new Error("the sky over Main Street ends in a line: " + box.backgroundColor + " " + box.backgroundImage);   // v1.68
+  });
   for (const [k, f] of [["mid", 0.5], ["end", 1]]) await go("s-hub:" + k, async () => { const w = document.getElementById("town-wrap"); w.scrollLeft = (w.scrollWidth - w.clientWidth) * f; await wait(150); }, "#s-hub");
   document.getElementById("town-wrap").scrollLeft = 0;
   // 🎃🎄🎆 v1.22: Main Street dressed for each holiday, scrolled to its big decoration, which a tap must reach (a finger
@@ -570,6 +572,22 @@ window.__sweep = async (only) => {
       td.openTracks(); await wait(60);
     }, "#s-tracks");
     await go("s-garage:earn", async () => { document.getElementById("ec-chip").click(); }, "#s-garage");
+    // 🗺️ v1.68 a car to win: its card stands in place of the upgrade cards, and its button and its card lead to where it is won
+    {
+      const all = JSON.stringify(td.S), up = () => [...document.querySelectorAll("section.screen")].find(e => !e.hidden)?.id, listed = id => !document.getElementById(id).hidden;
+      const WAYS = [["greenMachine", "s-tracks", () => listed("cup-list")], ["thunder", "s-tracks", () => listed("boss-list")], ["hopper", "s-tracks", () => listed("track-list") && td.S.world === "moon"], ["patrol", "s-school"], ["manta", "s-preview"], ["firetruck", "s-rank"], ["bolt", "s-tracks", () => listed("track-list")], ["bolt-rich", ""]];
+      for (let [id, to, ok] of WAYS) await go("s-garage:way-" + id, async () => {
+        Object.assign(td.S, { rank: id === "firetruck" ? 10 : 21, world: "earth", car: "zippy", owned: ["zippy"], coins: id === "bolt-rich" ? 1500 : 900, research: { ...td.S.research, moonTires: 1 }, opened: Object.fromEntries(td.TRACKS.map(t => [t.id, 1])), stats: { ...td.S.stats, rings: 137 } }); if (td.S.rivalWeek) td.S.rivalWeek.seen = 1e9;
+        localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), traits: 1 })); td.goHub(); await hub("garage")(); id = id.split("-")[0]; td.garage.open(id); await wait(100);
+        const card = document.querySelector("#g-ups .g-way"), act = document.getElementById("g-action"); if (!card || document.querySelector("#g-ups .up-card")) throw new Error("no way card, or upgrade cards nobody can buy");
+        const iss = window.__audit("#s-garage"); if (iss.length) throw new Error("the Garage: " + iss.join(", "));
+        const r = card.getBoundingClientRect(); if (r.right > innerWidth || r.left < 0 || innerWidth > innerHeight && r.bottom > innerHeight + 1) throw new Error(`the way card ends at ${Math.round(r.right)}, ${Math.round(r.bottom)}`);
+        if (!to) { if (card.matches("button") || act.classList.contains("go")) throw new Error("a car to buy leads away"); return; }
+        if (!top(act)) throw new Error("its button is not on screen and on top");
+        for (const el of [act, card]) { td.garage.open(id); td.show("s-garage"); await wait(60); (el === act ? act : document.querySelector("#g-ups .g-way")).click(); await wait(200); if (up() === "s-rival") { document.getElementById("rw-ok").click(); await wait(100); } if (up() !== to || ok && !ok()) throw new Error(`leads to ${up()}, not ${to}, or to another tab`); }
+      });
+      Object.assign(td.S, JSON.parse(all)); td.goHub();
+    }
     Object.assign(td.S, JSON.parse(keep)); td.openTracks(); await wait(60);
   }
   await go("s-tracks:bonus", async () => { const l = document.getElementById("track-list"); l.scrollLeft = l.scrollWidth; l.scrollTop = l.scrollHeight; await wait(150); }, "#s-tracks");
@@ -871,6 +889,10 @@ window.__sweep = async (only) => {
     await new Promise(r => setTimeout(r, 900)); const now = document.querySelector(".screen:not([hidden])")?.id; if (p.hidden || now !== "s-result") throw new Error(`the pop was gone 1.8 s after the result (now on ${now})`);
     td.goHub(); await wait(100); if (!p.hidden) throw new Error("the pop stays after the result is left"); }, "#s-hub");
   await go("s-rank", hub("rank"));
+  // 🟢 v1.68 with no Next and no Easier the green button of the result card is Again, and Home never wears the brightest color
+  await go("s-result:green", () => { const b = id => document.getElementById(id), ids = ["r-btns", "btn-again", "btn-next", "btn-way", "btn-home"], had = ids.map(id => b(id).hidden), color = id => getComputedStyle(b(id)).backgroundColor; ids.forEach(id => b(id).hidden = id === "btn-next" || id === "btn-way");
+    td.show("s-result"); const lost = color("btn-again"); b("btn-next").hidden = false; const won = color("btn-again"), next = color("btn-next"), home = color("btn-home"); ids.forEach((id, i) => b(id).hidden = had[i]);
+    td.goHub(); if (lost !== next || won === next || home === next || home === "rgb(255, 200, 38)") throw new Error(`Again ${lost} after a loss, ${won} beside Next ${next}, Home ${home}`); });
   await go("s-school", hub("school"));
   await go("s-math", async () => { await hub("school")(); await wait(60); document.getElementById("sch-math").click(); });
   await go("s-math:20pics", () => td.mathShow({ a: 10, b: 10, op: "+", ans: 20 }), "#s-math");
@@ -963,7 +985,7 @@ window.__sweep = async (only) => {
     // 🚚 v1.50 the Coin Truck is the tallest car: won, on the Garage's stage with and without a pet, and as a mystery with its count
     await go("s-newcar:truck", async () => { td.goHub(); td.S.owned.push("coinTruck"); td.newCar("coinTruck"); await wait(60); whole("nc-car"); }, "#s-newcar");
     for (const pet of ["", "bunny"]) await go("s-garage:truck" + (pet && "-pet"), async () => { if (!pet) document.getElementById("nc-drive").click(); const had = td.S.pet; td.S.pet = pet; td.goHub(); await hub("garage")(); td.garage.open("coinTruck"); await wait(200); whole("g-car"); td.S.pet = had; }, "#s-garage");
-    await go("s-garage:truck-mystery", async () => { const had = [td.S.owned, td.S.chase, td.S.car]; Object.assign(td.S, { owned: td.S.owned.filter(id => id !== "coinTruck"), car: "zippy", chase: { lvl: 20, best: 20, wins: 16, races: 40 } }); td.garage.open("coinTruck"); await wait(200); whole("g-car"); const says = document.getElementById("g-action").textContent; [td.S.owned, td.S.chase, td.S.car] = had; if (says.trim() !== "Catch it 16 / 24")   // the 🚚 is a picture by now
+    await go("s-garage:truck-mystery", async () => { const had = [td.S.owned, td.S.chase, td.S.car, td.S.rank]; Object.assign(td.S, { rank: Math.max(16, td.S.rank), owned: td.S.owned.filter(id => id !== "coinTruck"), car: "zippy", chase: { lvl: 20, best: 20, wins: 16, races: 40 } }); td.garage.open("coinTruck"); await wait(200); whole("g-car"); const says = document.getElementById("g-action").textContent, n = document.querySelector("#g-ups .g-way b")?.textContent; if (n !== "16 / 24") throw new Error("the card counts " + n); [td.S.owned, td.S.chase, td.S.car, td.S.rank] = had; if (says.trim() !== "Catch the Coin Truck ▶")
        throw new Error("the Garage says " + says); }, "#s-garage");
     [td.S.bosses, td.S.owned, td.S.ups, td.S.car] = JSON.parse(chompKeep); td.goHub();
     await go("s-lab:jungle", async () => { await hub("lab")(); await wait(60); const p = document.querySelector('#lab-list [data-info="jungleEngine"]'); if (!p) throw new Error("no jungle research in the Lab"); p.scrollIntoView({ block: "end" }); await wait(100); }, "#s-lab");

@@ -604,7 +604,7 @@ function trackMeshes(T, pal, sky = false) {
   // cross-section (right, up) of a track piece, going around: outer wall, inner wall, road, inner wall, outer wall, bottom
   const O = HW + 0.35;
   const prof = [[-O, -0.35], [-O, WALL_H], [-HW, WALL_H], [-HW, 0], [HW, 0], [HW, WALL_H], [O, WALL_H], [O, -0.35], [-O, -0.35]];
-  const pos = [], col = [], c1 = new THREE.Color(pal[0]), c2 = new THREE.Color(pal[1]), joint = new THREE.Color(pal[0]).multiplyScalar(0.72), edge = new THREE.Color("#ffffff");
+  const pos = [], col = [], c1 = new THREE.Color(pal[0]), c2 = new THREE.Color(pal[1]), joint = new THREE.Color(pal[0]).multiplyScalar(0.88), edge = new THREE.Color("#ffffff");
   const P = (i, x, h) => toyPoint(T, i * DS, x, h);
   const PIECE = 24;
   for (let e = 0; e < prof.length - 1; e++) {
@@ -1117,10 +1117,11 @@ export class ToyView {
         ctx.globalAlpha = you; ctx.fillStyle = "#ffd400"; ctx.strokeStyle = "#10142a"; ctx.lineWidth = Math.max(2, s * 0.22); ctx.lineJoin = "round";
         ctx.beginPath(); ctx.moveTo(x - s, y - s * 1.1); ctx.lineTo(x + s, y - s * 1.1); ctx.lineTo(x, y + s * 0.4); ctx.closePath(); ctx.stroke(); ctx.fill();
       } }
+    let name = null;   // the friend's name on the screen: { x, half }
     if (tag) {
       const px = Math.round(Math.min(H * 0.07, W * 0.06)), half = race.rare.f.word.length * px * 0.36;
       ctx.globalAlpha = tag.a; ctx.font = `900 ${px}px system-ui,sans-serif`; ctx.lineWidth = px * 0.18; ctx.strokeStyle = "rgba(0,0,0,0.75)";
-      const at = tagSpot(tag, W, H, px, half); drawEmojiText(ctx, race.rare.f.word, at.x, at.y, true, "#ffffff");
+      const at = tagSpot(tag, W, H, px, half); drawEmojiText(ctx, race.rare.f.word, at.x, at.y, true, "#ffffff"); name = { x: at.x, half };
     }
     ctx.globalAlpha = 1;
     race.popups.forEach((q, i) => {
@@ -1130,8 +1131,9 @@ export class ToyView {
       const s = 1 + Math.min(0.3, q.age * 2); ctx.globalAlpha = popupAlpha(q.age);
       const px = fitWord(q.text, H * 0.08 * s, W).px; ctx.font = `900 ${Math.round(px)}px system-ui,sans-serif`; ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // 🌴 v1.45 while a rare friend shows its name, a word slides to the other side of the road ("SPLAT!" lay over one)
-      const hw = q.text.length * px * 0.39, aside = tag ? -race.T.stroll.side * W * 0.2 * tag.a : 0;
-      const qx = Math.max(Math.min(hw, W / 2), Math.min(W - Math.min(hw, W / 2), W / 2 + q.x * W + aside)), qy = H * (tag && W < H ? 0.56 : 0.42) - q.age * H * 0.15 - q.lift * H * 0.11;   // an upright phone has no room aside, so there the word waits lower
+      const hw = q.text.length * px * 0.39, spot = wordSpot(name, tag ? tag.a : 0, race.rare ? -race.T.stroll.side : 1, W / 2 + q.x * W, hw, W, H);
+      if (spot.low) q.low = true;   // it stays low: a word that moved up again would hop
+      const qx = spot.x, qy = H * (q.low ? 0.56 : 0.42) - q.age * H * 0.15 - q.lift * H * 0.11;   // an upright phone has no room aside, so there the word waits lower
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     });
     ctx.globalAlpha = 1;
@@ -1142,6 +1144,13 @@ export class ToyView {
 export function tagSpot(tag, W, H, px, half) {
   const over = tag.y * H - px * 0.7, y = over >= H * 0.23 ? over : Math.max(H * 0.23, tag.low * H + px), left = y < H * 0.4 ? Math.min(W, H) * 0.27 : 4;
   return { x: Math.max(half + left, Math.min(W - half - 4, tag.x * W)), y };
+}
+/* v1.68 where a word goes while a friend's name shows: past the end of the name on the other side of the road, or under both when there is no room
+   there ("BOING!" lay over "A FLYING PIG!"). name: { x, half } or null, a: how solid the name is, dir: the free side (1 right, -1 left), hw: half the word */
+export function wordSpot(name, a, dir, x, hw, W, H) {
+  const lim = Math.min(hw, W / 2), keep = v => Math.max(lim, Math.min(W - lim, v)); if (!name) return { x: keep(x), low: false };
+  const clear = name.x + dir * (name.half + hw + H * 0.03), want = dir > 0 ? Math.max(x, clear) : Math.min(x, clear);
+  return W < H || keep(want) !== want ? { x: keep(x), low: true } : { x: keep(x + (want - x) * a), low: false };
 }
 /* how solid a popup is at its age (it lives one second): solid until 0.65 s, then it fades out */
 export const popupAlpha = age => Math.max(0, Math.min(1, (1 - age) / 0.35));

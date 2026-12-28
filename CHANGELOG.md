@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.68.0 — The way to each car 🗺️
+
+- **The Garage shows how to get a car.** A car the player does not have yet stood beside four upgrade cards with padlocks and prices nobody could pay. Now there is one card with big pictures (the cup and its tracks, the boss, the Coin Truck, the rings) and a bar that fills.
+- **Its button goes there.** The cup's list, the boss's list, the world's tracks, the School, Racer Rank or a peek at the world. It only shook before.
+- **After a lost race, Again is the green button** when there is no Next and no Easier. Home was the brightest one, and it is blue now.
+- **One sky over Main Street.** On a tablet the sky ended in a hard line and started again. The settings gear stands on a light sign, and the Bank's red mark sits on the Bank.
+- **Smaller fixes:** no padlock on a car the coins cover, a star on every rank lock, "Level 26 is easier" after a lost chase, the next rank's prize on a light sign (the panda read as a skull), and softer joints on the toy tracks.
+- **Two words never lie on each other.** "BOING!" covered "A FLYING PIG!". A word keeps clear of a rare friend's name now.
+- Prizes, prices, the save and the races are the same as before.
+- Polish: something new to see, the card with the way to each car. Something new to use, its button.
+
 ## v1.67.0 — Triple crazy 🎉
 
 - **Three twists at once.** A road that has had every single twist and every pair gets crazy races with three of them, like giant rivals, coins and moon jumps. There are 22 on every Earth road, 8 on every Moon and Deep Blue track and 27 on every Glacier Rink track.

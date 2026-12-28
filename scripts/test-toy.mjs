@@ -135,6 +135,15 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
   check(view.popupAlpha(0) === 1 && view.popupAlpha(0.6) === 1 && view.popupAlpha(0.95) < 0.2 && view.popupAlpha(1) === 0 && src.includes("ctx.globalAlpha = popupAlpha(q.age)"), "a Toy popup stays solid until near its end, then fades");
   check(["toyBox(T)", "trainMeshes(T)", "this.mood(", "headlights()"].every(k => reset.includes(k)) && src.includes("placeTrain(this.train"), "the view's reset builds the toy box, the train, the night lights and the headlights, and draw moves the train");
 }
+// 6b. 🐖 v1.68 a word never lies over the name of a rare friend: past its end on the free side, or lower when there is no room ("BOING!" lay over "A FLYING PIG!")
+{
+  const { wordSpot } = await import("../src/toy/view.js"); let bad = 0, n = 0, low = 0;
+  for (const [W, H] of [[740, 360], [1000, 448], [1280, 800], [1920, 1080]]) for (const word of ["BOING!", "BOOSTER!", "+15", "📦 MEGA JUMP!"]) for (const at of [0.2, 0.35, 0.5, 0.65, 0.8]) for (const dir of [1, -1]) for (const x of [0.4, 0.5, 0.6]) {
+    const px = Math.min(H * 0.07, W * 0.06), name = { half: "A FLYING PIG!".length * px * 0.36 }, hw = word.length * H * 0.1 * 0.39; name.x = Math.max(name.half, Math.min(W - name.half, at * W));
+    const s = wordSpot(name, 1, dir, x * W, hw, W, H); n++; low += s.low; if (!s.low && Math.abs(s.x - name.x) < name.half + hw) bad++; if (s.x - hw < -1 || s.x + hw > W + 1) bad++;
+  }
+  check(!bad && low > 0 && low < n && wordSpot(null, 0, 1, 300, 50, 740, 360).x === 300, `a word keeps off a friend's name (${n} spots, ${low} of them lower, ${bad} wrong)`);
+}
 // 7. 🎢 the Stunt Show (src/stunt.js and the stunt run in src/toy/race.js): points for loops, air time and whole flips
 {
   const { CARS } = await import("../src/data.js");

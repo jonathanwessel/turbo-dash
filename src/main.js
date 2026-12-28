@@ -642,7 +642,7 @@ function paintCups() {
       <div class="cc-tracks">${c.tracks.map(id => TRACKS.find(t => t.id === id).icon).join("")}</div>
       <div class="cc-best">${best ? (MEDAL[best] || "🏁") : ""}</div>
       <div class="cc-car">${S.owned.includes(car.id) ? "✔ " + car.name : "🎁 Win a mystery car"}</div>
-      ${open ? "" : `<div class="tc-lock">🔒<small>${S.rank < need ? "Rank " + need : "Open all 3 tracks"}</small></div>`}</button>`;
+      ${open ? "" : `<div class="tc-lock">🔒<small>${S.rank < need ? "⭐ Rank " + need : "Open all 3 tracks"}</small></div>`}</button>`;
   }).join("");
 }
 /* Keep the race screen simple for a 6-year-old: a mode tab only shows once it's open. */
@@ -675,7 +675,7 @@ function paintRaceTabs() {
 }
 /* 🔒 a locked card's line: the track to win first on a badge in its colors (v1.31: Trials and Stunts cards said "Open
    this track first" where a race card said "Win 🧱 first!") */
-const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> ${heldByEasy(S, TRACKS.find(x => x.id === t.after)) ? 'on <b class="tc-need">🚗</b>' : "first!"}` : none}</small></div>`;
+const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "⭐ Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> ${heldByEasy(S, TRACKS.find(x => x.id === t.after)) ? 'on <b class="tc-need">🚗</b>' : "first!"}` : none}</small></div>`;
 /* ---------- ⏱️ Time Trials: alone against the clock and your own ghost ---------- */
 function paintTrials() {
   $("trial-list").innerHTML = TRACKS.map((t, i) => {
@@ -1001,7 +1001,7 @@ function paintBosses() {
       <div class="cc-cup">${b.icon}</div><div class="cc-name" style="color:#ffd400">${b.name}</div>
       <div class="cc-tracks">${t.icon}</div><div class="cc-best">${"👑".repeat(Math.min(wins, BOSS_ROUNDS.max + 1))}</div>
       ${wins ? `<div class="cc-round">Round ${bossRound(S, b)}</div>` : ""}<div class="cc-car">${prize}</div>
-      ${open ? "" : S.rank < b.rank ? `<div class="tc-lock">🔒<small>Rank ${b.rank}</small></div>` : lockLine(t)}</button>`;
+      ${open ? "" : S.rank < b.rank ? `<div class="tc-lock">🔒<small>⭐ Rank ${b.rank}</small></div>` : lockLine(t)}</button>`;
   }).join("") + knockCard() + chaseCard() || `<div class="boss-says">No boss here yet!</div>`;
 }
 /* ---------- 💥 Last Car Out (v1.48, the rules in src/knock.js): a card on the Boss tab of every world. It has its own level,
@@ -1017,7 +1017,7 @@ function knockCard() {
     <div class="cc-cup">💥</div><div class="cc-name" style="color:#ff9b45">Last Car Out</div>
     <div class="cc-tracks">${t.icon}</div><div class="cc-round">Level ${knockLevel(S)}</div>
     <div class="cc-car">🪙 ${knockPay(knockLevel(S), 1)}</div>${outWins() && `<div class="cc-car">${outWins()}</div>`}
-    ${open ? "" : `<div class="tc-lock">🔒<small>Rank ${OPEN_RANK.knock}</small></div>`}</button>`;
+    ${open ? "" : `<div class="tc-lock">🔒<small>⭐ Rank ${OPEN_RANK.knock}</small></div>`}</button>`;
 }
 function startKnock() { const t = knockTrack(S, S.world); if (!t) return; run = { kind: "knock" }; startRace(t); }
 /* the first time: three pictures (race to the sign, the last car bursts, one car left), then the race */
@@ -1046,7 +1046,7 @@ function showLevelResult(r, truck) {
   $("r-goal").hidden = claimable().length <= goalsBefore;
   $("r-unlock").hidden = !paint; if (paint) { $("r-unlock").innerHTML = `${paintDot(paint)} ${paint.name} paint!`; $("r-goal").hidden = true; }
   $("r-cup").hidden = false;
-  $("r-cup").innerHTML = `<div class="rc-head">${truck ? truckPic() + " Coin Truck" : "💥 Last Car Out"}</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}</span>${wins && `<span>${wins}</span>`}</div>`;
+  $("r-cup").innerHTML = `<div class="rc-head">${truck ? truckPic() + " Coin Truck" : "💥 Last Car Out"}</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}${to < from ? " is easier" : ""}</span>${wins && `<span>${wins}</span>`}</div>`;   // v1.68 a lower level said nothing about why
   $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = true; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
   lastRun = null; nextRun = truck ? startChase : startKnock; run = RACE();
   show("s-result"); refreshCoins();
@@ -1065,7 +1065,7 @@ function chaseCard() {
     <div class="cc-cup">${truckPic()}</div><div class="cc-name" style="color:#d9c4ff">Coin Truck</div>
     <div class="cc-tracks">${t.icon}</div><div class="cc-round">Level ${chaseLevel(S)}</div>
     <div class="cc-car">🪙 ${chasePay(chaseLevel(S), CHASE.bumps)}</div>${truckWins() && `<div class="cc-car">${truckWins()}</div>`}
-    ${open ? "" : `<div class="tc-lock">🔒<small>Rank ${OPEN_RANK.chase}</small></div>`}</button>`;
+    ${open ? "" : `<div class="tc-lock">🔒<small>⭐ Rank ${OPEN_RANK.chase}</small></div>`}</button>`;
 }
 function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
 function openChaseTip() {
@@ -1832,6 +1832,7 @@ function openRank(want = null) {
   $("rk-num").textContent = S.rank; $("rk-title").textContent = rankTitle(S.rank);
   const un = rankUnlock(S.rank + 1);
   $("rk-next").textContent = maxed ? (DEVICE.no3d ? "Top rank for now!" : "Top rank for now! More ranks are coming.") : rankLine(S, un, want, ready);
+  if (!maxed && un && $("rk-next").textContent.includes(un.icon)) $("rk-next").innerHTML = $("rk-next").innerHTML.replace(un.icon, `<i class="rk-pic">${un.icon}</i>`);   // v1.68 on a light sign: the panda's black ears were lost on the dark room, and it read as a skull
   const todo = fr.filter(f => !f.full);   // gauges still to fill (a 0 / 0 gauge is already full, and at the cap all are)
   const lowest = todo.length ? todo.reduce((a, f) => (f.have / f.need < a.have / a.need ? f : a)) : null;
   $("fronts").innerHTML = fr.filter(f => maxed || f.need > 0).map(f => `<button class="front ${f.full ? "full" : f === lowest ? "behind" : ""}" data-front="${f.id}"><div class="fi">${f.icon}</div><b>${f.name}</b>
@@ -2053,7 +2054,16 @@ $("mis-list").addEventListener("click", e => {
 });
 
 /* ---------- hub, garage, settings ---------- */
-const garage = createGarage({ $, sfx, spend, celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car),
+/* 🗺️ v1.68 from the Garage to where a car is won (carWay in src/ways.js says where) */
+function goWay(way) {
+  if (way.go === "tracks" || way.go === "coins") { raceTab = way.tab || "races"; goWorld(WORLDS.find(w => w.id === (way.world || S.world))); return; }
+  sfx("click");
+  if (way.go === "world") openPreview(way.world);
+  else if (way.go === "rank") openRank({ what: way.what, rank: way.rank });
+  else if (way.go === "school") openSchool();
+  else show("s-hub");
+}
+const garage = createGarage({ $, sfx, spend, onWay: goWay, truckPic: () => truckPic(), celebrate: () => confetti(100), onCar: car => museumAdd("🚗", `Got the ${car.name}`), onPreview: w => openPreview(w), onTrait: car => openTraits(car), onPaint: car => openPainter(car),
   onPets: car => openPetTip(car), onPet: p => { museumAdd("🐾", `Got a ${p.name}`); addStickers(S, [petSticker(p.id)], shown); }, petsNew: () => !tipSeen("pets") || newPets().length > 0 });
 /* 🐼 v1.52 the pets that came with a rank and were not looked at yet: the Garage's badge and its Pets tab glow until the tab opens */
 const newPets = () => PETS.filter(p => p.rank && S.rank >= p.rank && !S.pets.includes(p.id) && !tipSeen("pet-" + p.id));

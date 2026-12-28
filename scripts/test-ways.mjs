@@ -1,8 +1,8 @@
 // 🐢 v1.54 the way out of a run of losses (src/ways.js): when it comes, where it goes, and that the game and the bot both use it.
 //   node scripts/test-ways.mjs   (part of npm test)
 import { readFileSync } from "node:fs";
-import { BONUS_TRACKS, CARS, DIFFS, TRACKS, UPGRADES, UPGRADE_MAX, playableDiffs, trackOpen, upgradeCost } from "../src/data.js";
-import { WAYS, canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, lossRun, rankLine } from "../src/ways.js";
+import { BONUS_TRACKS, BOSSES, CARS, CUPS, DIFFS, OPEN_RANK, TRACKS, worldOpen, UPGRADES, UPGRADE_MAX, playableDiffs, trackOpen, upgradeCost } from "../src/data.js";
+import { WAYS, canGoFaster, carWay, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, lossRun, rankLine } from "../src/ways.js";
 let fails = 0, checks = 0; const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
 const T = id => TRACKS.find(t => t.id === id), row = p => ({ p }), ups = n => Object.fromEntries(UPGRADES.map(u => [u.id, n]));
 const save = o => ({ car: "zippy", owned: ["zippy"], ups: { zippy: ups(0) }, coins: 0, rank: 1, research: {}, opened: {}, best: {}, bestD: {}, parent: { diffs: ["easy", "normal", "hard"] }, history: [row(4), row(3)], ...o });
@@ -14,6 +14,26 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
   const S = save({ bestD: { "sunny:normal": 1 } });
   check(WAYS.losses === 2 && at(S, "desert", "normal") === "sunny:normal", `two losses on Desert Dunes offer ${at(S, "desert", "normal")}`);
   check(at({ ...S, history: [row(4), row(1)] }, "desert", "normal") === null, "one loss offered an easier race"); check(at({ ...S, history: [row(1), row(4), row(4)] }, "desert", "normal") === null, "a win offered an easier race");
+}
+{ // 🗺️ v1.68 every car says how to get it, at every rank, and its button leads somewhere that is open
+  const kits = { moonTires: 1, snorkel: 1, iceStuds: 1, shrinkRay: 1, skyBalloon: 1, mudTires: 1 }, seen = new Set();
+  for (const all of [false, true]) for (const rank of [1, 5, 9, 14, 15, 16, 21, 25, 28, 30, 35, 38, 43, 50]) {
+    const S = save({ rank, coins: 2000, stats: { rings: 137 }, chase: { wins: 16 }, school: { math: { laps: 4 }, word: { laps: 3 } }, bosses: {}, research: all ? kits : {}, opened: all ? Object.fromEntries(TRACKS.map(t => [t.id, 1])) : {} });
+    for (const c of CARS) {
+      const w = carWay(S, c), at = `${c.name} at Rank ${rank}`; if (c.id === "zippy") { check(w === null, "the player's own car has a way"); continue; }
+      if (!w) { check(false, at + " has no way"); continue; } seen.add(w.go + (w.tab || ""));
+      check(w.say && !/\d|undefined/.test(w.say) && (w.go === "buy") === (w.go === "buy" && S.coins >= c.price), `${at}: the button says ${w.say}`); check(w.pics.length > 0 && w.pics.every(([i]) => i), at + ": no picture"); check(w.have >= 0 && w.have <= w.need || !w.need, `${at}: the bar is ${w.have} of ${w.need}`);
+      check((w.go === "buy" || w.go === "coins") === (c.price != null && worldOpen(S, c.world || "earth")), `${at}: ${w.go}`);
+      if (w.go === "rank") check(w.rank > rank && !!w.what, `${at}: a rank to wait for that is reached (${w.rank})`);
+      if (w.go === "world") check(!worldOpen(S, w.world), at + ": a preview of an open world");
+      if (w.go === "tracks") { check(worldOpen(S, w.world) && rank >= (OPEN_RANK[w.tab === "boss" && c.earn ? "chase" : w.tab] || 0), at + ": its tab is not open");
+        const cup = CUPS.find(x => x.id === c.cup), boss = BOSSES.find(x => x.id === c.boss), need = cup ? cup.tracks : boss ? [boss.track] : [];
+        check(c.earn || (w.tab !== "races") === need.every(id => trackOpen(S, T(id))), `${at}: ${w.tab}, whatever tracks are open`); }
+    }
+  }
+  check(["buy", "coins", "world", "rank", "school", "town", "tracksraces", "trackscups", "tracksboss"].every(k => seen.has(k)), "ways met: " + [...seen].join(" "));
+  const S = save({ rank: 21, research: kits, coins: 900, stats: { rings: 137 }, chase: { wins: 16 } }), way = id => carWay(S, CARS.find(c => c.id === id));
+  check(way("hopper").have === 137 && way("hopper").need === 500 && way("coinTruck").have === 16 && way("coinTruck").tab === "boss" && way("bolt")?.count === "900 / " + CARS.find(c => c.id === "bolt")?.price, "a count on a car's way is wrong");
 }
 { // the hardest won track below this one, then lower each time, then a level down, then nothing
   const S = save({ bestD: { "sunny:normal": 1, "beach:normal": 1, "desert:normal": 2 }, opened: { desert: 1 } }), hard = ["sunny", "beach"].map(T).sort((a, b) => b.diff - a.diff);
