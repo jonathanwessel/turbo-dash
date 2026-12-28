@@ -2754,6 +2754,8 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
   Helper: "Hatch baby dinos to go faster" did not say how, with whole eggs in the picture. It says "Drive into the eggs" now, and the card shows a baby in a broken egg. A baby ran in front of the next egg (it takes the other side now, with a check).
   The three new frame cases read 5.0 to 7.2 ms (line 16.7). Helper, two reads: no child stuck. Look only, left: see the polish list.
   Full sweep clean at 8 sizes (12 lanes, 1103 s). The career ran green on a copy beside it (Rank 50 on day 946). Not checked on a real tablet.
+  Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1094 s, green the first time: Rank 50 on day 944 (moon 95, ocean 164, glacier 253, toy 365, cloud 532, jungle 740), no 3D Rank 35 on day 353,
+  the first 40 visits 12.9 minutes at most, strategy bots +13%, +2%, +1%, +1%. The home play server did not answer at the end of the run, and a run never starts it.
 - [ ] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
 
