@@ -226,6 +226,9 @@ function pickRace() {
   if (target) fails[target.id] = (fails[target.id] || 0) - 1;   // try it again later
   const won = open.filter(t => S.bestD[t.id + ":" + diff] === 1);
   if (won.length && Math.random() < 0.5) return { track: won[Math.floor(Math.random() * won.length)], diff };
+  // v1.66.1 a newcomer who has won everything open races any of it, not the last track every second time: that habit alone gave Space Road all of its 29 crazy races by visit 48 and left
+  // whole visits after it with nothing new, where any won track gives none to visit 75 (scripts/first-week.mjs 12 75, CAREER_FARM=1 plays the old way)
+  if (HOUR && !target && won.length && process.env.CAREER_FARM !== "1") return { track: won[Math.floor(Math.random() * won.length)], diff };
   return { track: won.length ? won[won.length - 1] : open[0], diff };
 }
 
