@@ -2760,7 +2760,7 @@ Planned 2026-12-26. The first hour is read in minutes and the career in days. No
 - [x] **The seventh week.** From visit 48 on some newcomer seeds have visits with nothing new again (12 seeds, 60 visits, read 2026-12-27): their favorite road has had all 29 of its crazy races. Turn one thing alone first: the bot goes to Space Road for half its races, which
   may be its own habit and not a child's. Then read what a crazy race there could still offer.
   Notes: done 2026-12-28, tools only, no release. It was the bot's habit. With every open road won, one line of `pickRace` in `scripts/career.mjs` raced the last road every second time, so Space Road had its 29 crazy races by visit 48.
-  Turned alone on a copy (12 seeds, 75 visits): 11 empty visits from 48 to 60 the old way, none to visit 75 when any won road is picked. A newcomer who has won everything open picks any of it now. `CAREER_FARM=1` plays the old way.
+  Turned alone on a copy (12 seeds, 75 visits): 26 empty visits from 47 to 60 the old way and 64 to visit 75, none when any won road is picked. A newcomer who has won everything open picks any of it now. `CAREER_FARM=1` plays the old way.
   The gate reads 60 visits now, not 40 (`scripts/first-week.mjs`): something new in every one on 12 and on 24 seeds, and red with the old habit.
   **One line changed in the open:** a visit may run over its line of minutes in 1 of 200, by 2 minutes at most, and the last line names each one. On 24 seeds the old bot broke the line once in 40 visits too (11.0 minutes against 10), and the new one twice in 60 (11.0 against 10, 14.4 against 14),
   where a race for a hat was lost. 12 seeds had only been lucky. A visit with nothing new is still red every time.
