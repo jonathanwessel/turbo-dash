@@ -31,6 +31,7 @@ import { GAP, drawGap, gapOf, gapX } from "./gap.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
 import { HORN, MY_HORNS, drawHornBubble, hornOf } from "./horn.js";
 import { HATS, dareFor, dareResult, drawHat, hatOf, wearHat } from "./hats.js";
+import { SCENE, drawBossScene } from "./boss-scene.js";
 import { TWISTS, crazyDone, crazyFor, crazyNo, drawTwist, twistOf } from "./crazy.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
 import { initAudio, sfx, engine, engineOff, setAudioOpts, setSong, setWater, setEngineVoice, setHorn, setRain } from "./audio.js";
@@ -991,18 +992,32 @@ function showStuntResult(r) {
 
 /* ---------- 👑 bosses ---------- */
 const bossOpen = b => S.rank >= b.rank && trackOpen(S, TRACKS.find(t => t.id === b.track));
+/* v1.72 every card here is one big scene, a name and one row: the lock's way, or the one thing the next win gives (or counts toward) */
+const sceneCard = ({ cls, data, name, open, lock, pill = "", crowns = "", prize }) => `<button class="cup-card boss ${cls} ${open ? "" : "locked"}" ${data}>
+      <div class="cc-scene"><canvas width="${SCENE.w}" height="${SCENE.h}"></canvas>${open ? pill : ""}</div><div class="cc-name">${name}</div>
+      ${open ? crowns + `<div class="cc-prize">${prize}</div>` : lock}</button>`;
+const rankLock = rank => `<div class="tc-lock">🔒<small class="need">⭐ Rank ${rank}</small></div>`;
 function paintBosses() {
-  const bosses = BOSSES.filter(b => b.world === S.world), nextBoss = bosses.find(b => !bossOpen(b));
-  $("boss-list").innerHTML = bosses.filter(b => bossOpen(b) || b === nextBoss).map(b => {
-    const open = bossOpen(b), wins = S.bosses[b.id] || 0, car = CARS.find(c => c.id === b.car), t = TRACKS.find(x => x.id === b.track), paint = bossPaintNext(S, b);
-    // 👑 one crown per round won (up to 4), then what the next win gives: the car, the boss's paint, or coins
-    const prize = !S.owned.includes(car.id) ? "🎁 Win a mystery car" : (paint ? "🎨 " : "") + `🪙 ${bossPrize(S, b)}`;
-    return `<button class="cup-card boss ${open ? "" : "locked"}" data-boss="${b.id}" style="border-color:#ffd400">
-      <div class="cc-cup">${b.icon}</div><div class="cc-name" style="color:#ffd400">${b.name}</div>
-      <div class="cc-tracks">${t.icon}</div><div class="cc-best">${"👑".repeat(Math.min(wins, BOSS_ROUNDS.max + 1))}</div>
-      ${wins ? `<div class="cc-round">Round ${bossRound(S, b)}</div>` : ""}<div class="cc-car">${prize}</div>
-      ${open ? "" : S.rank < b.rank ? `<div class="tc-lock">🔒<small>⭐ Rank ${b.rank}</small></div>` : lockLine(t)}</button>`;
+  const bosses = BOSSES.filter(b => b.world === S.world), nextBoss = bosses.find(b => !bossOpen(b)), list = bosses.filter(b => bossOpen(b) || b === nextBoss);
+  $("boss-list").innerHTML = list.map(b => {
+    const wins = S.bosses[b.id] || 0, car = CARS.find(c => c.id === b.car), t = TRACKS.find(x => x.id === b.track), paint = bossPaintNext(S, b);
+    // 👑 a crown for each round won and a dark one for each still to win
+    const crowns = wins ? `<div class="cc-crowns">${Array.from({ length: BOSS_ROUNDS.max + 1 }, (_, i) => `<i class="${i < wins ? "" : "to"}">👑</i>`).join("")}</div>` : "";
+    const prize = !S.owned.includes(car.id) ? "Win this car!" : paint ? `${paintDot(paint)} Win this paint!` : `🪙 ${bossPrize(S, b)}`;
+    return sceneCard({ cls: "", data: `data-boss="${b.id}"`, name: b.name, open: bossOpen(b), lock: S.rank < b.rank ? rankLock(b.rank) : lockLine(t), crowns, prize });
   }).join("") + knockCard() + chaseCard() || `<div class="boss-says">No boss here yet!</div>`;
+  const me = { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 };
+  for (const el of $("boss-list").querySelectorAll(".cup-card")) {
+    const cx = el.querySelector("canvas").getContext("2d"), b = BOSSES.find(x => x.id === el.dataset.boss);
+    if (b) drawBossScene(cx, "boss", { track: TRACKS.find(t => t.id === b.track), icon: b.icon, boss: (c, x, y, w) => drawBossCar(c, x, y, w, b) });
+    else if ("knock" in el.dataset) drawBossScene(cx, "knock", { track: knockTrack(S, S.world), me, rivals: RIVALS });
+    else drawBossScene(cx, "chase", { track: chaseTrack(S, S.world), me, truck: chased() });
+  }
+}
+/* the boss's car, in the paint the next win gives when there is one */
+function drawBossCar(cx, x, y, w, b) {
+  const car = CARS.find(c => c.id === b.car), paint = bossPaintNext(S, b);
+  if (paint && carKnown(car)) drawCar(cx, x, y, w, { ...car, body: paint.color, shiny: true, rainbow: false }, { t: 0 }); else drawCarOrMystery(cx, x, y, w, car, { t: 0 });
 }
 /* ---------- 💥 Last Car Out (v1.48, the rules in src/knock.js): a card on the Boss tab of every world. It has its own level,
    so the difficulty buttons (hidden on this tab) do not touch it ---------- */
@@ -1013,11 +1028,7 @@ const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckCar = CARS.
 const truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins) || (S.owned.includes(truckCar.id) ? "" : `🏆 ${earnHave(S, truckCar)} / ${truckCar.earn.goal} ➜ ${truckPrize()}`);
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
-  return `<button class="cup-card boss knock ${open ? "" : "locked"}" data-knock style="border-color:#ff7a1a">
-    <div class="cc-cup">💥</div><div class="cc-name" style="color:#ff9b45">Last Car Out</div>
-    <div class="cc-tracks">${t.icon}</div><div class="cc-round">Level ${knockLevel(S)}</div>
-    <div class="cc-car">🪙 ${knockPay(knockLevel(S), 1)}</div>${outWins() && `<div class="cc-car">${outWins()}</div>`}
-    ${open ? "" : `<div class="tc-lock">🔒<small>⭐ Rank ${OPEN_RANK.knock}</small></div>`}</button>`;
+  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">Level ${knockLevel(S)}</div>`, prize: outWins() || `🪙 ${knockPay(knockLevel(S), 1)}` });
 }
 function startKnock() { const t = knockTrack(S, S.world); if (!t) return; run = { kind: "knock" }; startRace(t); }
 /* the first time: three pictures (race to the sign, the last car bursts, one car left), then the race */
@@ -1061,11 +1072,7 @@ const chased = (load = CHASE.bumps) => ({ ...truckDef({ id: S.car }), load });
 const truckPic = load => `<img class="truck-pic" src="${truckUrl(chased(load))}" alt="">`, truckPrize = () => `<img class="truck-pic prize" src="${truckUrl(truckCar)}" alt="">`;
 function chaseCard() {
   const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
-  return `<button class="cup-card boss chase ${open ? "" : "locked"}" data-chase style="border-color:#b48cff">
-    <div class="cc-cup">${truckPic()}</div><div class="cc-name" style="color:#d9c4ff">Coin Truck</div>
-    <div class="cc-tracks">${t.icon}</div><div class="cc-round">Level ${chaseLevel(S)}</div>
-    <div class="cc-car">🪙 ${chasePay(chaseLevel(S), CHASE.bumps)}</div>${truckWins() && `<div class="cc-car">${truckWins()}</div>`}
-    ${open ? "" : `<div class="tc-lock">🔒<small>⭐ Rank ${OPEN_RANK.chase}</small></div>`}</button>`;
+  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">Level ${chaseLevel(S)}</div>`, prize: truckWins() || `🪙 ${chasePay(chaseLevel(S), CHASE.bumps)}` });
 }
 function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
 function openChaseTip() {
@@ -2537,7 +2544,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 }
 
 if (import.meta.env.DEV) import("./dev/audit.js");
-if (import.meta.env.DEV) window.__td = { firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
+if (import.meta.env.DEV) window.__td = { CARS, PAINTS, firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
   no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: id => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar("s-hub"); }, startRace: t => { startRace(t); if (screen === "s-dare" && !dareNext) $("da-go").onclick(); } /* 🎩 a check that starts a race gets the race, not the card before it */, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place

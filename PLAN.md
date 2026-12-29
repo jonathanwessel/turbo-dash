@@ -2849,6 +2849,8 @@ A regular newcomer finds something new in every visit to 330 (2 seeds, read 2026
   Released 2026-12-29 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time: Rank 50 on day 944 (moon 95, ocean 165, glacier 256, toy 369, cloud 533, jungle 741), no 3D Rank 35 on day 348,
   strategy bots +13%, +2%, +0%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
 - [ ] **Boss cards** from the picture leftovers: one big scene and one prize, and a car on Last Car Out's card. The worst line of that list.
+  Working on (v1.72.0): `src/boss-scene.js` paints one scene for each card on the Boss tab (the boss over the horizon with his car, the last car bursting, a bump of the Coin Truck) on the road it is raced on. Under it the name and one row for the prize. Crowns still to win are dark, in place of the Round pill.
+  Stopped at: cards, chips, `scripts/test-boss-scene.mjs` and two audit steps done, those steps green at all 8 sizes. Not swept in full yet, and the helper's read is next.
 - [ ] **Read visits 181 to 400** on 12 seeds, as a gate only if it stays near a minute. Write fix boxes from it.
 - [x] **Target:** a child with one favorite road on the Moon has something new in 199 of 200 visits for the first 90 visits after winning it, by the "one road" gate's line.
   Notes: passed at v1.70.0 and gated as "one Moon road" in `npm run check` (6 seeds, 230 visits, 99 to 102 of them after the win, none empty). The allowance counts only the visits after the win, and a seed read for fewer than 85 is red.

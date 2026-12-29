@@ -120,6 +120,7 @@ window.__audit = (rootSel) => {
     const A = items[i], B = items[j];
     if (A.e.contains(B.e) || B.e.contains(A.e)) continue;
     if (A.e.parentElement === B.e.parentElement && A.e.parentElement?.classList.contains("logo")) continue;   // the TURBO / DASH lockup is drawn tight on purpose
+    if (A.e.tagName === "CANVAS" && A.e.parentElement === B.e.parentElement && A.e.parentElement?.classList.contains("cc-scene")) continue;   // v1.72 a boss card's Level stands on its scene, over the sky (scripts/test-boss-scene.mjs keeps the cars and the sign under it)
     const ix = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left), iy = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
     if (ix > 3 && iy > 3) {
       const small = Math.min((A.r.right - A.r.left) * (A.r.bottom - A.r.top), (B.r.right - B.r.left) * (B.r.bottom - B.r.top));
@@ -646,7 +647,7 @@ window.__sweep = async (only) => {
         if ((k === "paint") !== !$("r-unlock").hidden) throw new Error("the paint line is wrong"); if (!$("r-faces").hidden) throw new Error("a row of faces with no rivals"); if (!seen($("btn-next"))) throw new Error("Next is under " + (document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".screen")?.id || "something")); }, "#s-result");
     // 🚚 v1.50 the count toward the truck itself, once the paint is won, then the win that gives it and its card
     await go("s-tracks:chase-car", async () => { td.S.owned = td.S.owned.filter(id => id !== "coinTruck"); await tab(14, { lvl: 88, best: 88, wins: 23, races: 60 }, ["stock", "chocolate"]); await boss(); const c = document.querySelector("[data-chase]"); c.scrollIntoView({ inline: "center", block: "nearest" }); await wait(200);
-      const q = [...c.querySelectorAll(".cc-car")].at(-1); if (!q.textContent.includes("23 / 24") || !q.querySelector(".truck-pic")) throw new Error("the card says " + q.textContent + " and not 23 / 24 with the truck"); }, "#s-tracks");
+      const q = c.querySelector(".cc-prize"); if (!q.textContent.includes("23 / 24") || !q.querySelector(".truck-pic")) throw new Error("the card says " + q.textContent + " and not 23 / 24 with the truck"); }, "#s-tracks");
     await go("s-result:chase-car", async () => { td.chaseResult(5, 140); await wait(600); if (!$("r-cup").textContent.includes("24 / 24") || !td.S.owned.includes("coinTruck")) throw new Error("the 24th win does not say so, or gives no truck"); }, "#s-result");
     await go("s-newcar:chase-car", async () => { for (let i = 0; i < 40 && $("s-newcar").hidden; i++) await wait(100); if ($("s-newcar").hidden || $("nc-name").textContent !== "Coin Truck") throw new Error("no New car card after the 24th win"); }, "#s-newcar");
     $("nc-ok").click(); await wait(100);
@@ -1172,11 +1173,24 @@ window.__sweep = async (only) => {
   await go("s-result:rival", async () => { td.showResult({ place: 1, coins: 108, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [0, 1, 2, 3, 4, 5] }); td.rivalRow({ up: true, name: "Snowball", i: 4, bonus: 1250 }); await wait(900); }, "#s-result");
   // 👑 v1.15 (last, so the boss's track never leaks into the result cards above): the boss intro the first time, in Round 2 (with the paint to win) and after the last round, the boss tab
   // with crowns, and a boss result card (each filled in, not the empty placeholder td.show gives)
-  const bossKeep = JSON.stringify(td.S.bosses), ownKeep = JSON.stringify(td.S.owned), paintKeep = JSON.stringify(td.S.paints);
+  // v1.72 a card is one picture, a name and one row, and the row fits the card: its words are measured, not scrollWidth
+  const bossCards = (where = "") => { for (const c of document.querySelectorAll("#boss-list .cup-card")) { const n = where + " " + c.querySelector(".cc-name").textContent, cv = c.querySelector("canvas"), box = c.getBoundingClientRect(), rows = c.querySelectorAll(":scope > .cc-prize, :scope > .tc-lock");
+    if (rows.length !== 1) throw new Error(n + " has " + rows.length + " rows for its prize or lock");
+    const pic = cv.getBoundingClientRect(); if (pic.height < box.height * 0.4) throw new Error(n + ": the picture takes " + Math.round(pic.height) + " of " + Math.round(box.height) + " px");
+    const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 4 * 997) seen.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); if (seen.size < 12) throw new Error(n + ": the picture has " + seen.size + " colors, so it was not painted");
+    for (const el of [rows[0], c.querySelector(".cc-name")]) { const r = document.createRange(); r.selectNodeContents(el); const q = r.getBoundingClientRect(); if (q.left < box.left + 4 || q.right > box.right - 4 || q.bottom > box.bottom) throw new Error(n + ": " + el.textContent.trim() + " is " + Math.round(q.width) + " px wide in a card of " + Math.round(box.width)); } } };
+  const bossTab = async () => { localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), best: 1, kinds: 1 })); td.openTracks(); await wait(60); if (!document.getElementById("s-rival").hidden) document.getElementById("rw-ok").click(); await wait(30); document.querySelector('[data-rtab="boss"]').click(); await wait(60); };   // as a player gets there: the rival of the week's card first
+  const bossWorld = td.S.world, bossOpened = JSON.stringify(td.S.opened), bossKeep = JSON.stringify(td.S.bosses), ownKeep = JSON.stringify(td.S.owned), paintKeep = JSON.stringify(td.S.paints);
   await go("s-boss:first", () => td.bossIntro("bruno", 0), "#s-boss");
   await go("s-boss:again", () => td.bossIntro("bruno", 1), "#s-boss");
   await go("s-boss:last", () => td.bossIntro("windup", 4), "#s-boss");
-  await go("s-tracks:boss-rounds", async () => { td.S.bosses.bruno = 2; td.S.rank = Math.max(td.S.rank, 9); td.openTracks(); await wait(60); document.querySelector('[data-rtab="boss"]').click(); }, "#s-tracks");
+  await go("s-tracks:boss-rounds", async () => { td.S.world = "earth"; td.S.bosses.bruno = 2; td.S.opened = { ...td.S.opened, space: 1 }; td.S.rank = Math.max(td.S.rank, 9); await bossTab(); bossCards(); const up = document.querySelectorAll('[data-boss="bruno"] .cc-crowns i'), won = [...up].filter(i => !i.classList.contains("to")).length; if (up.length !== 4 || won !== 2) throw new Error("Bruno shows " + won + " of " + up.length + " crowns after 2 wins"); }, "#s-tracks");
+  // v1.72 the same cards with every one locked or never won, and with every prize taken (coins are left), in every world
+  await go("s-tracks:boss-cards", async () => { const S = td.S, keep = JSON.stringify({ world: S.world, rank: S.rank, bosses: S.bosses, owned: S.owned, car: S.car, paints: S.paints, knock: S.knock, chase: S.chase, research: S.research, opened: S.opened });
+    try { for (const all of [false, true]) for (const w of new Set(td.TRACKS.map(t => t.world))) {
+      Object.assign(S, JSON.parse(keep), { world: w, rank: 50, research: Object.fromEntries(RESEARCH.map(r => [r.id, r.max])), opened: Object.fromEntries(td.TRACKS.map(t => [t.id, 1])) }); if (all) { S.paints = td.PAINTS.map(p => p.id); S.owned = td.CARS.map(c => c.id); S.bosses = Object.fromEntries(["bruno", "kraken", "windup", "nimbus", "chomp", "fang", "luna"].map(b => [b, 4])); S.knock = { lvl: 99, best: 99, wins: 99, races: 1 }; S.chase = { lvl: 99, best: 99, wins: 99, races: 1 }; } else { S.bosses = {}; S.owned = ["zippy"]; S.car = "zippy"; S.paints = ["stock"]; }
+      await bossTab(); const cards = document.querySelectorAll("#boss-list .cup-card:not(.locked)").length; if (S.world !== w || cards !== 3) throw new Error(w + " shows " + cards + " open cards of 3, in " + S.world); bossCards(w + (all ? " all won" : " new")); }
+    } finally { Object.assign(S, JSON.parse(keep)); await bossTab(); } }, "#s-tracks");
   document.querySelector('[data-rtab="races"]').click();
   await go("s-result:boss", async () => { td.S.bosses.bruno = 1; if (!td.S.owned.includes("thunder")) td.S.owned.push("thunder"); td.bossResult("bruno", 1); await wait(300); }, "#s-result");
   // v1.44 a boss beaten for the first time: the New car! card opens with his car, and the Brain Chip message waits until it closes
@@ -1184,7 +1198,7 @@ window.__sweep = async (only) => {
     const t = document.getElementById("toast"); if (document.getElementById("s-newcar").hidden || document.getElementById("nc-name").textContent !== "Thunder King") throw new Error("a boss's car has no New car card"); if (!t.hidden && /Chip/.test(t.textContent)) throw new Error("the Brain Chip message lies over the New car card"); }, "#s-newcar");
   await go("s-newcar:boss-closed", async () => { document.getElementById("nc-ok").click(); await wait(100); const t = document.getElementById("toast"); if (t.hidden || !/Chip/.test(t.textContent)) throw new Error("the Brain Chip message never came"); if (document.getElementById("s-result").hidden) throw new Error("OK on the New car card does not go back to the gifts"); t.hidden = true; }, "#s-result");
   await go("s-result:boss-lost", async () => { td.bossResult("bruno", 2); await wait(300); }, "#s-result");
-  Object.assign(td.S, { bosses: JSON.parse(bossKeep), owned: JSON.parse(ownKeep), paints: JSON.parse(paintKeep) });
+  Object.assign(td.S, { world: bossWorld, opened: JSON.parse(bossOpened), bosses: JSON.parse(bossKeep), owned: JSON.parse(ownKeep), paints: JSON.parse(paintKeep) });
   td.show("s-title");
   return out;
 };

@@ -140,20 +140,14 @@ export function crazyRoad(segs, road, start, rampLen) {
 }
 
 /* ---------- the picture on the card ---------- */
-/* me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
-export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two = null) {
-  const q = twistOf(id), whole = q; const plastic = q.look && ["toy", "cloud", "jungle"].includes(world); if (q.look) { id = q.base?.id || "look"; world = "earth"; }   // v1.70 a dressed road shows its look, not its own world's sky over it. plastic: v1.71 a 3D road keeps its own color and white walls
-  if (q.two) {   // each in its own half, with a white line between them
-    q.two.forEach((t, i) => { ctx.save(); ctx.beginPath(); ctx.rect(i * W / 2, 0, W / 2, H); ctx.clip(); ctx.translate(i * W / 2, 0); drawTwist(ctx, W / 2, H, t.id, me, rivals, draw, world, q.two); ctx.restore(); });
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(W / 2 - 3, 0, 6, H);
-    // v1.62 a big plus between them: the two halves read as two roads to pick from
-    const r = H * 0.15, bar = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(W / 2 - a, H / 2 - b, a * 2, b * 2); ctx.fillRect(W / 2 - b, H / 2 - a, b * 2, a * 2); }; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r * 1.15, 0, 7); ctx.fill(); ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill(); bar(r * 0.62, r * 0.17, "#10142a"); return q;   // not red on white, which is a first-aid sign
-  }
-  const sky = H * 0.4, at = u => sky + (H - sky) * u, half = u => W * (0.05 + 0.37 * u);   // u: 0 at the horizon, 1 at the card's edge
-  ctx.save(); const base = world === "moon", sea = world === "ocean", ice = world === "glacier", toy = world === "toy", cloud = world === "cloud", wild = world === "jungle", [air, land, tar] = { moon: ["#141b40", "#8f95a3", "#3d4250"], ocean: ["#0e5f8c", "#d8c08a", "#3a5566"], glacier: ["#1c3f86", "#f4faff", "#8cc4e6"], toy: ["#bfe4ff", "#d9a066", "#ff8a2e"], cloud: ["#6cc0ff", "#a8dcff", "#8f74f0"], jungle: ["#8fe0f2", "#5fbb45", "#e0a63c"] }[world] || ["#7fd0ff", "#5fd068", "#6b6f78"];
+/* the land of a card's picture: a world's sky, ground and things beside the road, with the horizon at 0.4 of its height. scene: paints a look of its own over it. Gives the road's color there */
+const landAt = (W, H) => { const sky = H * 0.4; return { sky, at: u => sky + (H - sky) * u, half: u => W * (0.05 + 0.37 * u) }; };   // u: 0 at the horizon, 1 at the card's edge
+const pens = ctx => ({ oval: (x, y, a, b, c, turn = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, 7); ctx.fill(); }, tri: (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); } });
+export function drawLand(ctx, W, H, world, scene = null) {
+  const { sky, at, half } = landAt(W, H), { oval, tri } = pens(ctx);
+  const base = world === "moon", sea = world === "ocean", ice = world === "glacier", toy = world === "toy", cloud = world === "cloud", wild = world === "jungle", [air, land, tar] = { moon: ["#141b40", "#8f95a3", "#3d4250"], ocean: ["#0e5f8c", "#d8c08a", "#3a5566"], glacier: ["#1c3f86", "#f4faff", "#8cc4e6"], toy: ["#bfe4ff", "#d9a066", "#ff8a2e"], cloud: ["#6cc0ff", "#a8dcff", "#8f74f0"], jungle: ["#8fe0f2", "#5fbb45", "#e0a63c"] }[world] || ["#7fd0ff", "#5fd068", "#6b6f78"];
   ctx.fillStyle = air; ctx.fillRect(0, 0, W, sky); ctx.fillStyle = land; ctx.fillRect(0, sky, W, H);
-  if (q.look) draw.scene(ctx, W, H, sky, q.look, half);   // v1.69 the other road's own sky, hills and things beside it
-  const oval = (x, y, a, b, c, turn = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, 7); ctx.fill(); }, tri = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); };
+  if (scene) scene(ctx, W, H, sky, half);   // v1.69 the other road's own sky, hills and things beside it
   if (sea) {   // 🌊 v1.63 under water: kelp beside the road, two fish and a few bubbles
     for (const [x, u, h] of [[0.04, 0.12, 0.42], [0.12, 0.02, 0.3], [0.93, 0.04, 0.34], [0.98, 0.3, 0.5]]) { ctx.strokeStyle = "#2fa85a"; ctx.lineCap = "round"; ctx.lineWidth = H * 0.035; ctx.beginPath(); for (let k = 0; k <= 8; k++) ctx.lineTo(W * x + Math.sin(k * 1.1) * H * 0.025, at(u) - H * h * k / 8); ctx.stroke(); }
     for (const [x, y, c] of [[0.27, 0.13, "#ff8a3d"], [0.74, 0.24, "#ffd400"]]) { const r = H * 0.05; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(W * x - r * 1.1, H * y); ctx.lineTo(W * x - r * 2.1, H * y - r * 0.8); ctx.lineTo(W * x - r * 2.1, H * y + r * 0.8); ctx.closePath(); ctx.fill(); oval(W * x, H * y, r * 1.4, r * 0.85, c); oval(W * x + r * 0.7, H * y - r * 0.2, r * 0.2, r * 0.2, "#10142a"); }
@@ -183,10 +177,29 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     const ex = Math.min(W * 0.16, H * 0.3), ey = H * 0.19, er = H * 0.12; ctx.fillStyle = "#2f8fff"; ctx.beginPath(); ctx.arc(ex, ey, er, 0, 7); ctx.fill(); ctx.fillStyle = "#4fd06a"; for (const [x, y, a, b] of [[-0.3, -0.25, 0.45, 0.32], [0.35, 0.35, 0.35, 0.28]]) { ctx.beginPath(); ctx.ellipse(ex + x * er, ey + y * er, a * er, b * er, 0.4, 0, 7); ctx.fill(); }
     ctx.fillStyle = "#747a89"; for (const [x, u, r] of [[0.07, 0.3, 0.05], [0.9, 0.22, 0.04], [0.95, 0.62, 0.05], [0.03, 0.75, 0.035]]) { ctx.beginPath(); ctx.ellipse(W * x, at(u), W * r, W * r * 0.35, 0, 0, 7); ctx.fill(); }
   }
+  return tar;
+}
+/* the road of a card's picture, with the white walls of a 3D track */
+export function drawLandRoad(ctx, W, H, tar, walls) {
+  const { sky, half } = landAt(W, H);
+  ctx.fillStyle = tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
+  if (walls) for (const s of [-1, 1]) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(W / 2 + s * half(0), sky); ctx.lineTo(W / 2 + s * half(0) * 1.2, sky - H * 0.01); ctx.lineTo(W / 2 + s * half(1) * 1.09, H * 0.94); ctx.lineTo(W / 2 + s * half(1), H); ctx.closePath(); ctx.fill(); }   // the plastic track's white walls
+}
+
+/* me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
+export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two = null) {
+  const q = twistOf(id), whole = q; const plastic = q.look && ["toy", "cloud", "jungle"].includes(world); if (q.look) { id = q.base?.id || "look"; world = "earth"; }   // v1.70 a dressed road shows its look, not its own world's sky over it. plastic: v1.71 a 3D road keeps its own color and white walls
+  if (q.two) {   // each in its own half, with a white line between them
+    q.two.forEach((t, i) => { ctx.save(); ctx.beginPath(); ctx.rect(i * W / 2, 0, W / 2, H); ctx.clip(); ctx.translate(i * W / 2, 0); drawTwist(ctx, W / 2, H, t.id, me, rivals, draw, world, q.two); ctx.restore(); });
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(W / 2 - 3, 0, 6, H);
+    // v1.62 a big plus between them: the two halves read as two roads to pick from
+    const r = H * 0.15, bar = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(W / 2 - a, H / 2 - b, a * 2, b * 2); ctx.fillRect(W / 2 - b, H / 2 - a, b * 2, a * 2); }; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r * 1.15, 0, 7); ctx.fill(); ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill(); bar(r * 0.62, r * 0.17, "#10142a"); return q;   // not red on white, which is a first-aid sign
+  }
+  const { sky, at, half } = landAt(W, H), { oval, tri } = pens(ctx), ice = world === "glacier";
+  ctx.save(); const tar = drawLand(ctx, W, H, world, q.look ? (cx, w, h, y, wide) => draw.scene(cx, w, h, y, q.look, wide) : null);   // v1.69 the other road's own sky, hills and things beside it
   const all = q.three || q.base?.two, has = k => id === k || !!all?.some(t => t.id === k);   // all: more than one thing on one road
   if (has("moon")) { ctx.fillStyle = ice ? "#ffdf6b" : "#fff6cf"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, H * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = ice ? "#e0b63c" : "#e6d9a0"; for (const [x, y, r] of [[0.84, 0.17, 0.03], [0.885, 0.23, 0.025]]) { ctx.beginPath(); ctx.arc(W * x, H * y, H * r, 0, 7); ctx.fill(); } }
-  ctx.fillStyle = plastic ? draw.road || "#ff8a2e" : q.look ? draw.tar(q.look) : tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
-  if (toy || cloud || plastic) for (const s of [-1, 1]) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(W / 2 + s * half(0), sky); ctx.lineTo(W / 2 + s * half(0) * 1.2, sky - H * 0.01); ctx.lineTo(W / 2 + s * half(1) * 1.09, H * 0.94); ctx.lineTo(W / 2 + s * half(1), H); ctx.closePath(); ctx.fill(); }   // the plastic track's white walls
+  drawLandRoad(ctx, W, H, plastic ? draw.road || "#ff8a2e" : q.look ? draw.tar(q.look) : tar, world === "toy" || world === "cloud" || plastic);
   const X = (lane, u) => W / 2 + lane * half(u);
   const stripes = (lane, u) => { for (let k = 0; k < 6; k++) { const a = u + k * 0.045 * (0.4 + u), b = u + (k + 1) * 0.045 * (0.4 + u); ctx.fillStyle = k % 2 ? "#ffd400" : "#ff7a00"; ctx.beginPath(); ctx.moveTo(X(lane, a) - half(a) * 0.3, at(a)); ctx.lineTo(X(lane, a) + half(a) * 0.3, at(a)); ctx.lineTo(X(lane, b) + half(b) * 0.3, at(b)); ctx.lineTo(X(lane, b) - half(b) * 0.3, at(b)); ctx.closePath(); ctx.fill(); } };   // as on the road
   // as on the road: red and yellow bands over the whole width, with white arrows
