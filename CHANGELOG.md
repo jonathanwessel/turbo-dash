@@ -6,7 +6,7 @@
 - **16 looks for each of the 16 roads** in Toy Track World, Cloud Kingdom and Dino Jungle, each alone, with one of that world's own twists, and with two at once. That is 240 more races on every one of them.
 - **Bedtime Dash and Volcano Night by day,** when the look is a bright one. The dark looks (space, the volcano, the ghosts, the caves and the city at night) have headlights.
 - **Only looks of roads the player has raced** come, as everywhere.
-- **For the grown-ups:** a child who races one toy road 9 times in 10 ran out of new things there about 7 visits after winning it, and now after more than 100. The release check reads that child too, from a saved garage, so it takes seconds and not minutes. The save keeps up to 16000 crazy races, not 12000. Prizes, prices and the plain races are the same as before.
+- **For the grown-ups:** a child who races one toy road 9 times in 10 ran out of new things there about 7 visits after winning it, and now after more than 100. The release check reads that child too, from a saved garage, so it does not play the 500 visits before it first. The save keeps up to 16000 crazy races, not 12000. Prizes, prices and the plain races are the same as before.
 - Polish: something new to see, 16 lands around the 3D roads. Something new to use, the races in them.
 
 ## v1.70.0 — Candy Land on the Moon 🌑
