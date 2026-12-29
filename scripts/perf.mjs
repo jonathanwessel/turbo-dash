@@ -94,7 +94,7 @@ function run(id, weather, quality, crazy = null) {
 }
 
 const CONFIGS = [["sunny"], ["sunny", "rain"], ["fair"], ["haunted"], ["night"], ["lava"], ["caves"], ["crater"], ["kelp"], ["icecave"],
-  ["sunny", null, "giant"], ["sunny", null, "coins"], ["sunny", null, "jumps"], ["sunny", null, "boxes"], ["crater", null, "stars"], ["crater", null, "giant"], ["kelp", null, "bubbles"], ["icecave", null, "balls"], ["sunny", null, "likecaves+coins"]];   // 🤪 v1.61 the crazy races that draw more
+  ["sunny", null, "giant"], ["sunny", null, "coins"], ["sunny", null, "jumps"], ["sunny", null, "boxes"], ["crater", null, "stars"], ["crater", null, "giant"], ["kelp", null, "bubbles"], ["icecave", null, "balls"], ["sunny", null, "likecaves+coins"], ["crater", null, "likecaves+giant+stars"], ["kelp", null, "likefair+giant+bubbles"], ["icecave", null, "likecaves+balls"]];   // 🤪 v1.61 the crazy races that draw more
 const out = {};
 console.log(`canvas ${W}x${H}, ${FRAMES} race frames each, starter car, kid bot, seeded`);
 console.log("track        level    ops    max  grad  area    bg   img   spr  skip");

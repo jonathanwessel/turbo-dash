@@ -493,7 +493,7 @@ function startRace(track) {
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
   skyTip = crazy ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
-  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
+  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water && !(crazy && twistOf(crazy).look)); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
   if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }

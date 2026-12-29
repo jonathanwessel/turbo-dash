@@ -32,6 +32,7 @@ const STEPS = [
   ["first week", "node scripts/first-week.mjs"],         // v1.56: the same newcomer, a visit a day (14 since v1.57), something new in each and never more than 7 minutes without
   ["favorite road", "node scripts/first-week.mjs", { CAREER_FARM: "1" }],   // v1.67: the same, by a newcomer who races one favorite road every second time
   ["one road", "node scripts/first-week.mjs", { CAREER_FAV: "farm:0.9" }],   // v1.69: a newcomer who races that road 9 times in 10, 90 visits
+  ["one Moon road", "node scripts/first-week.mjs 6 230", { CAREER_FAV: "crater:0.9" }],   // v1.70: the same on the Moon, at least 85 visits after it is won
   ["career", "node scripts/career.mjs"],
   ["career, no 3D", "node scripts/career.mjs", { CAREER_NO3D: "1" }],   // v1.28.1: on a device that cannot show 3D every gauge still fills to its cap
   ["strategy bots", "node scripts/bots.mjs"],            // v1.20: speed, grip, coins and Auto Steer each reach every rank within 25% of the best

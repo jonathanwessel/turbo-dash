@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.70.0",
+    pics: [["🌑", "Moon roads can look like Candy Land"], ["🌊", "Sea roads can look like a farm"]],
+    notes: [
+      "In some crazy races a road on the Moon, in Deep Blue or on Glacier Rink looks like an Earth road now.",
+      "The jumps, bubbles, ice and snowballs stay. The sky, the things beside the road and the music change.",
+      "A child who loves one Moon road finds something new there for about 100 visits, not 15.",
+      "The pause button is bigger on a tablet.",
+      "Not checked on a real tablet yet. Please see if the bigger pause button is easy to tap and not hit by mistake.",
+    ],
+  },
+  {
     v: "1.69.0",
     pics: [["🪐", "Your road can look like space"], ["🍭", "Or like Candy Land"]],
     notes: [

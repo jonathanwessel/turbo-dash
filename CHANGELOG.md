@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.70.0 — Candy Land on the Moon 🌑
+
+- **Roads off Earth can wear an Earth road's look.** Crater Hop in Candy Land, Kelp Forest on the farm, Ice Bridge by the volcano. The sky, the hills, the things beside the road and the music are the Earth road's. The gaps, rings, currents, bubbles, ice, bridges and snowballs are the road's own.
+- **15 looks on the Moon and on Glacier Rink and 16 in Deep Blue,** each alone and then with one of that world's own twists, like a pirate day with falling stars.
+- **A look with two twists at once** on the Moon and in Deep Blue, like a farm day with giants and bubbles. That makes 330 more races on every Moon road, 352 on every Deep Blue road and 150 on every Glacier Rink road.
+- **Only looks of roads the player has raced** come, as on Earth. The Moon has no space look and Glacier Rink no snow look, since they look like that already.
+- **A bigger pause button on tablets.** It was the smallest thing to tap in a race.
+- **For the grown-ups:** a child who races one Moon road 9 times in 10 ran out of new things there 15 visits after winning it, and now finds something new in each of the 100 visits after it. The release check reads that child too. The save keeps up to 12000 crazy races, not 6000. Prizes, prices and the plain races are the same as before.
+- Polish: something new to see, Earth's looks in three worlds. Something new to use, the races in them.
+
 ## v1.69.0 — Dress-up roads 🪐
 
 - **An Earth road can look like another one.** A new kind of crazy race: Farm Fields in space, Space Road at the beach, Candy Land in the snow. The bends, coins, boosts and ramps are the road's own. The sky, the hills, the things beside the road and the music are the other road's.

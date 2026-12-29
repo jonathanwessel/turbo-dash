@@ -261,7 +261,8 @@ export function buildTrack(track, extra = "") {
   // 🐢 Turtle Cove (v1.25): sea turtles that swim across high over the road as the car comes near. Only to see.
   if (track.turtles) for (let i = START + 40; i < segs.length - 30; i += 70 + Math.floor(r() * 50)) segs[i].turtle = r() < 0.5 ? -1 : 1;
   // 🚢 Sunken Ship (v1.25): tunnels through the hulls of sunken ships, more and longer than on other tracks
-  const tun = th.tunnels || (track.shipTunnels ? "ship" : null);
+  // v1.70 a road off Earth gets no tunnels from the look it wears: they would move Ice Bridge's bridges, and a Moon jump would go through the roof
+  const tun = track.shipTunnels ? "ship" : track.world === "earth" ? th.tunnels : null;
   if (tun) for (let i = START + 120; i < segs.length - 80; i += (tun === "ship" ? 150 + Math.floor(r() * 90) : 260 + Math.floor(r() * 160))) {
     const len = tun === "ship" ? 26 + Math.floor(r() * 16) : 20 + Math.floor(r() * 21);
     let k = i;

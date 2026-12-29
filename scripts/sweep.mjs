@@ -117,6 +117,11 @@ const EXTRA = {
   "s-crazy-factory": crazyCard("likefactory", "farm"),
   "s-crazy-caves": crazyCard("likecaves+coins", "farm"),
   "s-crazy-haunted": crazyCard("likehaunted+giant", "candy"),
+  "s-crazy-mooncandy": crazyCard("likecandy", "crater"),   // v1.70 roads off Earth in an Earth road's look, and a look with a pair
+  "s-crazy-moonpirate": crazyCard("likepirate+giant+stars", "crater"),
+  "s-crazy-seafarm": crazyCard("likefarm+giant+bubbles", "kelp"),
+  "s-crazy-icelava": crazyCard("likelava+balls", "frozenlake"),
+  "s-crazy-seatiny": crazyCard("likehaunted+pads+tiny", "kelp"),
   "s-crazy-balls": crazyCard("balls", "frozenlake"),
   "s-crazy-icetwo": crazyCard("moon+balls", "frozenlake"),
   "s-race-crazy-giant": `(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); if (__td.race.update && Object.hasOwn(__td.race, "update")) { delete __td.race.update; document.getElementById("btn-pause").click(); await w(200); document.getElementById("btn-quit").click(); await w(300); } __td.goHub(); __td.crazy("giant"); __td.startRace(__td.TRACKS.find(t => t.id === "farm")); await w(100); document.getElementById("cz-go").click(); await w(300); const r = __td.race; r.state = "race"; r.player.dist = 60 * 200; r.rivals.forEach((c, i) => { c.dist = r.player.dist + (4 + i * 7) * 200; c.offset = c.lane = [0.5, -0.5, 0.1, 0.55, -0.4][i]; c.mood = null; }); r.raceTime = 9; r.player.speed = 9000; r.update(1 / 60); r.popups = []; r.update = () => {}; return r.crazy.id === "giant"; })()`,
@@ -132,6 +137,9 @@ const EXTRA = {
   "s-race-crazy-three": crazyRace("giant+coins+moon", "farm", "r.T.segs.findIndex((s, k) => k > 60 && r.T.segs.slice(k, k + 40).filter(q => q.coins.some(c => c.big)).length > 5)", 14),   // v1.67
   "s-race-crazy-three2": crazyRace("pads+tiny+turbo", "farm", "r.T.segs.findIndex((s, k) => k > 60 && s.boost !== null) - 12", 14),
   "s-race-crazy-space": crazyRace("likespace", "farm", "60", 14),   // v1.69
+  "s-race-crazy-mooncandy": crazyRace("likecandy", "crater", "r.T.segs.findIndex((s, k) => k > 60 && s.rampStart) - 32", 14),   // v1.70
+  "s-race-crazy-seafarm": crazyRace("likefarm", "kelp", "r.T.segs.findIndex((s, k) => k > 60 && s.current && r.T.segs[k + 25].current) + 4", 14),
+  "s-race-crazy-icelava": crazyRace("likelava+balls", "icebridge", "r.T.segs.findIndex(s => s.bridgeStart) - 6", 14),
   "s-race-crazy-candy": crazyRace("likecandy+coins", "farm", "60", 14),
   "s-race-crazy-haunted": crazyRace("likehaunted", "farm", "60", 14),
   "s-race-crazy-blocks": crazyToy("blocks", "toybox", "r.T.blocks[15].s - 26", 60),

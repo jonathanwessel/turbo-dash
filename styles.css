@@ -22,6 +22,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 /* v1.36.1: the top bar's middle (lap and progress bar) shrinks and its buttons never do. With 🤖, the 📚 tag and three-digit
    coins, ⏸ sat past the right edge of a 740x360 phone, and on a 360 px upright phone it was always off the screen. */
 .hud-left, .hud-coins, .hud-btn { flex: none; }
+/* v1.70: on a tablet ⏸ was the smallest thing to tap in a race */
+@media (min-width: 700px) and (min-height: 560px) { .hud-btn { height: 68px; font-size: 36px; border-radius: 18px; } #btn-pause { width: 68px; } }
 @media (orientation: portrait) {
   /* upright: the coins on top at the right, ⏸ and 🤖 in a row under them, and the 📚 tag under the coin count */
   #hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 8px; }

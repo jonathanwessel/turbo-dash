@@ -2817,12 +2817,21 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
 
 ### M15. Favorites everywhere, and the first year (planned after M14, one box per release)
 A regular newcomer finds something new in every visit to 330 (2 seeds, read 2026-12-28, 13.3 minutes at most without). The child with one favorite road does too on Earth, to visit 108. Off Earth that child does not.
-- [ ] **A favorite road on the Moon, in Deep Blue and on Glacier Rink.** Read 2026-12-28 (`CAREER_FAV=crater:0.9 node scripts/first-week.mjs 2 260`): empty visits from 145 on, 190 in all on 2 seeds. A Moon road has 23 crazy races and an Earth road has 186.
+- [x] **A favorite road on the Moon, in Deep Blue and on Glacier Rink.** Read 2026-12-28 (`CAREER_FAV=crater:0.9 node scripts/first-week.mjs 2 260`): empty visits from 145 on, 190 in all on 2 seeds. A Moon road has 23 crazy races and an Earth road has 186.
   A guess, not turned yet: Earth's looks on those roads too (Crater Hop in Candy Land, with the Moon's own jumps), since a look is only the theme. Look first at what hangs on the theme there: gaps and craters, water, ice, headlights, and the names on the cards.
+  Working on (v1.70.0): Earth's looks on Moon, Deep Blue and Glacier Rink roads (`DRESSED` in `src/crazy.js`), each with that world's own twists. Physics, gaps, currents and snowbanks stay the road's own. No tunnels from the look off Earth.
+  Notes: built as v1.70.0. **Read** (`CAREER_FAV=crater:0.9`, 4 seeds, 260 visits): the road is won at visit 129 to 132, the first empty visits come at 144 to 147, and about 57 visits a seed are red.
+  Looks alone and with one twist moved the first empty visit to 198, 69 visits after the win, short of the target's 90. A look with a pair of twists (`LOOK_THREES`, the Moon and Deep Blue only, which have 14 pairs) closed it: nothing empty to visit 240 on 6 seeds.
+  Deep Blue (2 seeds, 330 visits) and Dark Side Dash (2 seeds, 260 visits) have no empty visit either, and Glacier Rink had none to visit 400 with looks and one twist, so it has no pairs. Kelp Forest had one stretch of 16.0 minutes in visit 287.
+  Decisions: gaps, rings, currents, vents, ice and snowbanks are the road's own. A look brings no tunnel off Earth: it moved Ice Bridge's bridges, and a Moon jump would go through the roof. No space look on the Moon and no snow look on Glacier Rink. The sea's muffled sound is off in a look.
+  The save keeps 12000 crazy races (10808 there are, 285 KB if a player ever met them all). No pace to tune: a look has the pace of its twists.
+  6 broken copies: 5 red at once, and the card's one was green (the kelp and craters lay over the look) until its check was written. Helper, one read: nothing a child is stuck on. Look only, left: far snowballs in the lava look read as ghosts.
+  Polish: ⏸ is 68 px on tablets, not 48, with a line in the audit.
 - [ ] **A favorite road in the 3D worlds.** Each has 14 crazy races and no threes. The 3D worlds draw no theme from `THEMES`, so a look there is another floor, sky and time of day. Read first when such a child runs out (`CAREER_FAV=kitchen:0.9`, from the visit that world opens).
 - [ ] **Boss cards** from the picture leftovers: one big scene and one prize, and a car on Last Car Out's card. The worst line of that list.
 - [ ] **Read visits 181 to 400** on 12 seeds, as a gate only if it stays near a minute. Write fix boxes from it.
-- [ ] **Target:** a child with one favorite road on the Moon has something new in 199 of 200 visits for the first 90 visits after winning it, by the "one road" gate's line.
+- [x] **Target:** a child with one favorite road on the Moon has something new in 199 of 200 visits for the first 90 visits after winning it, by the "one road" gate's line.
+  Notes: passed at v1.70.0 and gated as "one Moon road" in `npm run check` (6 seeds, 230 visits, 99 to 102 of them after the win, none empty). The allowance counts only the visits after the win, and a seed read for fewer than 85 is red.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -2864,7 +2873,7 @@ A picture review adds to this list only what a child would notice, in one line, 
 - [ ] **Mystery cars look alike** in All cars, and a tile's "Deep Blue, Rank 25" and "Coin Truck 0 / 24" do not say what to do. The Garage's own card does since v1.68.0.
 - [ ] **What's new** with many releases is a lot of lines, and "Find it on the Boss tab" can stand twice.
 - [ ] **The gifts not picked** look tappable, and the picked one stands close over the buttons.
-- [ ] **On an upright phone ⏸ and 🤖** are the same dark square side by side. On a tablet ⏸ is the smallest control of a race.
+- [ ] **On an upright phone ⏸ and 🤖** are the same dark square side by side.
 - [ ] **Volcano Night:** the headlight beam has a jagged edge.
 - [ ] **A coin or a pearl** can hide a friend, a rival's target mark or half of the player's car for a moment.
 - [ ] **The Garage's cup card:** its pictures of tracks can read as buttons, and the Green Cup is gold.
