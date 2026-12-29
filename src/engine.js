@@ -88,9 +88,10 @@ function rng(seed) {
 
 const trackCache = new Map();
 export const clearTrackCache = () => trackCache.clear();   // tests: build a track again from scratch
-/* extra: what a crazy race puts all over it (src/crazy.js). It is a copy of its own, so the plain road stays as it is */
+/* extra: what a crazy race puts all over it (src/crazy.js). A track given with another theme (v1.69, a dress-up race) has the same bends, coins and ramps.
+   Either is a copy of its own, so the plain road stays as it is */
 export function buildTrack(track, extra = "") {
-  const id = track.id + (extra && ":" + extra);
+  const id = [track.id, track.theme, extra].join(":");
   if (trackCache.has(id)) { const T = trackCache.get(id); trackCache.delete(id); trackCache.set(id, T); return T; }   // most recent last
   const r = rng(track.seed * 7919), th = THEMES[track.theme], segs = [];
   const lastY = () => segs.length ? segs[segs.length - 1].p2.world.y : 0;
@@ -315,7 +316,7 @@ export class Race {
   /* opts: { diff: "easy" | "normal" | "hard", helper: 0-2 steering help from Parent Corner } */
   setup(track, mode, car, stats, opts = {}) {
     const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = Q?.rival || 1; this.mySize = Q?.me || 1;   // v1.61 a crazy race (src/crazy.js)
-    this.T = buildTrack(track, Q?.road);
+    this.T = buildTrack(Q?.look ? { ...track, theme: Q.look } : track, Q?.road);
     this.diff = diffOf(opts.diff);
     this.phys = PHYSICS[track.world] || PHYSICS.earth; if (Q?.gravity) this.phys = { ...this.phys, gravity: Q.gravity };
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
@@ -368,7 +369,8 @@ export class Race {
     this.prevIdx = this.segAt(this.player.dist).index;
     this.lastPad = null; this.beamT = 0; this.snowHit = null; this.driftT = 0; this.overRamp = false;
     // 🌧️ weather (Earth only, picked by the game): rain brings puddles that splash and nudge you sideways
-    this.weather = opts.weather || null; this.puddles = new Map(); this.puddleHit = null;
+    this.weather = Q?.look ? null : opts.weather || null;   // v1.69 a dress-up race has the weather of its look, and rain on Space Road would be odd
+    this.puddles = new Map(); this.puddleHit = null;
     // 🦌 v1.41 the rare friend of this race (src/rare.js picks it): where it runs along beside the road, once a lap
     this.bringFriend(mode === "race" ? opts.rare : null);
     this.bringChest(mode === "race" ? opts.treasure : null);   // 🔑 v1.57 the running treasure chest (src/treasure.js says when)

@@ -112,6 +112,11 @@ const EXTRA = {
   "s-crazy-moonthree": crazyCard("giant+turbo+stars", "crater"),
   "s-crazy-seathree": crazyCard("tiny+turbo+bubbles", "kelp"),
   "s-crazy-icethree": crazyCard("moon+tiny+balls", "frozenlake"),
+  "s-crazy-space": crazyCard("likespace", "farm"),   // v1.69 dress-up races: the favorite road in another road's look
+  "s-crazy-beach": crazyCard("likebeach", "farm"),
+  "s-crazy-factory": crazyCard("likefactory", "farm"),
+  "s-crazy-caves": crazyCard("likecaves+coins", "farm"),
+  "s-crazy-haunted": crazyCard("likehaunted+giant", "candy"),
   "s-crazy-balls": crazyCard("balls", "frozenlake"),
   "s-crazy-icetwo": crazyCard("moon+balls", "frozenlake"),
   "s-race-crazy-giant": `(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); if (__td.race.update && Object.hasOwn(__td.race, "update")) { delete __td.race.update; document.getElementById("btn-pause").click(); await w(200); document.getElementById("btn-quit").click(); await w(300); } __td.goHub(); __td.crazy("giant"); __td.startRace(__td.TRACKS.find(t => t.id === "farm")); await w(100); document.getElementById("cz-go").click(); await w(300); const r = __td.race; r.state = "race"; r.player.dist = 60 * 200; r.rivals.forEach((c, i) => { c.dist = r.player.dist + (4 + i * 7) * 200; c.offset = c.lane = [0.5, -0.5, 0.1, 0.55, -0.4][i]; c.mood = null; }); r.raceTime = 9; r.player.speed = 9000; r.update(1 / 60); r.popups = []; r.update = () => {}; return r.crazy.id === "giant"; })()`,
@@ -126,6 +131,9 @@ const EXTRA = {
   // 🧸 v1.64 the 3D ones (at: the player's place along the track, more: what happens before the picture)
   "s-race-crazy-three": crazyRace("giant+coins+moon", "farm", "r.T.segs.findIndex((s, k) => k > 60 && r.T.segs.slice(k, k + 40).filter(q => q.coins.some(c => c.big)).length > 5)", 14),   // v1.67
   "s-race-crazy-three2": crazyRace("pads+tiny+turbo", "farm", "r.T.segs.findIndex((s, k) => k > 60 && s.boost !== null) - 12", 14),
+  "s-race-crazy-space": crazyRace("likespace", "farm", "60", 14),   // v1.69
+  "s-race-crazy-candy": crazyRace("likecandy+coins", "farm", "60", 14),
+  "s-race-crazy-haunted": crazyRace("likehaunted", "farm", "60", 14),
   "s-race-crazy-blocks": crazyToy("blocks", "toybox", "r.T.blocks[15].s - 26", 60),
   "s-race-crazy-smash": crazyToy("blocks", "kitchen", "r.T.blocks[8].s - 1", 60, "r.player.x = r.T.blocks[8].x; r.player.speed = 60; for (let i = 0; i < 16; i++) r.update(1 / 60);"),
   "s-race-crazy-pillows": crazyToy("pillows", "kitchen", "(r.T.clouds.find(q => q.s0 > 470 && q.x) || r.T.clouds[0]).s0 - 13", 70),

@@ -19,7 +19,7 @@ import { chipFor } from "./best.js";
 import { townSVG, SITE_PIPS } from "./town.js";
 import { holidayOn } from "./holiday.js";
 import { createLab } from "./lab.js";
-import { drawBox, drawCar, drawCoin } from "./draw.js";
+import { drawBox, drawCar, drawCoin, drawScene } from "./draw.js";
 import { checkTrack, builtTrack, keepTrack, openPieces, trayPieces, walkPieces } from "./toy/build.js";
 import { drawBoard, drawTrayPiece, drawPiece, openEnd } from "./build-draw.js";
 import { trackCode, readCode, readLink, dropLink, shareLink } from "./toy/share.js";
@@ -493,7 +493,7 @@ function startRace(track) {
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
   skyTip = crazy ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
-  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && weather === "rain"); setSong("race", track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
+  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
   if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }
@@ -1624,7 +1624,7 @@ function crazyOf(track) {
   const rare = rareFor(track, S); return crazyFor(track, S, runDiff(), { rare, treasure: treasureFor(track, S, rare) });
 }
 function openCrazy(id, track) {
-  const cv = $("cz-pic"), q = drawTwist(cv.getContext("2d"), cv.width, cv.height, id, { ...rideOf(CARS.find(c => c.id === S.car)), dirt: 0 }, RIVALS, { car: drawCar, coin: drawCoin, box: drawBox, tank: (cx, x, y, r) => { cx.fillStyle = "#ffa51f"; cx.strokeStyle = "#ffffff"; cx.lineWidth = r * 0.1; cx.beginPath(); cx.arc(x, y, r * 0.5, 0, 7); cx.fill(); cx.stroke(); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `${Math.round(r * 0.6)}px sans-serif`; drawEmojiText(cx, "🚀", x, y); } }, track.world);
+  const cv = $("cz-pic"), q = drawTwist(cv.getContext("2d"), cv.width, cv.height, id, { ...rideOf(CARS.find(c => c.id === S.car)), dirt: 0 }, RIVALS, { car: drawCar, coin: drawCoin, box: drawBox, scene: (cx, W, H, sky, look, half) => drawScene(cx, W, H, sky, THEMES[look], half), tar: look => THEMES[look].road[0], tank: (cx, x, y, r) => { cx.fillStyle = "#ffa51f"; cx.strokeStyle = "#ffffff"; cx.lineWidth = r * 0.1; cx.beginPath(); cx.arc(x, y, r * 0.5, 0, 7); cx.fill(); cx.stroke(); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `${Math.round(r * 0.6)}px sans-serif`; drawEmojiText(cx, "🚀", x, y); } }, track.world);
   $("cz-name").textContent = q.name; $("cz-say").textContent = q.say;
   $("cz-go").onclick = () => { sfx("click"); crazyShown = crazyId(id, track); startRace(track); };
   $("cz-no").onclick = () => { sfx("click"); crazyNo(S); crazyNext = null; save(); startRace(track); };   // the same race without it, and the next one comes some races later

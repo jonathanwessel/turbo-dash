@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.69.0 — Dress-up roads 🪐
+
+- **An Earth road can look like another one.** A new kind of crazy race: Farm Fields in space, Space Road at the beach, Candy Land in the snow. The bends, coins, boosts and ramps are the road's own. The sky, the hills, the things beside the road and the music are the other road's.
+- **15 looks for every Earth road,** in turns with the pairs of twists, and then each look with one twist, like a spooky night with giant rivals. That is 135 more races on every Earth road.
+- **Only looks of roads the player has raced** come, so a road still to be found stays a surprise. A dress-up race has no rain of its own, and changes no speed and no prize.
+- **The card shows the road in its new look,** with the real sky and the real things beside it.
+- **For the grown-ups:** a child who races one road 9 times in 10 used to run out of new things there at about visit 50, and now at about visit 108. The release check reads that child for 90 visits. The save keeps up to 6000 crazy races, not 4000. Prizes, prices and the plain races are the same as before.
+- Polish: something new to see, 15 looks for every Earth road. Something new to use, the races in them.
+
 ## v1.68.0 — The way to each car 🗺️
 
 - **The Garage shows how to get a car.** A car the player does not have yet stood beside four upgrade cards with padlocks and prices nobody could pay. Now there is one card with big pictures (the cup and its tracks, the boss, the Coin Truck, the rings) and a bar that fills.

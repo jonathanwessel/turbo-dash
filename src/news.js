@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.69.0",
+    pics: [["🪐", "Your road can look like space"], ["🍭", "Or like Candy Land"]],
+    notes: [
+      "In some crazy races an Earth road looks like another one now, like Farm Fields in space.",
+      "The bends, coins and ramps stay the same. The sky, the things beside the road and the music change.",
+      "Only looks of roads the player has raced already come, so nothing new is given away.",
+      "A child who loves one road has 135 more races there.",
+      "Not checked on a real tablet yet. Please see if the picture stays smooth in the Crystal Caves look.",
+    ],
+  },
+  {
     v: "1.68.0",
     pics: [["🗺️", "The Garage shows how to win each car"]],
     notes: [

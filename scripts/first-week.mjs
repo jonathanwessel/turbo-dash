@@ -11,12 +11,14 @@
 // Visits 26 to 40 read 15 minutes and more until the crazy races (v1.61, src/crazy.js). Their line is 14 minutes: a cup is three races in a row and has no twist.
 // A lost race for a hat, or two cups in a row, can carry one visit over its line by a minute: 1 of 24 seeds in 40 visits with the bot of v1.66, 2 in 60 with the bot after it. So 1 visit in 200 may run
 // over, by 2 minutes at most, and the last line names them. A visit with nothing new at all is always red.
+// v1.69 CAREER_FAV=farm:0.9 races one road 9 times in 10 (gated at 90 visits). Its first empty visits came at 48 to 53, and 14 to 18 of the next 25 were empty, until the dress-up races (LOOKS in src/crazy.js).
+// With them they start at about 108. Three cups can fill one visit of that bot, so there 1 visit in 200 may have nothing new, and the last line names it.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 const WEEKS = 14, GAP = 7, LATER = 10, HATS_TO = 25, LAST = 14, gapOf = visit => visit <= WEEKS ? GAP : visit <= HATS_TO ? LATER : LAST;
-const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || (process.env.CAREER_FARM === "1" ? 60 : 120)), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
+const root = resolve(import.meta.dirname, ".."), SEEDS = +(process.argv[2] || 12), DAYS = +(process.argv[3] || (process.env.CAREER_FARM === "1" ? 60 : process.env.CAREER_FAV ? 90 : 120)), MIN = +(process.argv[4] || 15), dir = mkdtempSync(join(tmpdir(), "td-week-"));
 const runs = await Promise.all(Array.from({ length: SEEDS }, (_, i) => new Promise((ok, no) => {
   const file = join(dir, i + ".json");
   spawn(process.execPath, [join(root, "scripts/career.mjs"), "200", String(DAYS + 1), "0"], { cwd: root, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, CAREER_HOUR: String(MIN), CAREER_VISITS: String(DAYS), CAREER_SEED: String(i + 1), CAREER_JSON: file } })
@@ -34,12 +36,12 @@ const tell = p => `${p.races.length} races, ${p.wins} won, Rank ${p.v.rank}, ${p
 for (const r of process.env.WEEK_FULL ? runs : runs.slice(0, 2)) { console.log(`Seed ${r.seed}:`); r.visits.forEach((_, i) => console.log(`  Visit ${i + 1}: ` + tell(part(r, i)))); }
 const mid = a => [...a].sort((x, y) => x - y)[a.length >> 1], span = a => `${Math.min(...a)} to ${Math.max(...a)} (middle ${mid(a)})`, one = n => +n.toFixed(1);
 console.log(`\nEach visit on ${SEEDS} seeds, least to most:`);
-const red = [], over = [], worst = [0, 0, 0];
+const red = [], over = [], empty = [], worst = [0, 0, 0];
 for (let i = 0; i < DAYS; i++) {
   const p = runs.map(r => part(r, i));
-  p.forEach((q, k) => { const late = i >= HATS_TO ? 2 : i >= WEEKS ? 1 : 0; worst[late] = Math.max(worst[late], q.gap); if (!q.news.length) red.push(`seed ${k + 1}: nothing new in visit ${i + 1}`); if (!(q.gap <= gapOf(i + 1))) (q.gap <= gapOf(i + 1) + 2 ? over : red).push(`seed ${k + 1}: ${q.gap.toFixed(1)} minutes with nothing new in visit ${i + 1} (${gapOf(i + 1)} at most)`); });
+  p.forEach((q, k) => { const late = i >= HATS_TO ? 2 : i >= WEEKS ? 1 : 0; worst[late] = Math.max(worst[late], q.gap); if (!q.news.length) { empty.push(`seed ${k + 1}: nothing new in visit ${i + 1}`); if (process.env.CAREER_FAV) return; } if (!(q.gap <= gapOf(i + 1))) (q.gap <= gapOf(i + 1) + 2 ? over : red).push(`seed ${k + 1}: ${q.gap.toFixed(1)} minutes with nothing new in visit ${i + 1} (${gapOf(i + 1)} at most)`); });
   console.log(`  Visit ${i + 1}: won ${span(p.map(q => q.wins))} of ${span(p.map(q => q.races.length))}, new ${span(p.map(q => q.news.length))}, new and not a gift or a sticker ${span(p.map(q => q.big.length))}, none of those on ${p.filter(q => !q.big.length).length} seeds, bought ${span(p.map(q => q.buys.length))}, longest with nothing new ${span(p.map(q => one(q.gap)))} min, Rank ${span(p.map(q => q.v.rank))}`);
 }
-const may = Math.floor(DAYS * SEEDS / 200); if (over.length > may) red.push(`${over.length} visits over their line (${may} may be, by 2 minutes at most)`, ...over);
+const may = Math.floor(DAYS * SEEDS / 200); if (empty.length > (process.env.CAREER_FAV ? may : 0)) red.push(...empty); if (over.length > may) red.push(`${over.length} visits over their line (${may} may be, by 2 minutes at most)`, ...over);
 if (red.length) { console.log("\n✖ " + red.join("\n✖ ")); process.exit(1); }
-console.log(`\n✔ The first ${DAYS} visits on ${SEEDS} seeds: something new in every one, ${worst[0].toFixed(1)} minutes at most with nothing new in the first ${WEEKS} (${GAP} at most) and ${worst[1].toFixed(1)} to visit ${HATS_TO} (${LATER} at most) and ${worst[2].toFixed(1)} after it (${LAST} at most). Crazy races: ${span(runs.map(r => r.crazies.length))}, won ${runs.flatMap(r => r.crazies).filter(q => q[5] === 1).length} of ${runs.flatMap(r => r.crazies).length}. Hats won: ${span(runs.map(r => r.dares.filter(q => q[3]).length))}, dares lost ${runs.flatMap(r => r.dares).filter(q => !q[3]).length} of ${runs.flatMap(r => r.dares).length}. Over their line: ${over.length} of ${DAYS * SEEDS} visits (${may} may be)${over.length ? ", " + over.join(", ") : ""}.`);
+console.log(`\n✔ The first ${DAYS} visits on ${SEEDS} seeds: something new in ${empty.length ? `all but ${empty.length} (${may} may be, ${empty.join(", ")})` : "every one"}, ${worst[0].toFixed(1)} minutes at most with nothing new in the first ${WEEKS} (${GAP} at most) and ${worst[1].toFixed(1)} to visit ${HATS_TO} (${LATER} at most) and ${worst[2].toFixed(1)} after it (${LAST} at most). Crazy races: ${span(runs.map(r => r.crazies.length))}, won ${runs.flatMap(r => r.crazies).filter(q => q[5] === 1).length} of ${runs.flatMap(r => r.crazies).length}. Hats won: ${span(runs.map(r => r.dares.filter(q => q[3]).length))}, dares lost ${runs.flatMap(r => r.dares).filter(q => !q[3]).length} of ${runs.flatMap(r => r.dares).length}. Over their line: ${over.length} of ${DAYS * SEEDS} visits (${may} may be)${over.length ? ", " + over.join(", ") : ""}.`);

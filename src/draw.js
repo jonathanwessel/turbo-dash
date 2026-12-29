@@ -1028,6 +1028,13 @@ export function drawPearl(ctx, x, y, w, t, ph = x * 0.01) {
 }
 
 /* Sky, sun, clouds/stars and two layers of hills. skyX/hillX scroll with the road's curves. */
+/* v1.69 a small picture of a road's look, for the card of a dress-up race: the race's own sky and hills down to `sky`, its grass, its road edge and the things beside it. half(u): half the road's width, u 0 at the horizon and 1 at the bottom edge */
+export function drawScene(ctx, W, H, sky, th, half) {
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, sky); ctx.clip(); drawBackground(ctx, W, sky * 2, th, 0.1, 0.1, 0, 0.4); ctx.restore();
+  ctx.fillStyle = th.grass[0]; ctx.fillRect(0, sky, W, H - sky);
+  const edge = u => half(u) * 1.09; ctx.fillStyle = th.rumble[1]; ctx.beginPath(); ctx.moveTo(W / 2 - edge(0), sky); ctx.lineTo(W / 2 + edge(0), sky); ctx.lineTo(W / 2 + edge(1), H); ctx.lineTo(W / 2 - edge(1), H); ctx.closePath(); ctx.fill();
+  const kinds = [...new Set(th.sprites)]; [[-1.8, 0.06], [1.9, 0.1], [-1.75, 0.3], [1.75, 0.36], [-1.6, 0.62], [1.6, 0.66]].forEach(([lane, u], i) => { const type = kinds[i % kinds.length]; drawSprite(ctx, type, W / 2 + lane * half(u), sky + (H - sky) * u, half(u) * SPRITES[type].w / 1700, 0.4, i); });
+}
 export function drawBackground(ctx, W, H, th, skyX, hillX, lift, t, lite = false) {
   const hz = H * 0.5 + lift;
   const g = ctx.createLinearGradient(0, 0, 0, hz);

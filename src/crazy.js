@@ -47,6 +47,7 @@ export const PACES = {
 };
 const TWO = { earth: 1.18, moon: 1.285, ocean: 1.27, glacier: 1.355, toy: 1.265, cloud: 1.257, jungle: 1.203 };   // two at once: what each adds over this
 export const paceFor = (q, world) => {
+  if (q.base) return paceFor(q.base, world);   // a look changes no speed
   const P = PACES[world] || PACES.earth, base = TWO[world], add = (from, ids) => +ids.reduce((a, id) => a + P[id] - base, from).toFixed(3);
   if (P[q.id]) return P[q.id]; if (q.two) return add(base, q.two.map(t => t.id)); if (!q.three) return base;
   const ids = q.three.map(t => t.id), own = Object.keys(P).find(k => k.includes("+") && k.split("+").every(id => ids.includes(id)));   // v1.67 three: a pair with a number of its own (Moon jumps on a Jump road) keeps it
@@ -61,11 +62,28 @@ export const CRAZY = { rank: 8, quiet: 3 };
 export const DOUBLES = TWISTS.flatMap((a, i) => TWISTS.slice(i + 1).filter(b => !(a.road && b.road) && !(a.rival && b.rival)).map(b => ({ ...a, ...b, id: a.id + "+" + b.id, two: [a, b], name: "Double crazy!", say: `${a.name.slice(0, -1)} and ${b.name[0].toLowerCase()}${b.name.slice(1, -1)}`, word: "DOUBLE CRAZY!" })));
 /* v1.67 three at once ("giant+coins+moon"), for a road that had every pair too: a child who races one favorite road had met all 29 of its twists after about 200 races there. The 3D worlds have none, since each pair there is a size and a road already */
 export const TRIPLES = DOUBLES.flatMap(d => TWISTS.slice(TWISTS.indexOf(d.two[1]) + 1).filter(c => d.two.every(a => !(a.road && c.road) && !(a.rival && c.rival))).map(c => { const [a, b] = d.two, up = a.short[0].toUpperCase() + a.short.slice(1); return { ...a, ...b, ...c, id: d.id + "+" + c.id, three: [a, b, c], name: "Triple crazy!", say: `${up}, ${b.short} and ${c.short}`, word: "TRIPLE CRAZY!" }; }));
+/* v1.69 dress-up races: an Earth road wears the look of another Earth road the player has raced: its sky, its hills, the things beside it and its song. The bends, coins and ramps are the road's
+   own, so a favorite road stays the favorite one. look: the theme it wears (src/data.js THEMES), which is its track's id too. Alone, in turns with the pairs, and with one twist each (base) after the threes:
+   The looks least like a plain green road come first. 135 more races on every Earth road, for a child who had met all 51 of the others on a favorite one after about 390 races there */
+export const LOOKS = [
+  ["space", "Space trip!", "Your road in space"], ["candy", "Candy day!", "Your road in Candy Land"], ["snow", "Snow day!", "Your road in the snow"], ["pirate", "Pirate day!", "Your road at the pirate port"],
+  ["lava", "Lava trip!", "Your road by the volcano"], ["beach", "Beach day!", "Your road by the sea"], ["haunted", "Spooky night!", "Your road with the ghosts"], ["fair", "Fair day!", "Your road at the fair"],
+  ["caves", "Crystal cave!", "Your road with the crystals"], ["desert", "Desert trip!", "Your road in the hot desert"], ["night", "City night!", "Your road in the city at night"], ["autumn", "Fall day!", "Your road in the fall forest"],
+  ["factory", "Robot day!", "Your road at the robot factory"], ["river", "River trip!", "Your road by the river"], ["farm", "Farm day!", "Your road on the farm"], ["sunny", "Sunny day!", "Your road in the green hills"],
+].map(([look, name, say]) => ({ id: "like" + look, look, name, say, word: name.toUpperCase() }));
+const inTwo = (a, b) => `${a.name.slice(0, -1)} and ${b.name[0].toLowerCase()}${b.name.slice(1, -1)}`;
+const EARTHS = TWISTS.filter(b => b.id in PACES.earth);   // each next one is another look with another twist, not one look eight times in a row
+export const LOOK_TWOS = EARTHS.flatMap((_, k) => LOOKS.map((a, i) => [a, EARTHS[(i + k) % EARTHS.length]])).map(([a, b]) => ({ ...b, id: a.id + "+" + b.id, look: a.look, base: b, name: "Double crazy!", say: inTwo(a, b), word: "DOUBLE CRAZY!" }));
+const raced = (S, id) => !!S.best?.[id] || ["easy", "normal", "hard"].some(d => S.bestD?.[id + ":" + d]);
+/* the looks this road can wear: every other Earth road the player has raced, so none shows a road still to be found */
+export const looksOn = (track, S) => track.world === "earth" ? LOOKS.filter(q => q.look !== track.theme && raced(S, q.look)) : [];
+export const lookTwosOn = (track, S) => { const on = new Set(looksOn(track, S).map(q => q.look)); return LOOK_TWOS.filter(q => on.has(q.look)); };
 /* a world's own twists, one at a time, two at once or three */
 export const singlesIn = world => TWISTS.filter(q => q.id in (PACES[world] || {}));
 export const doublesIn = world => DOUBLES.filter(q => q.two.every(t => t.id in (PACES[world] || {})));
 export const triplesIn = world => TRIPLES.filter(q => q.three.every(t => t.id in (PACES[world] || {})));
-export const twistOf = id => TWISTS.find(q => q.id === id) || DOUBLES.find(q => q.id === id) || TRIPLES.find(q => q.id === id) || null;
+const BY_ID = new Map([...TWISTS, ...DOUBLES, ...TRIPLES, ...LOOKS, ...LOOK_TWOS].map(q => [q.id, q]));
+export const twistOf = id => BY_ID.get(id) || null;
 const key = (twist, track) => twist + ":" + track.id;
 
 /* The twist of this race, or null. rare and treasure: a race with a rare friend or a treasure chest has enough to look at */
@@ -73,7 +91,11 @@ export function crazyFor(track, S, diff, { rare = null, treasure = null } = {}) 
   if (!PACES[track.world] || track.built || rare || treasure || S.rank < CRAZY.rank || (S.gifts?.quiet || 0) < CRAZY.quiet || S.bestD?.[track.id + ":" + diff] !== 1) return null;
   if (S.hats.length < HATS.length && (S.hats.length + S.crazy.n) % 2 === 0) return null;   // a hat's turn
   // the twist met least often so far that this road has not had yet. With every one met here, they start over
-  const met = id => S.crazy.met.filter(k => k.startsWith(id + ":")).length, left = list => list.filter(q => !S.crazy.met.includes(key(q.id, track))), singles = singlesIn(track.world), one = left(singles), pairs = one.length ? one : left(doublesIn(track.world)), fresh = pairs.length ? pairs : left(triplesIn(track.world));
+  // v1.69 in this order: the single ones, then the pairs and the dress-ups in turns, the threes, and a dress-up with a twist
+  const had = new Set(S.crazy.met), times = {}; for (const k of had) { const id = k.slice(0, k.indexOf(":")); times[id] = (times[id] || 0) + 1; }
+  const met = id => times[id] || 0, left = list => list.filter(q => !had.has(key(q.id, track))), singles = singlesIn(track.world), first = (...lists) => { for (const f of lists) { const l = left(f()); if (l.length) return l; } return []; };
+  const mix = [() => doublesIn(track.world), () => looksOn(track, S)]; if (S.crazy.n % 2) mix.reverse();
+  const fresh = first(() => singles, ...mix, () => triplesIn(track.world), () => lookTwosOn(track, S));
   return fresh.length ? fresh.reduce((a, q) => met(q.id) < met(a.id) ? q : a).id : singles[S.crazy.n % singles.length].id;
 }
 /* the race is over: it counts as something new, and is not the same again until every twist was on this road. Returns true the first time this twist is met here */
@@ -110,9 +132,9 @@ export function crazyRoad(segs, road, start, rampLen) {
 }
 
 /* ---------- the picture on the card ---------- */
-/* me: the player's car as it looks. draw: { car, coin, box, tank } from src/draw.js, handed in so the rules stay free of them */
+/* me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
 export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two = null) {
-  const q = twistOf(id);
+  const q = twistOf(id), whole = q; if (q.look) id = q.base?.id || "look";
   if (q.two) {   // each in its own half, with a white line between them
     q.two.forEach((t, i) => { ctx.save(); ctx.beginPath(); ctx.rect(i * W / 2, 0, W / 2, H); ctx.clip(); ctx.translate(i * W / 2, 0); drawTwist(ctx, W / 2, H, t.id, me, rivals, draw, world, q.two); ctx.restore(); });
     ctx.fillStyle = "#ffffff"; ctx.fillRect(W / 2 - 3, 0, 6, H);
@@ -122,6 +144,7 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   const sky = H * 0.4, at = u => sky + (H - sky) * u, half = u => W * (0.05 + 0.37 * u);   // u: 0 at the horizon, 1 at the card's edge
   ctx.save(); const base = world === "moon", sea = world === "ocean", ice = world === "glacier", toy = world === "toy", cloud = world === "cloud", wild = world === "jungle", [air, land, tar] = { moon: ["#141b40", "#8f95a3", "#3d4250"], ocean: ["#0e5f8c", "#d8c08a", "#3a5566"], glacier: ["#1c3f86", "#f4faff", "#8cc4e6"], toy: ["#bfe4ff", "#d9a066", "#ff8a2e"], cloud: ["#6cc0ff", "#a8dcff", "#8f74f0"], jungle: ["#8fe0f2", "#5fbb45", "#e0a63c"] }[world] || ["#7fd0ff", "#5fd068", "#6b6f78"];
   ctx.fillStyle = air; ctx.fillRect(0, 0, W, sky); ctx.fillStyle = land; ctx.fillRect(0, sky, W, H);
+  if (q.look) draw.scene(ctx, W, H, sky, q.look, half);   // v1.69 the other road's own sky, hills and things beside it
   const oval = (x, y, a, b, c, turn = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, 7); ctx.fill(); }, tri = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - h); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); };
   if (sea) {   // 🌊 v1.63 under water: kelp beside the road, two fish and a few bubbles
     for (const [x, u, h] of [[0.04, 0.12, 0.42], [0.12, 0.02, 0.3], [0.93, 0.04, 0.34], [0.98, 0.3, 0.5]]) { ctx.strokeStyle = "#2fa85a"; ctx.lineCap = "round"; ctx.lineWidth = H * 0.035; ctx.beginPath(); for (let k = 0; k <= 8; k++) ctx.lineTo(W * x + Math.sin(k * 1.1) * H * 0.025, at(u) - H * h * k / 8); ctx.stroke(); }
@@ -154,7 +177,7 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   }
   const has = k => id === k || !!q.three?.some(t => t.id === k);
   if (has("moon")) { ctx.fillStyle = ice ? "#ffdf6b" : "#fff6cf"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, H * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = ice ? "#e0b63c" : "#e6d9a0"; for (const [x, y, r] of [[0.84, 0.17, 0.03], [0.885, 0.23, 0.025]]) { ctx.beginPath(); ctx.arc(W * x, H * y, H * r, 0, 7); ctx.fill(); } }
-  ctx.fillStyle = tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = q.look ? draw.tar(q.look) : tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
   if (toy || cloud) for (const s of [-1, 1]) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(W / 2 + s * half(0), sky); ctx.lineTo(W / 2 + s * half(0) * 1.2, sky - H * 0.01); ctx.lineTo(W / 2 + s * half(1) * 1.09, H * 0.94); ctx.lineTo(W / 2 + s * half(1), H); ctx.closePath(); ctx.fill(); }   // the plastic track's white walls
   const X = (lane, u) => W / 2 + lane * half(u);
   const stripes = (lane, u) => { for (let k = 0; k < 6; k++) { const a = u + k * 0.045 * (0.4 + u), b = u + (k + 1) * 0.045 * (0.4 + u); ctx.fillStyle = k % 2 ? "#ffd400" : "#ff7a00"; ctx.beginPath(); ctx.moveTo(X(lane, a) - half(a) * 0.3, at(a)); ctx.lineTo(X(lane, a) + half(a) * 0.3, at(a)); ctx.lineTo(X(lane, b) + half(b) * 0.3, at(b)); ctx.lineTo(X(lane, b) - half(b) * 0.3, at(b)); ctx.closePath(); ctx.fill(); } };   // as on the road
@@ -211,6 +234,7 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     car(me, fly ? 0 : -0.15, fly ? 0.9 : 0.94, w, { nitro: has("turbo") || has("pads"), up: fly ? up : 0 });
     if (q.road === "bubbles") lay.pearls();
   }
+  else if (id === "look") { car(rivals[1], 0.5, 0.3, 0.08); car(rivals[2], -0.45, 0.5, 0.12); car(me, 0.05, 0.96, 0.21); }
   else if (id === "giant") { car(rivals[3], -0.5, 0.42, 0.27); car(rivals[0], 0.55, 0.52, 0.31); car(me, -0.1, 0.96, 0.15); }
   else if (id === "tiny") { car(rivals[1], -0.5, 0.42, 0.045); car(rivals[2], 0.3, 0.55, 0.055); car(rivals[0], -0.45, 0.74, 0.07); car(me, 0.1, 0.95, 0.09); }
   else if (id === "coins") { lay.coins(); car(me, -0.25, 0.97, 0.2); }
@@ -230,5 +254,5 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "vines") { const pool = (u, v) => { ctx.fillStyle = "#3f9a86"; ctx.beginPath(); ctx.moveTo(X(-1, u), at(u)); ctx.lineTo(X(1, u), at(u)); ctx.lineTo(X(1, v), at(v)); ctx.lineTo(X(-1, v), at(v)); ctx.closePath(); ctx.fill(); for (const [l, q] of [[-0.7, 0.3], [0.75, 0.55], [-0.5, 0.8]]) { const w = u + (v - u) * q; oval(X(l, w), at(w), half(w) * 0.13, half(w) * 0.05, "#7ee04a"); } }; pool(0.16, 0.32); pool(0.55, 0.9); lift(X(-0.15, 0.72), at(0.74), W * 0.2);
     vine(X(0.5, 0.36), at(0.02), H * 0.17, W * 0.03); car(me, -0.15, 0.72, 0.2, { up: 0.13 }); vine(X(-0.15, 0.72), at(0.72) - H * 0.13 - W * 0.2 * size * 0.62, H * 0.26, -W * 0.05); }
   else if (id === "boxes") { lay.boxes(); car(me, 0.1, 0.98, 0.2); }
-  ctx.restore(); return q;
+  ctx.restore(); return whole;
 }
