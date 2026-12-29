@@ -18,12 +18,12 @@ export const TWISTS = [
   { id: "stars", short: "stars", name: "Star road!", say: "Drive into the fallen stars", word: "STAR ROAD!", road: "stars" },   // 🌙 v1.62
   { id: "bubbles", short: "bubbles", name: "Bubble road!", say: "Float up to the pearls", word: "BUBBLE ROAD!", road: "bubbles" },   // 🌊 v1.63
   { id: "balls", short: "snowballs", name: "Snowball road!", say: "Steer around them or use Turbo", word: "SNOWBALLS!", road: "balls" },   // ❄️ v1.63
-  { id: "blocks", name: "Block road!", say: "Smash the blocks to go faster", word: "BLOCK ROAD!", road: "blocks" },   // 🧸 v1.64
-  { id: "pillows", name: "Pillow road!", say: "Bounce up to the coins", word: "PILLOW ROAD!", road: "pillows" },   // 🧸 v1.64
-  { id: "balloons", name: "Balloon road!", say: "Pop three to zoom", word: "BALLOON ROAD!", road: "balloons" },   // ☁️ v1.65
-  { id: "rainbows", name: "Rainbow ride!", say: "Stay on the rainbow to go faster", word: "RAINBOW RIDE!", road: "rainbows" },   // ☁️ v1.65
-  { id: "eggs", name: "Egg road!", say: "Drive into the eggs to go faster", word: "EGG ROAD!", road: "eggs" },   // 🦕 v1.66
-  { id: "vines", name: "Vine road!", say: "Swing from vine to vine", word: "VINE ROAD!", road: "vines" },   // 🦕 v1.66
+  { id: "blocks", short: "blocks", name: "Block road!", say: "Smash the blocks to go faster", word: "BLOCK ROAD!", road: "blocks" },   // 🧸 v1.64
+  { id: "pillows", short: "pillows", name: "Pillow road!", say: "Bounce up to the coins", word: "PILLOW ROAD!", road: "pillows" },   // 🧸 v1.64
+  { id: "balloons", short: "balloons", name: "Balloon road!", say: "Pop three to zoom", word: "BALLOON ROAD!", road: "balloons" },   // ☁️ v1.65
+  { id: "rainbows", short: "a rainbow", name: "Rainbow ride!", say: "Stay on the rainbow to go faster", word: "RAINBOW RIDE!", road: "rainbows" },   // ☁️ v1.65
+  { id: "eggs", short: "eggs", name: "Egg road!", say: "Drive into the eggs to go faster", word: "EGG ROAD!", road: "eggs" },   // 🦕 v1.66
+  { id: "vines", short: "vines", name: "Vine road!", say: "Swing from vine to vine", word: "VINE ROAD!", road: "vines" },   // 🦕 v1.66
 ];
 /* v1.64 how big cars are in the 3D worlds, whose road is narrower. A giant holds a player up for half a second a race, less than plain rivals do */
 export const SIZE3D = { giant: 2.2, tiny: 0.6, beside: 0.75 };   // beside: the player's own car beside giants, since the camera sits right behind it and it looked as big as they did
@@ -74,12 +74,12 @@ export const LOOKS = [
 const inTwo = (a, b) => `${a.name.slice(0, -1)} and ${b.name[0].toLowerCase()}${b.name.slice(1, -1)}`;
 /* v1.70 the roads of the Moon, Deep Blue and Glacier Rink wear Earth's looks too, each look with that world's own twists. The gaps, currents, bubbles, ice and snowbanks are the road's own and stay.
    less: the look that is no news in a world (the Moon is in space, and Glacier Rink is all snow) */
-const DRESSED = { earth: {}, moon: { less: "space" }, ocean: {}, glacier: { less: "snow" } };
+const DRESSED = { earth: {}, moon: { less: "space" }, ocean: {}, glacier: { less: "snow" }, toy: {}, cloud: {}, jungle: {} };
 const worn = new Map(), wear = (a, b) => { const id = a.id + "+" + b.id; if (!worn.has(id)) worn.set(id, { ...b, id, look: a.look, base: b, name: "Double crazy!", say: inTwo(a, b), word: "DOUBLE CRAZY!" }); return worn.get(id); };
 const WORN = Object.fromEntries(Object.keys(DRESSED).map(w => { const own = TWISTS.filter(b => b.id in PACES[w]); return [w, own.flatMap((_, k) => LOOKS.map((a, i) => wear(a, own[(i + k) % own.length])))]; }));   // each next one is another look with another twist, not one look eight times in a row
 export const LOOK_TWOS = [...worn.values()];
 /* v1.70 and last a look with a pair, where a world has few pairs (14 on the Moon and in Deep Blue): with the ones above a favorite Moon road had nothing new 69 visits after it was won */
-const PAIRED = Object.fromEntries(["moon", "ocean"].map(w => { const own = DOUBLES.filter(q => q.two.every(t => t.id in PACES[w])); return [w, own.flatMap((_, k) => LOOKS.map((a, i) => { const b = own[(i + k) % own.length], id = a.id + "+" + b.id; return { ...b, two: undefined, id, look: a.look, base: b, name: "Triple crazy!", say: `${a.name.slice(0, -1)}, ${b.two[0].short} and ${b.two[1].short}`, word: "TRIPLE CRAZY!" }; }))]; }));
+const PAIRED = Object.fromEntries(["moon", "ocean", "toy", "cloud", "jungle"].map(w => { const own = DOUBLES.filter(q => q.two.every(t => t.id in PACES[w])); return [w, own.flatMap((_, k) => LOOKS.map((a, i) => { const b = own[(i + k) % own.length], id = a.id + "+" + b.id; return { ...b, two: undefined, id, look: a.look, base: b, name: "Triple crazy!", say: `${a.name.slice(0, -1)}, ${b.two[0].short} and ${b.two[1].short}`, word: "TRIPLE CRAZY!" }; }))]; }));
 export const LOOK_THREES = [...new Map(Object.values(PAIRED).flat().map(q => [q.id, q])).values()];
 const raced = (S, id) => !!S.best?.[id] || ["easy", "normal", "hard"].some(d => S.bestD?.[id + ":" + d]);
 /* the looks this road can wear: every other Earth road the player has raced, so none shows a road still to be found */
@@ -142,7 +142,7 @@ export function crazyRoad(segs, road, start, rampLen) {
 /* ---------- the picture on the card ---------- */
 /* me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
 export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two = null) {
-  const q = twistOf(id), whole = q; if (q.look) { id = q.base?.id || "look"; world = "earth"; }   // v1.70 a dressed road shows its look, not its own world's sky over it
+  const q = twistOf(id), whole = q; const plastic = q.look && ["toy", "cloud", "jungle"].includes(world); if (q.look) { id = q.base?.id || "look"; world = "earth"; }   // v1.70 a dressed road shows its look, not its own world's sky over it. plastic: v1.71 a 3D road keeps its own color and white walls
   if (q.two) {   // each in its own half, with a white line between them
     q.two.forEach((t, i) => { ctx.save(); ctx.beginPath(); ctx.rect(i * W / 2, 0, W / 2, H); ctx.clip(); ctx.translate(i * W / 2, 0); drawTwist(ctx, W / 2, H, t.id, me, rivals, draw, world, q.two); ctx.restore(); });
     ctx.fillStyle = "#ffffff"; ctx.fillRect(W / 2 - 3, 0, 6, H);
@@ -185,8 +185,8 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   }
   const all = q.three || q.base?.two, has = k => id === k || !!all?.some(t => t.id === k);   // all: more than one thing on one road
   if (has("moon")) { ctx.fillStyle = ice ? "#ffdf6b" : "#fff6cf"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, H * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = ice ? "#e0b63c" : "#e6d9a0"; for (const [x, y, r] of [[0.84, 0.17, 0.03], [0.885, 0.23, 0.025]]) { ctx.beginPath(); ctx.arc(W * x, H * y, H * r, 0, 7); ctx.fill(); } }
-  ctx.fillStyle = q.look ? draw.tar(q.look) : tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
-  if (toy || cloud) for (const s of [-1, 1]) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(W / 2 + s * half(0), sky); ctx.lineTo(W / 2 + s * half(0) * 1.2, sky - H * 0.01); ctx.lineTo(W / 2 + s * half(1) * 1.09, H * 0.94); ctx.lineTo(W / 2 + s * half(1), H); ctx.closePath(); ctx.fill(); }   // the plastic track's white walls
+  ctx.fillStyle = plastic ? draw.road || "#ff8a2e" : q.look ? draw.tar(q.look) : tar; ctx.beginPath(); ctx.moveTo(W / 2 - half(0), sky); ctx.lineTo(W / 2 + half(0), sky); ctx.lineTo(W / 2 + half(1), H); ctx.lineTo(W / 2 - half(1), H); ctx.closePath(); ctx.fill();
+  if (toy || cloud || plastic) for (const s of [-1, 1]) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(W / 2 + s * half(0), sky); ctx.lineTo(W / 2 + s * half(0) * 1.2, sky - H * 0.01); ctx.lineTo(W / 2 + s * half(1) * 1.09, H * 0.94); ctx.lineTo(W / 2 + s * half(1), H); ctx.closePath(); ctx.fill(); }   // the plastic track's white walls
   const X = (lane, u) => W / 2 + lane * half(u);
   const stripes = (lane, u) => { for (let k = 0; k < 6; k++) { const a = u + k * 0.045 * (0.4 + u), b = u + (k + 1) * 0.045 * (0.4 + u); ctx.fillStyle = k % 2 ? "#ffd400" : "#ff7a00"; ctx.beginPath(); ctx.moveTo(X(lane, a) - half(a) * 0.3, at(a)); ctx.lineTo(X(lane, a) + half(a) * 0.3, at(a)); ctx.lineTo(X(lane, b) + half(b) * 0.3, at(b)); ctx.lineTo(X(lane, b) - half(b) * 0.3, at(b)); ctx.closePath(); ctx.fill(); } };   // as on the road
   // as on the road: red and yellow bands over the whole width, with white arrows
@@ -225,6 +225,14 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     bubbles: () => { vent(X(-0.6, 0.25), at(0.25), half(0.25) * 0.36, H * 0.24); vent(X(0.62, 0.55), at(0.55), half(0.55) * 0.34, H * 0.36); vent(X(-0.3, 0.98), at(0.96), half(1) * 0.3, H * 0.3); },
     balls: (far = true) => { if (far) ball(X(-0.55, 0.2), at(0.2), half(0.2) * 0.42, -1); ball(X(0.6, 0.45), at(0.45), half(0.45) * 0.38, 1); ball(X(-0.62, 0.78), at(0.78), half(0.78) * 0.34, -1); },
     boxes: () => { for (const [u, t] of [[0.2, 0], [0.5, 2]]) for (const l of [-0.62, 0, 0.62]) draw.box(ctx, X(l, u), at(u) - half(u) * 0.2, half(u) * 0.36 + 4, t, l); },
+    blocks: () => { tower(-0.6, 0.16, "#3f9dff", "#ff4f4f"); tower(0.1, 0.3, "#3fd65a", "#b46cff"); tower(0.62, 0.5, "#ff4f4f", "#3f9dff"); },
+    flying: () => { const r = half(0.7) * 0.17 + 3; block(X(-0.95, 0.62), at(0.36), r, "#b46cff", -0.5); block(X(0.25, 0.7), at(0.55), r, "#3fd65a", 0.6); },
+    pillows: () => { pillow(-0.6, 0.14, "#8a5cff"); pillow(0.55, 0.34, "#19b8d8"); pillow(-0.3, 0.92, "#ff5fa8"); },
+    balloons: () => { for (const u of [0.02, 0.25, 0.55]) balloon(-0.55, u, "#1f8cff"); },
+    rainbows: () => bow(),
+    eggs: () => { egg(0.55, 0.14, "#b06be0"); egg(-0.8, 0.26, "#ff8a2a"); egg(0.62, 0.56, "#3fb0e8"); { const x = X(-0.12, 0.42), y = at(0.42), r = H * 0.105, rim = (s, x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(-r, 0); for (let k = 1; k < 7; k++) ctx.lineTo(-r + k * r / 3.5, k % 2 ? -r * 0.35 * s : 0); ctx.lineTo(r, 0); ctx.quadraticCurveTo(r, r * 1.1 * s, 0, r * 1.15 * s); ctx.quadraticCurveTo(-r, r * 1.1 * s, -r, 0); ctx.closePath(); ctx.fillStyle = "#fff6dc"; ctx.fill(); ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.stroke(); ctx.restore(); }; baby(x, y - r * 0.55, H * 0.15, "#28c4a0"); rim(1, x, y - r * 0.8, 0); rim(-1, x - r * 1.3, y - r * 3.5, -0.5); } },   // the baby stands in its broken egg, the top half flying off
+    pools: () => { const pool = (u, v) => { ctx.fillStyle = "#3f9a86"; ctx.beginPath(); ctx.moveTo(X(-1, u), at(u)); ctx.lineTo(X(1, u), at(u)); ctx.lineTo(X(1, v), at(v)); ctx.lineTo(X(-1, v), at(v)); ctx.closePath(); ctx.fill(); for (const [l, q] of [[-0.7, 0.3], [0.75, 0.55], [-0.5, 0.8]]) { const w = u + (v - u) * q; oval(X(l, w), at(w), half(w) * 0.13, half(w) * 0.05, "#7ee04a"); } }; pool(0.16, 0.32); pool(0.55, 0.9); },
+    vines: () => { lay.pools(); vine(W * 0.63, at(0.02), H * 0.17, W * 0.03); vine(W * 0.48, at(0.24), H * 0.32, -W * 0.05); },   // v1.71 on the card of a look with a pair
     pearls: () => { for (const [x, y] of [[0.47, 0.27], [0.56, 0.15], [0.66, 0.1]]) pearl(W * x, H * y, H * 0.055); },
   };
   if (all) {   // v1.67 all three in one road, so it does not read as three roads to pick from. In thirds of a phone's card each would be a speck
@@ -253,13 +261,13 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "stars") { lay.stars(); car(me, -0.3, 0.97, 0.2, { nitro: true }); }
   else if (id === "bubbles") { lay.bubbles(); car(me, -0.35, 0.62, 0.19, { up: 0.14 }); lay.pearls(); }
   else if (id === "balls") { lay.balls(); car(me, 0.3, 0.97, 0.19, { nitro: true }); if (!two) draw.tank(ctx, W * 0.9, H * 0.76, H * 0.34); }
-  else if (id === "blocks") { tower(-0.6, 0.16, "#3f9dff", "#ff4f4f"); tower(0.1, 0.3, "#3fd65a", "#b46cff"); tower(0.62, 0.5, "#ff4f4f", "#3f9dff"); car(me, -0.3, 0.97, 0.2, { nitro: true }); const r = half(0.7) * 0.17 + 3; block(X(-0.95, 0.62), at(0.36), r, "#b46cff", -0.5); block(X(0.25, 0.7), at(0.55), r, "#3fd65a", 0.6); }
-  else if (id === "pillows") { pillow(-0.6, 0.14, "#8a5cff"); pillow(0.55, 0.34, "#19b8d8"); pillow(-0.3, 0.92, "#ff5fa8"); lift(X(-0.3, 0.66), at(0.62), W * 0.17); car(me, -0.3, 0.62, 0.19, { up: 0.16 }); for (const [x, y] of [[0.52, 0.4], [0.6, 0.27], [0.69, 0.2]]) draw.coin(ctx, W * x, H * y, H * 0.12, 0, 0); }
-  else if (id === "balloons") { for (const u of [0.02, 0.25, 0.55]) balloon(-0.55, u, "#1f8cff"); car(me, -0.38, 0.97, 0.2, { nitro: true }); }
+  else if (id === "blocks") { lay.blocks(); car(me, -0.3, 0.97, 0.2, { nitro: true }); lay.flying(); }
+  else if (id === "pillows") { lay.pillows(); lift(X(-0.3, 0.66), at(0.62), W * 0.17); car(me, -0.3, 0.62, 0.19, { up: 0.16 }); for (const [x, y] of [[0.52, 0.4], [0.6, 0.27], [0.69, 0.2]]) draw.coin(ctx, W * x, H * y, H * 0.12, 0, 0); }
+  else if (id === "balloons") { lay.balloons(); car(me, -0.38, 0.97, 0.2, { nitro: true }); }
   else if (id === "rainbows") { bow(); car(me, band(0.8), 0.97, 0.2, { nitro: true }); }
-  else if (id === "eggs") { egg(0.55, 0.14, "#b06be0"); egg(-0.8, 0.26, "#ff8a2a"); egg(0.62, 0.56, "#3fb0e8"); { const x = X(-0.12, 0.42), y = at(0.42), r = H * 0.105, rim = (s, x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(-r, 0); for (let k = 1; k < 7; k++) ctx.lineTo(-r + k * r / 3.5, k % 2 ? -r * 0.35 * s : 0); ctx.lineTo(r, 0); ctx.quadraticCurveTo(r, r * 1.1 * s, 0, r * 1.15 * s); ctx.quadraticCurveTo(-r, r * 1.1 * s, -r, 0); ctx.closePath(); ctx.fillStyle = "#fff6dc"; ctx.fill(); ctx.strokeStyle = "#8a5a30"; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.stroke(); ctx.restore(); }; baby(x, y - r * 0.55, H * 0.15, "#28c4a0"); rim(1, x, y - r * 0.8, 0); rim(-1, x - r * 1.3, y - r * 3.5, -0.5); }   // it stands in its broken egg, the top half flying off
+  else if (id === "eggs") { lay.eggs();
     if (!two) baby(X(-0.78, 0.8), at(0.8), H * 0.17, "#ff6fa8"); car(me, -0.1, 0.97, 0.2, { nitro: true }); }
-  else if (id === "vines") { const pool = (u, v) => { ctx.fillStyle = "#3f9a86"; ctx.beginPath(); ctx.moveTo(X(-1, u), at(u)); ctx.lineTo(X(1, u), at(u)); ctx.lineTo(X(1, v), at(v)); ctx.lineTo(X(-1, v), at(v)); ctx.closePath(); ctx.fill(); for (const [l, q] of [[-0.7, 0.3], [0.75, 0.55], [-0.5, 0.8]]) { const w = u + (v - u) * q; oval(X(l, w), at(w), half(w) * 0.13, half(w) * 0.05, "#7ee04a"); } }; pool(0.16, 0.32); pool(0.55, 0.9); lift(X(-0.15, 0.72), at(0.74), W * 0.2);
+  else if (id === "vines") { lay.pools(); lift(X(-0.15, 0.72), at(0.74), W * 0.2);
     vine(X(0.5, 0.36), at(0.02), H * 0.17, W * 0.03); car(me, -0.15, 0.72, 0.2, { up: 0.13 }); vine(X(-0.15, 0.72), at(0.72) - H * 0.13 - W * 0.2 * size * 0.62, H * 0.26, -W * 0.05); }
   else if (id === "boxes") { lay.boxes(); car(me, 0.1, 0.98, 0.2); }
   ctx.restore(); return whole;

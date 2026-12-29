@@ -8,7 +8,7 @@ import { runRace } from "./racebot.mjs";
 import { rng } from "../src/physics-common.js";
 import { bestCar, paceOn } from "../src/best.js";
 import { UPS } from "../src/stats.js";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { trackLen } from "../src/engine.js";
 import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
@@ -39,7 +39,9 @@ const RACES_PER_DAY = +(process.argv[2] || 12), MAX_DAYS = +(process.argv[3] || 
 // that waits on a hidden world fails the check.
 if (process.env.CAREER_NO3D === "1") DEVICE.no3d = true;
 const RANK_CAP = rankCap(), LIVE_CARS = CARS.filter(shown), LIVE_TRACKS = TRACKS.filter(shown);
-const SNAP = process.env.CAREER_SNAP ? { rank: +process.env.CAREER_SNAP.split(":")[0], file: process.env.CAREER_SNAP.split(":").slice(1).join(":") } : null;
+// v1.71 CAREER_SNAP=v512:<file> writes it at the end of visit 512, and CAREER_START=<file> plays on from there (scripts/first-week.mjs reads the visits after it without the 500 before them)
+const START = process.env.CAREER_START ? JSON.parse(readFileSync(process.env.CAREER_START, "utf8")) : null;
+const SNAP = process.env.CAREER_SNAP ? { day: +(/^v(\d+)/.exec(process.env.CAREER_SNAP)?.[1] || 0), rank: +process.env.CAREER_SNAP.split(":")[0] || 99, file: process.env.CAREER_SNAP.split(":").slice(1).join(":") } : null;
 const NO_UPS = () => ({ engine: 0, turbo: 0, tires: 0, magnet: 0 });
 
 /* 🤖 Strategy bots (v1.20). CAREER_BOT picks how the bot spends and which car it drives; CAREER_SEED seeds every
@@ -257,7 +259,7 @@ function spend() {
       const r = RESEARCH.find(x => x.id === id), l = lv(id);
       if (!shown(r) || l >= r.max || S.rank < researchRank(r, l) || (r.needs || []).some(n => lv(n) < 1) || benches().some(x => x.p === id)) continue;
       const cost = researchCost(r, l), chips = researchChips(r, l);
-      if (S.coins >= cost && S.chips >= chips && (id === "autoSteer" || id.startsWith("rb") || STRAT.lab.includes(id) || KITS.includes(id) /* v1.52: a child buys the key to a new world the day it can */ || cost <= S.coins * 0.5)) {
+      if (S.coins >= cost && S.chips >= chips && (id === "autoSteer" || id.startsWith("rb") || STRAT.lab.includes(id) || KITS.includes(id) /* v1.52: a child buys the key to a new world the day it can */ || cost <= S.coins * +(process.env.CAREER_LAB_SHARE || 0.5))) {
         bought("lab", id, cost); S.coins -= cost; S.chips -= chips; b.p = id; b.end = clock + researchTime(r, l); labSpent[id] = (labSpent[id] || 0) + cost; break;
       }
     }
@@ -279,7 +281,12 @@ function spend() {
   }
 }
 
-for (day = 1; day <= MAX_DAYS; day++) {
+if (START) {   // what the save has already is no news
+  const { day: from, ...had } = START; Object.assign(S, structuredClone(had)); day = from;
+  const old = [...TRACKS.filter(t => trackOpen(S, t)).map(t => "open:" + t.id), ...S.owned.map(id => "car:" + id), ...S.pets.map((_, i) => "pet:" + (i + 1)), ...S.paints.map(id => "paint:" + id), ...Object.keys(S.bosses).filter(id => S.bosses[id]).map(id => "boss:" + id)];
+  for (const key of old) gates.push({ key, text: "", day, race: 0 });
+}
+for (day = (START?.day || 0) + 1; day <= MAX_DAYS; day++) {
   clock = day * 86400; visitFrom = hourSecs;
   if (SEASON !== "noseason") for (const t of seasonUnlock(S, SEASON === "season" ? new Date(2027, 9, 1) : new Date(2027, 0, 1 + day))) gate("open:" + t.id, `Opened ${t.name} (seasonal)`);
   keepOpens(S);
@@ -348,7 +355,7 @@ for (day = 1; day <= MAX_DAYS; day++) {
   }
   // CAREER_SNAP=16:src/dev/mid-save.json writes the bot's save the evening it first reaches Rank 16 (the sweep's
   // pictures use it, so they show a save a real player could have, not made-up numbers)
-  if (SNAP && S.rank >= SNAP.rank && !SNAP.done) { SNAP.done = true; writeFileSync(SNAP.file, JSON.stringify({ ...S, v: 24, name: "Racer", rivalWeek: { w: -1, lvl: 0, seen: -1 }, world: "earth", lab: { benches: [] }, savedAt: 0 }, null, 1) + "\n"); console.log(`(saved the Rank ${S.rank} save of day ${day} to ${SNAP.file})`); }
+  if (SNAP && (SNAP.day ? day >= SNAP.day : S.rank >= SNAP.rank) && !SNAP.done) { SNAP.done = true; writeFileSync(SNAP.file, JSON.stringify({ ...(SNAP.day ? { day } : {}), ...S, v: 24, name: "Racer", rivalWeek: { w: -1, lvl: 0, seen: -1 }, world: "earth", lab: { benches: [] }, savedAt: 0 }, null, SNAP.day ? 0 : 1) + "\n"); console.log(`(saved the Rank ${S.rank} save of day ${day} to ${SNAP.file})`); }
   if (day - lastRankDay > 60 && S.rank < RANK_CAP && !gates.some(g => g.key === "stuck" + S.rank)) {
     const need = rankNeeds(S.rank, S);
     gate("stuck" + S.rank, `⚠ STUCK at Rank ${S.rank} for 60 days: ` + FRONTS.map(f => `${f.name} ${f.have(S)}/${need[f.id]}`).join(", "));

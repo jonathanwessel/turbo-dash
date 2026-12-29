@@ -119,6 +119,10 @@ const EXTRA = {
   "s-crazy-haunted": crazyCard("likehaunted+giant", "candy"),
   "s-crazy-mooncandy": crazyCard("likecandy", "crater"),   // v1.70 roads off Earth in an Earth road's look, and a look with a pair
   "s-crazy-moonpirate": crazyCard("likepirate+giant+stars", "crater"),
+  "s-crazy-toycandy": toyCard("likecandy", "kitchen"),   // v1.71 a 3D road in an Earth road's look, with one of its own twists, and with a pair
+  "s-crazy-skysnow": toyCard("likesnow+rainbows", "windy"),
+  "s-crazy-wildspace": toyCard("likespace+giant+vines", "vines"),
+  "s-crazy-toybeach": toyCard("likebeach+tiny+blocks", "kitchen"),
   "s-crazy-seafarm": crazyCard("likefarm+giant+bubbles", "kelp"),
   "s-crazy-icelava": crazyCard("likelava+balls", "frozenlake"),
   "s-crazy-seatiny": crazyCard("likehaunted+pads+tiny", "kelp"),
@@ -145,6 +149,11 @@ const EXTRA = {
   "s-race-crazy-blocks": crazyToy("blocks", "toybox", "r.T.blocks[15].s - 26", 60),
   "s-race-crazy-smash": crazyToy("blocks", "kitchen", "r.T.blocks[8].s - 1", 60, "r.player.x = r.T.blocks[8].x; r.player.speed = 60; for (let i = 0; i < 16; i++) r.update(1 / 60);"),
   "s-race-crazy-pillows": crazyToy("pillows", "kitchen", "(r.T.clouds.find(q => q.s0 > 470 && q.x) || r.T.clouds[0]).s0 - 13", 70),
+  "s-race-crazy-toycandy": crazyToy("likecandy", "kitchen", "r.T.boxes[1].s - 30", 12),   // v1.71
+  "s-race-crazy-toyspace": crazyToy("likespace+giant+blocks", "bedtime", "20", 14),
+  "s-race-crazy-skysnow": crazyToy("likesnow+rainbows", "windy", "20", 14),
+  "s-race-crazy-wildbeach": crazyToy("likebeach+eggs", "stampede", "20", 14),
+  "s-race-crazy-wildhaunt": crazyToy("likehaunted", "vines", "20", 14),
   "s-race-crazy-toygiant": crazyToy("giant", "kitchen", "r.T.boxes[1].s - 30", 6),
   "s-race-crazy-toytiny": crazyToy("tiny", "kitchen", "r.T.boxes[1].s - 30", 10),
   "s-race-crazy-toycoins": crazyToy("coins", "kitchen", "r.T.boxes[1].s - 30", 40),

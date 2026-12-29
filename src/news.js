@@ -7,6 +7,16 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.71.0",
+    pics: [["🍭", "Toy roads can go to Candy Land"], ["👻", "Jungle roads can get spooky"]],
+    notes: [
+      "In some crazy races a toy, cloud or jungle road runs through an Earth land now, like Candy Land or the beach.",
+      "The loops, clouds, vines and rivals stay the same. The land around the road and the music change.",
+      "A child who loves one toy road finds something new there for about 100 visits, not 7.",
+      "Not checked on a real tablet yet. Please see if a race in one of these lands stays smooth there.",
+    ],
+  },
+  {
     v: "1.70.0",
     pics: [["🌑", "Moon roads can look like Candy Land"], ["🌊", "Sea roads can look like a farm"]],
     notes: [

@@ -18,6 +18,8 @@ import { heapOf, drawSpill, boxColors } from "../chase-draw.js";
 import { petOf, petCheer, petHop, petWave } from "../pet.js";
 import { STAMP_R } from "../paint.js";
 import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, eggMeshes, placeEggs, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
+import { DARK, dressed, dressland, dressTick, hazeOf } from "./dress.js";
+import { THEMES } from "../data.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -690,7 +692,7 @@ function trackMeshes(T, pal, sky = false) {
   return { grp, wheels, arrows };
 }
 
-const worldKey = T => T.track.id + (T.road ? "~" + T.road : "");   // v1.64 a crazy race's road is a world of its own
+const worldKey = race => race.T.track.id + (race.T.road ? "~" + race.T.road : "") + (dressed(race) && "@" + dressed(race));   // v1.64 a crazy race's road is a world of its own, and v1.71 so is a road in another look
 export class ToyView {
   /* opts.light: the tablet look. No edge smoothing, simple shadows, plain (not clear-coated) plastic, no reflection
      map and 75% resolution: far less work and memory for a tablet's graphics chip, so its 3D doesn't give up. */
@@ -737,14 +739,15 @@ export class ToyView {
 
   /* build (or reuse) everything for this race */
   reset(race) {
-    const T = race.T;
-    if (this.trackId !== worldKey(T)) {
+    const T0 = race.T, look = dressed(race), night = look ? DARK.has(look) : !!T0.track.night;
+    const T = look && night !== !!T0.track.night ? { ...T0, track: { ...T0.track, night } } : T0;   // v1.71 in another look the light is the look's own: a bedtime road is bright in Candy Land
+    if (this.trackId !== worldKey(race)) {
       if (this.world) { this.scene.remove(this.world); this.world.traverse(m => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x?.map?.dispose(); x?.dispose?.(); }); }); }
       this.world = new THREE.Group(); this.scene.add(this.world);
       const pal = T.track.pal || ["#ff7a1a", "#ff9b45"];
-      const sky = T.track.world === "cloud";   // ☁️ v1.29: Cloud Kingdom races in the sky, not in the playroom
-      const wild = T.track.world === "jungle";   // 🦕 M8: the Dino Jungle, on the ground like the playroom
-      this.room = sky ? skyland(this.world, T) : wild ? jungleland(this.world, T) : playroom(this.world, T);
+      const sky = T.track.world === "cloud" && !look;   // ☁️ v1.29: Cloud Kingdom races in the sky, not in the playroom
+      const wild = T.track.world === "jungle" && !look;   // 🦕 M8: the Dino Jungle, on the ground like the playroom
+      this.room = look ? dressland(this.world, T, look, this.light) : sky ? skyland(this.world, T) : wild ? jungleland(this.world, T) : playroom(this.world, T);
       this.tm = trackMeshes(T, pal, sky); this.world.add(this.tm.grp);
       this.rainbow = rainbowBands(T); if (this.rainbow) this.world.add(this.rainbow);
       this.pads = pillowPads(T) || cloudPads(T); if (this.pads) this.world.add(this.pads.grp);
@@ -763,8 +766,8 @@ export class ToyView {
       // v1.27: the new Toy tracks' things (each null on a track without it), and the room's lights for this track
       this.box = toyBox(T); if (this.box) this.world.add(this.box);
       this.train = trainMeshes(T); if (this.train) this.world.add(this.train.grp);
-      this.mood(!!T.track.night, sky, wild);
-      this.trackId = worldKey(T); this.blocksFor = null;
+      this.mood(night, sky, wild, look);
+      this.trackId = worldKey(race); this.blocksFor = null;
     }
     // free the old cars (and the old shield) so GPU memory doesn't grow race after race
     const free = o => o.traverse(m => { if (m.isInstancedMesh) m.dispose(); m.geometry?.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => x?.dispose?.()); });
@@ -774,7 +777,7 @@ export class ToyView {
     this.cars = new Map();
     const make = (key, def, ghost) => { const g = carMesh(def); this.carShadows(g); if (ghost) g.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.4; m.castShadow = false; } }); this.scene.add(g); this.cars.set(key, g); return g; };
     const me = make("p", race.player.def); me.scale.setScalar(race.mySize || 1);   // v1.64 tiny cars, giant rivals
-    if (T.track.night) me.add(headlights());   // 💤 headlights on at bedtime
+    if (night) me.add(headlights());   // 💤 headlights on at bedtime
     race.rivals.forEach((c, k) => { const g = make("r" + k, c.def); g.scale.setScalar(race.rivalSize || 1); if (c.week && !race.dare) g.add(this.targetBadge()); if (c.dare) g.add(this.dareBadge(c.def.hat));
       const Z = race.rivalSize || 1, b = Z !== 1 && g.children.find(o => o.userData.badge); if (b) { b.position.y = 1.9 + (b.position.y - 1.9) / Z; b.scale.divideScalar(Z); } });   // the mark keeps its own size, right over a giant's or a tiny car's roof
     if (race.trial && race.ghost) make("g", race.ghostDef, true);
@@ -795,12 +798,16 @@ export class ToyView {
 
   /* 💤 the room's lights: the sunny playroom, or the dim blue room at bedtime (only colors and strengths change, so
      every material keeps the shader it was built with) */
-  mood(night, sky = false, wild = false) {
+  mood(night, sky = false, wild = false, look = "") {
     const bg = night ? wild ? JUNGLE_NIGHT : "#1b2352" : sky ? SKY_BG : wild ? JUNGLE_BG : "#bfe4ff";   // the night wallpaper's own blue, so no dark wedge shows above the walls
     this.scene.background.set(bg); this.scene.fog.color.set(bg); this.scene.fog.near = night ? 50 : 260; this.scene.fog.far = night ? 330 : sky ? 1100 : 900;   // at night the far floor sinks into the dark
     this.hemi.color.set(night ? "#8c9dff" : "#fff6e0"); this.hemi.groundColor.set(night ? "#2a2050" : sky ? "#e4dcff" : wild ? "#7fb35a" : "#c08a55"); this.hemi.intensity = (this.light ? 1.6 : 1.1) * (night ? 0.3 : 1);
     this.sun.color.set(night ? "#9fb4ff" : "#fff1d0"); this.sun.intensity = night ? 0.35 : 2.4;
     this.rim.intensity = night ? 0.35 : 0.9; this.scene.environmentIntensity = night ? 0.09 : 0.8;   // the room reflection lights the floor most: at 0.35 the night floor looked like day
+    if (look) {   // v1.71 the look's own sky above its painted wall, and its haze. In the dark ones the road is lit more than at bedtime, since nothing else on it glows
+      this.scene.background.set(THEMES[look].sky[0]); this.scene.fog.color.set(hazeOf(look)); this.scene.fog.near = night ? 90 : 260; this.scene.fog.far = night ? 620 : 900; this.hemi.groundColor.set(THEMES[look].grass[1]);
+      if (night) { this.hemi.intensity = (this.light ? 1.6 : 1.1) * 0.7; this.sun.intensity = 1.1; this.scene.environmentIntensity = 0.3; }
+    }
     this.night = night;
   }
 
@@ -935,7 +942,7 @@ export class ToyView {
 
   draw(race) {
     const T = race.T, R = this.renderer, W = this.ov.width, H = this.ov.height;
-    if (!this.world || this.trackId !== worldKey(T)) this.reset(race);
+    if (!this.world || this.trackId !== worldKey(race)) this.reset(race);
     const key = W + "x" + H;
     if (this.cam !== key) { const k = (this.min ? 0.65 : this.light ? 0.75 : 1) * (this.lite ? 0.85 : 1); R.setPixelRatio(1); R.setSize(Math.round(W * k), Math.round(H * k), false); this.camera.aspect = W / H; this.camera.updateProjectionMatrix(); this.cam = key; }
     const t = race.t, dt = Math.min(0.05, Math.max(0, t - this.lastT)); this.lastT = t;
@@ -1020,7 +1027,7 @@ export class ToyView {
     if (this.vines) placeVines(this.vines, T, race, t);   // 🦕
     if (this.herd) placeHerd(this.herd, T, race, t);   // 👣
     this.friendFor(race); if (this.wild) placeWild(this.wild, T, race, t);   // 🌴
-    if (this.room?.userData.dinos) jungleTick(this.room, t);
+    if (this.room?.userData.dinos) jungleTick(this.room, t); if (this.room?.userData.cut) dressTick(this.room, this.camera);   // 🎪
     if (this.flags) this.flags.flags.forEach((fl, k) => { fl.rotation.y = 0.25 * Math.sin(t * 9 + k); });
     this.tm.arrows.forEach((a, k) => { a.material.opacity = 0.35 + 0.6 * Math.max(0, Math.sin(t * 8 - k * 1.2)); });
     // sun follows the player so the shadows are crisp nearby

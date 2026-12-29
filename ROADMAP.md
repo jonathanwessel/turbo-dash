@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.71.0 🍭 Toy roads in Candy Land (shipped)
+The 3D roads wear Earth's looks in crazy races (`src/toy/dress.js`). What we learned: Earth's flat drawings stand well in 3D as cutouts that turn to the camera, and a whole land of them costs less to draw than the playroom.
+
 ### v1.70.0 🌑 Candy Land on the Moon (shipped)
 Roads on the Moon, in Deep Blue and on Glacier Rink wear Earth's looks in crazy races, with their own twists (`DRESSED` in `src/crazy.js`). A bigger ⏸ on tablets.
 
