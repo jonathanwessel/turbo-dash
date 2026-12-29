@@ -668,7 +668,8 @@ function paintRaceTabs() {
   document.querySelector('[data-rtab="build"]').classList.toggle("fresh", tabHere("build") && (!tipSeen("build") || newPieces().length > 0));   // 🔧 until the builder's first visit, and 🔧 v1.33 while the tray has a piece not seen yet
   document.querySelector('[data-rtab="build"]').classList.remove("on");   // it opens its own screen, never a list here
   // the rival of the week races in races and cups only, so its chip hides on the Boss and Trials tabs (v1.15.1)
-  $("rw-chip").style.visibility = $("diff-bar").style.visibility;
+  $("rw-chip").style.visibility = $("diff-bar").style.visibility; $("ec-chip").style.visibility = raceTab === "boss" ? "hidden" : "";   // v1.72 what the car's counter counts is not won on the Boss tab
+  $("diff-bar").parentElement.classList.toggle("tabs-only", raceTab === "boss");
   if (raceTab === "trial") paintTrials();
   if (raceTab === "stunt") paintStunts();
   if (raceTab === "cups") paintCups();
@@ -1003,7 +1004,7 @@ function paintBosses() {
     const wins = S.bosses[b.id] || 0, car = CARS.find(c => c.id === b.car), t = TRACKS.find(x => x.id === b.track), paint = bossPaintNext(S, b);
     // 👑 a crown for each round won and a dark one for each still to win
     const crowns = wins ? `<div class="cc-crowns">${Array.from({ length: BOSS_ROUNDS.max + 1 }, (_, i) => `<i class="${i < wins ? "" : "to"}">👑</i>`).join("")}</div>` : "";
-    const prize = !S.owned.includes(car.id) ? "Win this car!" : paint ? `${paintDot(paint)} Win this paint!` : `🪙 ${bossPrize(S, b)}`;
+    const prize = !S.owned.includes(car.id) ? "Win this car!" : paint ? `${paintDot(paint)} Win this paint!` : `🪙 +${bossPrize(S, b)}`;   // the plus: a bare number read as what the race costs
     return sceneCard({ cls: "", data: `data-boss="${b.id}"`, name: b.name, open: bossOpen(b), lock: S.rank < b.rank ? rankLock(b.rank) : lockLine(t), crowns, prize });
   }).join("") + knockCard() + chaseCard() || `<div class="boss-says">No boss here yet!</div>`;
   const me = { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 };
@@ -1028,7 +1029,7 @@ const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckCar = CARS.
 const truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins) || (S.owned.includes(truckCar.id) ? "" : `🏆 ${earnHave(S, truckCar)} / ${truckCar.earn.goal} ➜ ${truckPrize()}`);
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
-  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">Level ${knockLevel(S)}</div>`, prize: outWins() || `🪙 ${knockPay(knockLevel(S), 1)}` });
+  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">You are level ${knockLevel(S)}</div>`, prize: outWins() || `🪙 +${knockPay(knockLevel(S), 1)}` });
 }
 function startKnock() { const t = knockTrack(S, S.world); if (!t) return; run = { kind: "knock" }; startRace(t); }
 /* the first time: three pictures (race to the sign, the last car bursts, one car left), then the race */
@@ -1072,7 +1073,7 @@ const chased = (load = CHASE.bumps) => ({ ...truckDef({ id: S.car }), load });
 const truckPic = load => `<img class="truck-pic" src="${truckUrl(chased(load))}" alt="">`, truckPrize = () => `<img class="truck-pic prize" src="${truckUrl(truckCar)}" alt="">`;
 function chaseCard() {
   const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
-  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">Level ${chaseLevel(S)}</div>`, prize: truckWins() || `🪙 ${chasePay(chaseLevel(S), CHASE.bumps)}` });
+  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">You are level ${chaseLevel(S)}</div>`, prize: truckWins() || `🪙 +${chasePay(chaseLevel(S), CHASE.bumps)}` });
 }
 function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
 function openChaseTip() {

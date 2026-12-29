@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.72.0 — Big boss cards 👑
+
+- **Each card on the Boss tab is one big picture.** A boss looks over the horizon of the road he races on, with his car in front. The car wears the paint when the paint is what the next win gives. The cards were stacks of six small pictures.
+- **Last Car Out has cars in it:** the player's own car is past the sign, and the last car bursts. The Coin Truck's card shows a bump, with coins flying out. Both show the road the next race is on.
+- **Four crowns for each boss,** gold for the rounds won and pale for the ones still to win. They take the place of the Round sign.
+- **"You are level 15"** in green, where a red "Level 15" read as the level a player needs.
+- **One prize on each card:** the car, the paint, the wins toward a paint or a truck, or the coins.
+- **The first boss can be reached on a phone held upright.** The list was centered, so its first card lay above the top edge, where no scroll goes.
+- **The rival of the week and the car counter** beside Easy, Normal and Hard have no bright outline now, so they do not look like two more levels.
+- **For the grown-ups:** the bot's visits 181 to 400 were read on 12 new saves, and 2 of 2640 had nothing new. Prizes, prices, speed and the save are the same as before.
+- Polish: something new to see, a scene for every boss and every road. Something new to use, the crowns still to win.
+
 ## v1.71.0 — Toy roads in Candy Land 🍭
 
 - **The 3D roads can wear an Earth road's look.** Cookie Jar Dash in Candy Land, Windy Heights in the snow, Vine Swing with the ghosts. In place of the playroom, the sky or the jungle stands the Earth road's own land: its sky and hills all around, its grass, and its trees, lollipops, planets or palms beside the road. The loops, boosters, clouds, vines, mud and the road's color are the road's own.

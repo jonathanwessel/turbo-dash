@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.72.0",
+    pics: [["👑", "Big new pictures on the Boss tab"], ["🦏", "Win all 4 crowns from a boss"]],
+    notes: [
+      "Each card on the Boss tab is one big picture now. The boss, his car and his road are in it.",
+      "Last Car Out shows the last car bursting at the sign, and the Coin Truck card shows a bump with coins flying.",
+      "Four crowns show how many rounds of a boss are won and how many are left.",
+      "On a phone held upright the first boss could not be reached. It is the first card in the list now.",
+      "Not checked on a real tablet or phone yet. Please see if the Boss tab scrolls well on a phone held upright.",
+    ],
+  },
+  {
     v: "1.71.0",
     pics: [["🍭", "Toy roads can go to Candy Land"], ["👻", "Jungle roads can get spooky"]],
     notes: [
