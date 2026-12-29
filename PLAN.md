@@ -234,7 +234,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
    (`npm run guard -- --accept`, and say so in the changelog) only when the race picture changed on purpose. A new case gets its budget with `npm run perf -- --write`, which leaves the others alone (v1.70.0). Re-record them all (`npm run perf -- --write --all`) only when the picture gained
-   something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
+   something on purpose, and say so in the changelog. A change to `styles.css` runs `npm run guard` before the release commit (half a minute, v1.72.0: the track list's flat chip stopped the check after the commit was made). Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
 2. `npm run sweep`: every screen at all 8 sizes in headless Edge with a throwaway save (v1.39.0: three browsers side by side; `--lanes 12` alone on the machine takes 13 minutes (799 s, 2026-12-26), and `--lanes 6` beside the four sims took 50 (v1.51.0); run it in

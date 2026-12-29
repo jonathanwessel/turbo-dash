@@ -9,7 +9,7 @@
 - **One prize on each card:** the car, the paint, the wins toward a paint or a truck, or the coins.
 - **The first boss can be reached on a phone held upright.** The list was centered, so its first card lay above the top edge, where no scroll goes.
 - **The rival of the week and the car counter** beside Easy, Normal and Hard have no bright outline now, so they do not look like two more levels.
-- **For the grown-ups:** the bot's visits 181 to 400 were read on 12 new saves, and 2 of 2640 had nothing new. Prizes, prices, speed and the save are the same as before.
+- **For the grown-ups:** the track list's reference picture was changed on purpose, for the chip without its outline. The bot's visits 181 to 400 were read on 12 new saves, and 2 of 2640 had nothing new. Prizes, prices, speed and the save are the same as before.
 - Polish: something new to see, a scene for every boss and every road. Something new to use, the crowns still to win.
 
 ## v1.71.0 — Toy roads in Candy Land 🍭
