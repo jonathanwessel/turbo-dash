@@ -2798,7 +2798,7 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
   Full sweep at 8 sizes (12 lanes, 1200 s): two audit steps still asked for the old words and an old state, fixed and run again at all 8 sizes, and the 3D photo check failed once at 800x1280 and ran green twice after (its race drives by the wall clock). The car list and the 44 3D race frames were shot again after the last two edits, all clean. No change to speed, prizes, prices or the save. Not checked on a real tablet.
   Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1120 s, green the first time: Rank 50 on day 944 (moon 94, ocean 162, glacier 254, toy 367, cloud 533, jungle 743), no 3D Rank 35 on day 349,
   strategy bots +13%, +3%, +1%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
-- [ ] **One road and nothing else.** From v1.67.0's reading: a child who races one road 9 times in 10 has met all 51 of its crazy races after about 390 races, and about half of the visits after that have nothing new (`CAREER_FAV=farm:0.9`). Read first what such a child still gets there (treasure, hats, ranks).
+- [x] **One road and nothing else.** From v1.67.0's reading: a child who races one road 9 times in 10 has met all 51 of its crazy races after about 390 races, and about half of the visits after that have nothing new (`CAREER_FAV=farm:0.9`). Read first what such a child still gets there (treasure, hats, ranks).
   Read 2026-12-28 (3 seeds, 75 visits): the first empty visit is 48 to 53, then 14 to 18 of the next 25 are empty. What still comes there is hats, gifts and ranks. Rank stands at 14 to 16, held by Research (51 / 54 for ten visits), with 10000 to 26000 coins in the bank and every open track won.
   Turn the bot's own habit first: it saves for a car of 40000 while Research waits. A guess, not turned yet: a prize for a full set, shown on the road's own card on the track list. Also read a favorite in a 3D world, whose roads have 14 crazy races and no threes. Low: few children race one road 400 times.
   Working on (v1.69.0): dress-up races. The favorite road wears the look of another Earth road the player has raced (`LOOKS` in `src/crazy.js`, theme only, the same bends, coins and ramps). 14 or so on every Earth road, in turns with the pairs,
@@ -2809,8 +2809,18 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
   Decisions: only looks of roads the player has raced, so none gives a road away. No rain on a dress-up race. No stickers of the other road (its player has them). Earth only: the other worlds have one or two themes each.
   The first order gave one look eight times in a row, found by reading the bot's list of races. Each next one has another look and another twist now, with a test. The save keeps 6000 crazy races (4152 there are).
   13 broken copies, all red. Helper, one read: no child stuck. "Crystal trip" could pass for space and is "Crystal cave" now. Look only, left: lollipops in Candy Land look like the target mark.
+  Full sweep clean at 8 sizes (12 lanes, 1159 s). No change to speed, prizes, prices or the save's shape. Not checked on a real tablet.
 - [x] **Target:** on 12 newcomer seeds, something new in each of visits 61 to 120, by the same line as visits 26 to 60. If the reading shows the new things run out first, the number moves in the open.
   Notes: passed at v1.67.0 and gated: `first-week.mjs` in `npm run check` reads 120 visits now, not 60.
+
+### M15. Favorites everywhere, and the first year (planned after M14, one box per release)
+A regular newcomer finds something new in every visit to 330 (2 seeds, read 2026-12-28, 13.3 minutes at most without). The child with one favorite road does too on Earth, to visit 108. Off Earth that child does not.
+- [ ] **A favorite road on the Moon, in Deep Blue and on Glacier Rink.** Read 2026-12-28 (`CAREER_FAV=crater:0.9 node scripts/first-week.mjs 2 260`): empty visits from 145 on, 190 in all on 2 seeds. A Moon road has 23 crazy races and an Earth road has 186.
+  A guess, not turned yet: Earth's looks on those roads too (Crater Hop in Candy Land, with the Moon's own jumps), since a look is only the theme. Look first at what hangs on the theme there: gaps and craters, water, ice, headlights, and the names on the cards.
+- [ ] **A favorite road in the 3D worlds.** Each has 14 crazy races and no threes. The 3D worlds draw no theme from `THEMES`, so a look there is another floor, sky and time of day. Read first when such a child runs out (`CAREER_FAV=kitchen:0.9`, from the visit that world opens).
+- [ ] **Boss cards** from the picture leftovers: one big scene and one prize, and a car on Last Car Out's card. The worst line of that list.
+- [ ] **Read visits 181 to 400** on 12 seeds, as a gate only if it stays near a minute. Write fix boxes from it.
+- [ ] **Target:** a child with one favorite road on the Moon has something new in 199 of 200 visits for the first 90 visits after winning it, by the "one road" gate's line.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -3426,3 +3436,5 @@ A picture review adds to this list only what a child would notice, in one line, 
 - 2026-12-28 (v1.68.0): M14's **A polish release**. The 18 lists of leftovers are one list of 13 lines now, worst first. What came back: a new screen's words were fine to the run that wrote them and wrong to a reader (four reads), so the rule about buttons is written down. A sweep was stopped halfway because the
   helper's read came after it had started: the new pictures go to the helper before the full sweep, not beside it. Next is **One road and nothing else**, whose first reading is in its box.
   The sweep started by accident from an unknown flag (--help): it stops on one now.
+- 2026-12-28 (v1.69.0): M14's **One road and nothing else**, so M14 is done and M15 is planned. What went well: the scenery of 16 roads was drawn already, and wearing it on another road gave 135 races each with no pace to tune. Look for what is there before drawing something new.
+  What came back: a list in a fixed order gave the same look eight times in a row, and no count showed it, only the list of races read by eye (a test asks for it now). A gate where the bot itself can fill a visit with cups names what it lets through. Next is **A favorite road on the Moon, in Deep Blue and on Glacier Rink**.
