@@ -209,6 +209,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
   no 3D race yet. A new card there gets the audit step `s-dare:toy` does: `td.race` is the same under the card.
 - **A button names what its tap does** (v1.68.0). Not the place, the price or the count behind it. A thing the player cannot have yet shows the way to it, and its button goes there. An audit step taps it and reads where it lands.
 - **All screens are judged at once now and then** (v1.68.0). Single picture reads look at what a release changed. A helper that ranked every main screen as one list found that Home was brighter than Again after every loss, which no read of one card had named. Once a milestone.
+- **An allowance is counted over the stretch it is for** (v1.70.0). "1 visit in 200 may be empty" counted over 230 visits let 6 through where the 90 visits after the win allow 2. A gate for a part of the game starts its count where that part starts, and is red when it read too little of it.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -229,7 +230,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
    badges, the career and the strategy bots are most of it), so it runs in the background. The times written in this
    checklist are the ones the last release printed: a run that plans around an old time runs out (seen twice: the sweep
    read 20 minutes when it took 40, and the check read 7 when it took 10 to 27). A picture guard failure is looked at in `.guard/` (the new picture and a pink diff): accept it
-   (`npm run guard -- --accept`, and say so in the changelog) only when the race picture changed on purpose. Re-record the drawing budget (`npm run perf -- --write`) only when the picture gained
+   (`npm run guard -- --accept`, and say so in the changelog) only when the race picture changed on purpose. A new case gets its budget with `npm run perf -- --write`, which leaves the others alone (v1.70.0). Re-record them all (`npm run perf -- --write --all`) only when the picture gained
    something on purpose, and say so in the changelog. Run the full sim for any track, car or physics you changed.
    Write the day of Rank 40 and of each world opening (the career run's last line) in the notes. A change to car
    stats also checks that each sim gate orders cars by `statsFor` (with the home bonus), never by a raw data field.
@@ -2826,7 +2827,8 @@ A regular newcomer finds something new in every visit to 330 (2 seeds, read 2026
   Decisions: gaps, rings, currents, vents, ice and snowbanks are the road's own. A look brings no tunnel off Earth: it moved Ice Bridge's bridges, and a Moon jump would go through the roof. No space look on the Moon and no snow look on Glacier Rink. The sea's muffled sound is off in a look.
   The save keeps 12000 crazy races (10808 there are, 285 KB if a player ever met them all). No pace to tune: a look has the pace of its twists.
   6 broken copies: 5 red at once, and the card's one was green (the kelp and craters lay over the look) until its check was written. Helper, one read: nothing a child is stuck on. Look only, left: far snowballs in the lava look read as ghosts.
-  Polish: ⏸ is 68 px on tablets, not 48, with a line in the audit.
+  Polish: ⏸ is 68 px on tablets, not 48, with a line in the audit. This box said 23 crazy races on a Moon road. There were 29, and there are 359 now (381 in Deep Blue).
+  Full sweep clean at 8 sizes (12 lanes, 1149 s). No change to speed, prizes, prices or the save's shape. Not checked on a real tablet.
 - [ ] **A favorite road in the 3D worlds.** Each has 14 crazy races and no threes. The 3D worlds draw no theme from `THEMES`, so a look there is another floor, sky and time of day. Read first when such a child runs out (`CAREER_FAV=kitchen:0.9`, from the visit that world opens).
 - [ ] **Boss cards** from the picture leftovers: one big scene and one prize, and a car on Last Car Out's card. The worst line of that list.
 - [ ] **Read visits 181 to 400** on 12 seeds, as a gate only if it stays near a minute. Write fix boxes from it.
@@ -3449,3 +3451,5 @@ A picture review adds to this list only what a child would notice, in one line, 
   The sweep started by accident from an unknown flag (--help): it stops on one now.
 - 2026-12-28 (v1.69.0): M14's **One road and nothing else**, so M14 is done and M15 is planned. What went well: the scenery of 16 roads was drawn already, and wearing it on another road gave 135 races each with no pace to tune. Look for what is there before drawing something new.
   What came back: a list in a fixed order gave the same look eight times in a row, and no count showed it, only the list of races read by eye (a test asks for it now). A gate where the bot itself can fill a visit with cups names what it lets through. Next is **A favorite road on the Moon, in Deep Blue and on Glacier Rink**.
+- 2026-12-29 (v1.70.0): M15's **A favorite road on the Moon, in Deep Blue and on Glacier Rink** and its **Target**. What went well: the first reading after the first edit said 69 visits against the target's 90, so the second step (a look with a pair) was built before any picture was drawn, and the target did not move.
+  What came back: a check was green on one broken copy of six (the card), so it got a check of its own. Recording a budget for three new cases loosened 37 old ones without a word, which only the diff showed (the tool adds new cases only now). An allowance counted over the wrong stretch is a rule above. Next is **A favorite road in the 3D worlds**.

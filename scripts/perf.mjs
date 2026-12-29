@@ -104,7 +104,9 @@ for (const [id, weather, crazy] of CONFIGS) for (const q of [3, 1]) {
   console.log(name.padEnd(12), String(q).padStart(5), String(r.ops).padStart(6), String(r.max).padStart(6), String(r.grads).padStart(5), r.area.toFixed(2).padStart(5), r.bg.toFixed(2).padStart(5), String(r.img).padStart(5), String(r.spr).padStart(5), String(r.skip).padStart(5));
 }
 const budgetFile = path.join(here, "perf-budget.json");
-if (WRITE) { fs.writeFileSync(budgetFile, JSON.stringify(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { ops: v.ops, area: v.area, grads: v.grads }])), null, 1) + "\n"); console.log("budget written"); process.exit(0); }
+if (WRITE) {   // v1.70 --write adds the cases with no budget yet. Only --write --all records the old ones again: a new case used to loosen all the others with it
+  const old = process.argv.includes("--all") || !fs.existsSync(budgetFile) ? {} : JSON.parse(fs.readFileSync(budgetFile, "utf8")), add = Object.entries(out).filter(([k]) => !(k in old));
+  fs.writeFileSync(budgetFile, JSON.stringify({ ...old, ...Object.fromEntries(add.map(([k, v]) => [k, { ops: v.ops, area: v.area, grads: v.grads }])) }, null, 1) + "\n"); console.log(`budget written: ${add.map(q => q[0]).join(", ") || "no new case"}`); process.exit(0); }
 if (root !== path.join(here, "..") || !fs.existsSync(budgetFile)) process.exit(0);
 const budget = JSON.parse(fs.readFileSync(budgetFile, "utf8")); let bad = 0;
 for (const [k, b] of Object.entries(budget)) { const r = out[k]; if (!r) continue;
