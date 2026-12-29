@@ -1,6 +1,6 @@
 {
  "sunny:3": {
-  "ops": 5360,
+  "ops": 5358,
   "area": 2.5,
   "grads": 12
  },
@@ -10,92 +10,92 @@
   "grads": 1
  },
  "sunny+rain:3": {
-  "ops": 5566,
+  "ops": 5564,
   "area": 2.49,
   "grads": 12
  },
  "sunny+rain:1": {
-  "ops": 4457,
+  "ops": 4456,
   "area": 2.4,
   "grads": 1
  },
  "fair:3": {
-  "ops": 6468,
-  "area": 2.49,
-  "grads": 11.8
+  "ops": 6455,
+  "area": 2.48,
+  "grads": 12
  },
  "fair:1": {
-  "ops": 4652,
-  "area": 2.5,
+  "ops": 4647,
+  "area": 2.49,
   "grads": 1
  },
  "haunted:3": {
-  "ops": 7108,
-  "area": 2.57,
+  "ops": 7094,
+  "area": 2.63,
   "grads": 13
  },
  "haunted:1": {
-  "ops": 6139,
-  "area": 2.46,
+  "ops": 6127,
+  "area": 2.52,
   "grads": 2
  },
  "night:3": {
-  "ops": 7129,
-  "area": 2.78,
+  "ops": 7115,
+  "area": 2.84,
   "grads": 13
  },
  "night:1": {
-  "ops": 5271,
-  "area": 2.67,
+  "ops": 5257,
+  "area": 2.73,
   "grads": 2
  },
  "lava:3": {
-  "ops": 6176,
-  "area": 2.29,
+  "ops": 6174,
+  "area": 2.3,
   "grads": 12
  },
  "lava:1": {
-  "ops": 4250,
+  "ops": 4248,
   "area": 2.23,
   "grads": 1
  },
  "caves:3": {
-  "ops": 7091,
-  "area": 2.77,
+  "ops": 7077,
+  "area": 2.83,
   "grads": 13
  },
  "caves:1": {
-  "ops": 5489,
-  "area": 2.6,
+  "ops": 5475,
+  "area": 2.66,
   "grads": 2
  },
  "crater:3": {
-  "ops": 5391,
+  "ops": 5390,
   "area": 3.04,
   "grads": 18.8
  },
  "crater:1": {
-  "ops": 4316,
+  "ops": 4320,
   "area": 3.06,
   "grads": 7.8
  },
  "kelp:3": {
-  "ops": 6945,
+  "ops": 6973,
   "area": 2.49,
   "grads": 9.5
  },
  "kelp:1": {
-  "ops": 6097,
+  "ops": 6127,
   "area": 2.5,
   "grads": 2.2
  },
  "icecave:3": {
-  "ops": 9172,
+  "ops": 9170,
   "area": 2.79,
   "grads": 18.8
  },
  "icecave:1": {
-  "ops": 6402,
+  "ops": 6404,
   "area": 2.49,
   "grads": 1
  },
@@ -110,13 +110,13 @@
   "grads": 1
  },
  "sunny~coins:3": {
-  "ops": 5755,
-  "area": 2.52,
+  "ops": 5630,
+  "area": 2.5,
   "grads": 12
  },
  "sunny~coins:1": {
-  "ops": 4542,
-  "area": 2.43,
+  "ops": 4459,
+  "area": 2.41,
   "grads": 1
  },
  "sunny~jumps:3": {
@@ -170,13 +170,13 @@
   "grads": 5.4
  },
  "icecave~balls:3": {
-  "ops": 9254,
-  "area": 2.79,
+  "ops": 9290,
+  "area": 2.82,
   "grads": 18.8
  },
  "icecave~balls:1": {
-  "ops": 6444,
-  "area": 2.49,
+  "ops": 6476,
+  "area": 2.52,
   "grads": 1
  },
  "sunny~likecaves+coins:3": {
