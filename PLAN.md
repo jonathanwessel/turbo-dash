@@ -2810,6 +2810,8 @@ A crazy race in every world fills the first 60 visits. Two stretches nothing has
   The first order gave one look eight times in a row, found by reading the bot's list of races. Each next one has another look and another twist now, with a test. The save keeps 6000 crazy races (4152 there are).
   13 broken copies, all red. Helper, one read: no child stuck. "Crystal trip" could pass for space and is "Crystal cave" now. Look only, left: lollipops in Candy Land look like the target mark.
   Full sweep clean at 8 sizes (12 lanes, 1159 s). No change to speed, prizes, prices or the save's shape. Not checked on a real tablet.
+  Released 2026-12-28 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit in 1196 s, green the first time: Rank 50 on day 947 (moon 94, ocean 164, glacier 255, toy 369, cloud 534, jungle 741), no 3D Rank 35 on day 351,
+  strategy bots +13%, +2%, +1%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
 - [x] **Target:** on 12 newcomer seeds, something new in each of visits 61 to 120, by the same line as visits 26 to 60. If the reading shows the new things run out first, the number moves in the open.
   Notes: passed at v1.67.0 and gated: `first-week.mjs` in `npm run check` reads 120 visits now, not 60.
 
