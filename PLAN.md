@@ -2985,6 +2985,7 @@ Every way to race so far is about being first, or points. A young child also lik
   Helper, two reads: a bar and an ice cream did not say that a hat is won (it sits on the player's own car now), the two tiles on the hats card were alike, and "8 of 10" was pale on sand. Fixed and read again, nothing a child is stuck on.
   Not checked on a real tablet or phone.
   Full sweep clean the first time (8 sizes, 1445 s).
+  Released 2026-12-30 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time in 1354 s: strategy bots +13%, +4%, +1%, +0%, no 3D Rank 35 on day 355, the kid's Rank 50 on day 952 (moon 96, ocean 165, glacier 255, toy 371, cloud 537, jungle 748). The home play server did not answer, and a run never starts it.
 - [x] **Target:** the kid bot serves 50 to 80 in 100 friends on the garage of the day the shop opens (Rank 12), one that never steers serves under 35, and the first bronze comes in the first run in at least 9 of 10.
   Notes: `scripts/icerun.mjs`, in `npm run check` (15 s). The kid bot 77 in 100, never steering 30, bronze in the first run 99 times in 100, gold after about 20 runs, one side all the way no silver, buttons at random no medal.
   This box came before "Something of its own to win", since the gate was needed to set the medals. That box stays open and is the next release.
