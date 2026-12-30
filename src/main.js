@@ -682,7 +682,8 @@ function paintRaceTabs() {
 }
 /* 🔒 a locked card's line: the track to win first on a badge in its colors (v1.31: Trials and Stunts cards said "Open
    this track first" where a race card said "Win 🧱 first!") */
-const lockLine = (t, none = "Open this track first") => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "⭐ Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> ${heldByEasy(S, TRACKS.find(x => x.id === t.after)) ? 'on <b class="tc-need">🚗</b>' : "first!"}` : none}</small></div>`;
+// race: on the Trials and Stunts lists the card beside it shows its own medal, so the line says that the race is what to win (v1.75 picture review)
+const lockLine = (t, none = "Open this track first", race = false) => `<div class="tc-lock">🔒<small${!t.season && t.after && !rankWait(S, t) ? ' class="need"' : ""}>${rankWait(S, t) ? "⭐ Rank " + rankWait(S, t) : t.season ? `${t.season.icon} Opens in ${t.season.when}` : t.after ? `Win <b class="tc-need">${TRACKS.find(x => x.id === t.after).icon}</b> ${heldByEasy(S, TRACKS.find(x => x.id === t.after)) ? 'on <b class="tc-need">🚗</b>' : race ? "race!" : "first!"}` : none}</small></div>`;
 /* ---------- ⏱️ Time Trials: alone against the clock and your own ghost ---------- */
 function paintTrials() {
   $("trial-list").innerHTML = TRACKS.map((t, i) => {
@@ -693,7 +694,7 @@ function paintTrials() {
       <div class="tc-best">${TRIAL_MEDALS[medal]}</div>
       <div class="tc-time">${best ? "⏱ " + best.toFixed(1) + "s" : "⏱ no time yet"}</div>
       <div class="tc-prize">${medal < 3 ? `${TRIAL_MEDALS[medal + 1]} ${times[medal].toFixed(1)}s for 🪙${trialPay(t, medal + 1)}` : "🥇 All medals!"}</div>
-      ${open ? "" : lockLine(t)}</button>`;
+      ${open ? "" : lockLine(t, undefined, true)}</button>`;
   }).join("");
 }
 $("trial-list").addEventListener("click", e => {
@@ -958,7 +959,7 @@ function paintStunts() {
       <div class="tc-icon">${t.icon}</div>${tcName(t.name)}
       ${best ? `<div class="tc-time">${STUNT_MEDALS[medal] || "🎢"} ${best}</div>` : ""}
       ${medal < 3 ? `<div class="tc-prize"><span>${STUNT_MEDALS[medal + 1]} ${goals[medal]}</span> <span>for 🪙${trialPay(t, medal + 1)}</span></div>` : ""}
-      ${open ? "" : lockLine(t)}</button>`;
+      ${open ? "" : lockLine(t, undefined, true)}</button>`;
   }).join("");
 }
 $("stunt-list").addEventListener("click", e => {
@@ -978,7 +979,7 @@ function showStuntResult(r) {
   $("r-trophy").textContent = STUNT_MEDALS[medal] || "🎢";
   $("r-title").textContent = record && before ? `NEW RECORD! ${points} points` : `${points} points!`;
   // a jump that lands in the middle of a flip loses its flips: after two of those the card says so, or a player who taps all the time never learns why
-  $("r-sub").textContent = r.wobbles >= 2 && medal < 3 ? "Land on your wheels to keep your flips!" : !before ? "Tap 🚀 in the air to flip!" : record ? `That's ${points - before} more than before, ${who()}!` : `Your best is ${before} points.`;
+  $("r-sub").textContent = r.wobbles >= 2 && medal < 3 ? "Land on your wheels!" : !before ? "Tap 🚀 in the air to flip!" : record ? `That's ${points - before} more than before, ${who()}!` : `Your best is ${before} points.`;
   countUp($("r-prize"), pay + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;
   $("r-unlock").hidden = medal <= oldMedal;

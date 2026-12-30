@@ -823,8 +823,9 @@ export class Race {
       if (c.ring) {
         if (!c.taken && p.air > 300 && Math.abs(c.offset - p.offset) < 0.5 + (S.ringReach || 0)) {
           this.tape.mark(this, c, "taken", true); this.boostT = Math.max(this.boostT, 1.4); this.runStats.rings = (this.runStats.rings || 0) + 1;
-          if (this.stunt) this.points += STUNT.ring;   // 🎢 v1.75
-          this.popup(this.stunt ? "RING! +" + STUNT.ring : "RING BOOST!", "#3cf2ff"); this.hooks.sfx("boost");
+          // 🎢 v1.75 two rings follow each other over a gap, so the second one's word takes the first one's place (they lay over each other)
+          if (this.stunt) { this.points += STUNT.ring; this.tape.drop(this); }
+          this.popup(this.stunt ? "RING! +" + STUNT.ring : "RING BOOST!", "#3cf2ff"); if (this.stunt) this.popups.at(-1).box = true; this.hooks.sfx("boost");
         }
         continue;
       }

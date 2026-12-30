@@ -91,7 +91,8 @@ export class Tape {
     o[k] = v;
   }
   /* the word of a power-up box leaves before its second is over (v1.74), in the replay too */
-  drop(race) { race.popups = race.popups.filter(q => { if (q.box && q.rec) q.rec.gone = race.t; return !q.box; }); }
+  drop(race) { race.popups = race.popups.filter(q => { if (q.box && q.rec) q.rec.gone = this.stepT;   // the last step it was drawn in (a ring's word is dropped inside a step, a used power's between two)
+    return !q.box; }); }
   sound(race, name) { if (this.on) { this.sounds.push({ t: race.t, name }); if (this.sounds.length > 200) this.sounds = this.sounds.filter(s => s.t > race.t - KEEP); } }
 
   /* the race's second after the line is not over yet (a slow device shows its result card early): the tape ends here */

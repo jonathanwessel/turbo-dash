@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.75.0 🎢 Flips on the Moon (shipped)
+The Stunt Show on the classic engine, with the rules of `src/stunt.js` and rings. What we learned: a bot that mashes the button showed that timing was worth nothing, so a flip not over at the landing now loses all flips of its jump.
+
 ### v1.74.0 💥 Crazy Last Car Out and Coin Truck (shipped)
 Once a mode has given its last prize, each race there comes with a twist of the crazy races (`src/mode-crazy.js`), 49 in each mode. The level keeps it close, moved by what a twist is worth in levels.
 

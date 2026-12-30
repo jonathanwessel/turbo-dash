@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.75.0",
+    pics: [["🎢", "Do flips on the Moon in the Stunt Show"], ["🚀", "Tap in the air, then land on your wheels"]],
+    notes: [
+      "The Moon has a Stunts tab now. The car drives alone and scores points for long jumps, rings and flips.",
+      "Three medals on each of the 8 Moon roads. Bronze is for driving through, gold takes clean flips on most jumps.",
+      "A car that lands in the middle of a flip loses that jump's flips, now in Toy Track World too.",
+      "Every medal and best score from Toy Track World stays as it is.",
+      "Not checked on a real tablet or phone yet. Please see if the flips are easy to stop in time.",
+    ],
+  },
+  {
     v: "1.74.0",
     pics: [["💥", "Last Car Out goes crazy after 5 wins"], ["🚚", "Catch a giant Coin Truck"]],
     notes: [

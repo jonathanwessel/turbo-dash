@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.75.0 — Flips on the Moon 🎢
+
+- **A Stunt Show on the Moon.** Until now it was only in Toy Track World, which opens months later. The car is alone on a Moon road and scores points for its time in the air, for each ring it flies through and for each flip.
+- **🚀 in the air is a flip.** A long Moon jump holds up to four, and the car rolls over in the picture.
+- **Three medals on each of the 8 Moon roads,** with the same coins as that road's Time Trial medals. Bronze is for driving through, silver and gold need flips that land.
+- **Land on your wheels.** A car that comes down in the middle of a flip, or with one more still waiting, loses the flips of that jump and keeps the points for the air. This is new in Toy Track World too. Before, tapping all the time scored as much as stopping in time. After two such landings the card at the end says to land on the wheels.
+- **The run ends when the last jump has landed,** so a jump over the finish line counts in full.
+- **The Stunts tab** is on the Moon's track list, and it is new again there until the first tap. The two Stunt Show goals can be won on the Moon now, also on a device that cannot show 3D.
+- **A locked card on the Stunts and Trials lists says to win the race** of the track before it. "Win" alone stood beside that track's own medal and read as done.
+- **For the grown-ups:** the save keeps the Moon's scores (version 40), and older saves are carried over. The medal scores in Toy Track World did not change. The release check plays the Moon's shows with the bot. Races, prizes and prices are the same as before.
+- Polish: something new to see, the car upside down over a crater. Something new to use, 24 medals.
+
 ## v1.74.0 — Crazy Last Car Out and Coin Truck 💥
 
 - **Last Car Out goes crazy after its 5th win,** when its paint is won, and the Coin Truck after its 24th, when the truck itself is. Each race then comes with a twist: giant rivals, a tiny truck, long Moon jumps, a road full of eggs. Until now only the level and the road were new after that.
