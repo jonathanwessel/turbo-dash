@@ -9,6 +9,7 @@
 - **The run ends when the last jump has landed,** so a jump over the finish line counts in full.
 - **The Stunts tab** is on the Moon's track list, and it is new again there until the first tap. The two Stunt Show goals can be won on the Moon now, also on a device that cannot show 3D.
 - **A locked card on the Stunts and Trials lists says to win the race** of the track before it. "Win" alone stood beside that track's own medal and read as done.
+- **On a small phone held sideways** the tabs stand closer together, and the lock on a road's card no longer lies on its picture.
 - **For the grown-ups:** the save keeps the Moon's scores (version 40), and older saves are carried over. The medal scores in Toy Track World did not change. The release check plays the Moon's shows with the bot. Races, prizes and prices are the same as before.
 - Polish: something new to see, the car upside down over a crater. Something new to use, 24 medals.
 
