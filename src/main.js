@@ -7,7 +7,7 @@ import { startEmoji, drawEmojiText } from "./emoji.js";
 startEmoji();   // 🎨 the game's own emoji pictures everywhere (see src/emoji.js)
 import { ToyRace } from "./toy/race.js";
 import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
-import { KNOCK, knockLevel, knockTrack, knockPay, levelDiff, lineAt } from "./knock.js";
+import { KNOCK, knockLevel, knockTrack, knockPay, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
 import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, rankLine } from "./ways.js";
 import { surpriseBefore, surpriseAfter, surpriseTrial, takeSurprise, wearSurprise, POOL } from "./surprise.js";
@@ -31,7 +31,8 @@ import { GAP, drawGap, gapOf, gapX } from "./gap.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
 import { HORN, MY_HORNS, drawHornBubble, hornOf } from "./horn.js";
 import { HATS, dareFor, dareResult, drawHat, hatOf, wearHat } from "./hats.js";
-import { SCENE, drawBossScene, drawBossTwist, turboTank } from "./boss-scene.js";
+import { SCENE, drawBossScene, drawBossTwist, drawModeTwist, turboTank } from "./boss-scene.js";
+import { crazyMode, modeBeaten, modeDiff, modeTwist, modeTwists, modeWins, modeWords } from "./mode-crazy.js";
 import { bossTwist, bossWords, crazyBoss, crazyWins, twistsBeaten, twistsOf } from "./boss-crazy.js";
 import { TWISTS, crazyDone, crazyFor, crazyNo, drawTwist, twistOf } from "./crazy.js";
 import { weekRival, weekRivalRace, weekRivalResult, weekRivalOpen, weekCardDue, weekCardSeen, WEEK_RIVAL, drawTargetBadge } from "./rival-week.js";
@@ -459,6 +460,7 @@ function startRace(track) {
   const crazy = crazyOf(track); if (crazy && crazyShown !== crazyId(crazy, track)) { openCrazy(crazy, track); return; }   // v1.61 a card with the twist, then this race
   raceCrazy = crazy;
   const bossQ = run.kind === "boss" ? bossTwist(S, run.boss) : null; if (bossQ && bossShown !== bossKey(run.boss)) { openBossIntro(run.boss); return; }   // 👑 v1.73 Again after a win brings another twist, so its card comes first
+  const lvMode = run.kind === "knock" || run.kind === "chase" ? run.kind : null, modeQ = lvMode ? modeTwist(S, lvMode, track.world) : null; if (modeQ && modeShown !== modeKey(lvMode, track.world)) { openModeIntro(lvMode, track); return; }   // 💥 🚚 v1.74 the same in the two modes with levels
   if (!engineFor(track)) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); engineFor(TRACKS[0]); return; }
   clearTimeout(resultT); tiltZero = null;
   if (!isPreview() && track.world !== "earth" && !S.seen["w:" + track.world]) { const w = WORLDS.find(x => x.id === track.world); S.seen["w:" + track.world] = true; if (w) museumAdd(w.icon, `First race in ${w.name}`); }
@@ -470,8 +472,8 @@ function startRace(track) {
   const autoLv = S.research.autoSteer || 0, autoOk = autoLv > 0 && S.parent.autoSteer;
   const boss = run.kind === "boss" && { ...run.boss, def: CARS.find(c => c.id === run.boss.car), speed: bossSpeed(run.boss, bossLevel(S, run.boss)) };   // 👑 faster each round (v1.15)
   const trial = run.kind === "trial", stunt = run.kind === "stunt";   // 🎢 a Stunt Show run is alone, like a Time Trial
-  const knock = run.kind === "knock" ? { diff: levelDiff(knockLevel(S)) } : null;   // 💥 v1.48 Last Car Out: its rivals come from its level, not from the track or the Easy, Normal and Hard buttons
-  const chase = run.kind === "chase" ? { diff: levelDiff(chaseLevel(S)) } : null;   // 🚚 v1.49 the Coin Truck: its speed comes from its level
+  const knock = run.kind === "knock" ? { diff: modeDiff(S, "knock", track.world) } : null;   // 💥 v1.48 Last Car Out: its rivals come from its level, not from the track or the Easy, Normal and Hard buttons
+  const chase = run.kind === "chase" ? { diff: modeDiff(S, "chase", track.world) } : null;   // 🚚 v1.49 the Coin Truck: its speed comes from its level
   // 🌧️ about one Earth race in four has weather (never in the very first races, never in Time Trials or boss races)
   const RAINY = ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"];
   const weather = track.world === "earth" && S.parent.weather && S.rank >= OPEN_RANK.weather && !trial && !boss && !knock && !chase && Math.random() < 0.25
@@ -480,7 +482,7 @@ function startRace(track) {
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
   const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
   const treasure = isPreview() || boss || trial || stunt || knock || chase ? null : treasureFor(track, S, rare);   // 🔑 v1.57 the running treasure chest, in races and cup races
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, crazy: crazy || bossQ, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, crazy: crazy || bossQ || modeQ, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -494,7 +496,7 @@ function startRace(track) {
   whirlTip = !!track.whirls && !tipSeen("whirl");   // 🌀 v1.25: the first Whirlpool Way race says to steer away, at GO
   ballTip = !!track.snowballs && !tipSeen("balls");   // ⛄ v1.26: the first Snowball Roll race says to steer around the snowballs, at GO
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
-  skyTip = crazy || bossQ ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
+  skyTip = crazy || bossQ || modeQ ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
   show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water && !(crazy && twistOf(crazy).look)); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
   if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
@@ -664,7 +666,7 @@ function paintRaceTabs() {
   document.querySelector(".race-tabs").hidden = shown < 2;
   $("track-list").hidden = raceTab !== "races"; $("cup-list").hidden = raceTab !== "cups"; $("boss-list").hidden = raceTab !== "boss"; $("trial-list").hidden = raceTab !== "trial"; $("stunt-list").hidden = raceTab !== "stunt";
   $("diff-bar").style.visibility = raceTab === "trial" || raceTab === "boss" || raceTab === "stunt" ? "hidden" : "";
-  document.querySelector('[data-rtab="boss"]').classList.toggle("fresh", (S.rank >= OPEN_RANK.knock && !tipSeen("knock") || S.rank >= OPEN_RANK.chase && !tipSeen("chase") || !tipSeen("bosscrazy") && BOSSES.some(b => b.world === S.world && crazyBoss(S, b) && !crazyWins(S, b))) && raceTab !== "boss");   // 💥 🚚 until the first race of each, and 👑 v1.73 until the first look at a crazy boss
+  document.querySelector('[data-rtab="boss"]').classList.toggle("fresh", (S.rank >= OPEN_RANK.knock && !tipSeen("knock") || S.rank >= OPEN_RANK.chase && !tipSeen("chase") || ["knock", "chase"].some(m => crazyMode(S, m) && !tipSeen(m + "crazy")) || !tipSeen("bosscrazy") && BOSSES.some(b => b.world === S.world && crazyBoss(S, b) && !crazyWins(S, b))) && raceTab !== "boss");   // 💥 🚚 until the first race of each, and 👑 v1.73 until the first look at a crazy boss, and v1.74 at a crazy race of each mode
   // the new Stunts tab glows until its first tap
   document.querySelector('[data-rtab="stunt"]').classList.toggle("fresh", tabHere("stunt") && !tipSeen("stunts"));
   document.querySelector('[data-rtab="build"]').classList.toggle("fresh", tabHere("build") && (!tipSeen("build") || newPieces().length > 0));   // 🔧 until the builder's first visit, and 🔧 v1.33 while the tray has a piece not seen yet
@@ -1014,13 +1016,15 @@ function paintBosses() {
   const me = { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 };
   for (const el of $("boss-list").querySelectorAll(".cup-card")) {
     const cx = el.querySelector("canvas").getContext("2d"), b = BOSSES.find(x => x.id === el.dataset.boss);
-    if (b && crazyBoss(S, b)) { const q = cx.canvas.getBoundingClientRect(); cx.canvas.height = Math.round(Math.min(SCENE.h, Math.max(300, SCENE.w * q.height / (q.width || 1)))); }   // as wide as its place on the card, or a short phone's card cut the boss's face off
-    if (b && crazyBoss(S, b)) drawBossTwist(cx, SCENE.w, cx.canvas.height, bossTwist(S, b), { track: TRACKS.find(t => t.id === b.track), icon: b.icon, def: CARS.find(c => c.id === b.car), me });
+    if (b && crazyBoss(S, b)) { fitCard(cx); drawBossTwist(cx, SCENE.w, cx.canvas.height, bossTwist(S, b), { track: TRACKS.find(t => t.id === b.track), icon: b.icon, def: CARS.find(c => c.id === b.car), me }); }
     else if (b) drawBossScene(cx, "boss", { track: TRACKS.find(t => t.id === b.track), icon: b.icon, boss: (c, x, y, w) => drawBossCar(c, x, y, w, b) });
+    else if (modeTwist(S, "knock" in el.dataset ? "knock" : "chase", S.world)) { const m = "knock" in el.dataset ? "knock" : "chase"; fitCard(cx); modeScene(cx, SCENE.w, cx.canvas.height, m, (m === "knock" ? knockTrack : chaseTrack)(S, S.world), true); }
     else if ("knock" in el.dataset) drawBossScene(cx, "knock", { track: knockTrack(S, S.world), me, rivals: RIVALS });
     else drawBossScene(cx, "chase", { track: chaseTrack(S, S.world), me, truck: chased() });
   }
 }
+/* a picture as wide as its place on the card, or a short phone's card cut the boss's face off */
+const fitCard = cx => { const q = cx.canvas.getBoundingClientRect(); cx.canvas.height = Math.round(Math.min(SCENE.h, Math.max(300, SCENE.w * q.height / (q.width || 1)))); };
 /* the boss's car, in the paint the next win gives when there is one */
 function drawBossCar(cx, x, y, w, b) {
   const car = CARS.find(c => c.id === b.car), paint = bossPaintNext(S, b);
@@ -1037,7 +1041,22 @@ const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckCar = CARS.
 const truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins) || (S.owned.includes(truckCar.id) ? "" : `🏆 ${earnHave(S, truckCar)} / ${truckCar.earn.goal} ➜ ${truckPrize()}`);
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
-  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">Your level ${knockLevel(S)}</div>`, prize: outWins() || `🪙 +${knockPay(knockLevel(S), 1)}` });
+  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">Your level ${knockLevel(S)}</div>`, crowns: crazyMode(S, "knock") ? modeMarks("knock", S.world) : "", prize: outWins() || `🪙 +${knockPay(knockLevel(S), 1)}` });
+}
+/* 💥 🚚 v1.74 crazy races of the two modes (src/mode-crazy.js): the marks, and the card before the race, which is the crazy boss's card */
+let modeShown = "";   // the crazy race of a mode whose card was seen
+const modeKey = (mode, world) => [mode, world, modeWins(S, mode, world)].join(), modeMarks = (mode, world, now = false) => twistMarks(modeTwists(world).length, modeBeaten(S, mode, world), now);
+const modeScene = (cx, W, H, mode, track, low = false) => drawModeTwist(cx, W, H, mode, modeTwist(S, mode, track.world), { track, low, me: { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 }, rivals: RIVALS, truck: chased() });
+function openModeIntro(mode, track) {
+  const words = modeWords(mode, modeTwist(S, mode, track.world)), truck = mode === "chase", key = modeKey(mode, track.world); $("s-boss").classList.add("crazy"); markTip(mode + "crazy");
+  $("bi-name").textContent = truck ? "Coin Truck" : "Last Car Out"; $("bi-says").textContent = words.name;
+  $("bi-info").innerHTML = `${stop(words.say)} <span class="keep">Win 🪙 ${truck ? chasePay(chaseLevel(S), CHASE.bumps) : knockPay(knockLevel(S), 1)}!</span>`;
+  $("bi-marks").innerHTML = modeMarks(mode, track.world, true);
+  const cv = $("bi-car"); cv.width = 640; cv.height = 340; modeScene(cv.getContext("2d"), 640, 340, mode, track);
+  $("bi-go").textContent = "🏁 Race!";
+  $("bi-go").onclick = () => { sfx("click"); run = { kind: mode }; modeShown = key; startRace(track); };
+  $("bi-back").onclick = () => { sfx("click"); run = RACE(); openTracks(); };
+  sfx("chest"); show("s-boss");
 }
 function startKnock() { const t = knockTrack(S, S.world); if (!t) return; run = { kind: "knock" }; startRace(t); }
 /* the first time: three pictures (race to the sign, the last car bursts, one car left), then the race */
@@ -1051,8 +1070,8 @@ $("kt-ok").onclick = () => { sfx("click"); markTip("knock"); startKnock(); };
 /* the result card of the two modes with levels of their own, 💥 Last Car Out and 🚚 the Coin Truck */
 function showLevelResult(r, truck) {
   const t = currentTrack, goalsBefore = claimable().length, chipsBefore = S.chips;
-  const { prize, from, to, won, paint, student } = (truck ? chaseReward : knockReward)(S, t, r, { day: dayKey(new Date()), now: raceStartAt || Date.now() }), wins = truck ? (won ? truckWins() : "") : outWins();   // 🚚 a lost chase shows only its bumps: "4 of 5" beside "2 / 5" read as one count
-  chipToast(S.chips > chipsBefore);
+  const { prize, from, to, won, paint, student, fresh } = (truck ? chaseReward : knockReward)(S, t, r, { day: dayKey(new Date()), now: raceStartAt || Date.now() }), wins = truck ? (won ? truckWins() : "") : outWins();   // 🚚 a lost chase shows only its bumps: "4 of 5" beside "2 / 5" read as one count
+  chipToast(S.chips > chipsBefore); if (won) modeShown = "";   // the next twist gets its card
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   countRace(r, t.id, dayKey(new Date()), unlocked);
   newCars.push(...earnCars(S, dayKey(new Date())));
@@ -1064,7 +1083,7 @@ function showLevelResult(r, truck) {
   $("r-sub").textContent = won ? "You're the champ, " + who() + "!" : (truck ? r.bumps === CHASE.bumps - 1 : r.place === 2) ? "So close, " + who() + "!" : "Good try, " + who() + "!";
   countUp($("r-prize"), prize + r.coins);
   $("r-goal").hidden = claimable().length <= goalsBefore;
-  $("r-unlock").hidden = !paint; if (paint) { $("r-unlock").innerHTML = `${paintDot(paint)} ${paint.name} paint!`; $("r-goal").hidden = true; }
+  $("r-unlock").hidden = !paint && !fresh; if (fresh) { $("r-unlock").innerHTML = modeMarks(truck ? "chase" : "knock", t.world); $("r-goal").hidden = true; } else if (paint) { $("r-unlock").innerHTML = `${paintDot(paint)} ${paint.name} paint!`; $("r-goal").hidden = true; }
   $("r-cup").hidden = false;
   $("r-cup").innerHTML = `<div class="rc-head">${truck ? truckPic() + " Coin Truck" : "💥 Last Car Out"}</div><div class="standings kn-lvl">${from === to ? "" : `<span>Level ${from}</span><b class="${to > from ? "up" : "down"}">➜</b>`}<span class="me${to < from ? " down" : ""}">Level ${to}${to < from ? " is easier" : ""}</span>${wins && `<span>${wins}</span>`}</div>`;   // v1.68 a lower level said nothing about why
   $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = true; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
@@ -1081,7 +1100,7 @@ const chased = (load = CHASE.bumps) => ({ ...truckDef({ id: S.car }), load });
 const truckPic = load => `<img class="truck-pic" src="${truckUrl(chased(load))}" alt="">`, truckPrize = () => `<img class="truck-pic prize" src="${truckUrl(truckCar)}" alt="">`;
 function chaseCard() {
   const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
-  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">Your level ${chaseLevel(S)}</div>`, prize: truckWins() || `🪙 +${chasePay(chaseLevel(S), CHASE.bumps)}` });
+  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">Your level ${chaseLevel(S)}</div>`, crowns: crazyMode(S, "chase") ? modeMarks("chase", S.world) : "", prize: truckWins() || `🪙 +${chasePay(chaseLevel(S), CHASE.bumps)}` });
 }
 function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
 function openChaseTip() {
@@ -1108,7 +1127,8 @@ $("boss-list").addEventListener("click", e => {
   sfx("click"); openBossIntro(b);
 });
 /* v1.73 a 🤪 for each twist of a crazy boss that is beaten, and a pale one for each still to beat. now: a ring around the one this race can win */
-const bossMarks = (b, now = false) => `<div class="cc-crowns cc-crazy">${twistsOf(b).map((_, i) => `<i class="${i < twistsBeaten(S, b) ? "" : now && i === twistsBeaten(S, b) ? "to now" : "to"}">🤪</i>`).join("")}</div>`;
+const twistMarks = (all, won, now) => `<div class="cc-crowns cc-crazy">${Array.from({ length: all }, (_, i) => `<i class="${i < won ? "" : now && i === won ? "to now" : "to"}">🤪</i>`).join("")}</div>`, bossMarks = (b, now = false) => twistMarks(twistsOf(b).length, twistsBeaten(S, b), now);
+const stop = s => /[?!]$/.test(s) ? s : s + ".";   // v1.74 "What will you get?." had both
 let bossShown = "";   // the crazy boss race whose card was seen
 const bossKey = b => b.id + crazyWins(S, b);
 function openBossIntro(b) {
@@ -1120,13 +1140,14 @@ function openBossIntro(b) {
   $("bi-info").textContent = !wins ? `${t.icon} ${t.name}. Win ${carKnown(car) ? "the " + car.name : "a mystery car"}!`
     : `Round ${bossRound(S, b)}! Win ${paint ? paint.name + " paint and " : ""}🪙 ${bossPrize(S, b)}!`;
   const twist = bossTwist(S, b), words = bossWords(twist); $("s-boss").classList.toggle("crazy", !!twist);
-  if (twist) { $("bi-says").textContent = words.name; $("bi-info").innerHTML = `${words.say}. <span class="keep">Win 🪙 ${bossPrize(S, b)}!</span>`; markTip("bosscrazy"); }
+  if (twist) { $("bi-says").textContent = words.name; $("bi-info").innerHTML = `${stop(words.say)} <span class="keep">Win 🪙 ${bossPrize(S, b)}!</span>`; markTip("bosscrazy"); }
   $("bi-marks").innerHTML = twist ? bossMarks(b, true) : "";   // the twist in place of his old line, and his face is in the picture
   const shown = paint && carKnown(car) ? { ...car, body: paint.color, shiny: true, rainbow: false } : car;
   const cv = $("bi-car"), cx = cv.getContext("2d"); cv.width = twist ? 640 : 320; cv.height = twist ? 340 : 170;
   if (twist) drawBossTwist(cx, 640, 340, twist, { track: t, icon: b.icon, def: car, me: { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 } });
   else drawCarOrMystery(cx, cv.width / 2, cv.height - 8, 200, shown, { t: 0 });
   $("bi-go").onclick = () => { sfx("click"); run = { kind: "boss", boss: b }; bossShown = bossKey(b); startRace(t); };
+  $("bi-go").textContent = "🏁 Race the boss!";
   $("bi-back").onclick = () => { sfx("click"); run = RACE(); openTracks(); };
   sfx("chest"); show("s-boss");
 }
@@ -2588,6 +2609,7 @@ if (import.meta.env.DEV) window.__td = { CARS, PAINTS, firstHub: () => { raceSho
   // v1.61 sweep: the next races have this twist (null: back to the rules), and a result whose race had it
   crazy: id => { crazyNext = id; crazyShown = ""; }, crazyResult: id => { raceCrazy = id; }, TWISTS,
   // 👑 v1.15 sweep: a boss's intro after `wins` wins, and a boss race's result card (the sweep and probes only)
+  modeCrazy: (mode, world, won, more = {}) => { S.world = world; S[mode] = { lvl: 88, best: 88, wins: 40 + won, races: 90 + won, ...more, crazy: won ? { [world]: won } : {} }; modeShown = ""; }, modeGo: mode => mode === "knock" ? startKnock() : startChase(),   // 💥 🚚 v1.74
   bossIntro: (id, wins, crazy = 0) => { const b = BOSSES.find(x => x.id === id); S.bossCrazy = { ...S.bossCrazy, [id]: crazy }; if (wins) { S.bosses[id] = wins; if (!S.owned.includes(b.car)) grantCar(S, b.car); } else delete S.bosses[id]; openBossIntro(b); },
   bossResult: (id, place) => { const b = BOSSES.find(x => x.id === id), keep = currentTrack; run = { kind: "boss", boss: b }; currentTrack = TRACKS.find(t => t.id === b.track); showResult({ place, coins: 90, time: 60, stats: { stunts: 0, turbos: 2, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: place === 1 ? [0, 1] : [1, 0] }); currentTrack = keep; } };   // the track goes back, so later sweep cards are not on the boss's track
 

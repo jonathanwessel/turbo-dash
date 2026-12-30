@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.74.0 — Crazy Last Car Out and Coin Truck 💥
+
+- **Last Car Out goes crazy after its 5th win,** when its paint is won, and the Coin Truck after its 24th, when the truck itself is. Each race then comes with a twist: giant rivals, a tiny truck, long Moon jumps, a road full of eggs. Until now only the level and the road were new after that.
+- **6 to 9 crazy races in each world for both,** 98 in all. A win brings the next one, and a lost one can be tried again.
+- **A mark for each one won,** on the card, before the race with a ring around the one to win, and after it. The Museum remembers each full set, and when all are won they start over.
+- **A new picture for each race,** with the player's own car, and the sign or the truck on the road of that race.
+- **The level still says how hard a race is.** A twist that makes a car much faster counts as some levels more, and one that makes the truck hard to hit counts as some less, so a level is as close with a twist as without.
+- **A giant truck is hit as wide as it looks,** and a tiny one as narrow.
+- **A power-up box says what it gave,** "GOT A SHIELD!" where it said "?!".
+- **"What will you get?"** on a crazy boss's card had a dot after the question mark.
+- **For the grown-ups:** the save has a new part for these wins (version 39), and older saves are carried over with every one still to win. The release check races all 98. The node tests run on more of the computer's cores. Prizes and prices did not change.
+- Polish: something new to see, 98 pictures. Something new to use, 98 races.
+
 ## v1.73.0 — Crazy bosses 👑
 
 - **After the fourth crown a boss comes back crazy.** A giant Big Bruno, Captain Kraken over the bubbles, King Chomp on a road full of eggs. Each win brings another race, and a lost one can be tried again.

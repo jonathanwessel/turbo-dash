@@ -67,6 +67,7 @@ const FIXTURES = {
   "v1.61 (crazy races, unknown ones, a double, and a count too low)": { v: 37, coins: 700, owned: ["zippy"], rank: 9, races: 400, crazy: { n: 1, met: ["giant:farm", "moon:snow", "giant:farm", "zebra:farm", 7, "coins:<b>"] } },
   "v1.61 (crazy races met again)": { v: 37, coins: 700, owned: ["zippy"], rank: 9, races: 400, crazy: { n: 9, met: ["giant:farm"] } },
   "v1.72 (a boss beaten nine times, before the crazy bosses)": { v: 37, coins: 700, owned: ["zippy", "thunder"], rank: 12, races: 500, bosses: { bruno: 9, luna: 4 } },
+  "v1.74 (crazy races in the two modes, an unknown world and broken counts)": { v: 39, coins: 700, owned: ["zippy"], rank: 22, races: 900, knock: { lvl: 9, best: 9, wins: 30, races: 60, crazy: { earth: 3, moon: "x", nowhere: 4, toy: -2, ocean: 2.6 } }, chase: { lvl: 9, best: 9, wins: 30, races: 60, crazy: "broken" } },
   "v1.73 (crazy bosses, an unknown one and broken counts)": { v: 38, coins: 700, owned: ["zippy", "thunder"], rank: 12, races: 500, bosses: { bruno: 9 }, bossCrazy: { bruno: 3, luna: "x", nobody: 4, fang: -2, kraken: 2.6 } },
   "v1.60 (a hat worn)": { v: 36, coins: 700, owned: ["zippy"], rank: 7, races: 300, hats: ["party", "duck"], hat: "duck", dareLost: 2 },
   "v1.56 (a horn picked)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["classic", "duck"], horn: "duck" },
@@ -170,8 +171,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
     check(name, JSON.stringify(S.myTracks) === JSON.stringify(want), `my tracks ${JSON.stringify(S.myTracks)} vs ${JSON.stringify(want)}`);
     if (name.startsWith("v1.32")) check(name, S.myTracks.length === 10 && S.myTracks[0] === "SSSLSLSSSLSL" && S.myTracks.includes("SSSL") && S.myTracks.includes("SLLSLL") && !S.myTracks.includes("SSXL"), "my tracks: the good ones and the refused rows of known pieces kept in order, unknown pieces dropped"); }
   // 💥 v31 (1.48): Last Car Out. An older save has raced none, and starts on the level of the hardest track it won
-  check(name, JSON.stringify(S.knock) === JSON.stringify(name.startsWith("v1.48") ? { lvl: 99, best: 21, wins: 6, races: 0 } : { lvl: 0, best: 0, wins: 0, races: 0 }), `Last Car Out ${JSON.stringify(S.knock)}`);
-  check(name, JSON.stringify(S.chase) === JSON.stringify(name.startsWith("v1.49") ? { lvl: 99, best: 31, wins: 6, races: 0 } : { lvl: 0, best: 0, wins: 0, races: 0 }), `the Coin Truck ${JSON.stringify(S.chase)}`);
+  check(name, JSON.stringify(S.knock) === JSON.stringify(name.startsWith("v1.48") ? { lvl: 99, best: 21, wins: 6, races: 0, crazy: {} } : name.startsWith("v1.74") ? { lvl: 9, best: 9, wins: 30, races: 60, crazy: { earth: 3, ocean: 3 } } : { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} }), `Last Car Out ${JSON.stringify(S.knock)}`);
+  check(name, JSON.stringify(S.chase) === JSON.stringify(name.startsWith("v1.49") ? { lvl: 99, best: 31, wins: 6, races: 0, crazy: {} } : name.startsWith("v1.74") ? { lvl: 9, best: 9, wins: 30, races: 60, crazy: {} } : { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} }), `the Coin Truck ${JSON.stringify(S.chase)}`);
   if (name.startsWith("v1.49")) check(name, S.paints.includes("chocolate"), "lost the Chocolate paint");
   if (name.startsWith("v1.47")) check(name, knockLevel(S) === 23, `starts Last Car Out on level ${knockLevel(S)}, not two under Crater Hop's`);
   if (raw.seen) check(name, Object.keys(raw.seen).every(k => S.seen[k] === true), "seen moments lost");

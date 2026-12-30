@@ -5,8 +5,9 @@
 import { stuntGoals, stuntMedal } from "./stunt.js";
 import { KNOCK, knockLevel, knockPay, nextLevel } from "./knock.js";
 import { CHASE, chaseLevel, chaseNext, chasePay } from "./chase.js";
+import { modeBeaten, modeTwist, modeTwists, modeWon } from "./mode-crazy.js";
 import { bossTwist, crazyBoss, crazyPrize, crazyWins, twistsBeaten, twistsOf } from "./boss-crazy.js";
-import { CARS, earnHave, REWARDS, UPGRADES, CUP_POINTS, TRACKS, PAINTS, BOSS_ROUNDS, prizeFor, diffOf, starsFor, trialMedal, trialPay, trackOpen, inSeason, GOOD_STUDENT } from "./data.js";
+import { CARS, earnHave, REWARDS, UPGRADES, CUP_POINTS, TRACKS, PAINTS, BOSS_ROUNDS, prizeFor, diffOf, starsFor, trialMedal, trialPay, trackOpen, inSeason, GOOD_STUDENT, WORLDS } from "./data.js";
 
 export const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const coinBoost = S => 1 + REWARDS.coinBoost * (S.research.coinBoost || 0);
@@ -121,20 +122,23 @@ export function stuntReward(S, track, r, now = 0) {
    5th win. It counts as a race (and a win) like any other, but never toward a track's medals or stars. */
 export function knockReward(S, track, r, o = {}) {
   const from = knockLevel(S);
-  return levelReward(S, S.knock, track, r, { ...o, from, to: nextLevel(from, r.place), pay: knockPay(from, r.place), wins: KNOCK.paint, paintOf: "knock", first: ["💥", "Won a Last Car Out race"] });
+  return levelReward(S, S.knock, track, r, { ...o, from, to: nextLevel(from, r.place), pay: knockPay(from, r.place), wins: KNOCK.paint, paintOf: "knock", first: ["💥", "Won a Last Car Out race"], all: "Won every crazy Last Car Out race" });
 }
 /* 🚚 a Coin Truck chase finished (src/chase.js), counted in the same way: r.bumps says how often the truck was bumped */
 export function chaseReward(S, track, r, o = {}) {
   const from = chaseLevel(S);
-  return levelReward(S, S.chase, track, r, { ...o, from, to: chaseNext(from, r.bumps), pay: chasePay(from, r.bumps), wins: CHASE.paint, paintOf: "chase", first: ["🚚", "Caught the Coin Truck"] });
+  return levelReward(S, S.chase, track, r, { ...o, from, to: chaseNext(from, r.bumps), pay: chasePay(from, r.bumps), wins: CHASE.paint, paintOf: "chase", first: ["🚚", "Caught the Coin Truck"], all: "Caught every crazy Coin Truck" });
 }
 /* what both modes with levels of their own do. K: the mode's part of the save */
-function levelReward(S, K, track, r, { day, now = 0, from, to, pay, wins, paintOf, first }) {
+function levelReward(S, K, track, r, { day, now = 0, from, to, pay, wins, paintOf, first, all }) {
   const prize = Math.round(pay * coinBoost(S)), won = r.place === 1;
   S.races++; if (won) S.wins++;
   if (S.days && day) S.days[day] = (S.days[day] || 0) + 1;
   if (S.dirt) S.dirt[S.car] = Math.min(5, (S.dirt[S.car] || 0) + 1);
+  const twist = modeTwist(S, paintOf, track.world);   // 💥 🚚 v1.74 read before this win counts: the win that gives the last prize was a plain race
   K.races++; K.lvl = to; if (won) K.wins++;
+  const fresh = won && !!twist && modeWon(S, paintOf, track.world);
+  if (fresh && modeBeaten(S, paintOf, track.world) === modeTwists(track.world).length) museumAdd(S, first[0], `${all} ${track.world === "earth" ? "on" : "in"} ${WORLDS.find(w => w.id === track.world).name}`, day);
   if (won) K.best = Math.max(K.best, K.lvl);
   if (won && K.wins === 1) museumAdd(S, ...first, day);
   const p = PAINTS.find(q => q[paintOf]), paint = K.wins >= wins && !S.paints.includes(p.id) ? p : null;
@@ -144,7 +148,7 @@ function levelReward(S, K, track, r, { day, now = 0, from, to, pay, wins, paintO
   S.coins += student;
   if (S.history) { S.history.unshift({ d: day, t: track.id, df: "normal", p: r.place, c: prize + r.coins + student }); S.history.length = Math.min(S.history.length, 30); }
   addRaceStats(S, r);
-  return { prize, from, to: K.lvl, won, paint, student };
+  return { prize, from, to: K.lvl, won, paint, student, twist, fresh };
 }
 /* every track open right now is written into S.opened, so it stays open for good (a grown-up changing the
    difficulty settings, or a season ending, never closes a track). Returns the tracks newly recorded. */

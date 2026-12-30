@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.74.0",
+    pics: [["💥", "Last Car Out goes crazy after 5 wins"], ["🚚", "Catch a giant Coin Truck"]],
+    notes: [
+      "After 5 wins in Last Car Out, or 24 Coin Trucks caught, each race there has a twist, like giant rivals.",
+      "Each win brings another one, 6 to 9 in every world, and a row of marks on the card shows how many are won.",
+      "The level goes up and down as before, so the races stay as close as they were.",
+      "A power-up box says what it gave, where it said ?!",
+      "Not checked on a real tablet or phone yet. Please see if the giant truck leaves enough of the road in view.",
+    ],
+  },
+  {
     v: "1.73.0",
     pics: [["👑", "Win 4 crowns and the boss goes crazy"], ["🤪", "Beat every crazy race of a boss"]],
     notes: [

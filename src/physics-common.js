@@ -3,6 +3,8 @@
 import { PACE, CUPS, WORLDS, TRAITS, TRACKS } from "./data.js";
 
 // 🌟 a special car's kick (v1.23): this much more top speed for a moment, on top of any boost (both engines, v1.30)
+/* v1.74 what a power-up box gave, over the road ("?!" said nothing). The button lights up with its picture */
+export const POWER_WORD = { shield: "GOT A SHIELD!", coins: "GOT COINS!", magnet: "GOT A MAGNET!", turbo: "GOT TURBO!" };
 export const KICK = 0.15;
 export const BASE_MAX = 10000;   // the classic engine's speed unit: a starter car's top speed (world units / s)
 

@@ -50,5 +50,12 @@ export function drawBossTwist(ctx, W, H, twist, o) {
     cx.font = `${Math.round(H * 0.34)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; drawEmojiText(cx, o.icon, X, H * 0.22); cx.restore(); };
   drawTwist(ctx, W, H, twist, o.me, [o.def, null, null, null], { car: drawCar, coin: drawCoin, box: drawBox, tank: turboTank, land, boss: o.def }, o.track.world);
 }
+/* v1.74 a crazy race of a mode with levels, on its own road. 💥 Last Car Out: its sign over the road and the last car out in front of the player. 🚚 the truck where a boss would be. o: { track, me, rivals, truck, low: the sign stands under the card's Level } */
+export function drawModeTwist(ctx, W, H, mode, twist, o) {
+  ctx.clearRect(0, 0, W, H);
+  const out = mode === "knock", car = out ? o.rivals[2] : o.truck;
+  const land = cx => { drawRoadLand(cx, W, H, o.track); if (!out) return; const top = !o.low ? 0.09 : H < 420 ? 0.27 : 0.2; for (const x of [0.27, 0.715]) { cx.fillStyle = "#10142a"; cx.fillRect(W * x, H * (top + 0.03), W * 0.015, H * (0.47 - top)); } drawOutSign(cx, W * 0.25, H * top, W * 0.5, H * 0.13); };
+  drawTwist(ctx, W, H, twist, o.me, out ? [o.rivals[0], twist === "turbo" ? null : o.rivals[1], o.rivals[2], o.rivals[3]] : [o.truck, null, null, null], { car: drawCar, coin: drawCoin, box: drawBox, tank: turboTank, land, boss: car }, o.track.world);
+}
 /* the orange Turbo button, as on every crazy race's card */
 export function turboTank(cx, x, y, r) { cx.fillStyle = "#ffa51f"; cx.strokeStyle = "#ffffff"; cx.lineWidth = r * 0.1; cx.beginPath(); cx.arc(x, y, r * 0.5, 0, 7); cx.fill(); cx.stroke(); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `${Math.round(r * 0.6)}px sans-serif`; drawEmojiText(cx, "🚀", x, y); }

@@ -15,7 +15,7 @@ import { MY_HORNS } from "./horn.js";
 import { hatOf } from "./hats.js";
 import { crazyKey } from "./crazy.js";
 
-export const SAVE_VERSION = 38;
+export const SAVE_VERSION = 39;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -41,8 +41,8 @@ const DEFAULTS = () => ({
   myTracks: [],        // 💾 v26 (1.32): tracks made in the builder, as their pieces ("SSSLSL..."), the one raced last first
   book: { got: [], fresh: [] },   // 📖 v28 (1.38): the sticker book (src/book.js): every sticker found, in order, and the ones found since it was last opened
   pets: [], pet: "",   // 🐾 v29 (1.40): the pets the player has (src/pet.js), and the one that rides along ("" = none)
-  knock: { lvl: 0, best: 0, wins: 0, races: 0 },   // 💥 v31 (1.48): Last Car Out (src/knock.js): the level now (0: not raced yet), the highest level a win reached, wins and races
-  chase: { lvl: 0, best: 0, wins: 0, races: 0 },   // 🚚 v32 (1.49): the Coin Truck (src/chase.js), the same four numbers
+  knock: { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} },   // 💥 v31 (1.48): Last Car Out (src/knock.js): the level now (0: not raced yet), the highest level a win reached, wins and races
+  chase: { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} },   // 🚚 v32 (1.49): the Coin Truck (src/chase.js), the same four numbers
   gifts: { n: 0, quiet: 0 },   // 🎁 v33 (1.53): the surprise in the gift (src/surprise.js): how many things the player had after the last race, and the races in a row with nothing new
   horns: ["classic"], horn: "classic",   // 📯 v34 (1.56): the player's horns (MY_HORNS in src/horn.js), and the one on the horn button
   hats: [], hat: "", dareLost: 0,   // 🎩 v36 (1.60): the hats won from rivals (src/hats.js), the one the car or the pet wears ("" = none), and the dares lost in a row for the next one
@@ -218,8 +218,10 @@ export function port(d) {
   petStickers(s);   // 📖 v1.42: a pet from before it had a sticker
   // 💥 v31 (1.48): Last Car Out. An older save has raced none, and starts on the level its best track gives (startLevel)
   const levels = (k, max) => ({ lvl: Math.round(num(k.lvl, 0, 0, max)), best: Math.round(num(k.best, 0, 0, max)), wins: Math.round(num(k.wins, 0, 0)), races: Math.round(num(k.races, 0, 0)) });
-  s.knock = levels(obj(d.knock), KNOCK.max);
-  s.chase = levels(obj(d.chase), CHASE.max);   // 🚚 v32 (1.49): the Coin Truck, the same
+  // 💥 🚚 v39 (1.74) crazy: world -> crazy races won there (src/mode-crazy.js). An older save has won none, whatever its wins
+  const crazyIn = k => ({ crazy: Object.fromEntries(Object.entries(obj(k.crazy)).filter(([w, v]) => WORLDS.some(q => q.id === w) && +v >= 1).map(([w, v]) => [w, Math.round(num(+v, 1, 1, 9999))])) });
+  s.knock = { ...levels(obj(d.knock), KNOCK.max), ...crazyIn(obj(d.knock)) };
+  s.chase = { ...levels(obj(d.chase), CHASE.max), ...crazyIn(obj(d.chase)) };   // 🚚 v32 (1.49): the Coin Truck, the same
   s.gifts = (g => ({ n: Math.round(num(g.n, 0, 0, 1e6)), quiet: Math.round(num(g.quiet, 0, 0, 99)) }))(obj(d.gifts));   // 🎁 v33 (1.53). An older save starts counting with its next race
   // 📯 v34 (1.56): funny horns. An older save has the first one, and finds the others in its gifts
   s.horns = [...new Set(["classic", ...arr(d.horns).filter(id => MY_HORNS.some(h => h.id === id))])];

@@ -6,6 +6,7 @@ import { startPet, tickPet, petCheer } from "./pet.js";
 import { drawDareBadge, startDare, tickDare } from "./hats.js";
 import { crazyRoad, paceFor, twistOf } from "./crazy.js";
 import { bossPace, bossWords, tankLift } from "./boss-crazy.js";
+import { modeWords } from "./mode-crazy.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
@@ -21,7 +22,7 @@ import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, t
 import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP, hatTop } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
-import { KICK, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare, lapTop } from "./physics-common.js";
+import { KICK, POWER_WORD, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare, lapTop } from "./physics-common.js";
 export { BASE_MAX };   // starter car top speed (world units / s)
 const RUMBLE = 3, ROAD_W = 2000, CAM_H = 1000, LANES = 3;   // the draw distance is per quality level (past 60% of it: no lane dashes)
 /* picture quality (v1.10, set by the game from how fast this device draws; Settings > Effects can pin it):
@@ -351,8 +352,8 @@ export class Race {
       def, ...slot(i), speed: mode === "demo" ? BASE_MAX * 0.6 : 0, lane: slot(i).offset, laneT: 1 + i, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: BASE_MAX * rivalBase(d, i) * (mode === "demo" ? 1 : this.diff.rival) * this.phys.top * (this.phys.rival || 1),   // rival: per world (v1.11)
     }));
-    // a crazy race is a close one: the fastest rival drives at a share of this car's own top speed (never slower than the track's own), the others in step behind it
-    if (Q) { const up = Math.max(1, lapTop(stats) * this.home * this.phys.top * paceFor(Q, track.world) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
+    // a crazy race is a close one: the fastest rival drives at a share of this car's own top speed (never slower than the track's own), the others in step behind it. Not in the modes with levels, whose level says how fast they are (v1.74, src/mode-crazy.js)
+    if (Q && !opts.knock && !opts.chase) { const up = Math.max(1, lapTop(stats) * this.home * this.phys.top * paceFor(Q, track.world) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
     // 👑 boss race: just you and the boss (who fires Turbo every few seconds)
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).offset, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
       base: Q ? lapTop(stats) * this.home * this.phys.top * (bossPace(opts.boss.id, Q.id) + tankLift(stats)) : BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0, pick: Q ? stats.accel * 4 / BASE_MAX : 1 }];   // v1.73 a crazy boss is a close race with any car, so he speeds up as it does (at a plain boss's rate he was not at his speed before a fast car's race was half over)
@@ -386,7 +387,7 @@ export class Race {
       }
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
-    if (Q) this.popup(opts.boss ? bossWords(Q.id).word : Q.word, "#ffd400");
+    if (Q) this.popup(opts.boss ? bossWords(Q.id).word : opts.chase ? modeWords("chase", Q.id).word : Q.word, "#ffd400");
     startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
     this.tape.start(this);
   }
@@ -728,7 +729,7 @@ export class Race {
       // bumping into each other
       const g = c.dist - p.dist;
       // 🚚 the truck is never a wall, and a near miss counts: on the Moon the car flies half the way
-      if (c.truck) { if (Math.abs(g) < SEG * 1.1 && Math.abs(p.air - c.air) < 900 && Math.abs(p.offset - c.offset) < CAR_W * 1.2 && bumpTruck(this, c)) this.sparks(0.5, 0.78, 22, "#ffd400"); continue; }
+      if (c.truck) { if (Math.abs(g) < SEG * 1.1 && Math.abs(p.air - c.air) < 900 && Math.abs(p.offset - c.offset) < CAR_W * 1.2 * (this.mySize + this.rivalSize) / 2 && bumpTruck(this, c)) this.sparks(0.5, 0.78, 22, "#ffd400"); continue; }
       if (this.state !== "demo" && Math.abs(p.air - c.air) < 250 && Math.abs(g) < SEG * 0.9 && overlap(p.offset, CAR_W * this.mySize, c.offset, CAR_W * 0.9 * this.rivalSize)) {
         if (fast || this.shieldT > 0) {
           if (c.knockT <= 0) {
@@ -832,7 +833,7 @@ export class Race {
       if (!this.power) {
         const r = this.luck();
         this.power = r < 0.3 ? "shield" : r < 0.55 ? "coins" : r < 0.8 ? "magnet" : "turbo";
-        this.hooks.onPower?.(this.power); this.hooks.sfx("chest"); this.popup("?!", "#ffffff");
+        this.hooks.onPower?.(this.power); this.hooks.sfx("chest"); this.popup(POWER_WORD[this.power], "#ffffff");
       }
     }
     if (s.boost !== null && p.air < 150 && Math.abs(p.offset - s.boost) < 0.36) {

@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.74.0 💥 Crazy Last Car Out and Coin Truck (shipped)
+Once a mode has given its last prize, each race there comes with a twist of the crazy races (`src/mode-crazy.js`), 49 in each mode. The level keeps it close, moved by what a twist is worth in levels.
+
 ### v1.73.0 🤪 Crazy bosses (shipped)
 After the fourth crown a boss comes back with 6 to 9 crazy races on his own road (`src/boss-crazy.js`), each with its picture and its mark. The audit finds every list whose first item no scroll reaches.
 

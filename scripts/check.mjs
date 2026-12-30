@@ -27,6 +27,7 @@ const STEPS = [
   ["rival of the week", "node scripts/sim.mjs rival"],   // v1.13: the rival at its cap never walls a track off
   ["boss rounds", "node scripts/sim.mjs boss"],          // v1.15: every round of every boss can be won
   ["crazy bosses", "node scripts/crazyboss.mjs"],          // v1.73: every twist of every boss is won 40 to 90 times in 100 on the garage that meets it
+  ["crazy modes", "node scripts/modecrazy.mjs"],          // v1.74: every twist of Last Car Out and the Coin Truck is as close as a plain race on the same level
   ["track builder bot", "node scripts/buildbot.mjs"],    // M5 target (v1.36.1): 50 tray tracks and 50 typed codes, every accepted one finished by the kid bot, every refused one names a piece
   ["best badges", "node scripts/sim.mjs best"],          // v1.17: each Best badge names a car the sim finds fastest (or within 4%)
   ["first hour", "node scripts/first-hour.mjs"],         // v1.53: a newcomer on 12 seeds, never more than two races with nothing new

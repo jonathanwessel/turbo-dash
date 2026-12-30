@@ -10,7 +10,7 @@ import { bestCar, paceOn } from "../src/best.js";
 import { UPS } from "../src/stats.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { trackLen } from "../src/engine.js";
-import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY } from "../src/data.js";
+import { GOOD_STUDENT, lapsDone, REWARDS, bankMax, bankSettle, bankDeposit, bankWithdraw, BANK_DAY, WORLDS } from "../src/data.js";
 import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
@@ -18,6 +18,7 @@ import { treasureFor } from "../src/treasure.js";
 import { HATS, dareFor, dareResult } from "../src/hats.js";
 import { crazyDone, crazyFor } from "../src/crazy.js";
 import { bossTwist, twistsBeaten, twistsOf } from "../src/boss-crazy.js";
+import { modeBeaten, modeDiff, modeTwist, modeTwists } from "../src/mode-crazy.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { surpriseAfter, surpriseBefore, surpriseTrial, takeSurprise } from "../src/surprise.js";
 import { easierRace, goalTrack } from "../src/ways.js";
@@ -71,7 +72,7 @@ const used = {}, boughtUps = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, labSp
 const S = {
   coins: 0, owned: ["zippy"], car: "zippy", ups: { zippy: NO_UPS() }, best: {}, bestD: {}, research: {}, lab: { benches: [] },
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
-  bosses: {}, bossCrazy: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
+  bosses: {}, bossCrazy: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} }, chase: { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
   museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, crazy: { n: 0, met: [] }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
@@ -167,10 +168,11 @@ function playBoss(b) {
 const CHASE_SHARE = +(process.env.CAREER_CHASE ?? 0.1), chaseLog = [];
 let chaseCoins = 0, chaseSecs = 0, race14Coins = 0, race14Secs = 0;
 function playChase() {
-  const t = chaseTrack(S, carWorld()); if (!t) return false;
-  const lvl = chaseLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, null, false, null, null, rareFor(t, S), { chase: { diff: levelDiff(lvl) } }));
-  raceNo++; clock += 75 + 35; stickers(r); chaseLog.push([S.rank, lvl, r.bumps]);
+  const t = chaseTrack(S, carWorld()); let twist = null; if (!t) return false;
+  const lvl = chaseLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, null, false, null, null, rareFor(t, S), { chase: { diff: modeDiff(S, "chase", t.world) }, crazy: twist = modeTwist(S, "chase", t.world) }));
+  raceNo++; clock += 75 + 35; stickers(r); chaseLog.push([S.rank, lvl, r.bumps, twist]);
   const before = S.coins, w = chaseReward(S, t, r, { day: today(), now: clock * 1000 }); chaseCoins += S.coins - before - w.student; chaseSecs += r.time + 35;
+  if (w.fresh) seenNew(`crazychase:${t.world} ${twist}`);
   if (w.won) gate("chase", "First caught the Coin Truck");
   if (w.paint) gate("paint:chocolate", `Won the ${w.paint.name} paint from the Coin Truck`);
   return true;
@@ -180,10 +182,11 @@ function playChase() {
 const KNOCK_SHARE = +(process.env.CAREER_KNOCK ?? 0.1), knockLog = [];
 let knockCoins = 0, knockSecs = 0, raceCoins = 0, raceSecs = 0;   // coins and seconds, beside the normal races from the same ranks
 function playKnock() {
-  const t = knockTrack(S, carWorld()); if (!t) return false;
-  const lvl = knockLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", driver(), S.research, lv("autoSteer"), null, false, null, null, rareFor(t, S), { knock: { diff: levelDiff(lvl) } }));
-  raceNo++; clock += 75 + 35; stickers(r); knockLog.push([S.rank, lvl, r.place]);
+  const t = knockTrack(S, carWorld()); let twist = null; if (!t) return false;
+  const lvl = knockLevel(S), r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", driver(), S.research, lv("autoSteer"), null, false, null, null, rareFor(t, S), { knock: { diff: modeDiff(S, "knock", t.world) }, crazy: twist = modeTwist(S, "knock", t.world) }));
+  raceNo++; clock += 75 + 35; stickers(r); knockLog.push([S.rank, lvl, r.place, twist]);
   const before = S.coins, w = knockReward(S, t, r, { day: today(), now: clock * 1000 }); knockCoins += S.coins - before - w.student; knockSecs += r.time + 35;
+  if (w.fresh) seenNew(`crazyknock:${t.world} ${twist}`);
   if (w.won) gate("out1", "First win in Last Car Out");
   if (w.paint) gate("paint:blaze", `Won the ${w.paint.name} paint in Last Car Out`);
   return true;
@@ -376,6 +379,8 @@ for (const g of gates) console.log(`  ${months(g.day).padEnd(24)} race ${String(
 console.log(`\nAfter ${Math.min(day, MAX_DAYS)} days: rank ${S.rank}, Auto Steer ${lv("autoSteer")}, coins ${S.coins}, chips ${S.chips}, research levels ${Object.values(S.research).reduce((a, b) => a + b, 0)}, cars ${S.owned.length}/${CARS.length}`);
 console.log(`Rival of the week: beaten ${weekBeats} times below the cap, bonus coins ${weekBonus}`);
 console.log(`Crazy bosses: ${twistWins} twists beaten of ${BOSSES.reduce((n, b) => n + twistsOf(b).length, 0)}, per boss ${BOSSES.map(b => b.id + " " + twistsBeaten(S, b)).join(", ")}`);
+{ const all = m => WORLDS.reduce((n, w) => n + modeTwists(w.id).length, 0), got = m => WORLDS.reduce((n, w) => n + modeBeaten(S, m, w.id), 0), won = L => { const C = L.filter(q => q[3]); return C.length ? (10 * C.filter(L === chaseLog ? q => q[2] >= CHASE.bumps : q => q[2] === 1).length / C.length).toFixed(1) : "-"; };
+  console.log(`Crazy Last Car Out: ${got("knock")} of ${all()} twists won (${won(knockLog)} in 10 races). Crazy Coin Truck: ${got("chase")} of ${all()} (${won(chaseLog)} in 10)`); }
 console.log(`Boss rematches: ${rematchWins} round wins, rounds won per boss ${BOSSES.map(b => b.id + " " + Math.max(0, Math.min(4, S.bosses[b.id] || 0) - 1)).join(", ")}`);
 const need = rankNeeds(S.rank, S); console.log("Fronts for next rank: " + FRONTS.map(f => `${f.name} ${f.have(S)}/${need[f.id]}`).join(", "));
 // 🤖 what did the work (v1.20): races per car, upgrades bought by kind, Lab coins by project
