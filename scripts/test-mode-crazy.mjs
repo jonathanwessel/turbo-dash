@@ -5,7 +5,7 @@
 //   - the pictures have the player's car, and the truck or the sign
 //   node scripts/test-mode-crazy.mjs
 globalThis.Image = class { constructor() { this.complete = true; this.naturalWidth = 72; } };
-const { CARS, RESEARCH, TRACKS, WORLDS, PAINTS } = await import("../src/data.js"), M = await import("../src/mode-crazy.js"), { chaseReward, knockReward } = await import("../src/rules.js"), { newCount } = await import("../src/surprise.js");
+const { CARS, RESEARCH, TRACKS, WORLDS, PAINTS } = await import("../src/data.js"), M = await import("../src/mode-crazy.js"), { chaseReward, knockReward, modePrize, raceReward, trackPrize } = await import("../src/rules.js"), { newCount } = await import("../src/surprise.js");
 const { race, toyRace, pinRaces, runRace } = await import("./racebot.mjs"), { statsFor } = await import("../src/stats.js"), { twistOf } = await import("../src/crazy.js"), { SCENE, drawModeTwist } = await import("../src/boss-scene.js"), { levelDiff, knockLevel } = await import("../src/knock.js"), { CHASE, chaseLevel, truckDef } = await import("../src/chase.js"), { rng } = await import("../src/physics-common.js"), { RIVALS } = await import("../src/data.js");
 let bad = 0, n = 0; const check = (ok, msg) => { n++; if (!ok) { bad++; console.log("  ✖ " + msg); } };
 const save = o => ({ coins: 0, owned: ["zippy"], car: "zippy", paints: ["stock"], stickers: ["none"], horns: ["classic"], hats: [], pets: [], rank: 50, bosses: {}, museum: [], chipLog: {}, research: {}, best: {}, bestD: {}, opened: {}, dirt: {}, days: {}, history: [], races: 0, wins: 0, stats: {}, school: { boosts: [] }, book: { got: [] },
@@ -31,6 +31,9 @@ for (const mode of ["knock", "chase"]) {
     const [w, id, e] = mode === "knock" ? ["toy", "blocks", 8] : ["glacier", "moon", -7.2]; old[mode].crazy = { [w]: M.modeTwists(w).findIndex(q => q.id === id) }; old[mode].lvl = 40; check(M.EASE[mode][w][id] === e && Math.abs(M.modeDiff(old, mode, w) - levelDiff(40 + e)) < 1e-9, `${mode}: ${id} is not ${e} levels`); old[mode].lvl = 1; check(M.modeDiff(old, mode, w) >= 0, `${mode}: a level under the first one`); }
   for (const [w, o] of Object.entries(M.EASE[mode])) for (const id of Object.keys(o)) check(M.modeTwists(w).some(q => q.id === id), `${mode}: a number for ${id}, which ${w} does not have`);
 }
+// the coins a card promises are the ones a win pays, with the Coin Boost of the Lab
+for (const boost of [0, 10]) for (const mode of ["knock", "chase"]) { const S = save({ research: { coinBoost: boost } }), said = modePrize(S, mode); check(run(S, mode, TRACKS[0], true).prize === said && S.coins === said, `${mode}: the card says ${said} and the win pays ${S.coins} (Coin Boost ${boost})`); }
+{ const S = save({ research: { coinBoost: 10 }, stars: {}, mastery: {}, chips: 0 }), said = trackPrize(S, TRACKS[0], "normal"), w = raceReward(S, TRACKS[0], { place: 1, coins: 0, stats: {} }, { diff: "normal", ...DAY }); check(w.prize === said && said > trackPrize(save(), TRACKS[0], "normal"), `the track's card says ${said} and the win pays ${w.prize}`); }
 // the races, on both engines
 const car = CARS.find(c => c.id === "champX"), ups = { engine: 5, turbo: 5, tires: 5, magnet: 3 }, lab = Object.fromEntries(RESEARCH.filter(r => r.id !== "autoSteer").map(r => [r.id, r.max])), me = { ...CARS[0], body: "#123456" };
 for (const w of WORLDS) {

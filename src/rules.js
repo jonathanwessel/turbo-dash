@@ -11,6 +11,9 @@ import { CARS, earnHave, REWARDS, UPGRADES, CUP_POINTS, TRACKS, PAINTS, BOSS_ROU
 
 export const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const coinBoost = S => 1 + REWARDS.coinBoost * (S.research.coinBoost || 0);
+/* v1.74 what a win pays, with the player's Coin Boost, for the cards before a race: they left it out, and a race that said 4430 paid 6645 */
+export const trackPrize = (S, track, diff, place = 1) => Math.round(prizeFor(track, place, diff) * coinBoost(S));
+export const modePrize = (S, mode) => Math.round((mode === "chase" ? chasePay(chaseLevel(S), CHASE.bumps) : knockPay(knockLevel(S), 1)) * coinBoost(S));
 
 /* one-time Brain Chips (each key pays once) */
 export function chip(S, key) { if (S.chipLog[key]) return false; S.chipLog[key] = 1; S.chips++; return true; }

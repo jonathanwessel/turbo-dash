@@ -10,6 +10,7 @@
 - **A giant truck is hit as wide as it looks,** and a tiny one as narrow.
 - **A power-up box says what it gave,** "GOT A SHIELD!" where it said "?!".
 - **"What will you get?"** on a crazy boss's card had a dot after the question mark.
+- **The coins on a card are the coins a win pays.** The track list and the cards of these two left out the Coin Boost from the Turbo Lab, so a race paid more than its card said.
 - **For the grown-ups:** the save has a new part for these wins (version 39), and older saves are carried over with every one still to win. The release check races all 98. The node tests run on more of the computer's cores. Prizes and prices did not change.
 - Polish: something new to see, 98 pictures. Something new to use, 98 races.
 

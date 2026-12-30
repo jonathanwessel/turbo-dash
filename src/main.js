@@ -1,18 +1,18 @@
-import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, rankWait, nextLockedIn, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, prizeFor, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
+import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, rankWait, nextLockedIn, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
-import { dayKey, chip, museumAdd as logMuseum, grantCar, raceReward, chestValues as rollChests, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, bossPaintNext, trialReward, stuntReward, knockReward, chaseReward, cupOrder as standings, cupEndReward, rankUp, giftInfo as giftFor, claimGift, treat, claimMission, missionsBonus, missionPay, LAPS, lapToday as lapOf, lapBonus, goodStudentPct, activeBoosts, bonusLeft, keepOpens, seasonUnlock, earnCars } from "./rules.js";
+import { dayKey, chip, museumAdd as logMuseum, grantCar, raceReward, chestValues as rollChests, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, trackPrize, modePrize, bossPaintNext, trialReward, stuntReward, knockReward, chaseReward, cupOrder as standings, cupEndReward, rankUp, giftInfo as giftFor, claimGift, treat, claimMission, missionsBonus, missionPay, LAPS, lapToday as lapOf, lapBonus, goodStudentPct, activeBoosts, bonusLeft, keepOpens, seasonUnlock, earnCars } from "./rules.js";
 import { startEmoji, drawEmojiText } from "./emoji.js";
 startEmoji();   // 🎨 the game's own emoji pictures everywhere (see src/emoji.js)
 import { ToyRace } from "./toy/race.js";
 import { STUNT_MEDALS, stuntGoals } from "./stunt.js";
-import { KNOCK, knockLevel, knockTrack, knockPay, lineAt } from "./knock.js";
+import { KNOCK, knockLevel, knockTrack, lineAt } from "./knock.js";
 import { drawOutTip } from "./knock-draw.js";
 import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, rankLine } from "./ways.js";
 import { surpriseBefore, surpriseAfter, surpriseTrial, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
-import { CHASE, chaseLevel, chaseTrack, chasePay, truckDef } from "./chase.js";
+import { CHASE, chaseLevel, chaseTrack, truckDef } from "./chase.js";
 import { drawChaseTip } from "./chase-draw.js";
 import { statsFor } from "./stats.js";
 import { chipFor } from "./best.js";
@@ -450,8 +450,8 @@ function startRace(track) {
   if (is3d(track) && !ToyView) {
     if (toyFailed) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); return; }
     if (toyWaiting) return;   // a second tap while it loads
-    toyWaiting = true; toast("🧸 Shrinking down to toy size…");
-    loadToy().then(() => { toyWaiting = false; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-dare", "s-crazy"].includes(screen)) startRace(track); }); return;
+    toyWaiting = true; { const w = WORLDS.find(q => q.id === track.world); toast(w.id === "toy" ? "🧸 Shrinking down to toy size…" : `${w.icon} Off to ${w.name}…`); }   // v1.74 it named the toys on the way to the dinosaurs, and lay over the card that came next
+    loadToy().then(() => { toyWaiting = false; $("toast").hidden = true; if (["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-dare", "s-crazy"].includes(screen)) startRace(track); }); return;
   }
   if (!isPreview() && !track.built) surpriseBefore(S);   // 🎁 v1.53
   // before engineFor: it makes the other engine the one the frame loop draws, and an engine with no race set up in it stopped the whole game under the card
@@ -1041,7 +1041,7 @@ const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckCar = CARS.
 const truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins) || (S.owned.includes(truckCar.id) ? "" : `🏆 ${earnHave(S, truckCar)} / ${truckCar.earn.goal} ➜ ${truckPrize()}`);
 function knockCard() {
   const t = knockTrack(S, S.world), open = S.rank >= OPEN_RANK.knock; if (!t) return "";
-  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">Your level ${knockLevel(S)}</div>`, crowns: crazyMode(S, "knock") ? modeMarks("knock", S.world) : "", prize: outWins() || `🪙 +${knockPay(knockLevel(S), 1)}` });
+  return sceneCard({ cls: "knock", data: "data-knock", name: "Last Car Out", open, lock: rankLock(OPEN_RANK.knock), pill: `<div class="cc-round">Your level ${knockLevel(S)}</div>`, crowns: crazyMode(S, "knock") ? modeMarks("knock", S.world) : "", prize: outWins() || `🪙 +${modePrize(S, "knock")}` });
 }
 /* 💥 🚚 v1.74 crazy races of the two modes (src/mode-crazy.js): the marks, and the card before the race, which is the crazy boss's card */
 let modeShown = "";   // the crazy race of a mode whose card was seen
@@ -1050,7 +1050,7 @@ const modeScene = (cx, W, H, mode, track, low = false) => drawModeTwist(cx, W, H
 function openModeIntro(mode, track) {
   const words = modeWords(mode, modeTwist(S, mode, track.world)), truck = mode === "chase", key = modeKey(mode, track.world); $("s-boss").classList.add("crazy"); markTip(mode + "crazy");
   $("bi-name").textContent = truck ? "Coin Truck" : "Last Car Out"; $("bi-says").textContent = words.name;
-  $("bi-info").innerHTML = `${stop(words.say)} <span class="keep">Win 🪙 ${truck ? chasePay(chaseLevel(S), CHASE.bumps) : knockPay(knockLevel(S), 1)}!</span>`;
+  $("bi-info").innerHTML = `${stop(words.say)} <span class="keep">Win 🪙 ${modePrize(S, mode)}!</span>`;
   $("bi-marks").innerHTML = modeMarks(mode, track.world, true);
   const cv = $("bi-car"); cv.width = 640; cv.height = 340; modeScene(cv.getContext("2d"), 640, 340, mode, track);
   $("bi-go").textContent = "🏁 Race!";
@@ -1100,7 +1100,7 @@ const chased = (load = CHASE.bumps) => ({ ...truckDef({ id: S.car }), load });
 const truckPic = load => `<img class="truck-pic" src="${truckUrl(chased(load))}" alt="">`, truckPrize = () => `<img class="truck-pic prize" src="${truckUrl(truckCar)}" alt="">`;
 function chaseCard() {
   const t = chaseTrack(S, S.world), open = S.rank >= OPEN_RANK.chase; if (!t || S.rank < OPEN_RANK.knock) return "";   // one locked card at a time
-  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">Your level ${chaseLevel(S)}</div>`, crowns: crazyMode(S, "chase") ? modeMarks("chase", S.world) : "", prize: truckWins() || `🪙 +${chasePay(chaseLevel(S), CHASE.bumps)}` });
+  return sceneCard({ cls: "chase", data: "data-chase", name: "Coin Truck", open, lock: rankLock(OPEN_RANK.chase), pill: `<div class="cc-round">Your level ${chaseLevel(S)}</div>`, crowns: crazyMode(S, "chase") ? modeMarks("chase", S.world) : "", prize: truckWins() || `🪙 +${modePrize(S, "chase")}` });
 }
 function startChase() { const t = chaseTrack(S, S.world); if (!t) return; run = { kind: "chase" }; startRace(t); }
 function openChaseTip() {
@@ -1265,13 +1265,13 @@ function openTracks() {
         if (!w) return "";   // stars and the bar appear after the first win here
         return `<div class="tc-stars" title="Win here to earn stars">${MASTERY.map((n, k) => `<i class="${k < s ? "on" : ""}">★</i>`).join("")}</div>`
           + (open ? `<div class="tc-next">${hi ? `<div class="tc-bar" title="${w} of ${hi} wins"><i style="width:${Math.round(100 * (w - lo) / (hi - lo))}%"></i></div><b class="tc-goal">⭐</b>` : "<small>⭐ All stars!</small>"}</div>` : ""); })()}
-      <div class="tc-prize">🪙 +${prizeFor(t, 1, S.diff)}</div>
+      <div class="tc-prize">🪙 +${trackPrize(S, t, S.diff)}</div>
       ${open ? "" : lockLine(t, "Reach this world first")}</button>`;
   }).join("") + (S.world === "earth" ? BONUS_TRACKS.map(t => { const th = THEMES[t.theme], best = S.bestD[t.id + ":" + S.diff];
     return `<button class="track-card bonus" data-bonus="${t.id}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
       <div class="tc-ribbon">Tricky bonus!</div><div class="tc-icon">${t.icon}</div>${tcName(t.name)}
       <div class="tc-best">${best ? (MEDAL[best] || "🏁") : ""}</div>
-      <div class="tc-prize">🪙 +${prizeFor(t, 1, S.diff)}</div></button>`; }).join("") : "");
+      <div class="tc-prize">🪙 +${trackPrize(S, t, S.diff)}</div></button>`; }).join("") : "");
   for (const b of list.querySelectorAll("[data-best]")) { const cv = b.querySelector("canvas"); drawCar(cv.getContext("2d"), cv.width / 2, cv.height - 3, cv.width * 0.78, lookOf(CARS.find(c => c.id === b.dataset.best)), { t: 0, noShadow: true }); }
   show("s-tracks");
   const cur = list.querySelector(`[data-i="${Math.max(0, TRACKS.findIndex(t => t.id === S.lastTrack))}"]`);
