@@ -1,0 +1,13 @@
+// Plays the audit in its real order on one of its saves and stops at one step, to see what the steps before it left there (v1.75: a step passed alone and failed twice in the full sweep).
+//   PORT=5220 node scripts/probes/stop-at.mjs <now|mid|new> <step> <size> <picture.png> [folder of another copy of the game]
+import { chromium } from "../cdp.mjs"; import { spawn, spawnSync } from "node:child_process"; import { writeFileSync } from "node:fs"; import { resolve } from "node:path";
+const dir = resolve(import.meta.dirname, "../.."), [part, step, size, pic, from = dir] = process.argv.slice(2), U = `http://127.0.0.1:${process.env.PORT}/`, wait = ms => new Promise(r => setTimeout(r, ms));
+const v = spawn(process.execPath, [dir + "/node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", process.env.PORT, "--strictPort"], { cwd: from, stdio: "ignore" });
+for (let i = 0; i < 100; i++) { try { if ((await fetch(U)).ok) break; } catch {} await wait(200); }
+const b = await chromium.launch(); try {
+  const [width, height] = size.split("x").map(Number), p = await b.newPage({ viewport: { width, height } }); await p.goto(U); for (let i = 0; i < 100 && !(await p.evaluate("!!window.__td && !!window.__sweepAll")); i++) await wait(200); await wait(500);
+  await p.evaluate(`(() => { window.__hit = null; window.__collect = (k, root) => { if (k !== ${JSON.stringify(step)} || window.__hit) return; const n = e => ({ box: ["left", "top", "right", "bottom"].map(q => Math.round(e.getBoundingClientRect()[q])), size: getComputedStyle(e).fontSize });
+    window.__hit = JSON.stringify({ issues: window.__audit(root), rank: __td.S.rank, tab: document.querySelector("[data-rtab].on")?.dataset.rtab, cards: [...document.querySelectorAll(root + " .track-card")].filter(c => c.offsetWidth).map(c => ({ text: c.textContent.replace(/\\s+/g, " ").trim(), html: c.className, ...n(c), icon: c.querySelector(".tc-icon") && n(c.querySelector(".tc-icon")), lock: c.querySelector(".tc-lock img") && n(c.querySelector(".tc-lock img")) })) }); throw new Error("stop"); }; window.__sweepAll(${JSON.stringify(part)}); return true; })()`);
+  let hit = null; for (let i = 0; i < 1100 && !hit; i++) { await wait(100); hit = await p.evaluate("window.__hit"); }
+  if (!hit) { console.log("✖ the step did not come within 110 s"); process.exitCode = 1; } else { const png = await p.screenshot(); if (png) writeFileSync(pic, png); const h = JSON.parse(hit); console.log(JSON.stringify({ issues: h.issues, rank: h.rank, tab: h.tab })); for (const c of h.cards) console.log("  ", JSON.stringify(c)); }
+} finally { await b.close(); spawnSync("taskkill", ["/pid", String(v.pid), "/T", "/F"], { stdio: "ignore" }); }

@@ -1472,6 +1472,10 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 /* v1.28: on a locked Trials or Stunts card (fewer rows than a race card, so its picture sits lower) the lock is smaller
    and lower, clear of the picture */
 .track-card.trial-card .tc-lock { font-size: clamp(30px, 8vmin, 50px); padding-bottom: 6%; }
+/* v1.75: the Moon's fifth tab (Stunts) stood beside the world buttons no more on a short phone, and the extra row made every card 35 px shorter: its lock lay on its picture.
+   The tabs stand closer together there (the words keep their size), and a race card's lock is smaller and lower, for the rows more worlds bring */
+@media (max-height: 430px) and (orientation: landscape) { .race-tabs:has(> [data-rtab="stunt"]:not([hidden])) { gap: 4px; } .race-tabs:has(> [data-rtab="stunt"]:not([hidden])) button { padding-inline: 6px; }
+  .track-card:not(.trial-card, .cup-card) .tc-lock { font-size: 26px; padding-bottom: 5px; gap: 2px; } }
 
 /* 🔧 v1.31 the track builder: the floor from above on the left (on top in portrait), the tray of pieces beside it.
    The board's canvas is sized by a ResizeObserver; the glowing square for the next piece pulses (opacity only). */
