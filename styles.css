@@ -1803,7 +1803,7 @@ body.on-pause #controls { visibility: hidden; }
 #hud.chase .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* the big number's shadow ran into the small one */
 #hud.ice .hud-pos { white-space: nowrap; } #hud.ice .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* 🍦 v1.77 an ice cream beside the friends served, as the truck beside its bumps */
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.ice-goals) .rc-head { display: none; } .card.result:has(.ice-goals) .trophy { font-size: 38px; } }   /* a short phone: with a new medal the card scrolled */
-#hud.ice .hud-pos::before { content: ""; display: inline-block; width: .9em; height: .9em; margin-right: .1em; background: url("/emoji/1f366.svg") center / contain no-repeat; vertical-align: -.1em; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); }   /* the outline: pale on a cloud */
+#hud.ice .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: url("/emoji/1f366.svg") center / contain no-repeat; vertical-align: -.12em; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); }   /* the outline: pale on a cloud */
 #hud.chase .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: var(--truck) center / contain no-repeat; vertical-align: -.12em; }   /* the truck beside the bumps: a bare 2/5 read as second of five */
 .kn-lvl { align-items: center; }
 .standings.kn-lvl span.me.down { background: #dfe6f2; color: #10142a; }

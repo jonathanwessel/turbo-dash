@@ -205,6 +205,7 @@ function playTrial() {
 /* 🍦 v1.77 one ice cream run a day once the shop is open: the road with the smallest medal. Not in the readings by the minute, which had none when their lines were set */
 function playIce() {
   const roads = TRACKS.filter(t => iceRoad(t) && trackOpen(S, t) && iceMedal(S.ice.best[t.id] || 0) < 3).sort((a, b) => iceMedal(S.ice.best[a.id] || 0) - iceMedal(S.ice.best[b.id] || 0)); if (!roads.length) return false;
+  if (iceMedal(S.ice.best[roads[0].id] || 0) >= 2 && day % 7) return false;   // once every road has silver, the gold ones come once a week: a run a day until the last gold (day 745) was one race in twelve less for two years, and Rank 50 came 43 days later
   const { res } = iceRun(roads[0], { car: S.car, ups: upsOf(S.car), lab: S.research }, "kid", luckOf(day * 31 + 7)); if (!res) return false;
   raceNo++; clock += 75 + 35; stickers(res); const w = iceReward(S, roads[0], res);
   if (w.fresh) gate("ice" + w.medal, "First " + ["", "bronze", "silver", "gold"][w.medal] + " ice cream run");
