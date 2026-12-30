@@ -53,9 +53,9 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   for (const c of [race.player, ...race.rivals]) c.dist += jump;
   race.prevIdx = race.segAt ? race.segAt(race.player.dist).index : Math.floor((race.player.dist % race.T.L) / 0.5) % race.T.N;
   const frames = [];
-  for (let n = 0; n < 6000 && !race.tape.ready; n++) {
+  for (let n = 0; n < 6000 && !race.tape.ready; n++) {   // 🎢 v1.75 a stunt run flips in the last seconds
     const p = race.player; const to = race.chest ? race.chest.side * 0.5 : 0, room = race.chest ? 0.15 : 0.5; race.input.left = p.offset > to + room; race.input.right = p.offset < to - room;
-    if (n % 90 === 0) race.useNitro(); if (n % 70 === 0) race.usePower(); if (n % 200 === 100) race.honk();
+    if (n % 90 === 0 || race.stunt && p.air > 0 && n % 30 === 0) race.useNitro(); if (n % 70 === 0) race.usePower(); if (n % 200 === 100) race.honk();
     race.update(step);
     if (race.popups.some(q => q.age > 0.999) || race.parts?.some(q => q.life < 1e-6)) { shoot(race); continue; }   // a word or a bit in its very last moment, clear by then
     frames.push({ t: race.t, shot: draw(() => shoot(race)) });
@@ -68,7 +68,7 @@ const everything = race => JSON.stringify([race, race.player, race.rivals].flat(
   + JSON.stringify(race.T.segs ? race.T.segs.map(s => [s.coins.map(c => c.taken), s.boxes, s.starLap]) : [race.T.coins.map(c => c.taken), race.T.boxes.map(b => b.until)]);
 
 // 1. the classic road, drawing call by drawing call
-const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
+const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["crater", { stunt: true }], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
   ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }], ["farm", { rare: "deer" }], ["beach", { rare: "hotair" }], ["farm", { treasure: "carrot" }], ["farm", { crazy: "likecaves+turbo" }], ["bigcrater", { crazy: "likefair+tiny+stars" }], ["turtles", { crazy: "likedesert+bubbles" }], ["kelp", { crazy: "bubbles" }], ["frozenlake", { crazy: "balls" }], ["frozenlake", { crazy: "moon+tiny+balls" }], ["farm", { crazy: "giant+coins+moon" }]];   // 🔑 v1.57 the treasure chest, caught just before the line   // 🦌 v1.41 a rare friend running along at the end   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
 for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const car = { ...CARS[0], pet };
@@ -80,16 +80,17 @@ for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const before = everything(race), marks = race.tape.marks.length;
   const rp = new Replay(race);
   check(Math.abs(rp.to - rp.from - (REPLAY.before + REPLAY.after)) < 2 * STEP, `${id}: the replay is ${((rp.to - rp.from) / PACE).toFixed(2)} real seconds long, not 6`);
-  let n = 0, bad = null, friends = 0, chests = 0, gone = 0;
+  let n = 0, bad = null, friends = 0, chests = 0, gone = 0, turned = 0;
   for (const f of frames) {
     if (f.t < rp.from || f.t > rp.to) continue;
-    rp.t = f.t; rp.seek(); n++;
+    rp.t = f.t; rp.seek(); n++; turned += race.player.flipA % 1 > 0.05;
     if (race.rare && race.drawn.friend) friends++;
     if (race.chest) { if (race.chest.taken) gone++; else if (race.chestNow()) chests++; }
     const d = differ(f.shot, draw(() => shoot(race))); if (d) { bad = `${(f.t - race.tape.finishT).toFixed(2)} s from the line, ${d}`; break; }
   }
   check(!bad, `${id}: the replay draws another picture at ${bad}`);
   check(n > 150, `${id}: only ${n} frames were compared`);
+  if (opts.stunt) check(turned > 30, `${id}: the car is mid-flip in only ${turned} of the replay's frames`);
   if (opts.rare) check(friends > 60, `${id}: the ${opts.rare} was drawn in only ${friends} of the replay's frames`);
   if (opts.treasure) check(chests > 30 && gone > 10, `${id}: the replay shows the chest running in ${chests} frames and caught in ${gone}`);
   rp.end();

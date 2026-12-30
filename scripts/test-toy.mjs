@@ -157,6 +157,10 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
   check(a.points === 0 && b.points === 100 && !b.wobble && b.flips === 0, `a hop scores nothing and a second in the air scores 100 (${a.points}, ${b.points})`);
   check(c.flips === 1 && c.points === 100 + STUNT.flip && !c.wobble && g.flips === 2 && g.points === 160 + 2 * STUNT.flip, `each whole flip adds its points (${c.points}, ${g.points})`);
   check(d.wobble && d.flips === 0 && d.points === 100, "landing halfway through a flip wobbles and scores no flip");
+  // v1.75: a wobble loses every flip of its jump, and so does a flip still waiting at the landing (tapping all the time)
+  const lost = landing(2, 3.5), more = landing(2, 3.01, 4), queue = landing(2, 2.95, 4), begun = landing(2, 0.05, 1), good = landing(2, 2.95, 3);
+  check(lost.wobble && lost.points === 200 && more.wobble && more.flips === 0 && queue.wobble && queue.points === 200, `a wobble loses every flip of its jump (${lost.points}, ${more.points}, ${queue.points})`);
+  check(!begun.wobble && good.flips === 3 && !good.wobble && good.points === 200 + 3 * STUNT.flip, "a first flip barely started does no harm, and three done flips all count");
   check(e.flips === 1 && !e.wobble && f.flips === 0 && !f.wobble, "a flip all but done counts, and one barely started does no harm");
   // the medal scores: measured for every Toy track (src/stunt-table.js), still what the stunt bot measures today, bronze
   // with no flip on either garage, silver past every run with no flip, gold within reach of a run that flips each jump
@@ -251,7 +255,7 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
   const { CARS } = await import("../src/data.js"), { ToyRace } = await import("../src/toy/race.js"), { statsFor } = await import("../src/stats.js");
   const tr = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {} }); tr.setup(TRACKS.find(x => x.id === "toybox"), "race", CARS[0], statsFor(CARS[0], { engine: 3, turbo: 3, tires: 3, magnet: 0 }, {}), { diff: "normal", stunt: true }); tr.state = "race"; tr.count = 0;
   const big = tr.T.gaps.find(q => q.big), pp = tr.player; pp.dist = big.s0 - 70; pp.x = 0; pp.speed = tr.topSpeed(); tr.prevIdx = Math.floor(pp.dist / DS) % tr.T.N;
-  let flew = false; for (let k = 0; k < 900 && (pp.fly || pp.dist < big.s1 + 10); k++) { tr.update(1 / 60); if (tr.hud().fly) { flew = true; tr.useNitro(); } }
+  let flew = false; for (let k = 0; k < 900 && (pp.fly || pp.dist < big.s1 + 10); k++) { tr.update(1 / 60); if (tr.hud().fly) { if (!flew) tr.useNitro(); flew = true; } }   // one tap (v1.75: tapping all the time loses the flips)
   check(flew && tr.hud().flips >= 1 && !tr.hud().fly, `the HUD says when the car flies and counts landed flips (${tr.hud().flips})`);
 }
 

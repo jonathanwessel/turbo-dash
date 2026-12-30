@@ -17,7 +17,7 @@ const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " 
 const toyTracks = TRACKS.filter(t => t.world === "toy");
 // a player far into Toy Track World: Rank 40, the Shrink Ray done, every Toy track opened
 const deep = { rank: 40, research: { shrinkRay: 1 }, opened: Object.fromEntries(toyTracks.map(t => [t.id, 1])), best: {}, bestD: {}, parent: {} };
-const TOY_CARS = ["toyRacer", "loopLegend", "windup", "buggy"], TOY_GOALS = ["toy1", "loops25", "stunt1", "stuntGold4"];
+const TOY_CARS = ["toyRacer", "loopLegend", "windup", "buggy"], TOY_GOALS = ["toy1", "loops25"];   // v1.75: the Stunt Show goals can be won on the Moon
 const TOY_LAB = ["shrinkRay", "loopGrip", "boosterTune", "wallBumpers", "windUp"];
 const goal = id => GOALS.find(g => g.id === id);
 // ☁️ v1.29: Cloud Kingdom, the second 3D world: shown with 3D, hidden with no 3D like Toy Track World

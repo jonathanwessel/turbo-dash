@@ -24,7 +24,7 @@ const FIELDS = {
   classic: {
     race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["camDepth", "l"], ["camOff", "l"], ["skyX", "w"], ["hillX", "w"], ["steerVis", "l"], ["spinT", "d"], ["nitroT", "d"], ["boostT", "d"],
       ["beamT", "d"], ["shieldT", "d"], ["cheerT", "d"], ["fastT", "u"], ["autoTarget", "n"], ["braking", "b"], ["inTunnel", "b"], ["drafting", "b"], ["state", "st"]],
-    player: [["dist", "l"], ["offset", "l"], ["speed", "l"], ["air", "l"], ["landT", "d"], ["landV", "s"]],
+    player: [["dist", "l"], ["offset", "l"], ["speed", "l"], ["air", "l"], ["flipA", "u"], ["landT", "d"], ["landV", "s"]],
     rival: [["dist", "l"], ["offset", "l"], ["lane", "s"], ["air", "l"], ["speed", "l"], ["knockT", "d"], ["wobT", "d"], ["honkT", "d"]],
     hop: 800,        // a car that moves this far in one row was put somewhere else, so nothing blends across it
   },

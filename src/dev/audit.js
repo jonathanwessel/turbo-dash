@@ -670,6 +670,12 @@ window.__sweep = async (only) => {
     await go("s-tracks:stunt", async () => { td.S.stunts = { bedroom: 1240, double: 860 }; td.S.stuntMedals = { bedroom: 3, double: 2 }; document.querySelector('[data-rtab="stunt"]').click(); await wait(60); }, "#s-tracks");
     await go("s-result:stunt", async () => { td.S.stunts = {}; td.S.stuntMedals = {}; td.stuntResult("bedroom", 870); await wait(900); }, "#s-result");
     await go("s-result:stunt-again", async () => { td.stuntResult("bedroom", 640); await wait(900); }, "#s-result");
+    // 🌙 v1.75 the same on the Moon: the tab is new again there, the list shows the Moon's roads only (one still shut), and a run with wobbles says how to keep the flips
+    { const back = td.S.world, tab = () => document.querySelector('[data-rtab="stunt"]'), moon = () => { Object.assign(td.S, { world: "moon", stunts: { crater: 4870, moonbase: 2920 }, stuntMedals: { crater: 2, moonbase: 1 } }); td.S.research = { ...td.S.research, moonTires: 1 }; td.S.opened = { crater: 1, meteor: 1, moonbase: 1, launch: 1, asteroid: 1 }; };
+      await go("s-tracks:stunt-moon-tab", async () => { forgetTip("stuntsmoon"); td.goHub(); moon(); td.openTracks(); await wait(60); document.querySelector('[data-rtab="races"]').click(); await wait(60); const b = tab(), r = b.getBoundingClientRect(); if (b.hidden || !b.classList.contains("fresh")) throw new Error("no new Stunts tab on the Moon"); if (!b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) throw new Error("the Stunts tab is not on screen and on top on the Moon"); if (!document.querySelector('[data-rtab="build"]').hidden) throw new Error("the Build tab shows on the Moon"); }, "#s-tracks");
+      await go("s-tracks:stunt-moon", async () => { tab().click(); await wait(60); const ids = [...document.querySelectorAll("#stunt-list [data-stunt]")].map(c => td.TRACKS[+c.dataset.stunt]); if (ids.length < 5 || ids.some(t => t.world !== "moon")) throw new Error("the Moon's Stunts list shows " + ids.map(t => t.id)); if (tab().classList.contains("fresh")) throw new Error("the tab still glows after its first tap"); }, "#s-tracks");
+      await go("s-result:stunt-moon", async () => { td.S.stunts = {}; td.S.stuntMedals = {}; td.stuntResult("crater", 4870, 40, 3); await wait(900); if (!/wheels/.test(document.getElementById("r-sub").textContent)) throw new Error("the card after three wobbles does not say how to keep the flips"); if (td.S.stuntMedals.crater !== 2) throw new Error("no silver for 4870 on Crater Hop"); }, "#s-result");
+      td.S.world = back; }
     // 🔧 v1.31 the track builder: its tab (glowing before the first visit), its first card, the board empty, half built,
     // closed, and a big track with every piece, and the result card of a race on it. The tab is tapped only once it is
     // on screen and on top where a finger lands; the glowing square must lie on the square the next piece goes on.
@@ -1007,7 +1013,7 @@ window.__sweep = async (only) => {
       if ([...document.querySelectorAll(".gg-head")].some(h => /^Toy/.test(h.textContent))) throw new Error("Toy cars in the Garage with no 3D"); }, "#s-garage");
     document.getElementById("g-gridbtn").click();
     await go("s-lab:no3d", async () => { await hub("lab")(); await wait(60); if (document.querySelector('#lab-list [data-info="shrinkRay"]')) throw new Error("Toy research in the Lab with no 3D"); }, "#s-lab");
-    await go("s-trophies:no3d", async () => { await hub("trophy")(); await wait(60); if (/Toy Track World|Stunt Show/.test(document.getElementById("goals").textContent)) throw new Error("Toy goals with no 3D"); }, "#s-trophies");
+    await go("s-trophies:no3d", async () => { await hub("trophy")(); await wait(60); if (/Toy Track World/.test(document.getElementById("goals").textContent)) throw new Error("Toy goals with no 3D"); }, "#s-trophies");
     await go("s-rank:no3d", async () => { td.S.rank = 35; await hub("rank")(); await wait(60); if (!document.getElementById("rk-up").hidden) throw new Error("Rank up past 35 with no 3D"); topGauges(); }, "#s-rank");
     td.no3d(false);
     // 🏆 v1.28.2: the top rank with 3D on (Rank 40): every gauge full with a ✔, none counting toward a rank that cannot come

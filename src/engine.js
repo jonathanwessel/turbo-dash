@@ -12,6 +12,7 @@ import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
 import { raceStickers } from "./book.js";
 import { CHEST, treasureOf } from "./treasure.js";
+import { STUNT, addFlip, landing, landWord, turnFlip } from "./stunt.js";
 import { rareOf, rareRun, rareAhead, drawRare, TELL, TOLD } from "./rare.js";
 import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
@@ -325,7 +326,8 @@ export class Race {
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
     this.assist = Math.max(this.diff.assist, opts.helper || 0);   // softer curves (Easy, or the parent helper)
     this.pull = opts.helper || 0;                                   // steering FOR the kid: only if a grown-up turns it on
-    this.autoLvl = mode === "race" ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
+    this.stunt = mode === "race" && !!opts.stunt; this.points = 0; this.flips = 0; this.wobbles = 0;   // 🎢 v1.75 a Stunt Show run on the Moon (src/stunt.js): alone, scored on stunts, with no Auto Steer
+    this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const s of this.T.segs) { for (const c of s.coins) c.taken = false; if (s.boxes) for (const b of s.boxes) b.until = 0; if (s.star != null) s.starLap = -1; }
     this.jumpK = track.bigJump ? BIG_JUMP : 1;   // 🕳️ Big Crater Jump (v1.24)
     this.power = null; this.shieldT = 0; this.magnetT = 0; this.parts = [];
@@ -339,7 +341,7 @@ export class Race {
     this.honks = []; this.hornAt = undefined;
     this.coins = 0; this.popups = []; this.order = []; this.runStats = { stunts: 0, turbos: 0, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0 }; this.skyX = 0; this.hillX = 0; this.steerVis = 0;
     const slot = k => ({ dist: -(Math.floor(k / 2) + 1) * 5 * SEG, offset: k % 2 ? 0.45 : -0.45 });
-    this.player = { isPlayer: true, def: car, speed: mode === "demo" ? BASE_MAX * 0.7 : 0, finished: false, air: 0, vy: 0, airT: 0, slideV: 0, draftT: 0, landT: 0, landV: 0, ...slot(5) };
+    this.player = { isPlayer: true, def: car, speed: mode === "demo" ? BASE_MAX * 0.7 : 0, finished: false, air: 0, vy: 0, airT: 0, flipA: 0, flipTo: 0, slideV: 0, draftT: 0, landT: 0, landV: 0, ...slot(5) };
     this.drafting = false; this.draftShown = false; this.scrapeCD = 0; this.cornerTip = false;
     this.skids = new Map(); this.camDepth = CAM_DEPTH; this.fastT = 0; this.inTunnel = false; this.lite = this.lite || false; this.quality = this.quality || 3;
     this.kickT = 0; this.riding = false;   // 🌟 special car powers (v1.23)
@@ -361,7 +363,7 @@ export class Race {
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "", hat: "" };
-    if (this.trial) this.rivals = [];
+    if (this.trial || this.stunt) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
     const wk = mode === "race" && !opts.boss && !this.trial && opts.weekRival, wr = wk && this.rivals[wk.i];
@@ -388,7 +390,7 @@ export class Race {
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
     if (Q) this.popup(opts.boss ? bossWords(Q.id).word : opts.chase ? modeWords("chase", Q.id).word : Q.word, "#ffd400");
-    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
+    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial && !this.stunt ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
     this.tape.start(this);
   }
 
@@ -490,6 +492,9 @@ export class Race {
 
   honk() { return honk(this, BASE_MAX); }   // 📯 rivals within about a second of driving honk back
   useNitro() {
+    // 🎢 in a Stunt Show the Turbo button in the air starts one more flip, as in Toy Track World. Not on the tractor beam (airT under 0), which scores nothing
+    const p = this.player;
+    if (this.stunt && this.state === "race" && !p.finished && p.air > 0) { if (p.airT >= 0 && addFlip(p)) this.hooks.sfx("jump"); return p.airT >= 0; }
     if (this.state !== "race" || this.player.finished || this.nitro < 1) return false;
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
@@ -635,6 +640,7 @@ export class Race {
     if (flying) {
       // exact for constant gravity, so a jump peaks at the same height whatever the step size (v1.11)
       const g = GRAVITY * ph.gravity; p.air += p.vy * dt - 0.5 * g * dt * dt; p.vy -= g * dt; p.airT += dt;
+      turnFlip(p, dt);   // 🎢 v1.75
       if (p.air <= 0) this.land();
     }
     // missed the jump over a gap? A friendly tractor beam floats you across (slowly). No crashes.
@@ -751,12 +757,12 @@ export class Race {
       }
     }
 
-    if (racing && (tickKnock(this) || tickChase(this) || !this.chase && p.dist >= this.finishDist)) {
+    if (racing && (tickKnock(this) || tickChase(this) || !this.chase && p.dist >= this.finishDist && !(this.stunt && p.air > 0))) {   // 🎢 v1.75 a stunt run ends when its last jump has landed, so that one is scored like the others
       p.finished = true; this.state = "done"; this.order.push(p);
       // everyone's place: finishers in order, then the rest by how far they got. 0 = player, 1-5 = rivals
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, flips: this.flips, wobbles: this.wobbles, seen: raceStickers(this.track, this.bookOpts) });
     }
     this.inTunnel = !!this.segAt(p.dist).tunnel;
     h.engine(p.speed / BASE_MAX, fast, this.inTunnel);
@@ -817,14 +823,15 @@ export class Race {
       if (c.ring) {
         if (!c.taken && p.air > 300 && Math.abs(c.offset - p.offset) < 0.5 + (S.ringReach || 0)) {
           this.tape.mark(this, c, "taken", true); this.boostT = Math.max(this.boostT, 1.4); this.runStats.rings = (this.runStats.rings || 0) + 1;
-          this.popup("RING BOOST!", "#3cf2ff"); this.hooks.sfx("boost");
+          if (this.stunt) this.points += STUNT.ring;   // 🎢 v1.75
+          this.popup(this.stunt ? "RING! +" + STUNT.ring : "RING BOOST!", "#3cf2ff"); this.hooks.sfx("boost");
         }
         continue;
       }
       const reach = c.h ? p.air > 120 : p.air < 200;
       if (!c.taken && reach && Math.abs(c.offset - p.offset) < CAR_W * 0.5 + 0.1 + S.magnet + (this.magnetT > 0 ? 1.4 : 0)) {
         this.tape.mark(this, c, "taken", true); this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); this.hooks.sfx("coin");
-        if (this.coins % 5 === 0) this.popup("+" + this.coins, "#ffd400");
+        if (this.coins % 5 === 0 && !this.stunt) this.popup("+" + this.coins, "#ffd400");
       }
     }
     if (s.boxes && p.air < 200) for (const b of s.boxes) {
@@ -866,14 +873,23 @@ export class Race {
     p.landV = Math.max(0, -p.vy); p.landT = 0.35;
     if (!this.segAt(p.dist).gap) this.overRamp = false;
     p.air = 0; p.vy = 0;
+    const { flipA, flipTo } = p; p.flipA = p.flipTo = 0;
     if (p.landV > JUMP_VY * 0.8) for (let k = 0; k < 12; k++) this.parts.push({ x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.97, vx: (Math.random() - 0.5) * 0.8, vy: -0.2 - Math.random() * 0.25, life: 0.6, c: "dust", r: 0.02 + Math.random() * 0.02 });
     if (this.state === "demo" || p.finished) return;
     this.hooks.sfx("land"); this.shake = Math.max(this.shake, 0.15);
+    let wobble = false;
+    if (this.stunt) {   // 🎢 v1.75 points for the air time and each whole flip, none for a jump that fell short of its gap (one word, not two)
+      const L = landing(p.airT, flipA, flipTo), short = this.segAt(p.dist).gap && !this.overRamp; wobble = L.wobble;
+      this.wobbles += wobble;
+      if (!short) { this.points += L.points; this.flips += L.flips; const w = landWord(L); if (w) this.popup(...w); }
+      if (wobble) { p.speed *= STUNT.wobble; this.shake = 0.3; }
+    }
     if (p.airT > 0.35 && !p.finished) {
       // 🦘 Moon Hopper (v1.23): on the Moon its springs bounce it ahead when it lands, a longer boost
       const spring = this.phys.gaps ? this.stats.spring || 0 : 0;
-      this.coins += 3; this.runStats.stunts++; this.boostT = Math.max(this.boostT, 0.9); if (spring) this.kickT = spring; this.nitro = Math.min(1, this.nitro + 0.1);
-      if (spring) { this.popup("BOING!", "#7dff6a"); this.hooks.sfx("boost"); }
+      this.coins += 3; this.runStats.stunts++; if (!wobble) { this.boostT = Math.max(this.boostT, 0.9); if (spring) this.kickT = spring; this.nitro = Math.min(1, this.nitro + 0.1); }
+      if (this.stunt) { if (spring && !wobble) this.hooks.sfx("boost"); }
+      else if (spring) { this.popup("BOING!", "#7dff6a"); this.hooks.sfx("boost"); }
       else this.popup(["STUNT!", "AIR TIME!", "WHOOSH!", "AWESOME!"][Math.floor(Math.random() * 4)], "#5be36a");
     }
   }
@@ -882,7 +898,7 @@ export class Race {
     const p = this.player, all = [p, ...this.rivals];
     const pos = p.finished ? this.order.indexOf(p) + 1 : 1 + this.rivals.filter(c => c.dist > p.dist).length;
     return {
-      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime,
+      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.air > 0 && p.airT >= 0,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.length) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed / 50), mph: Math.max(0, Math.round(p.speed / BASE_MAX * MPH)),
       chase: this.chase ? this.chase.bumps : null,   // 🚚 v1.49
@@ -1043,7 +1059,8 @@ export class Race {
     const roll = p.air > 0 ? 0 : clamp(-pseg.curve * Math.min(1, p.speed / BASE_MAX) * 0.08, -0.35, 0.35);
     const lean = this.steerVis * Math.min(1, p.speed / BASE_MAX) * (p.air > 0 ? 0.3 : 1) + roll;
     const squash = p.landT > 0 ? Math.sin((p.landT / 0.35) * Math.PI) * Math.min(1, p.landV / JUMP_VY) : 0;
-    const spinA = this.spinT > 0 ? (1 - this.spinT / SPIN_T) * Math.PI * 2 : 0, carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
+    const spinA = (this.spinT > 0 ? 1 - this.spinT / SPIN_T : (p.flipA || 0) % 1) * Math.PI * 2,   // 🎢 v1.75 a flip of the Stunt Show: from behind, the car rolls over
+      carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
     drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
     if (spinA) ctx.restore();

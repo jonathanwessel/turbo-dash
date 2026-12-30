@@ -16,7 +16,7 @@ import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
 import { startDare, tickDare } from "../hats.js";
 import { weekBase } from "../rival-week.js";
-import { STUNT, landing } from "../stunt.js";
+import { STUNT, addFlip, atFinish, landing, landWord, turnFlip } from "../stunt.js";
 import { raceStickers } from "../book.js";
 import { wildOf } from "../rare.js";
 import { Tape } from "../replay.js";
@@ -47,7 +47,7 @@ export class ToyRace {
     this.diff = diffOf(opts.diff);
     this.assist = Math.max(this.diff.assist, opts.helper || 0); this.pull = opts.helper || 0;
     // 🎢 a Stunt Show run (src/stunt.js): alone, scored on stunts, with no Auto Steer (the player does the stunts)
-    this.stunt = !!opts.stunt; this.points = 0; this.flips = 0;
+    this.stunt = !!opts.stunt; this.points = 0; this.flips = 0; this.wobbles = 0;
     this.bookOpts = { boss: opts.boss || null, rare: opts.rare || null };   // 📖 v1.38: what the finish tells the sticker book
     this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const c of T.coins) c.taken = false;
@@ -117,9 +117,8 @@ export class ToyRace {
   useNitro() {
     // 🎢 in a Stunt Show the Turbo button in the air starts one more flip (each tap one flip, done one after another)
     const p = this.player;
-    // A tap while one flip still turns adds the next; more taps than that wait (mashing must not queue a wobble).
     if (this.stunt && this.state === "race" && !p.finished && p.fly && p.fallT <= 0) {
-      if (p.flipTo - p.flipA <= 1) { p.flipTo = Math.max(p.flipTo, Math.ceil(p.flipA)) + 1; this.hooks.sfx("jump"); }
+      if (addFlip(p)) this.hooks.sfx("jump");
       return true;
     }
     if (this.state !== "race" || this.player.finished || this.nitro < 1) return false;
@@ -245,7 +244,7 @@ export class ToyRace {
     else if (p.fly) {
       p.air = p.air + p.vy * dt - 0.5 * G * dt * dt + (T.py[i] - T.py[j]);   // height above the track below us (exact
       p.vy -= G * dt; p.airT += dt;                                             // for any step size, v1.11)
-      if (p.flipTo > p.flipA) p.flipA = Math.min(p.flipTo, p.flipA + dt / STUNT.flipTime);   // 🎢 a flip turns over
+      turnFlip(p, dt);   // 🎢 a flip turns over
       if (p.air <= 0 && !(T.flag[j] & 2)) this.land();
       else if (p.air < -5 && (T.flag[j] & 2)) {
         const g = T.gaps.find(g => p.dist % T.L >= g.s0 - 2 && p.dist % T.L <= g.s1 + 2);
@@ -271,11 +270,11 @@ export class ToyRace {
 
     if (racing && !p.finished && (tickKnock(this) || tickChase(this) || !this.chase && p.dist >= this.finishDist)) {
       // 🎢 a jump still in the air at the finish line scores what it has done so far (its air and each whole flip)
-      if (this.stunt && p.fly && p.fallT <= 0) { const L = landing(p.airT, p.flipA); if (L.points) { this.points += L.points; this.popup((L.flips ? "FLIP! " : "") + "+" + L.points, "#ffd400"); } }
+      if (this.stunt && p.fly && p.fallT <= 0) { const L = atFinish(p); if (L.points) { this.points += L.points; this.popup((L.flips ? "FLIP! " : "") + "+" + L.points, "#ffd400"); } }
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, flips: this.flips, wobbles: this.wobbles, seen: raceStickers(this.track, this.bookOpts) });
     }
     h.engine(p.speed / V0, fast);
   }
@@ -301,11 +300,10 @@ export class ToyRace {
     this.hooks.sfx("land"); this.shake = Math.max(this.shake, 0.15);
     let wobble = false;
     if (this.stunt) {   // 🎢 points for the air time and each whole flip; landing mid-flip wobbles (one popup, not two)
-      const L = landing(p.airT, p.flipA); p.flipA = p.flipTo = 0; wobble = L.wobble;
-      this.points += L.points; if (!L.wobble) this.flips += L.flips;
-      if (L.wobble) { p.speed *= STUNT.wobble; this.shake = 0.3; this.popup("WOBBLE!", "#ffffff"); }
-      else if (L.flips) this.popup((L.flips > 1 ? L.flips + "x " : "") + "FLIP! +" + L.points, "#ffd400");
-      else if (L.points) this.popup("+" + L.points, "#5be36a");
+      const L = landing(p.airT, p.flipA, p.flipTo); p.flipA = p.flipTo = 0; wobble = L.wobble;
+      this.points += L.points; this.flips += L.flips; this.wobbles += wobble;
+      if (L.wobble) { p.speed *= STUNT.wobble; this.shake = 0.3; }
+      const w = landWord(L); if (w) this.popup(...w);
     }
     if (p.airT > 0.35) {
       this.coins += 3; this.runStats.stunts++;
