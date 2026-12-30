@@ -44,7 +44,7 @@ export function drawBossScene(ctx, kind, o) {
 /* v1.73 a crazy boss: the twist's own picture on his road, with his face over the horizon and his car in it. o: { track, icon, def (his car), me } */
 export function drawBossTwist(ctx, W, H, twist, o) {
   ctx.clearRect(0, 0, W, H);
-  const X = W * (twist === "eggs" ? 0.66 : 0.34);   // to the side: in the middle the giant car and the flying one stood before it
+  const X = W * (W / H < 1.3 ? (twist === "eggs" ? 0.61 : 0.39) : twist === "eggs" ? 0.66 : 0.34);   // to the side: in the middle the giant car and the flying one stood before it. Nearer to it on a tall card, which cuts the sides away
   const land = cx => { drawRoadLand(cx, W, H, o.track); cx.save();
     const glow = cx.createRadialGradient(X, H * 0.24, H * 0.05, X, H * 0.24, H * 0.3); glow.addColorStop(0, "rgba(255,236,170,0.85)"); glow.addColorStop(1, "rgba(255,236,170,0)"); cx.fillStyle = glow; cx.fillRect(0, 0, W, H * 0.6);
     cx.font = `${Math.round(H * 0.34)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; drawEmojiText(cx, o.icon, X, H * 0.22); cx.restore(); };

@@ -29,5 +29,5 @@ export const bossTwist = (S, b) => { const l = twistsOf(b); return crazyBoss(S, 
 export const allTwists = S => BOSSES.reduce((n, b) => n + twistsBeaten(S, b), 0);
 export const crazyPrize = (S, b) => crazyWins(S, b) < twistsOf(b).length ? CRAZY_BOSS.first : CRAZY_BOSS.again;
 /* his own words for the twists that name the rivals */
-const OWN = { giant: { name: "Giant boss!", word: "GIANT BOSS!", say: "Find a way past" } };
+const OWN = { giant: { name: "Giant boss!", word: "GIANT BOSS!", say: "Find a way past" }, balls: { say: "Steer around the snowballs" } };
 export const bossWords = id => { const q = twistOf(id); return q && { name: q.name, word: q.word, say: q.say, ...OWN[id] }; };

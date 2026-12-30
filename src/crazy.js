@@ -187,7 +187,7 @@ export function drawLandRoad(ctx, W, H, tar, walls) {
 }
 
 /* where a boss's car stands on the card of his crazy race: lane, how near, how wide, how high. Giant and tiny bosses have the rivals' own places */
-const BOSS_AT = { coins: [0.5, 0.42, 0.17], pads: [0.05, 0.42, 0.17], moon: [0.9, 0.4, 0.15], jumps: [0.5, 0.36, 0.16], turbo: [0.45, 0.4, 0.17], stars: [0.05, 0.4, 0.16], bubbles: [0.55, 0.36, 0.15], balls: [0.1, 0.36, 0.15], blocks: [0.75, 0.72, 0.17], pillows: [0.5, 0.6, 0.17], balloons: [0.35, 0.45, 0.17], rainbows: [0.55, 0.42, 0.16], eggs: [0.85, 0.32, 0.14], vines: [0.6, 0.55, 0.16], boxes: [-0.5, 0.72, 0.17] };
+const BOSS_AT = { coins: [0.5, 0.42, 0.17], pads: [0.05, 0.42, 0.17], moon: [0.9, 0.4, 0.15], jumps: [0.5, 0.36, 0.16], turbo: [0, 0.4, 0.17], stars: [0.05, 0.4, 0.16], bubbles: [0.55, 0.36, 0.15], balls: [0.1, 0.36, 0.15], blocks: [0.75, 0.72, 0.17], pillows: [0.5, 0.6, 0.17], balloons: [0.35, 0.45, 0.17], rainbows: [0.55, 0.42, 0.16], eggs: [0.85, 0.32, 0.14], vines: [0.6, 0.55, 0.16], boxes: [-0.5, 0.72, 0.17] };
 /* draw.land and draw.boss: v1.73 a boss's own road in place of the world's land, and his car (src/boss-scene.js).
    me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
 export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two = null) {
@@ -274,7 +274,7 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "pads") { lay.pads(); car(me, -0.2, 0.97, 0.2, { nitro: true }); }
   else if (id === "moon") { ramp(0.88); lift(X(0, 0.45), at(0.45), W * 0.2); car(me, 0, 0.45, 0.22, { up: 0.2 }); }
   else if (id === "jumps") { lay.jumps(); lift(X(-0.55, 0.62), at(0.64), W * 0.17); car(me, -0.55, 0.62, 0.18, { up: 0.12 }); }
-  else if (id === "turbo") { if (draw.boss) draw.tank(ctx, W * 0.74, H * 0.21, H * 0.32); else draw.tank(ctx, W * 0.86, H * 0.32, H * 0.42); car(rivals[1], 0.45, 0.4, 0.1); car(me, -0.05, 0.94, 0.23, { nitro: true }); }
+  else if (id === "turbo") { if (draw.boss) draw.tank(ctx, W * 0.74, H * 0.5, H * 0.3); else draw.tank(ctx, W * 0.86, H * 0.32, H * 0.42); car(rivals[1], 0.45, 0.4, 0.1); car(me, -0.05, 0.94, 0.23, { nitro: true }); }
   else if (id === "stars") { lay.stars(); car(me, -0.3, 0.97, 0.2, { nitro: true }); }
   else if (id === "bubbles") { lay.bubbles(); car(me, -0.35, 0.62, 0.19, { up: 0.14 }); lay.pearls(); }
   else if (id === "balls") { lay.balls(); car(me, 0.3, 0.97, 0.19, { nitro: true }); if (!two && !draw.boss) draw.tank(ctx, W * 0.9, H * 0.76, H * 0.34); }

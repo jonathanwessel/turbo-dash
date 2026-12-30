@@ -1007,14 +1007,15 @@ function paintBosses() {
     // 👑 a crown for each round won and a dark one for each still to win
     const crowns = crazyBoss(S, b) ? bossMarks(b) : wins ? `<div class="cc-crowns">${Array.from({ length: BOSS_ROUNDS.max + 1 }, (_, i) => `<i class="${i < wins ? "" : "to"}">👑</i>`).join("")}</div>` : "";
     const prize = !S.owned.includes(car.id) ? "Win this car!" : paint ? `${paintDot(paint)} Win this paint!` : `🪙 +${bossPrize(S, b)}`;   // the plus: a bare number read as what the race costs
-    const pill = crazyBoss(S, b) ? `<div class="cc-round cc-all">${"👑".repeat(BOSS_ROUNDS.max + 1)}</div>` : "";   // v1.73 his four crowns stay, on the picture
+    const pill = crazyBoss(S, b) ? `<div class="cc-all ${bossTwist(S, b) === "eggs" ? "left" : ""}">${"👑".repeat(BOSS_ROUNDS.max + 1)}</div>` : "";   // v1.73 his four crowns stay, in the corner of the picture his face is not in
     return sceneCard({ cls: "", data: `data-boss="${b.id}"`, name: b.name, open: bossOpen(b), lock: S.rank < b.rank ? rankLock(b.rank) : lockLine(t), pill, crowns, prize });
   }).join("") + knockCard() + chaseCard() || `<div class="boss-says">No boss here yet!</div>`;
   $("boss-list").scrollTop = $("boss-list").scrollLeft = 0;   // the boss first, each time the tab opens
   const me = { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 };
   for (const el of $("boss-list").querySelectorAll(".cup-card")) {
     const cx = el.querySelector("canvas").getContext("2d"), b = BOSSES.find(x => x.id === el.dataset.boss);
-    if (b && crazyBoss(S, b)) drawBossTwist(cx, SCENE.w, SCENE.h, bossTwist(S, b), { track: TRACKS.find(t => t.id === b.track), icon: b.icon, def: CARS.find(c => c.id === b.car), me });
+    if (b && crazyBoss(S, b)) { const q = cx.canvas.getBoundingClientRect(); cx.canvas.height = Math.round(Math.min(SCENE.h, Math.max(300, SCENE.w * q.height / (q.width || 1)))); }   // as wide as its place on the card, or a short phone's card cut the boss's face off
+    if (b && crazyBoss(S, b)) drawBossTwist(cx, SCENE.w, cx.canvas.height, bossTwist(S, b), { track: TRACKS.find(t => t.id === b.track), icon: b.icon, def: CARS.find(c => c.id === b.car), me });
     else if (b) drawBossScene(cx, "boss", { track: TRACKS.find(t => t.id === b.track), icon: b.icon, boss: (c, x, y, w) => drawBossCar(c, x, y, w, b) });
     else if ("knock" in el.dataset) drawBossScene(cx, "knock", { track: knockTrack(S, S.world), me, rivals: RIVALS });
     else drawBossScene(cx, "chase", { track: chaseTrack(S, S.world), me, truck: chased() });
@@ -1028,7 +1029,9 @@ function drawBossCar(cx, x, y, w, b) {
 /* ---------- 💥 Last Car Out (v1.48, the rules in src/knock.js): a card on the Boss tab of every world. It has its own level,
    so the difficulty buttons (hidden on this tab) do not touch it ---------- */
 const blaze = PAINTS.find(p => p.knock), choco = PAINTS.find(p => p.chase), paintDot = p => `<i class="paint-dot" style="background:${p.color}"></i>`;
-const winsTo = (p, need, have) => S.paints.includes(p.id) ? "" : `🏆 ${Math.min(need, have)} / ${need} ➜ 🎨${paintDot(p)}`;   // the wins toward a mode's paint ("" once it is won)
+/* v1.73 the player's own car in the paint they race for: a palette and a dot said nothing */
+const painted = {}, paintedCar = p => { const c = CARS.find(q => q.id === S.car) || CARS[0], k = c.id + p.id; painted[k] ||= (() => { const cv = document.createElement("canvas"); cv.width = 240; cv.height = 170; drawCar(cv.getContext("2d"), 120, 160, 210, { ...lookOf(c), body: p.color, shiny: true, rainbow: false }, { t: 0 }); return cv.toDataURL(); })(); return `<img class="paint-car" src="${painted[k]}" alt="${p.name} paint">`; };
+const winsTo = (p, need, have) => S.paints.includes(p.id) ? "" : `🏆 ${Math.min(need, have)} / ${need} ➜ ${paintedCar(p)}`;   // the wins toward a mode's paint ("" once it is won)
 const outWins = () => winsTo(blaze, KNOCK.paint, S.knock.wins), truckCar = CARS.find(c => c.earn?.stat === "trucks");
 /* 🚚 the paint first, then the truck itself (v1.50), shown as its own picture */
 const truckWins = () => winsTo(choco, CHASE.paint, S.chase.wins) || (S.owned.includes(truckCar.id) ? "" : `🏆 ${earnHave(S, truckCar)} / ${truckCar.earn.goal} ➜ ${truckPrize()}`);
@@ -1104,8 +1107,8 @@ $("boss-list").addEventListener("click", e => {
   if (!bossOpen(b)) { lockTap(c, `${b.icon} ${b.name}`, b.rank); return; }
   sfx("click"); openBossIntro(b);
 });
-/* v1.73 a 🤪 for each twist of a crazy boss that is beaten, and a pale one for each still to beat */
-const bossMarks = b => `<div class="cc-crowns cc-crazy">${twistsOf(b).map((_, i) => `<i class="${i < twistsBeaten(S, b) ? "" : "to"}">🤪</i>`).join("")}</div>`;
+/* v1.73 a 🤪 for each twist of a crazy boss that is beaten, and a pale one for each still to beat. now: a ring around the one this race can win */
+const bossMarks = (b, now = false) => `<div class="cc-crowns cc-crazy">${twistsOf(b).map((_, i) => `<i class="${i < twistsBeaten(S, b) ? "" : now && i === twistsBeaten(S, b) ? "to now" : "to"}">🤪</i>`).join("")}</div>`;
 let bossShown = "";   // the crazy boss race whose card was seen
 const bossKey = b => b.id + crazyWins(S, b);
 function openBossIntro(b) {
@@ -1117,7 +1120,8 @@ function openBossIntro(b) {
   $("bi-info").textContent = !wins ? `${t.icon} ${t.name}. Win ${carKnown(car) ? "the " + car.name : "a mystery car"}!`
     : `Round ${bossRound(S, b)}! Win ${paint ? paint.name + " paint and " : ""}🪙 ${bossPrize(S, b)}!`;
   const twist = bossTwist(S, b), words = bossWords(twist); $("s-boss").classList.toggle("crazy", !!twist);
-  if (twist) { $("bi-says").textContent = words.name; $("bi-info").textContent = `${words.say}. Win 🪙 ${bossPrize(S, b)}!`; markTip("bosscrazy"); }   // the twist in place of his old line, and his face is in the picture
+  if (twist) { $("bi-says").textContent = words.name; $("bi-info").innerHTML = `${words.say}. <span class="keep">Win 🪙 ${bossPrize(S, b)}!</span>`; markTip("bosscrazy"); }
+  $("bi-marks").innerHTML = twist ? bossMarks(b, true) : "";   // the twist in place of his old line, and his face is in the picture
   const shown = paint && carKnown(car) ? { ...car, body: paint.color, shiny: true, rainbow: false } : car;
   const cv = $("bi-car"), cx = cv.getContext("2d"); cv.width = twist ? 640 : 320; cv.height = twist ? 340 : 170;
   if (twist) drawBossTwist(cx, 640, 340, twist, { track: t, icon: b.icon, def: car, me: { ...rideOf(CARS.find(c => c.id === S.car) || CARS[0]), dirt: 0 } });

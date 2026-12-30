@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.73.0",
+    pics: [["👑", "Win 4 crowns and the boss goes crazy"], ["🤪", "Beat every crazy race of a boss"]],
+    notes: [
+      "After the fourth crown a boss comes back with a crazy race. He can be a giant, or drive on a road of coins.",
+      "Each win brings another crazy race, 6 to 9 for each boss, and a row of marks shows how many are won.",
+      "The first win of each one pays 3000 coins. His speed follows the car, so the race stays close.",
+      "A boss beaten many times before this update starts with all of his crazy races still to win.",
+      "Not checked on a real tablet or phone yet. Please see if a giant boss leaves enough room to pass.",
+    ],
+  },
+  {
     v: "1.72.0",
     pics: [["👑", "Big new pictures on the Boss tab"], ["🦏", "Win all 4 crowns from a boss"]],
     notes: [

@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.73.0 — Crazy bosses 👑
+
+- **After the fourth crown a boss comes back crazy.** A giant Big Bruno, Captain Kraken over the bubbles, King Chomp on a road full of eggs. Each win brings another race, and a lost one can be tried again.
+- **6 to 9 crazy races for each of the 7 bosses,** 49 in all, on his own road. Until now nothing about a boss was new after the fourth crown.
+- **A mark for each one won,** on his card and on the card after the race. The four crowns stay on the picture.
+- **A new picture for each race,** with his face, his car and the player's own car, on the Boss tab and before the race.
+- **3000 coins for the first win of each,** and 1000 after that. When all of them are won they start over, and the Museum remembers the full set.
+- **He drives at a share of the player's own top speed,** so the race is close with any car. The bot wins 61 to 87 in 100 with the car that meets him.
+- **An older save starts with every crazy race still to win,** however often the boss was beaten before.
+- **For the grown-ups:** the save has a new part for these wins (version 38), and older saves are carried over. The release check races every crazy boss. The layout check now finds any list whose first item lies where no scroll reaches, on every screen, not only on the Boss tab. Other prizes, prices and speeds are the same as before.
+- **The card of Last Car Out and the Coin Truck shows the player's own car in the paint to win,** where a palette and a dot stood.
+- Polish: something new to see, 49 pictures. Something new to use, 49 races.
+
 ## v1.72.0 — Big boss cards 👑
 
 - **Each card on the Boss tab is one big picture.** A boss looks over the horizon of the road he races on, with his car in front. The car wears the paint when the paint is what the next win gives. The cards were stacks of six small pictures.

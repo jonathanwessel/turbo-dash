@@ -36,7 +36,7 @@ for (const b of BOSSES) {
     const ctx = new Proxy({ font: "10px x", canvas: { width: SCENE.w, height: SCENE.h } }, { get: (o, k) => k in o ? o[k] : (...a) => { if (a.some(v => typeof v === "number" && !Number.isFinite(v))) nan++; if (k === "drawImage") pics.push(a.slice(1)); if (/^create/.test(k)) return { addColorStop: (_, c) => colors.push(c) }; if (k === "measureText") return { width: 5 }; }, set: (o, k, v) => { o[k] = v; if (k === "fillStyle") colors.push(v); return true; } });
     drawBossTwist(ctx, SCENE.w, SCENE.h, id, { track: t, icon: b.icon, def: { ...def, body: "#654321" }, me });
     check(!nan && colors.includes("#123456") && colors.includes("#654321"), `${b.id} ${id}: a car is not in his picture`); check(pics.length > 0, `${b.id} ${id}: his face is not in the picture`);
-    const words = Q.bossWords(id); check(words.name && words.say && !/rival|them/i.test(words.name + words.say + words.word) || id === "balls" && /Steer around them/.test(words.say), `${b.id} ${id} says "${words.name} ${words.say}" of one boss`);
+    const words = Q.bossWords(id); check(words.name && words.say && !/rival|them/i.test(words.name + words.say + words.word), `${b.id} ${id} says "${words.name} ${words.say}" of one boss`);
   }
 }
 check(Q.bossWords(null) == null, "words for no twist");

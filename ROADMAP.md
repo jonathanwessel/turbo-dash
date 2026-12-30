@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.73.0 🤪 Crazy bosses (shipped)
+After the fourth crown a boss comes back with 6 to 9 crazy races on his own road (`src/boss-crazy.js`), each with its picture and its mark. The audit finds every list whose first item no scroll reaches.
+
 ### v1.72.0 👑 Big boss cards (shipped)
 Each card on the Boss tab is one big scene on the road it is raced on, with one prize and the crowns still to win. The first boss can be reached on a phone held upright.
 
