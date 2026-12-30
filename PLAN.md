@@ -222,6 +222,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **An audit step puts back everything it set** (v1.75.0, the fifth time for steps that leave something behind). It keeps the old values in one object at its start and puts that object back at its end, never one field by hand.
 - **A step red twice at the same place is no accident** (v1.75.0). It passed alone, and `scripts/probes/stop-at.mjs` played the steps before it and showed why in two minutes.
 - **Seeds in a row are not separate luck** (v1.75.0). 1000 runs on seeds 1, 2, 3 and so on read 9.5 in 100 from one start and 17 from another. A probe scrambles its seed numbers (`luck` in `scripts/stuntshow.mjs`).
+- **A second copy is part of the game** (v1.76.0). The installed app and a browser tab share one storage. Whatever writes to it as a whole (the save, the album, the ghosts) asks first whether what stands there is what it read.
+- **What goes on behind a card is played too** (v1.76.0). A race drives on behind its result card, a song plays on behind a menu, a car that is out still drives. A check of a mode leaves by every button of its cards, the small one too, and looks at what is still running.
+- **A step names the screen it reads** (v1.76.0, the third time after v1.64.0 and v1.72.0). An audit step that opens a list asserts that the list, and not a card over it, is what shows, on a new save as well.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2926,16 +2929,38 @@ Since v1.61 nearly every release gave more twists of the same races. The reading
   Fixed: the tabs stand closer together on a short phone, and a race card's lock is smaller there. New audit step: the Moon's road list with a shut road and the ring counter at 499, with two worlds and with all of them. New tool: `scripts/probes/stop-at.mjs` plays the audit in its real order and stops at one step, on this build or another copy, side by side.
   Swept again at 740x360 and 915x412, the two sizes that change can touch: only the new step's own slip (it left every world open, so the builder's tray had two pieces more). Fixed, and the 35 steps from there on ran clean at all 8 sizes. No change to races, prizes or prices. Not checked on a real tablet or phone: how easy a flip is to stop in time needs a real finger.
   Released 2026-12-30 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time in 1305 s: strategy bots +13%, +3%, +1%, +0%, no 3D Rank 35 on day 351, the kid's Rank 50 on days 939 to 947. The home play server did not answer, and a run never starts it.
-- [ ] **The sweep's parts near their limit.** Each audit part takes 357 to 365 s of the 450 s it may (v1.75.0, 12 lanes), so a few more steps turn a clean sweep red. Split the longest part in two, each with a page of its own, and check that no step is lost (the sweep counts them). Small: it goes with the next box's release.
-- [ ] **The way to each mystery car** in All cars: the worst line of the picture leftovers. Each tile shows the one thing to do, as the Garage's own card does since v1.68.0.
+- [x] **The sweep's parts near their limit.** Each audit part takes 357 to 365 s of the 450 s it may (v1.75.0, 12 lanes), so a few more steps turn a clean sweep red. Split the longest part in two, each with a page of its own, and check that no step is lost (the sweep counts them). Small: it goes with the next box's release.
+  Notes: done with v1.76.0. All three long parts are cut in two where the save is put back as it was (`half = 2` in `__sweep`): 182 s and 185 s at one size, 186 and 161 steps, the 344 of before and the new ones. The second half starts with the first cards seen that the first half opens.
+- [x] **The way to each mystery car** in All cars: the worst line of the picture leftovers. Each tile shows the one thing to do, as the Garage's own card does since v1.68.0.
   Working on (v1.76.0): `tileWay` in `src/ways.js` gives a tile its picture, words and count from `carWay`, the rule the Garage's card and button use. A shut world says its lock once, in its heading, and its tiles show each car's own way.
-- [ ] **A fresh code review** of v1.60 to v1.74 by helpers that see only the code (`ROADMAP.md`: one every few releases finds real bugs, and the last is long ago). Fix what a player would meet.
-- [ ] **Read visits 701 to 1000** on 12 seeds, from a save of visit 700. Cloud Kingdom opens there.
+  Notes: built as v1.76.0. A tile is the dark shape with a big ?, a round picture of what wins the car (the cup on its own color, the boss, the ring), the words of the car's own card and its count. A price in a shut world says "Buy with coins".
+  Decisions: the locked face of a boss says "Rank up first", as his card does. Three broken copies of the rule, all red (390, 156 and 18 checks). The audit opens every tile's car and compares the words and the count.
+  Helper, two reads: "Fire Station", "School laps" and "Rank up" did not say what to do, and the gray pictures were faint. Fixed and read again, nothing a child is stuck on. Look only, left: the Green Cup and the Country Cup are both gold on green.
+  Full sweep, two runs at 8 sizes (12 lanes, 1330 s). The first had every screen clean and stopped at one page that did not load in 60 s among the race pictures. Its cause was not found: 79 pictures taken right after and the whole second run loaded fine. A page that hangs says what it was doing now and is tried once more.
+  The second run had one fault, in the check and not the game: a rival behind the photo camera is hidden, and the check called him see-through. Read by a probe (`scripts/probes/behind-cam.mjs`: 5 of 363 places, all behind the camera), fixed, seen red on a copy with see-through rivals, and that part run again clean at all 8 sizes.
+  No change to speed, prizes, prices or the save's shape. Not checked on a real tablet or phone.
+- [x] **A fresh code review** of v1.60 to v1.74 by helpers that see only the code (`ROADMAP.md`: one every few releases finds real bugs, and the last is long ago). Fix what a player would meet.
+  Notes: done with v1.76.0. Three helpers side by side on a frozen copy (races, screens, rules and the save), 5 to 7 minutes each, 17 faults, and the replay box under "Found on the way" made 18. 16 are fixed, each with a check seen red on the old code (`scripts/test-review.mjs`, `test-saves.mjs`, `test-replay.mjs`, `test-photo.mjs` and four audit steps). The other two are boxes below.
+  The worst: with the game open twice on one device, the older copy wrote its whole old save over the newer one as it closed, and the backup followed. A copy writes only over the save it read or wrote last now, and loads the newer one when it is looked at again.
+  Two were older than the span, and two came with the crazy cards (a card that opens from a result). One audit step had read the wrong screen on a new save for as long as it stood there (the week's rival lay over the track list).
+- [x] **Read visits 701 to 1000** on 12 seeds, from a save of visit 700. Cloud Kingdom opens there.
+  Notes: done 2026-12-30 with the rules of v1.75.0, no change to the game. None of the 3600 visits is empty, and the longest wait is 13.0 minutes (14, and 1 visit in 200 may be over). The commands are under "Read visits 401 to 700", with full `C:/` paths: a `/c/` path inside `CAREER_SNAP` is not found.
 - [x] **Target:** the kid bot wins a new Moon medal in at least 5.5 of its first 10 shows, and gold on the first Moon road takes it 5 shows or more on the garage that opens the Moon.
   Moved in the open (v1.75.0): it said 6, written before there was a show. The two halves pull against each other. Four roads are open that day, the bot never learns, and with gold in 3 shows it reads 6.2 at most, with gold in 5 to 7 shows 5.9 to 6.0 (1200 runs a road, 45 settings of the medals). Gold that takes a while is worth more to a child than a tenth of a medal, so that half stayed.
   Gate: `scripts/stuntshow.mjs` in `npm run check` (10 s): 5.9 to 6.0 and 5 shows on six seeds, a player who stops in time wins gold on all 8 roads, and tapping all the time wins no silver.
 
+### M18. The ice cream run (planned after M17, one box per release)
+Every way to race so far is about being first, or points. A young child also likes to do a job. Main Street has an Ice Cream shop that gives a few coins a day and nothing else, and Earth is where a player spends the first three months.
+- [ ] **Ice cream run, the rules.** Alone on an Earth road, with ice cream on the roof and friends who wait beside it, each on one side. Drive close to a friend on their side to hand one over. Bumps and hits drop a scoop, and nothing else can go wrong. Pure rules in a file of their own, as `src/stunt.js` is.
+  Read first: how many friends a road holds so that one comes every 5 to 8 seconds, how close a car of the first week and a full car must steer, and what a bot scores that never steers, that steers to each one, and that taps at random (the rule of v1.75.0). Medals get their numbers from that.
+- [ ] **Ice cream run, the game.** It opens from the Ice Cream shop on Main Street (its tap gives the day's treat first, as now), with a card of three pictures the first time. No new tab. The friends are the rare friends of the sticker book and the rivals, drawn already. They wave from far away, cheer when served, and the scoops left stand on the car's roof.
+  A thing beside the road is measured in seconds seen (the rule of v1.41.0). Pay as a Time Trial pays, and a sticker for the first run on each road.
+- [ ] **Something of its own to win:** an ice cream cone to wear on the roof, or a truck in the shop's colors, after a number of friends served that the career run says takes two to three weeks.
+- [ ] **Target:** the kid bot serves 50 to 80 in 100 friends on the garage of the day the shop opens (Rank 12), one that never steers serves under 35, and the first bronze comes in the first run in at least 9 of 10.
+
 ### Found on the way
+- [ ] **A newer save in an older game** (code review, v1.76.0). `port()` drops what it does not know and writes its own lower version, so a save code or Google Save from a newer version loses its newest things there. Refuse a save with a higher version with a word that says to update first. It protects later versions only. Google Save itself stays as it is (see "Waiting for the owner").
+- [ ] **Over the roof of a tunnel** (code review, v1.76.0, look only). Long Moon jumps on an Earth road with a full car and Big Ramps at 5 fly above a tunnel for up to 0.9 s in a race. The state was read, the picture was not looked at. A picture first, then no tunnels on that road or a lower jump under a roof.
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
   (4% allowed).
   Notes: closed with v1.49.0. The first guess here (tires and grip on a track with rings) was wrong: tires 0 to 5 move a car by 0.0% on Asteroid Alley.
@@ -2946,7 +2971,8 @@ Since v1.61 nearly every release gave more twists of the same races. The reading
   others. It is the mean of every car at +1, +3 and +5 now (`best-table.mjs tough`, 20 s): seed 5 went from 97.6% to 98.2% right.
   The gate's picks are split over child processes, with the same numbers as before.
 
-- [ ] **A replay that did not match on a Block road.** `scripts/test-replay.mjs`, kitchen with `blocks`: when the bot used no power-ups and never honked, the replay showed a tower hit 3.75 s before the line that the race had not drawn. With them it matches. Seen once by accident (v1.75.0), cause not looked for. Drive that race with `usePower` and `honk` left out to see it.
+- [x] **A replay that did not match on a Block road.** `scripts/test-replay.mjs`, kitchen with `blocks`: when the bot used no power-ups and never honked, the replay showed a tower hit 3.75 s before the line that the race had not drawn. With them it matches. Seen once by accident (v1.75.0), cause not looked for. Drive that race with `usePower` and `honk` left out to see it.
+  Notes: a real fault, fixed with v1.76.0. The race drives on behind the result card, and what it smashed there was on no tape, so the replay showed it smashed from its start. The tape keeps those late changes apart now. The test drives on for 5 s, not 0.25, and the old code is red on both Block runs.
 
 ### Small delights (take one as the "Polish" piece of any release)
 - The pet, the sticker book, the replay and the photo album moved to M6 as boxes of their own (2026-12-14).
@@ -2972,7 +2998,6 @@ Since v1.61 nearly every release gave more twists of the same races. The reading
 ### Picture leftovers (take one or two as any release's polish)
 One list since v1.68.0, judged by a helper that saw all the screens at once. The 18 lists before it are in this file's history (`git show c47b1f7:PLAN.md`): what later releases fixed went out, and so did every look-only line a child would not notice.
 A picture review adds to this list only what a child would notice, in one line, and a line goes out when it is done. Worst first:
-- [ ] **Mystery cars look alike** in All cars, and a tile's "Deep Blue, Rank 25" and "Coin Truck 0 / 24" do not say what to do. The Garage's own card does since v1.68.0.
 - [ ] **What's new** with many releases is a lot of lines, and "Find it on the Boss tab" can stand twice.
 - [ ] **The gifts not picked** look tappable, and the picked one stands close over the buttons.
 - [ ] **On an upright phone ⏸ and 🤖** are the same dark square side by side.
@@ -2983,6 +3008,7 @@ A picture review adds to this list only what a child would notice, in one line, 
 - [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
 - [ ] **Goals in the Trophy Room:** the coin prizes sit in pills that read as buy buttons.
 - [ ] **A Stunts card's prize,** "5050 for 2580", is two bare numbers, and on the card after a show the medals won are gold pills while the gold medal's is dark.
+- [ ] **The Green Cup and the Country Cup** are both a gold cup on green, in All cars and on the cup list.
 - [ ] **The album's first card** on an upright screen points at a dark wall.
 
 ## Waiting for the owner (do not act on these)
@@ -3567,3 +3593,5 @@ A picture review adds to this list only what a child would notice, in one line, 
   M17 turns away from twists: the readings are clean to visit 700, so the next release is a new thing to do. Next is **A stunt show on the Moon**.
 - 2026-12-30 (v1.75.0): M17's **A stunt show on the Moon** and its **Target**. What went well: the tab, the rules and the card were there already from Toy Track World, and the bot read every number before a screen was drawn. A bot that mashes the button showed that the new thing had no skill in it, before a child could.
   What came back: a target written before the thing was built (6 medals in 10 shows) asked for two things that pull apart, and it moved in the open to 5.5. A new tab broke another list than its own, and only the full sweep's order showed it. Five rules above. Next is **The way to each mystery car**, with **The sweep's parts near their limit**.
+- 2026-12-30 (v1.76.0): M17's **The way to each mystery car**, **The sweep's parts near their limit**, **A fresh code review** and **Read visits 701 to 1000**, so M17 is done and M18 is planned. What went well: helpers who read only the code found in seven minutes what 1000 audit steps had not, since each step asks what someone thought to ask. The open replay box was a real fault too.
+  What came back: a step that read the wrong screen, for the third time (a rule above). A note first said 17 fixed where it was 16, so a count in a note is counted from the list. A review of the code goes on the plan again after about 15 releases (v1.90). M18 is a new thing to do in the first months, on Earth. Next is **Ice cream run, the rules**.

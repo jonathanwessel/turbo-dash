@@ -446,7 +446,11 @@ async function main() {
     return r.result.value;
   };
   const shot = async name => { const r = await c.send("Page.captureScreenshot", { format: "png" }); writeFileSync(join(out, name + ".png"), Buffer.from(r.data, "base64")); };
-  const load = async () => { await c.send("Page.navigate", { url: URL0 }); await wait(500); await until("the game", () => js("!!(window.__td && window.__sweepAll && document.readyState === 'complete')", 5000), 60000); await js("document.fonts.ready.then(() => true)", 20000); await wait(800);
+  // v1.76 one page of about 300 hung as it loaded, at the end of a clean 20 minute sweep, with no word of why. It says what the page was doing now, and tries once more: a game that cannot start fails twice
+  const open = async () => { await c.send("Page.navigate", { url: URL0 }); await wait(500); await until("the game", () => js("!!(window.__td && window.__sweepAll && document.readyState === 'complete')", 5000), 60000); };
+  const load = async () => { try { await open(); } catch (e) { if (!/timed out/.test(e.message)) throw e;
+      const at = await js("JSON.stringify({ at: location.href, state: document.readyState, game: !!window.__td, audit: !!window.__sweepAll, files: performance.getEntriesByType('resource').length, age: Math.round(performance.now() / 1000), kind: performance.getEntriesByType('navigation')[0]?.type })", 5000).catch(() => "the page does not answer");
+      console.log("… lane " + k + ": the game did not load in 60 s (" + at + "). Once more."); await open(); } await js("document.fonts.ready.then(() => true)", 20000); await wait(800);
     // v1.18: a machine with no local voice still shows the 🔊 speaker in the pictures (this one has local voices)
     await js("(window.__td.canSay() || window.__td.fakeVoice(), true)"); };
 
