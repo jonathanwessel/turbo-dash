@@ -10,6 +10,7 @@
 import { RIVALS, PHYSICS, diffOf, MPH } from "../data.js";
 import { KICK, BASE_MAX, rivalBase, rubberBand, rng, strSeed, stepK, trackBonus, bonusWord, bumpKeep, curveShare, TOY_CURVE, lapTop } from "../physics-common.js";
 import { SIZE3D, lift3d, paceFor, sizeIn3d, twistOf } from "../crazy.js";
+import { bossPace } from "../boss-crazy.js";
 import { BALLOONS, BLOCKS, EGGS, VINES, buildToyTrack, sampleAt, trainRolling, DS, LIMIT, BIG, RAINBOW, CLOUD, VINE, MUD, LOGS, rainbowX, windAt, mudAt, swingAt, limitAt, herdAt, strollAt } from "./track.js";
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
@@ -71,7 +72,7 @@ export class ToyRace {
     // a crazy race is a close one: the fastest rival drives at a share of this car's own top speed (v1.65: slower than the track's own too, when the car is. They speed up so much sooner here that the Wind-Up lost every second race on Cloud Bounce at any number), the others in step behind it
     if (Q) { const up = Math.max(0.8, lapTop(stats) / BASE_MAX * V0 * (this.home || 1) * (paceFor(Q, track.world) + lift3d(stats, Q.road, this.phys.wild ? this.home || 1 : 0)) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).x, laneT: 2, knockT: 0, finished: false, air: 0,
-      base: V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];
+      base: Q ? lapTop(stats) / BASE_MAX * V0 * (this.home || 1) * (bossPace(opts.boss.id, Q.id) + lift3d(stats, Q.road, this.phys.wild ? this.home || 1 : 0)) : V0 * opts.boss.speed * this.diff.rival * this.phys.rival, boss: true, btT: 5, bt: 0 }];   // v1.73 as in the classic engine
     this.knock = opts.knock ? { n: 0, pick: rivalPick(opts.knock.diff) } : null;   // 💥 v1.48 Last Car Out (src/knock.js)
     startChase(this, opts, 1, V0 * this.phys.rival, { x: 0, lane: 0 }, car);   // 🚚 v1.49 the Coin Truck (src/chase.js)
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;

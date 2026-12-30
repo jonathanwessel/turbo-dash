@@ -186,7 +186,10 @@ export function drawLandRoad(ctx, W, H, tar, walls) {
   if (walls) for (const s of [-1, 1]) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(W / 2 + s * half(0), sky); ctx.lineTo(W / 2 + s * half(0) * 1.2, sky - H * 0.01); ctx.lineTo(W / 2 + s * half(1) * 1.09, H * 0.94); ctx.lineTo(W / 2 + s * half(1), H); ctx.closePath(); ctx.fill(); }   // the plastic track's white walls
 }
 
-/* me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
+/* where a boss's car stands on the card of his crazy race: lane, how near, how wide, how high. Giant and tiny bosses have the rivals' own places */
+const BOSS_AT = { coins: [0.5, 0.42, 0.17], pads: [0.05, 0.42, 0.17], moon: [0.9, 0.4, 0.15], jumps: [0.5, 0.36, 0.16], turbo: [0.45, 0.4, 0.17], stars: [0.05, 0.4, 0.16], bubbles: [0.55, 0.36, 0.15], balls: [0.1, 0.36, 0.15], blocks: [0.75, 0.72, 0.17], pillows: [0.5, 0.6, 0.17], balloons: [0.35, 0.45, 0.17], rainbows: [0.55, 0.42, 0.16], eggs: [0.85, 0.32, 0.14], vines: [0.6, 0.55, 0.16], boxes: [-0.5, 0.72, 0.17] };
+/* draw.land and draw.boss: v1.73 a boss's own road in place of the world's land, and his car (src/boss-scene.js).
+   me: the player's car as it looks. draw: { car, coin, box, tank, scene } from src/draw.js, handed in so the rules stay free of them */
 export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two = null) {
   const q = twistOf(id), whole = q; const plastic = q.look && ["toy", "cloud", "jungle"].includes(world); if (q.look) { id = q.base?.id || "look"; world = "earth"; }   // v1.70 a dressed road shows its look, not its own world's sky over it. plastic: v1.71 a 3D road keeps its own color and white walls
   if (q.two) {   // each in its own half, with a white line between them
@@ -196,10 +199,10 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     const r = H * 0.15, bar = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(W / 2 - a, H / 2 - b, a * 2, b * 2); ctx.fillRect(W / 2 - b, H / 2 - a, b * 2, a * 2); }; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r * 1.15, 0, 7); ctx.fill(); ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, 7); ctx.fill(); bar(r * 0.62, r * 0.17, "#10142a"); return q;   // not red on white, which is a first-aid sign
   }
   const { sky, at, half } = landAt(W, H), { oval, tri } = pens(ctx), ice = world === "glacier";
-  ctx.save(); const tar = drawLand(ctx, W, H, world, q.look ? (cx, w, h, y, wide) => draw.scene(cx, w, h, y, q.look, wide) : null);   // v1.69 the other road's own sky, hills and things beside it
+  ctx.save(); const tar = draw.land ? draw.land(ctx, W, H) : drawLand(ctx, W, H, world, q.look ? (cx, w, h, y, wide) => draw.scene(cx, w, h, y, q.look, wide) : null);   // v1.69 the other road's own sky, hills and things beside it
   const all = q.three || q.base?.two, has = k => id === k || !!all?.some(t => t.id === k);   // all: more than one thing on one road
   if (has("moon")) { ctx.fillStyle = ice ? "#ffdf6b" : "#fff6cf"; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, H * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = ice ? "#e0b63c" : "#e6d9a0"; for (const [x, y, r] of [[0.84, 0.17, 0.03], [0.885, 0.23, 0.025]]) { ctx.beginPath(); ctx.arc(W * x, H * y, H * r, 0, 7); ctx.fill(); } }
-  drawLandRoad(ctx, W, H, plastic ? draw.road || "#ff8a2e" : q.look ? draw.tar(q.look) : tar, world === "toy" || world === "cloud" || plastic);
+  if (!draw.land) drawLandRoad(ctx, W, H, plastic ? draw.road || "#ff8a2e" : q.look ? draw.tar(q.look) : tar, world === "toy" || world === "cloud" || plastic);
   const X = (lane, u) => W / 2 + lane * half(u);
   const stripes = (lane, u) => { for (let k = 0; k < 6; k++) { const a = u + k * 0.045 * (0.4 + u), b = u + (k + 1) * 0.045 * (0.4 + u); ctx.fillStyle = k % 2 ? "#ffd400" : "#ff7a00"; ctx.beginPath(); ctx.moveTo(X(lane, a) - half(a) * 0.3, at(a)); ctx.lineTo(X(lane, a) + half(a) * 0.3, at(a)); ctx.lineTo(X(lane, b) + half(b) * 0.3, at(b)); ctx.lineTo(X(lane, b) - half(b) * 0.3, at(b)); ctx.closePath(); ctx.fill(); } };   // as on the road
   // as on the road: red and yellow bands over the whole width, with white arrows
@@ -227,8 +230,9 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
     ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.lineWidth = 0.22; for (const [a, b] of [[-0.1, -0.35], [0.15, 0.5]]) { ctx.beginPath(); ctx.moveTo(a, -0.45); ctx.lineTo(b, -0.08); ctx.stroke(); } oval(0, -0.7, 0.5, 0.42, c, -0.3); oval(0.12, -0.6, 0.3, 0.27, "#fff6dc", -0.3); oval(0.42, -1.4, 0.5, 0.42, c); oval(0.8, -1.28, 0.3, 0.24, c); oval(0.5, -1.5, 0.17, 0.19, "#ffffff"); oval(0.56, -1.5, 0.09, 0.12, "#10142a"); ctx.restore(); };
   const vine = (x, y, w, sway = 0) => { ctx.strokeStyle = "#2f7a2a"; ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, w * 0.09); ctx.beginPath(); ctx.moveTo(x + sway, 0); ctx.quadraticCurveTo(x + sway * 0.2, y * 0.5, x, y - w * 0.45); ctx.moveTo(x - w * 0.5, y); ctx.lineTo(x, y - w * 0.45); ctx.lineTo(x + w * 0.5, y); ctx.stroke(); for (let k = 1; k < 4; k++) oval(x + sway * (1 - k / 4) ** 2 + (k % 2 ? 1 : -1) * w * 0.14, (y - w * 0.45) * k / 4, w * 0.17, w * 0.08, "#8be04e", k % 2 ? 0.5 : -0.5); ctx.strokeStyle = "#ff2f3c"; ctx.lineWidth = Math.max(3, w * 0.17); ctx.beginPath(); ctx.moveTo(x - w * 0.5, y); ctx.lineTo(x + w * 0.5, y); ctx.stroke(); for (const s of [-1, 1]) oval(x + s * w * 0.55, y, w * 0.13, w * 0.13, "#ffffff"); };
   // in half a picture tiny cars were specks on a phone, so they are drawn bigger there, and the other half's car is tiny too
-  const size = !two ? 1 : id === "tiny" ? 1.7 : two.some(t => t.id === "tiny") ? 0.75 : 1;
-  const car = (def, lane, u, w, o = {}) => draw.car(ctx, X(lane, u), at(u) - (o.up || 0) * H, W * w * size, def, { road: true, t: 0.4, noShadow: !!o.up, ...o });
+  const size = !two ? draw.boss && id === "tiny" ? 1.6 : 1 : id === "tiny" ? 1.7 : two.some(t => t.id === "tiny") ? 0.75 : 1;
+  const car = (def, lane, u, w, o = {}) => { if (def === me && draw.boss && BOSS_AT[id]) { const [l, v, k] = BOSS_AT[id]; put(draw.boss, l, v, k); } if (def) put(def, lane, u, w, o); };   // his car stands behind the player's
+  const put = (def, lane, u, w, o = {}) => draw.car(ctx, X(lane, u), at(u) - (o.up || 0) * H, W * w * size, def, { road: true, t: 0.4, noShadow: !!o.up, ...o });
   // what lies on each road, on its own card and on the card of three
   const lay = {
     coins: () => { for (let k = 0; k < 9; k++) { const u = 0.12 + k * 0.095; draw.coin(ctx, X(0.6 * Math.sin(k * 0.8 + 0.6), u), at(u) - half(u) * 0.12, half(u) * 0.3 + 4, 0, 0); } },
@@ -270,10 +274,10 @@ export function drawTwist(ctx, W, H, id, me, rivals, draw, world = "earth", two 
   else if (id === "pads") { lay.pads(); car(me, -0.2, 0.97, 0.2, { nitro: true }); }
   else if (id === "moon") { ramp(0.88); lift(X(0, 0.45), at(0.45), W * 0.2); car(me, 0, 0.45, 0.22, { up: 0.2 }); }
   else if (id === "jumps") { lay.jumps(); lift(X(-0.55, 0.62), at(0.64), W * 0.17); car(me, -0.55, 0.62, 0.18, { up: 0.12 }); }
-  else if (id === "turbo") { draw.tank(ctx, W * 0.86, H * 0.32, H * 0.42); car(rivals[1], 0.45, 0.4, 0.1); car(me, -0.05, 0.94, 0.23, { nitro: true }); }
+  else if (id === "turbo") { if (draw.boss) draw.tank(ctx, W * 0.74, H * 0.21, H * 0.32); else draw.tank(ctx, W * 0.86, H * 0.32, H * 0.42); car(rivals[1], 0.45, 0.4, 0.1); car(me, -0.05, 0.94, 0.23, { nitro: true }); }
   else if (id === "stars") { lay.stars(); car(me, -0.3, 0.97, 0.2, { nitro: true }); }
   else if (id === "bubbles") { lay.bubbles(); car(me, -0.35, 0.62, 0.19, { up: 0.14 }); lay.pearls(); }
-  else if (id === "balls") { lay.balls(); car(me, 0.3, 0.97, 0.19, { nitro: true }); if (!two) draw.tank(ctx, W * 0.9, H * 0.76, H * 0.34); }
+  else if (id === "balls") { lay.balls(); car(me, 0.3, 0.97, 0.19, { nitro: true }); if (!two && !draw.boss) draw.tank(ctx, W * 0.9, H * 0.76, H * 0.34); }
   else if (id === "blocks") { lay.blocks(); car(me, -0.3, 0.97, 0.2, { nitro: true }); lay.flying(); }
   else if (id === "pillows") { lay.pillows(); lift(X(-0.3, 0.66), at(0.62), W * 0.17); car(me, -0.3, 0.62, 0.19, { up: 0.16 }); for (const [x, y] of [[0.52, 0.4], [0.6, 0.27], [0.69, 0.2]]) draw.coin(ctx, W * x, H * y, H * 0.12, 0, 0); }
   else if (id === "balloons") { lay.balloons(); car(me, -0.38, 0.97, 0.2, { nitro: true }); }

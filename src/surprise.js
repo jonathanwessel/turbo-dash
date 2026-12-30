@@ -4,6 +4,7 @@
 import { CARS, PAINTS, STICKERS, TRACKS, trackOpen } from "./data.js";
 import { MY_HORNS } from "./horn.js";
 import { addStamp } from "./paint.js";
+import { allTwists } from "./boss-crazy.js";
 
 // quiet races in a row before a surprise: every second one until SURPRISE.rank, then rarer, so the last ones last a while. The horns (v1.56, M13) come from that rank on, or
 // once the paints and stickers are gone, and before any paint that is left, so a player of an older save finds them too
@@ -15,7 +16,7 @@ const mine = (S, q) => q.kind === "paint" ? S.paints : q.kind === "horn" ? S.hor
 
 /* how many things the player has found, opened, won or bought. A race with a higher count than the one before had something new */
 export const newCount = S => S.owned.length + (S.pets?.length || 0) + (S.hats?.length || 0) + (S.crazy?.n || 0) + S.paints.length + S.stickers.length + (S.book?.got.length || 0) + S.rank
-  + Object.keys(S.bosses || {}).length + TRACKS.filter(t => trackOpen(S, t)).length;
+  + Object.keys(S.bosses || {}).length + allTwists(S) + TRACKS.filter(t => trackOpen(S, t)).length;
 
 /* a race starts: what came since the last one (a rank, a car, a pet) was new too, and the quiet races count from here */
 export function surpriseBefore(S) { const g = S.gifts, n = newCount(S); if (n !== g.n) { g.n = n; g.quiet = 0; } }

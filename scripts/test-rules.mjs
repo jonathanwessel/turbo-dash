@@ -28,7 +28,7 @@ const sunny = TRACKS[0], race = (place, extra = {}) => ({ place, coins: 12, time
   check(v[0] === b && v[1] === 2 * b && v[2] === 4 * b, `chests ${v}`);
 }
 { // 👑 boss rounds (v1.15): 5000 and the car the first time, then Rounds 2 to 4 pay 2000, 3000, 4000 and get 4% faster
-  // each time, Round 2 gives the boss's own paint once, and after Round 4 the boss stays at its fastest and pays 1000
+  // each time, Round 2 gives the boss's own paint once, and after Round 4 he comes back crazy (v1.73, scripts/test-boss-crazy.mjs)
   const S = fresh({ paints: ["stock"] }), b = BOSSES[0], paint = bossPaint(b);
   check(paint && paint.price == null && PAINTS.filter(p => p.boss === b.id).length === 1, "each boss has one paint that is never sold");
   check(BOSSES.every(x => bossPaint(x) && x.again), "every boss has a paint and a rematch line");
@@ -42,8 +42,8 @@ const sunny = TRACKS[0], race = (place, extra = {}) => ({ place, coins: 12, time
   check(!bossPaintNext(S, b), "the paint is only given once");
   const r3 = bossReward(S, b), r4 = bossReward(S, b);
   check(r3.bonus === 3000 && r4.bonus === 4000 && !r3.paint && !r4.paint && S.paints.filter(p => p === paint.id).length === 1, "Rounds 3 and 4 pay 3000 and 4000");
-  check(bossLevel(S, b) === BOSS_ROUNDS.max && bossPrize(S, b) === REWARDS.bossAgain && bossRound(S, b) === 5, "after Round 4 the boss stays at its fastest and pays 1000");
-  const r5 = bossReward(S, b); check(r5.bonus === 1000 && bossLevel(S, b) === BOSS_ROUNDS.max && S.coins === 15000, "Round 5 pays 1000");
+  check(bossLevel(S, b) === BOSS_ROUNDS.max && bossPrize(S, b) === 3000 && bossRound(S, b) === 5, "after Round 4 a crazy race pays 3000");
+  const r5 = bossReward(S, b); check(r5.bonus === 3000 && r5.twist && bossLevel(S, b) === BOSS_ROUNDS.max && S.coins === 17000, "the first crazy race pays 3000");
   check(S.museum.filter(e => e.text.startsWith("Beat")).length === 1 && S.museum.filter(e => e.text.startsWith("Won Round")).length === 3, "the Museum keeps the first win and Rounds 2 to 4 (and counts one boss)");
   check(S.chips === 1, "a boss's chip is paid once");
   const P = fresh({ paints: ["stock", paint.id], bosses: { [b.id]: 1 } }); check(!bossPaintNext(P, b) && !bossReward(P, b).paint, "a paint already owned is not given twice");

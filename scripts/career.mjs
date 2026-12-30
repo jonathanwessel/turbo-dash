@@ -17,6 +17,7 @@ import { RARE, rareFor } from "../src/rare.js";
 import { treasureFor } from "../src/treasure.js";
 import { HATS, dareFor, dareResult } from "../src/hats.js";
 import { crazyDone, crazyFor } from "../src/crazy.js";
+import { bossTwist, twistsBeaten, twistsOf } from "../src/boss-crazy.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
 import { surpriseAfter, surpriseBefore, surpriseTrial, takeSurprise } from "../src/surprise.js";
 import { easierRace, goalTrack } from "../src/ways.js";
@@ -70,7 +71,7 @@ const used = {}, boughtUps = { engine: 0, turbo: 0, tires: 0, magnet: 0 }, labSp
 const S = {
   coins: 0, owned: ["zippy"], car: "zippy", ups: { zippy: NO_UPS() }, best: {}, bestD: {}, research: {}, lab: { benches: [] },
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
-  bosses: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
+  bosses: {}, bossCrazy: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0 }, chase: { lvl: 0, best: 0, wins: 0, races: 0 }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
   museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, crazy: { n: 0, met: [] }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
@@ -142,7 +143,7 @@ function drive(track, run) {
 const weatherFor = t => t.world === "earth" && S.rank >= 2 && Math.random() < 0.25 ? (t.theme === "snow" ? "snow" : ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"].includes(t.theme) ? "rain" : null) : null;
 // 🎯 the rival of the week (v1.13) is in every race and cup race, on the career's own calendar
 const date = () => new Date(2027, 0, 1 + day, 12);
-let weekBonus = 0, weekBeats = 0, rematchWins = 0;
+let weekBonus = 0, weekBeats = 0, rematchWins = 0, twistWins = 0;
 // the world the bot is racing in today: the world of its hardest open track (v1.44: it read the last one in the list, which is
 // Glacier's, so no boss of a later world ever got a rematch)
 const carWorld = () => TRACKS.reduce((a, t) => trackOpen(S, t) && t.diff > (a?.diff ?? -1) ? t : a, null)?.world;
@@ -154,11 +155,12 @@ const race = (track, diff, cup = false) => {
   return r;
 };
 
+const bossLog = [];   // v1.73 the garage that won each boss's fourth crown (CAREER_BOSS=<file>): the one that meets his crazy races (scripts/boss-garages.mjs)
 function playBoss(b) {
   const t = TRACKS.find(x => x.id === b.track);
-  const r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, { ...b, def: CARS.find(c => c.id === b.car), speed: bossSpeed(b, bossLevel(S, b)) }));
+  const r = drive(t, car => runRace(t, car, S.ups[car.id], "normal", "kid", S.research, 0, { ...b, def: CARS.find(c => c.id === b.car), speed: bossSpeed(b, bossLevel(S, b)) }, false, null, null, null, { crazy: bossTwist(S, b) }));
   reward(t, r, "normal", { boss: true });
-  if (r.place === 1) { const w = bossReward(S, b, today()); gate("boss:" + b.id + (w.round > 1 ? ":" + w.round : ""), w.round > 1 ? `Won Round ${w.round} against ${b.name}` : `Beat ${b.name}`); if (w.round > 1 && w.round <= 4) rematchWins++; }
+  if (r.place === 1) { const w = bossReward(S, b, today()); gate("boss:" + b.id + (w.round > 1 ? ":" + w.round : ""), w.round > 1 ? `Won Round ${w.round} against ${b.name}` : `Beat ${b.name}`); if (w.round > 1 && w.round <= 4) rematchWins++; if (w.fresh) { twistWins++; seenNew("bosscrazy:" + b.id + " " + w.twist); } if (w.round === 4) bossLog.push({ boss: b.id, day, rank: S.rank, car: S.car, ups: { ...S.ups[S.car] }, lab: { ...S.research } }); }
 }
 
 /* 🚚 v1.49 the Coin Truck, about one race in ten from its rank on. It has no Auto Steer, so every bot steers it by hand. chaseLog: [rank, level, bumps] */
@@ -312,8 +314,8 @@ for (day = (START?.day || 0) + 1; day <= MAX_DAYS; day++) {
     if (!trialToday && n === 3 && !(HOUR && S.rank < OPEN_RANK.trial)) { trialToday = true; if (playTrial()) { collectLab(); claimGoals(); rankUps(); spend(); continue; } }
     const boss = BOSSES.find(b => !S.bosses[b.id] && S.rank >= b.rank && trackOpen(S, TRACKS.find(t => t.id === b.track)));
     if (boss && Math.random() < 0.15) { playBoss(boss); collectLab(); claimGoals(); rankUps(); spend(); continue; }
-    // 👑 v1.15: now and then a rematch against a beaten boss (Rounds 2 to 4), on that boss's world
-    const again = !boss && BOSSES.find(b => S.bosses[b.id] >= 1 && S.bosses[b.id] <= 3 && b.world === carWorld());
+    // 👑 v1.15: now and then a rematch against a beaten boss (Rounds 2 to 4, then v1.73 his crazy races), on that boss's world
+    const again = !boss && BOSSES.find(b => S.bosses[b.id] >= 1 && twistsBeaten(S, b) < twistsOf(b).length && b.world === carWorld());
     if (again && Math.random() < 0.04) { playBoss(again); collectLab(); claimGoals(); rankUps(); spend(); continue; }
     if (S.rank >= OPEN_RANK.knock && Math.random() < KNOCK_SHARE && playKnock()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
     if (S.rank >= OPEN_RANK.chase && Math.random() < CHASE_SHARE && playChase()) { collectLab(); claimGoals(); rankUps(); spend(); continue; }
@@ -367,12 +369,14 @@ if (HOUR) {   // its own short report, and no gate of the long career
   writeFileSync(process.env.CAREER_JSON, JSON.stringify({ seed: process.env.CAREER_SEED, races: hourRaces, news: hourNew, rank: S.rank, coins: S.coins, ups: boughtUps, owned: S.owned, visits, buys: hourBuys, dares, crazies }) + "\n");
   process.exit(0);
 }
+if (process.env.CAREER_BOSS) writeFileSync(process.env.CAREER_BOSS, JSON.stringify({ log: bossLog, last: { car: S.car, ups: S.ups[S.car], lab: S.research, owned: S.owned, all: S.ups }, days: S.days }) + "\n");
 const months = d => d < 60 ? `day ${d}` : `day ${d} (~${(d / 30).toFixed(1)} months)`;
 console.log(`\nCareer: ${RACES_PER_DAY} races a day (${Math.round(RACES_PER_DAY * 75 / 60)} min), rank cap ${RANK_CAP}${DEVICE.no3d ? " (a device with no 3D)" : ""}\n`);
 for (const g of gates) console.log(`  ${months(g.day).padEnd(24)} race ${String(g.race).padStart(5)}  ${g.text}`);
 console.log(`\nAfter ${Math.min(day, MAX_DAYS)} days: rank ${S.rank}, Auto Steer ${lv("autoSteer")}, coins ${S.coins}, chips ${S.chips}, research levels ${Object.values(S.research).reduce((a, b) => a + b, 0)}, cars ${S.owned.length}/${CARS.length}`);
 console.log(`Rival of the week: beaten ${weekBeats} times below the cap, bonus coins ${weekBonus}`);
-console.log(`Boss rematches: ${rematchWins} round wins, rounds won per boss ${BOSSES.map(b => b.id + " " + Math.max(0, (S.bosses[b.id] || 0) - 1)).join(", ")}`);
+console.log(`Crazy bosses: ${twistWins} twists beaten of ${BOSSES.reduce((n, b) => n + twistsOf(b).length, 0)}, per boss ${BOSSES.map(b => b.id + " " + twistsBeaten(S, b)).join(", ")}`);
+console.log(`Boss rematches: ${rematchWins} round wins, rounds won per boss ${BOSSES.map(b => b.id + " " + Math.max(0, Math.min(4, S.bosses[b.id] || 0) - 1)).join(", ")}`);
 const need = rankNeeds(S.rank, S); console.log("Fronts for next rank: " + FRONTS.map(f => `${f.name} ${f.have(S)}/${need[f.id]}`).join(", "));
 // 🤖 what did the work (v1.20): races per car, upgrades bought by kind, Lab coins by project
 const share = Object.entries(used).sort((a, b) => b[1] - a[1]), races = share.reduce((a, [, n]) => a + n, 0);

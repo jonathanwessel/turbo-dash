@@ -5,6 +5,7 @@
 import { stuntGoals, stuntMedal } from "./stunt.js";
 import { KNOCK, knockLevel, knockPay, nextLevel } from "./knock.js";
 import { CHASE, chaseLevel, chaseNext, chasePay } from "./chase.js";
+import { bossTwist, crazyBoss, crazyPrize, crazyWins, twistsBeaten, twistsOf } from "./boss-crazy.js";
 import { CARS, earnHave, REWARDS, UPGRADES, CUP_POINTS, TRACKS, PAINTS, BOSS_ROUNDS, prizeFor, diffOf, starsFor, trialMedal, trialPay, trackOpen, inSeason, GOOD_STUDENT } from "./data.js";
 
 export const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -69,21 +70,24 @@ export const bossWins = (S, b) => S.bosses[b.id] || 0;
 export const bossRound = (S, b) => bossWins(S, b) + 1;
 export const bossLevel = (S, b) => Math.min(bossWins(S, b), BOSS_ROUNDS.max);
 export const bossSpeed = (b, level) => b.speed * (1 + BOSS_ROUNDS.speed * level);
-/* the coins the next win pays: 5000 the first time, then 2000, 3000 and 4000, then 1000 */
-export const bossPrize = (S, b) => { const w = bossWins(S, b); return !w ? REWARDS.bossFirst : w <= BOSS_ROUNDS.max ? BOSS_ROUNDS.prize[w] : REWARDS.bossAgain; };
+/* the coins the next win pays: 5000 the first time, then 2000, 3000 and 4000, then a crazy race's (v1.73, src/boss-crazy.js) */
+export const bossPrize = (S, b) => { const w = bossWins(S, b); return crazyBoss(S, b) ? crazyPrize(S, b) : !w ? REWARDS.bossFirst : BOSS_ROUNDS.prize[w]; };
 export const bossPaint = b => PAINTS.find(p => p.boss === b.id) || null;
 /* the next win's paint: the boss's own paint, for the first rematch win (Round 2) if not owned yet */
 export const bossPaintNext = (S, b) => { const p = bossPaint(b); return p && bossWins(S, b) === 1 && !S.paints.includes(p.id) ? p : null; };
 /* a boss race won: the round's coins, the boss's car and a chip the first time, its paint in Round 2 */
 export function bossReward(S, b, day) {
-  const wins = bossWins(S, b), first = !wins, bonus = bossPrize(S, b), paint = bossPaintNext(S, b);
+  const wins = bossWins(S, b), first = !wins, bonus = bossPrize(S, b), paint = bossPaintNext(S, b), twist = bossTwist(S, b), had = twistsBeaten(S, b);
+  if (twist) S.bossCrazy = { ...S.bossCrazy, [b.id]: crazyWins(S, b) + 1 };
   S.bosses[b.id] = wins + 1; S.coins += bonus;
   if (first) museumAdd(S, b.icon, `Beat ${b.name}`, day);
   else if (wins <= BOSS_ROUNDS.max) museumAdd(S, b.icon, `Won Round ${wins + 1} against ${b.name}`, day);
+  const beaten = twistsBeaten(S, b), full = beaten > had && beaten === twistsOf(b).length;   // full: his last twist is beaten
+  if (full) museumAdd(S, b.icon, `Won every crazy race against ${b.name}`, day);
   if (paint) S.paints.push(paint.id);
   const car = grantCar(S, b.car);
   const gotChip = chip(S, "boss:" + b.id);
-  return { first, round: wins + 1, bonus, car, chip: gotChip, paint };
+  return { first, round: wins + 1, bonus, car, chip: gotChip, paint, twist, fresh: beaten > had, full };
 }
 /* a Time Trial finished (len = track length); the ghost is saved by the game, not here.
    now (ms): the Good Student bonus is paid on medal coins and road coins, the same as a race. */

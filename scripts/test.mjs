@@ -24,6 +24,7 @@ const TESTS = [
   "test-knock.mjs",
   "test-chase.mjs",
   "test-boss-scene.mjs",
+  "test-boss-crazy.mjs",
   "test-surprise.mjs",
   "test-treasure.mjs",
   "test-hats.mjs",

@@ -3,8 +3,8 @@
 //   "knock" 💥 Last Car Out: the player's car is past the sign, and the last car bursts
 //   "chase" 🚚 the Coin Truck: a bump, and coins fly out
 // The card cuts the picture to its own shape (object-fit: cover), so all that matters stands inside SAFE, the middle part every card shows.
-import { drawCar, drawScene } from "./draw.js";
-import { drawLand, drawLandRoad } from "./crazy.js";
+import { drawBox, drawCar, drawCoin, drawScene } from "./draw.js";
+import { drawLand, drawLandRoad, drawTwist } from "./crazy.js";
 import { burst, drawOutSign } from "./knock-draw.js";
 import { drawSpill, truckTall } from "./chase-draw.js";
 import { drawEmojiText } from "./emoji.js";
@@ -41,3 +41,14 @@ export function drawBossScene(ctx, kind, o) {
     car(o.me, 0.4, 0.93, 0.28);
   }
 }
+/* v1.73 a crazy boss: the twist's own picture on his road, with his face over the horizon and his car in it. o: { track, icon, def (his car), me } */
+export function drawBossTwist(ctx, W, H, twist, o) {
+  ctx.clearRect(0, 0, W, H);
+  const X = W * (twist === "eggs" ? 0.66 : 0.34);   // to the side: in the middle the giant car and the flying one stood before it
+  const land = cx => { drawRoadLand(cx, W, H, o.track); cx.save();
+    const glow = cx.createRadialGradient(X, H * 0.24, H * 0.05, X, H * 0.24, H * 0.3); glow.addColorStop(0, "rgba(255,236,170,0.85)"); glow.addColorStop(1, "rgba(255,236,170,0)"); cx.fillStyle = glow; cx.fillRect(0, 0, W, H * 0.6);
+    cx.font = `${Math.round(H * 0.34)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; drawEmojiText(cx, o.icon, X, H * 0.22); cx.restore(); };
+  drawTwist(ctx, W, H, twist, o.me, [o.def, null, null, null], { car: drawCar, coin: drawCoin, box: drawBox, tank: turboTank, land, boss: o.def }, o.track.world);
+}
+/* the orange Turbo button, as on every crazy race's card */
+export function turboTank(cx, x, y, r) { cx.fillStyle = "#ffa51f"; cx.strokeStyle = "#ffffff"; cx.lineWidth = r * 0.1; cx.beginPath(); cx.arc(x, y, r * 0.5, 0, 7); cx.fill(); cx.stroke(); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `${Math.round(r * 0.6)}px sans-serif`; drawEmojiText(cx, "🚀", x, y); }

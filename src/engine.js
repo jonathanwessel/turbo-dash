@@ -5,6 +5,7 @@ import { honk, tickHonks, drawHornBubble } from "./horn.js";
 import { startPet, tickPet, petCheer } from "./pet.js";
 import { drawDareBadge, startDare, tickDare } from "./hats.js";
 import { crazyRoad, paceFor, twistOf } from "./crazy.js";
+import { bossPace, bossWords, tankLift } from "./boss-crazy.js";
 import { drawTargetBadge, weekBase } from "./rival-week.js";
 import { drawFaceBubble, faceShow } from "./faces.js";
 import { buildToyTrack } from "./toy/track.js";
@@ -354,7 +355,7 @@ export class Race {
     if (Q) { const up = Math.max(1, lapTop(stats) * this.home * this.phys.top * paceFor(Q, track.world) / this.rivals[0].base); for (const c of this.rivals) c.base *= up; }
     // 👑 boss race: just you and the boss (who fires Turbo every few seconds)
     if (opts.boss) this.rivals = [{ def: opts.boss.def, name: opts.boss.name, ...slot(4), speed: 0, lane: slot(4).offset, laneT: 2, knockT: 0, wobT: 0, finished: false, air: 0, vy: 0,
-      base: BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0 }];
+      base: Q ? lapTop(stats) * this.home * this.phys.top * (bossPace(opts.boss.id, Q.id) + tankLift(stats)) : BASE_MAX * opts.boss.speed * this.diff.rival * this.phys.top, boss: true, btT: 5, bt: 0, pick: Q ? stats.accel * 4 / BASE_MAX : 1 }];   // v1.73 a crazy boss is a close race with any car, so he speeds up as it does (at a plain boss's rate he was not at his speed before a fast car's race was half over)
     startChase(this, opts, SEG, BASE_MAX * this.phys.top * (this.phys.rival || 1), { offset: 0, lane: 0 }, car);   // 🚚 v1.49: just you and the Coin Truck (src/chase.js)
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
@@ -385,7 +386,7 @@ export class Race {
       }
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
-    if (Q) this.popup(Q.word, "#ffd400");
+    if (Q) this.popup(opts.boss ? bossWords(Q.id).word : Q.word, "#ffd400");
     startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
     this.tape.start(this);
   }
@@ -694,7 +695,7 @@ export class Race {
       if (this.track.layout === "blocks" && this.state !== "demo") { const cs = this.segAt(c.dist + 6 * SEG); if (Math.abs(cs.curve) > BLOCK_CURVE * 0.5 || Math.abs(this.segAt(c.dist).curve) > BLOCK_CURVE * 0.5) target *= 0.92; }
       if (c.knockT > 0) target *= 0.75;
       if (this.knock) target *= rivalPace(this);   // 💥 v1.48
-      c.speed += clamp(target - c.speed, -BASE_MAX * dt / 2 * (c.truck ? TRUCK_SLOW : 1), BASE_MAX * dt / 4 * (this.knock ? this.knock.pick : c.truck ? TRUCK_PICK : 1));
+      c.speed += clamp(target - c.speed, -BASE_MAX * dt / 2 * (c.truck ? TRUCK_SLOW : 1), BASE_MAX * dt / 4 * (this.knock ? this.knock.pick : c.truck ? TRUCK_PICK : c.pick || 1));
       if (c.air <= 0 && this.state !== "demo") { const hill = slopeOf(this.segAt(c.dist)) * HILL * dt; if (hill) c.speed = Math.max(Math.min(c.speed, BASE_MAX * 0.2), c.speed - hill); }
       c.laneT -= dt;
       if (c.laneT <= 0) { c.lane = [-0.6, 0, 0.6][Math.floor(this.rand() * 3)]; c.laneT = 2 + this.rand() * 4; }

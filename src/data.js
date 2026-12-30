@@ -171,7 +171,7 @@ export const REWARDS = {
   coinBoost: 0.05,                        // per Coin Boost research level
   sparkle: 0.1,                           // clean-car bonus: 10% of the prize (at least 5)
   chestBase: trackDiff => 30 + 25 * trackDiff, luckyChests: 0.15,
-  bossFirst: 5000, bossAgain: 1000, bossLoss: 0.5,   // bossLoss: a boss race that isn't won pays half its place's prize
+  bossFirst: 5000, bossLoss: 0.5,   // bossLoss: a boss race that isn't won pays half its place's prize
   cupShare: [1, 0.6, 0.4, 0.25, 0.15, 0.15],
   rankUp: rank => 200 * rank, rankChipFrom: 5,
   gift: streak => 100 + 50 * Math.min(streak, 7),
@@ -191,7 +191,7 @@ export const BOSSES = [
 ];
 /* 👑 Boss rematches (v1.15): after a win the boss comes back for another round, 4% faster each time for 3 rounds
    (Round 2, 3 and 4), paying more each time. The first rematch win (Round 2) gives that boss's own paint. After
-   Round 4 the boss stays at its fastest and a win pays REWARDS.bossAgain. `npm run sim -- boss` proves every round
+   Round 4 he comes back with a twist of the crazy races (v1.73, src/boss-crazy.js). `npm run sim -- boss` proves every round
    can be won. */
 export const BOSS_ROUNDS = { max: 3, speed: 0.04, prize: [0, 2000, 3000, 4000] };
 /* One place for "opens at Rank N" (keep in step with RANK_UNLOCKS) */

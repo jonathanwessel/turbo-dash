@@ -15,7 +15,7 @@ import { MY_HORNS } from "./horn.js";
 import { hatOf } from "./hats.js";
 import { crazyKey } from "./crazy.js";
 
-export const SAVE_VERSION = 37;
+export const SAVE_VERSION = 38;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -47,6 +47,7 @@ const DEFAULTS = () => ({
   horns: ["classic"], horn: "classic",   // 📯 v34 (1.56): the player's horns (MY_HORNS in src/horn.js), and the one on the horn button
   hats: [], hat: "", dareLost: 0,   // 🎩 v36 (1.60): the hats won from rivals (src/hats.js), the one the car or the pet wears ("" = none), and the dares lost in a row for the next one
   crazy: { n: 0, met: [] },   // v37 (1.61): crazy races (src/crazy.js): how many were raced, and each twist met on each track ("giant:farm")
+  bossCrazy: {},       // 👑 v38 (1.73): boss id -> crazy races won against him after his fourth crown (src/boss-crazy.js)
   rank: 1, diff: "normal",
   bestD: {},           // "trackId:difficulty" -> best place
   mastery: {},         // "trackId:difficulty" -> wins there (Track Mastery stars)
@@ -228,6 +229,8 @@ export function port(d) {
   s.hat = s.hats.includes(d.hat) ? d.hat : ""; s.dareLost = Math.round(num(d.dareLost, 0, 0, 99));
   // v37 (1.61): crazy races. An older save has raced none
   s.crazy = (q => { const met = [...new Set(arr(q.met).filter(crazyKey))].slice(0, 16000); return { n: Math.max(met.length, Math.round(num(q.n, 0, 0, 1e6))), met }; })(obj(d.crazy));
+  // 👑 v38 (1.73): crazy bosses. An older save has won none, whatever its rounds, so every twist is still to come
+  s.bossCrazy = Object.fromEntries(Object.entries(obj(d.bossCrazy)).filter(([k, v]) => BOSSES.some(b => b.id === k) && +v >= 1).map(([k, v]) => [k, Math.round(num(+v, 1, 1, 9999))]));
   s.v = SAVE_VERSION;
   return s;
 }
