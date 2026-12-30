@@ -17,6 +17,8 @@ import { rareOf, rareRun, rareAhead, drawRare, TELL, TOLD } from "./rare.js";
 import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
 import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knock.js";
+import { drawIceFriend, drawRoadCone, drawToss } from "./icecream-draw.js";
+import { ICE, clearRoad, iceStats, startIce, tickIce, dropScoop } from "./icecream.js";
 import { drawOutSign } from "./knock-draw.js";
 import { drawSpill } from "./chase-draw.js";
 import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, tickChase } from "./chase.js";
@@ -288,7 +290,7 @@ export function buildTrack(track, extra = "") {
     segs[k].bridgeStart = true; segs[k + len - 1].bridgeEnd = true;
     i = k + len;
   }
-  if (extra) crazyRoad(segs, extra, START, RAMP_LEN);
+  if (extra === "ice") clearRoad(segs, track, START); else if (extra) crazyRoad(segs, extra, START, RAMP_LEN);
   const T = { segs, length: segs.length * SEG, theme: th, track };
   trackCache.set(id, T);
   while (trackCache.size > 3) trackCache.delete(trackCache.keys().next().value);   // keep the last 3 tracks (v1.11: all of them took ~38 MB)
@@ -320,14 +322,15 @@ export class Race {
   /* opts: { diff: "easy" | "normal" | "hard", helper: 0-2 steering help from Parent Corner } */
   setup(track, mode, car, stats, opts = {}) {
     const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = Q?.rival || 1; this.mySize = Q?.me || 1;   // v1.61 a crazy race (src/crazy.js)
-    this.T = buildTrack(Q?.look ? { ...track, theme: Q.look } : track, Q?.road);
+    this.T = buildTrack(Q?.look ? { ...track, theme: Q.look } : track, opts.ice ? "ice" : Q?.road);
     this.diff = diffOf(opts.diff);
     this.phys = PHYSICS[track.world] || PHYSICS.earth; if (Q?.gravity) this.phys = { ...this.phys, gravity: Q.gravity };
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
+    if (opts.ice) stats = iceStats(stats);
     this.assist = Math.max(this.diff.assist, opts.helper || 0);   // softer curves (Easy, or the parent helper)
     this.pull = opts.helper || 0;                                   // steering FOR the kid: only if a grown-up turns it on
     this.stunt = mode === "race" && !!opts.stunt; this.points = 0; this.flips = 0; this.wobbles = 0;   // 🎢 v1.75 a Stunt Show run on the Moon (src/stunt.js): alone, scored on stunts, with no Auto Steer
-    this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
+    this.autoLvl = mode === "race" && !this.stunt && !opts.ice ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const s of this.T.segs) { for (const c of s.coins) c.taken = false; if (s.boxes) for (const b of s.boxes) b.until = 0; if (s.star != null) s.starLap = -1; }
     this.jumpK = track.bigJump ? BIG_JUMP : 1;   // 🕳️ Big Crater Jump (v1.24)
     this.power = null; this.shieldT = 0; this.magnetT = 0; this.parts = [];
@@ -363,7 +366,7 @@ export class Race {
     // ⏱️ Time Trial: alone on the road (plus your best run as a see-through ghost); the run is recorded for the next ghost
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "", hat: "" };
-    if (this.trial || this.stunt) this.rivals = [];
+    if (this.trial || this.stunt || opts.ice) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
     const wk = mode === "race" && !opts.boss && !this.trial && opts.weekRival, wr = wk && this.rivals[wk.i];
@@ -390,7 +393,8 @@ export class Race {
     }
     if (this.weather && mode !== "demo") this.popup(this.weather === "rain" ? "🌧️ RAINY RACE!" : "🌨️ SNOWY RACE!", "#bfe9ff");
     if (Q) this.popup(opts.boss ? bossWords(Q.id).word : opts.chase ? modeWords("chase", Q.id).word : Q.word, "#ffd400");
-    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial && !this.stunt ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
+    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial && !this.stunt && !opts.ice ? opts.dare : null);   // 🎩 v1.60 the rival with a hat
+    startIce(this, mode === "race" && opts.ice, START);   // 🍦 v1.77 the ice cream run (src/icecream.js)
     this.tape.start(this);
   }
 
@@ -439,7 +443,10 @@ export class Race {
     return ahead === null || ahead > 260 ? null : { ahead, z: mod(z + ahead * SEG, L), runs: z / SEG > R.from };
   }
   segAt(dist) { const s = this.T.segs; return s[Math.floor(mod(this.startZ + dist, this.T.length) / SEG) % s.length]; }
-  popup(text, color = "#fff") { this.popups.push({ text, color, age: 0, x: (Math.random() - 0.5) * 0.2 }); }
+  popup(text, color = "#fff") {
+    if (this.ice) this.tape.drop(this);   // 🍦 v1.77 one word at a time: YUM! lay over BOOST!
+    this.popups.push({ text, color, age: 0, x: (Math.random() - 0.5) * 0.2 }); if (this.ice) this.popups.at(-1).box = true;
+  }
   /* The Auto Steer brain. Each level band adds a skill (see ROADMAP.md); returns a steer value -1..1. */
   autoSteer(seg) {
     const L = this.autoLvl, p = this.player, segs = this.T.segs, N = segs.length, idx = seg.index;
@@ -499,7 +506,7 @@ export class Race {
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
 
-  update(dt) { this.step(dt); tickPet(this, dt); tickDare(this); this.tape.add(this); }
+  update(dt) { this.step(dt); tickIce(this, SEG); tickPet(this, dt); tickDare(this); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks;
@@ -622,7 +629,7 @@ export class Race {
       const a = Math.abs(p.offset);
       p.offset = seg.barrier * (a - BARRIER < 0.1 ? BARRIER : Math.max(BARRIER, a - dt * 4));
       if (this.bonkCD <= 0 && !auto) {
-        this.bonkCD = 0.6; p.speed *= bumpKeep(0.88, S); this.shake = Math.max(this.shake, 0.25); h.sfx("bonk"); this.popup("BONK!", "#ffffff");
+        this.bonkCD = 0.6; p.speed *= bumpKeep(0.88, S); this.shake = Math.max(this.shake, 0.25); h.sfx("bonk"); this.popup("BONK!", "#ffffff"); dropScoop(this);
         this.sparks(0.5 + seg.barrier * 0.1, 0.88, 10, "#ffb020");
         if (!this.cornerTip) { this.cornerTip = true; setTimeout(() => this.popup("Steer early into the corners!", "#ffd400"), 500); }
       }
@@ -762,7 +769,7 @@ export class Race {
       // everyone's place: finishers in order, then the rest by how far they got. 0 = player, 1-5 = rivals
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, flips: this.flips, wobbles: this.wobbles, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, served: this.ice?.served, dropped: this.ice?.dropped, flips: this.flips, wobbles: this.wobbles, seen: raceStickers(this.track, this.bookOpts) });
     }
     this.inTunnel = !!this.segAt(p.dist).tunnel;
     h.engine(p.speed / BASE_MAX, fast, this.inTunnel);
@@ -832,7 +839,7 @@ export class Race {
       const reach = c.h ? p.air > 120 : p.air < 200;
       if (!c.taken && reach && Math.abs(c.offset - p.offset) < CAR_W * 0.5 + 0.1 + S.magnet + (this.magnetT > 0 ? 1.4 : 0)) {
         this.tape.mark(this, c, "taken", true); this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); this.hooks.sfx("coin");
-        if (this.coins % 5 === 0 && !this.stunt) this.popup("+" + this.coins, "#ffd400");
+        if (this.coins % 5 === 0 && !this.stunt && !this.ice) this.popup("+" + this.coins, "#ffd400");
       }
     }
     if (s.boxes && p.air < 200) for (const b of s.boxes) {
@@ -862,7 +869,7 @@ export class Race {
           const hit = Math.min(p.speed, soft ? Math.max(BASE_MAX * floor, p.speed * 0.6) : BASE_MAX * floor);
           p.speed -= (p.speed - hit) * (soft ? this.stats.tough ?? 1 : 1);   // 💪 a Tough car loses half as much (riding the trees hands-off stays a hard stop)
           p.offset += spr.offset > p.offset ? -0.25 : 0.25;
-          this.shake = 0.35; this.bonkCD = 0.6; this.hooks.sfx("bonk"); this.popup("BONK!", "#ffffff");
+          this.shake = 0.35; this.bonkCD = 0.6; this.hooks.sfx("bonk"); this.popup("BONK!", "#ffffff"); dropScoop(this);
           break;
         }
       }
@@ -902,6 +909,7 @@ export class Race {
       state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.air > 0 && p.airT >= 0,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.length) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed / 50), mph: Math.max(0, Math.round(p.speed / BASE_MAX * MPH)),
+      ice: this.ice ? this.ice.served : null,   // 🍦 v1.77
       chase: this.chase ? this.chase.bumps : null,   // 🚚 v1.49
       knock: !!this.knock, last: !!this.knock && this.state === "race" && isLast(this),   // 💥 v1.48
       progress: all.map(r => ({ f: clamp(r.dist / this.finishDist, 0, 1), color: r.def.body, me: r === p, wk: !!r.week, out: isOut(r) })),
@@ -968,6 +976,10 @@ export class Race {
     if (cq) { const idx = Math.floor(cq.z / SEG) % N; if (!segs[idx].tunnel) { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).unshift({ chest: cq, pct: (cq.z % SEG) / SEG, s: segs[idx] }); } }
     if (rq) { const idx = Math.floor(rq.z / SEG) % N; if (!segs[idx].tunnel) { if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).unshift({ rare: rq, pct: (rq.z % SEG) / SEG, s: segs[idx] }); } }
 
+    if (this.ice) {   // 🍦 v1.77
+      const put = (at, item) => { const g = at - p.dist / SEG; if (g < -4 || g > 170) return; const z = mod(this.startZ + at * SEG, L), idx = Math.floor(z / SEG) % N; if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).push({ ...item, s: segs[idx], gap: g }); };
+      this.ice.stops.forEach((q, k) => put(q.at, { iceStop: q, k })); this.ice.cones.forEach(q => put(q.at, { iceCone: q }));
+    }
     const gp = this.trial && this.state !== "countdown" ? this.ghostAt(this.raceTime) : null;
     if (gp) {
       const z = mod(this.startZ + gp.dist, L), idx = Math.floor(z / SEG) % N;
@@ -1022,7 +1034,7 @@ export class Race {
       }
       if (clipped) ctx.restore();
       const list = bySeg.get(s.index);
-      if (list) for (const it of list) if (it.rare) this.drawFriend(ctx, it, F); else if (it.chest) this.drawChest(ctx, it, F); else this.drawRival(ctx, it, F);
+      if (list) for (const it of list) if (it.iceStop || it.iceCone) this.drawIce(ctx, it, F); else if (it.rare) this.drawFriend(ctx, it, F); else if (it.chest) this.drawChest(ctx, it, F); else this.drawRival(ctx, it, F);
     }
 
     ctx.globalAlpha = 1;
@@ -1063,8 +1075,12 @@ export class Race {
     const spinA = (this.spinT > 0 ? 1 - this.spinT / SPIN_T : (p.flipA || 0) % 1) * Math.PI * 2,   // 🎢 v1.75 a flip of the Stunt Show: from behind, the car rolls over
       carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
-    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
+    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, scoops: this.ice?.scoops, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
     if (spinA) ctx.restore();
+    if (this.ice) {   // 🍦 v1.77 a scoop in the air: to a friend, or off the roof after a bump
+      if (this.iceFly) drawToss(ctx, ...this.iceFly); this.iceFly = null;
+      const u = this.t - this.ice.fellAt; if (u >= 0 && u < 0.7) drawToss(ctx, W / 2 + carShift + pw * 0.2, carY - pw * 0.62, W / 2 + carShift + pw * 1.1, H * 1.05, u / 0.7, pw * 0.09, 0);
+    }
     if (this.autoTarget !== null && !spot) {
       const segs2 = this.T.segs, pidx = pseg.index;
       ctx.fillStyle = "rgba(255,255,255,0.8)";
@@ -1160,7 +1176,7 @@ export class Race {
       ctx.lineWidth = H * 0.012; ctx.strokeStyle = "rgba(0,0,0,0.6)";
       // coin words step to the other side of the road while a rare friend is near: a "+5" lay over the elephant
       const by = rq || cq, aside = by && /^\+\d/.test(q.text) ? -(rq ? this.rare : this.chest).side * W * 0.22 * clamp((TELL + 14 - by.ahead) / 10, 0, 1) : 0;   // it slides there, never hops
-      const qx = W / 2 + fit.off + aside, qy = H * (0.5 + 0.14 * duck) - q.age * H * (0.15 - 0.09 * duck);
+      const qx = W / 2 + fit.off + aside, qy = H * ((this.ice ? 0.36 : 0.5) + 0.14 * duck) - q.age * H * (0.15 - 0.09 * duck);
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     }
     ctx.globalAlpha = 1;
@@ -1202,6 +1218,20 @@ export class Race {
       ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x - a, ay - a * 1.3); ctx.lineTo(x + a, ay - a * 1.3); ctx.closePath();
       ctx.lineJoin = "round"; ctx.lineWidth = Math.max(2, w * 0.05); ctx.strokeStyle = "#2b1b12"; ctx.stroke(); ctx.fillStyle = "#ffffff"; ctx.fill();
     });
+  }
+
+  /* 🍦 v1.77 a friend who waits for an ice cream, or a road cone. The scoop flies over from the car's roof */
+  drawIce(ctx, { iceStop: q, iceCone: c, s, gap, k }, F) {
+    if (s.p1.camera.z <= this.camDepth) return;
+    const sc = s.p1.screen.scale, y = s.p1.screen.y, W = this.canvas.width, H = this.canvas.height, at = o => s.p1.screen.x + s.p1.screen.w * o, since = this.t - ((q || c).when ?? 1e9);
+    if (c) {
+      const w = sc * 460 * F, off = c.hit ? Math.max(0, since) : 0, x = at(c.x) + c.hit * off * w * 7; if (off > 0.8 || y - w * 1.3 - off * w * 6 >= s.clip) return;
+      this.clipped(ctx, s, y, () => drawRoadCone(ctx, x, y - (off * 7 - off * off * 7) * w, w, c.hit * off * 9)); return;
+    }
+    const h = sc * 1200 * F, x = at(q.side * ICE.x), got = q.got === 1 && since > 0.24, next = q === this.ice.stops.find(z => !z.got), min = H * 0.042; if (x + h < 0 || x - h > W) return;
+    this.drawn.ice = { x, y, h, gap, clip: s.clip };   // for scripts/test-icecream.mjs
+    if (y - h * 2.2 - min * 3 < s.clip) this.clipped(ctx, s, y, () => drawIceFriend(ctx, x, y, h, q.who, { t: this.t, got, want: next && !q.got && this.ice.scoops > 0, side: q.side, min, turn: k }));
+    if (q.got === 1 && since < 0.24 && since >= 0) { const pw = CAR_W * ROAD_W * F / CAM_H, u = since / 0.24; this.iceFly = [W / 2 + (this.player.offset - (this.camOff ?? this.player.offset)) * H, H - pw * 0.6, x, y - h * 0.6, u, lerp(pw * 0.09, h * 0.17, u), k]; }
   }
 
   drawRival(ctx, { c, pct, s, ghost }, F) {

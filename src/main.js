@@ -2,7 +2,7 @@ import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
-import { dayKey, chip, museumAdd as logMuseum, grantCar, raceReward, chestValues as rollChests, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, trackPrize, modePrize, bossPaintNext, trialReward, stuntReward, knockReward, chaseReward, cupOrder as standings, cupEndReward, rankUp, giftInfo as giftFor, claimGift, treat, claimMission, missionsBonus, missionPay, LAPS, lapToday as lapOf, lapBonus, goodStudentPct, activeBoosts, bonusLeft, keepOpens, seasonUnlock, earnCars } from "./rules.js";
+import { dayKey, chip, museumAdd as logMuseum, grantCar, raceReward, chestValues as rollChests, bossReward, bossRound, bossLevel, bossSpeed, bossPrize, trackPrize, modePrize, bossPaintNext, trialReward, stuntReward, iceReward, knockReward, chaseReward, cupOrder as standings, cupEndReward, rankUp, giftInfo as giftFor, claimGift, treat, claimMission, missionsBonus, missionPay, LAPS, lapToday as lapOf, lapBonus, goodStudentPct, activeBoosts, bonusLeft, keepOpens, seasonUnlock, earnCars } from "./rules.js";
 import { startEmoji, drawEmojiText } from "./emoji.js";
 startEmoji();   // 🎨 the game's own emoji pictures everywhere (see src/emoji.js)
 import { ToyRace } from "./toy/race.js";
@@ -13,6 +13,8 @@ import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, ra
 import { surpriseBefore, surpriseAfter, surpriseTrial, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, truckDef } from "./chase.js";
+import { ICE, ICE_GOALS, ICE_MEDALS, iceMedal, iceRoad } from "./icecream.js";
+import { drawIceTip } from "./icecream-draw.js";
 import { drawChaseTip } from "./chase-draw.js";
 import { statsFor } from "./stats.js";
 import { chipFor } from "./best.js";
@@ -268,7 +270,7 @@ const SCREENS = [...document.querySelectorAll("section.screen")].map(e => e.id);
 let inRoom = false;   // inside a building: its room picture fills the screen, so the demo race isn't drawn
 /* ◀ goes back to the screen you came from (a stack). Main Street, the title and a race start empty it.
    One-off cards (results, rank-up, gifts, the grown-up check…) are never gone back to. */
-const NO_RETURN = new Set(["s-horns", "s-hats", "s-dare", "s-crazy", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
+const NO_RETURN = new Set(["s-horns", "s-hats", "s-dare", "s-crazy", "s-replay", "s-replaytip", "s-painttip", "s-pettip", "s-share", "s-code", "s-buildtip", "s-knocktip", "s-chasetip", "s-icetip", "s-mytip", "s-piecetip", "s-bdend", "s-leave", "s-rival", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-result", "s-rankup", "s-cupend", "s-pvend", "s-boss", "s-gift", "s-rest", "s-update", "s-pause", "s-title", "s-grownup", "s-name", "s-reset", "s-preview", "s-worlds", "s-math", "s-word"]);
 let nav = [], navBack = false;
 let photoScr = null;   // 📷 v1.36 (made below): leaving the photo screen any way puts the race camera back
 let replayScr = null;   // 📺 v1.39 (made below): leaving the replay any way puts the finished race back
@@ -283,7 +285,7 @@ function show(id) {
   screen = id; inRoom = !!$(id)?.dataset.room; panelUp = !!$(id)?.classList.contains("panel"); panelT = 1;
   document.body.classList.toggle("on-panel", panelUp); refreshChips();
   for (const s of SCREENS) $(s).hidden = s !== id;
-  const bars = id && !["s-horns", "s-hats", "s-dare", "s-crazy", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
+  const bars = id && !["s-horns", "s-hats", "s-dare", "s-crazy", "s-replay", "s-replaytip", "s-title", "s-pause", "s-leave", "s-parent", "s-progress", "s-guide", "s-name", "s-grownup", "s-reset", "s-traits", "s-bestcar", "s-newcar", "s-surprise", "s-buildtip", "s-knocktip", "s-chasetip", "s-icetip", "s-mytip", "s-piecetip", "s-share", "s-painttip", "s-pettip"].includes(id);
   $("coinbar").hidden = !bars; $("topright").hidden = id !== "s-hub";
   if (id === "s-hub") refreshHub();
   if (id === "s-hub" && newCars.length) setTimeout(() => { if (screen === "s-hub" && newCars.length) openNewCar("s-hub"); }, 500);
@@ -319,7 +321,7 @@ const REOPEN = {
   "s-tracks": () => openTracks(), "s-school": () => { paintSchool(); show("s-school"); }, "s-garage": () => openGarage(garage.carId()),   // 🎨 back from the painter keeps the car painted
   "s-settings": () => { paintToggles(); show("s-settings"); }, "s-parent": () => { paintParent(); show("s-parent"); }, "s-rank": () => openRank(),
   "s-lab": () => openLab(), "s-trophies": () => openTrophies(), "s-bank": () => openBank(),
-  "s-mytracks": () => openMyTracks(),
+  "s-mytracks": () => openMyTracks(), "s-ice": () => openShop(),
 };
 function back() {
   let id; do id = nav.pop(); while (id && (id === screen || NO_RETURN.has(id)));
@@ -436,7 +438,7 @@ function paintRest() {
   if (left <= 0) { S.restUntil = 0; save(); show("s-title"); }
 }
 /* ---------- the race being played: one object instead of separate cup/boss/trial/preview flags ----------
-   run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "chase" (🚚 the Coin Truck) | "preview" (run.world).
+   run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "chase" (🚚 the Coin Truck) | "ice" (🍦 the ice cream run) | "preview" (run.world).
    lastRun is what "Again" replays. */
 const RACE = diff => diff ? { kind: "race", diff } : { kind: "race" };
 let run = RACE(), lastRun = null;
@@ -471,18 +473,18 @@ function startRace(track) {
   if (!allowedDiffs().includes(S.diff)) S.diff = allowedDiffs()[0];
   const autoLv = S.research.autoSteer || 0, autoOk = autoLv > 0 && S.parent.autoSteer;
   const boss = run.kind === "boss" && { ...run.boss, def: CARS.find(c => c.id === run.boss.car), speed: bossSpeed(run.boss, bossLevel(S, run.boss)) };   // 👑 faster each round (v1.15)
-  const trial = run.kind === "trial", stunt = run.kind === "stunt";   // 🎢 a Stunt Show run is alone, like a Time Trial
+  const trial = run.kind === "trial", stunt = run.kind === "stunt", ice = run.kind === "ice", solo = trial || stunt || ice;   // 🎢 a Stunt Show run and 🍦 an ice cream run are alone, like a Time Trial
   const knock = run.kind === "knock" ? { diff: modeDiff(S, "knock", track.world) } : null;   // 💥 v1.48 Last Car Out: its rivals come from its level, not from the track or the Easy, Normal and Hard buttons
   const chase = run.kind === "chase" ? { diff: modeDiff(S, "chase", track.world) } : null;   // 🚚 v1.49 the Coin Truck: its speed comes from its level
   // 🌧️ about one Earth race in four has weather (never in the very first races, never in Time Trials or boss races)
   const RAINY = ["sunny", "beach", "farm", "river", "autumn", "candy", "pirate", "fair"];
-  const weather = track.world === "earth" && S.parent.weather && S.rank >= OPEN_RANK.weather && !trial && !boss && !knock && !chase && Math.random() < 0.25
+  const weather = track.world === "earth" && S.parent.weather && S.rank >= OPEN_RANK.weather && !trial && !ice && !boss && !knock && !chase && Math.random() < 0.25
     ? (track.theme === "snow" ? "snow" : RAINY.includes(track.theme) ? "rain" : null) : null;
   raceWeek = isPreview() ? null : weekRivalRace(S, run.kind);   // 🎯 the rival of the week (races and cups)
   const moods = gridMoods(lastMoods, RIVALS.length);   // faces on the start grid (the engines skip boss races and Time Trials)
-  const rare = isPreview() || boss || trial || stunt ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
-  const treasure = isPreview() || boss || trial || stunt || knock || chase ? null : treasureFor(track, S, rare);   // 🔑 v1.57 the running treasure chest, in races and cup races
-  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, crazy: crazy || bossQ || modeQ, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !trial && !stunt && !chase ? autoLv : 0, boss, trial, stunt, ghost: trial ? loadGhost(track.id) : null });
+  const rare = isPreview() || boss || solo ? null : rareFor(track, S);   // 🦌 v1.41 a rare friend beside the road, in races, cup races and Last Car Out
+  const treasure = isPreview() || boss || solo || knock || chase ? null : treasureFor(track, S, rare);   // 🔑 v1.57 the running treasure chest, in races and cup races
+  race.setup(track, "race", car, stats, isPreview() ? { diff: "easy", helper: S.parent.helper, moods } : { moods, weekRival: raceWeek, weather, rare, treasure, dare, crazy: crazy || bossQ || modeQ, knock, chase, diff: knock || chase ? "normal" : runDiff(), helper: S.parent.helper, autoSteer: autoOk && S.autoOn && !boss && !solo && !chase ? autoLv : 0, boss, trial, stunt, ice, ghost: trial ? loadGhost(track.id) : null });
   $("btn-auto").hidden = !autoOk; $("auto-lv").textContent = autoLv; $("btn-auto").classList.toggle("on", autoOk && S.autoOn);
   raceStartAt = Date.now(); resetClock(clock); ladder().raceStart(); steps = STEPS_ON ? stepCounter() : null;
   { const gs = isPreview() || track.built ? 0 : goodStudentPct(S, raceStartAt); $("h-gs").hidden = !gs; $("h-gs").textContent = "📚 +" + gs + "%"; }
@@ -498,8 +500,8 @@ function startRace(track) {
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
   skyTip = crazy || bossQ || modeQ ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
-  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water && !(crazy && twistOf(crazy).look)); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
-  if (trial || stunt || boss || chase || isPreview()) $("btn-auto").hidden = true;
+  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water && !(crazy && twistOf(crazy).look)); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("ice", ice); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
+  if (solo || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }
 
@@ -586,6 +588,7 @@ function updateHud(dt) {
   if (ballTip && h.state === "race") { ballTip = false; markTip("balls"); toast("⛄ Steer around the snowballs!"); }
   if (skyTip && h.state === "race") { markTip(skyTip); toast(SKY_TIPS[skyTip]); skyTip = null; }
   if (h.stunt) { setText("h-pos", String(h.points)); setText("h-suffix", "🎢"); }
+  else if (h.ice != null) { setText("h-pos", h.ice); setText("h-suffix", "/" + ICE.friends); }   // 🍦 v1.77 the friends served so far
   else if (h.chase !== null && h.chase !== undefined) { setText("h-pos", h.chase); setText("h-suffix", "/" + CHASE.bumps); }   // 🚚 the bumps so far
   else if (h.trial) { setText("h-pos", h.time.toFixed(1)); setText("h-suffix", "s"); } else { setText("h-pos", h.pos); setText("h-suffix", suffix(h.pos)); } setText("h-lap", h.lap); setText("h-laps", h.laps); setText("h-coins", h.coins);
   // progress dots move with transform (no page layout every frame), and only when they moved a whole pixel
@@ -995,6 +998,54 @@ function showStuntResult(r) {
   if (medal > oldMedal) confetti(140); else if (record) confetti(60);
   // 📖 a race that found stickers keeps their pop up a moment before a new car's card covers the result (at 0.9 s the
   // card hid the pop before it was seen)
+  if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);
+}
+
+/* ---------- 🍦 v1.77 the Ice Cream shop: an ice cream run on any open Earth road (src/icecream.js) ---------- */
+function openShop() {
+  $("ice-list").innerHTML = TRACKS.map((t, i) => {
+    if (!iceRoad(t) || !unlocked(i)) return "";
+    const th = THEMES[t.theme], best = S.ice.best[t.id], medal = iceMedal(best || 0);
+    return `<button class="track-card trial-card stunt-card" data-ice="${i}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
+      <div class="tc-icon">${t.icon}</div>${tcName(t.name)}
+      ${best != null ? `<div class="tc-time">${ICE_MEDALS[medal] || "🍦"} ${best} of ${ICE.friends}</div>` : ""}
+      ${medal < 3 ? `<div class="tc-prize"><span>${ICE_MEDALS[medal + 1]} ${ICE_GOALS[medal]} friends</span> <span>+🪙${trialPay(t, medal + 1)}</span></div>` : ""}</button>`;
+  }).join("");
+  if (screen !== "s-ice") $("ice-list").scrollLeft = $("ice-list").scrollTop = 0;
+  show("s-ice");
+}
+let iceNext = null;   // the road picked before the first card
+function goIce(t) { run = { kind: "ice" }; startRace(t); }
+$("ice-list").addEventListener("click", e => {
+  const c = e.target.closest("[data-ice]"); if (!c) return;
+  const t = TRACKS[+c.dataset.ice]; sfx("click"); if (tipSeen("ice")) goIce(t); else { iceNext = t; openIceTip(); }
+});
+/* the first time: three pictures (a friend waits, drive close, steer around the cones), then the run */
+function openIceTip() {
+  const rows = [["Friends want ice cream!", "want"], ["Drive close to them", "near"], ["Steer around the cones!", "cone"]], me = lookOf(CARS.find(c => c.id === S.car) || CARS[0]);
+  $("it-rows").innerHTML = rows.map(([w]) => `<div class="tr-row"><canvas width="160" height="110"></canvas><div><b data-say>${w}</b></div></div>`).join("");
+  rows.forEach(([, kind], i) => { const cv = $("it-rows").children[i].querySelector("canvas"); drawIceTip(cv.getContext("2d"), cv.width, cv.height, kind, me, drawCar); });
+  sfx("chest"); show("s-icetip");
+}
+$("it-ok").onclick = () => { sfx("click"); markTip("ice"); goIce(iceNext || TRACKS[0]); };
+function showIceResult(r) {
+  const t = currentTrack, goalsBefore = claimable().length;
+  const { served, before, medal, fresh, record, pay, student } = iceReward(S, t, r, raceStartAt || Date.now());
+  if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
+  newCars.push(...earnCars(S, dayKey(new Date()))); save();
+  mode = "result"; setRaceUi(false); engineOff(); paintWays(null); paintGap(null); paintDareRow(null); paintRivalRow(null); paintFaces(null);
+  $("r-trophy").textContent = ICE_MEDALS[iceMedal(served)] || "🍦";
+  $("r-title").textContent = served === ICE.friends ? "All 10 friends!" : `${served} of ${ICE.friends} friends`;
+  // what cost the most says so: scoops lost at the cones, or friends driven by
+  $("r-sub").textContent = served === ICE.friends ? `Yum! Thank you, ${who()}!` : r.dropped >= 2 ? "Steer around the cones!" : served < ICE_GOALS[1] ? "Drive closer to your friends!" : record && before ? `That's ${served - before} more than before, ${who()}!` : served >= ICE_GOALS[1] ? "Almost all 10!" : `Good job, ${who()}!`;
+  countUp($("r-prize"), pay + r.coins);
+  $("r-unlock").hidden = !fresh; if (fresh) $("r-unlock").textContent = `${ICE_MEDALS[medal]} New medal!`;
+  $("r-goal").hidden = fresh || claimable().length <= goalsBefore;
+  $("r-cup").hidden = false;
+  $("r-cup").innerHTML = `<div class="rc-head">🍦 Ice cream run — ${t.icon} ${t.name}</div><div class="standings ice-goals">${ICE_GOALS.map((x, k) => `<span class="${medal > k ? "me" : ""}">${ICE_MEDALS[k + 1]} ${x}</span>`).join("")}</div>`;
+  $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = false; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
+  lastRun = { kind: "ice" }; nextRun = () => { menuDemo(); openShop(); }; run = RACE();   // Next goes to the shop's roads
+  show("s-result"); refreshCoins(); sfx(fresh || record ? "win" : "lose"); if (fresh) confetti(140); else if (record) confetti(60);
   if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);
 }
 
@@ -1532,6 +1583,7 @@ function showResult(r) {
   if (run.kind === "built") { showBuiltResult(r); return; }
   if (run.kind === "trial") { showTrialResult(r); return; }
   if (run.kind === "stunt") { showStuntResult(r); return; }
+  if (run.kind === "ice") { showIceResult(r); return; }
   if (run.kind === "knock" || run.kind === "chase") { showLevelResult(r, run.kind === "chase"); return; }
   const goalsBefore = claimable().length;
   const ti = TRACKS.indexOf(currentTrack), openBefore = TRACKS.filter(t => trackOpen(S, t));
@@ -2257,8 +2309,8 @@ $("town-wrap").addEventListener("click", e => {
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 3;
     if (go === "icecream") {
       const got = treat(S, "icecream", today());
-      if (!got) { sfx("click"); toast("🍦 Come back tomorrow for more ice cream!"); return; }
-      save(); refreshCoins(); coinBurst(x, y); sfx("chest"); toast(`🍦 Yum! Free ice cream +🪙${got.coins}`);
+      openShop(); if (!got) { sfx("click"); return; }   // 🍦 v1.77 the day's treat, and the shop with its runs
+      save(); refreshCoins(); coinBurst(x, y); sfx("chest"); toast(`🍦 Yum! Today's treat +🪙${got.coins}`); return;
     } else if (go === "park") {
       const nd = new Date(), dn = Math.floor(Date.UTC(nd.getFullYear(), nd.getMonth(), nd.getDate()) / 86400000);
       const got = treat(S, "park", today(), dn);
@@ -2593,7 +2645,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 if (import.meta.env.DEV) import("./dev/audit.js");
 if (import.meta.env.DEV) window.__td = { CARS, PAINTS, firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
-  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: (id, back = "s-hub") => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar(back); }, get mode() { return mode; }, startRace: t => { startRace(t); if (screen === "s-dare" && !dareNext) $("da-go").onclick(); } /* 🎩 a check that starts a race gets the race, not the card before it */, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40, wobbles = 0) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, wobbles, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
+  no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: (id, back = "s-hub") => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar(back); }, get mode() { return mode; }, startRace: t => { startRace(t); if (screen === "s-dare" && !dareNext) $("da-go").onclick(); } /* 🎩 a check that starts a race gets the race, not the card before it */, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startIce: t => goIce(t), openShop: () => openShop(), iceResult: (id, served, dropped = 0, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "ice" }; showResult({ place: 1, coins, time: 60, served, dropped, stats: { stunts: 2, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [0] }); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40, wobbles = 0) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, wobbles, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place
   build: pieces => { buildPieces = pieces || "S"; show("s-build"); paintBuild(); }, get buildEnd() { return buildEnd; }, get buildPieces() { return buildPieces; },
   myTracks: () => openMyTracks(), openBuild: () => openBuild(),

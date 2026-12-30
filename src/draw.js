@@ -1,6 +1,7 @@
 // Procedural art: cars, roadside things, coins and the sky. No image files, so it loads instantly and works offline.
 import { STAMP_R } from "./paint.js";
 import { drawPet, petHop, PET_H } from "./pet.js";
+import { drawTub, TUB_W } from "./icecream-draw.js";
 import { drawHat, HAT_PET, HAT_TALL, HAT_W } from "./hats.js";
 import { drawLoad, boxColors, truckTall } from "./chase-draw.js";
 
@@ -263,6 +264,7 @@ export function drawCar(ctx, x, yb, w, def, o = {}) {
   // 🎨 v1.35 stickers, each where the player put it on the back (src/paint.js), on top of the stripes, the lights and
   // the mud (under the mud, a child's new stickers looked dirty or gone in the race, the v1.35 picture review)
   if (def.stamps?.length && w > 16) for (const st of def.stamps) stamp(ctx, st.k, st.x * w, top + st.y * bh, w * STAMP_R);
+  if (o.scoops != null && w > 8) drawTub(ctx, cx, -hatSeat({ ...def, pet: "" }) * w, w * TUB_W, o.scoops);   // 🍦 v1.77
   // 🐾 v1.40 the player's pet sits on the ledge under the rear window, in front of a spoiler, clear of the back panel
   if (def.pet && w > 24) drawPet(ctx, cx * 0.5, top + w * 0.012, w * PET_H, def.pet, { t, cheer: o.petCheer || 0 });
   // 🎩 v1.60 the hat, on the roof or on the pet's head

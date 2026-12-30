@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.77.0",
+    pics: [["🍦", "Bring ice cream to 10 friends"], ["🚧", "Steer around the cones"]],
+    notes: [
+      "The Ice Cream shop on Main Street (Rank 12) has an ice cream run on every open Earth road.",
+      "Friends wait beside the road with an ice cream in a bubble. Drive close to a friend and a scoop flies over.",
+      "Each road has 10 friends and medals for 5, 8 and all 10. Hitting a road cone costs a scoop.",
+      "Every car drives at the same calm speed there. Races and their prizes are the same.",
+      "Not checked on a real tablet or phone yet. Please see if the friends are easy to spot in time.",
+    ],
+  },
+  {
     v: "1.76.0",
     pics: [["❓", "See how to win every mystery car"], ["🧱", "Smashed towers fly far away"]],
     notes: [

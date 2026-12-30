@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.77.0 🍦 The ice cream run (shipped)
+Alone on an Earth road with ice cream on the roof, 10 friends to serve and road cones to steer around. It opens from the Ice Cream shop. Rules in `src/icecream.js`, bots in `scripts/icebot.mjs`, target in `scripts/icerun.mjs`.
+
 ### v1.76.0 ❓ What wins each mystery car (shipped)
 Each tile of All cars shows what wins its car (`tileWay` in `src/ways.js`, the rule of the Garage's own card). Three helpers read the code of v1.60 to v1.75 and found 18 faults, 16 of them fixed here, the worst a second open copy of the game writing its old save over the newer one. What we learned: every one of them had passed all checks, since no check plays the game twice at once, leaves a card by its small button, or drives on behind the result card.
 

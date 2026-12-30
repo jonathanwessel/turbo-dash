@@ -246,7 +246,7 @@ for (const t of TRACKS.filter(is3d)) {   // v1.29: Cloud Kingdom tracks too
   const main = fs2.readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), view = fs2.readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8");
   const html = fs2.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   check(html.includes('data-rtab="stunt"') && html.includes('id="stunt-list"') && main.includes('if (raceTab === "stunt") paintStunts();'), "the Stunts tab and its list are on the track screen");
-  check(main.includes("boss, trial, stunt, ghost:") && main.includes('const trial = run.kind === "trial", stunt = run.kind === "stunt";'), "a stunt run starts the Toy race in its Stunt Show mode");
+  check(main.includes("boss, trial, stunt, ice, ghost:") && main.includes('const trial = run.kind === "trial", stunt = run.kind === "stunt",'), "a stunt run starts the Toy race in its Stunt Show mode");
   check(main.includes('if (run.kind === "stunt") { showStuntResult(r); return; }') && main.includes("stuntReward(S, t, r,"), "the finish of a stunt run goes to its own result card and reward");
   check(main.includes('if (h.stunt) { setText("h-pos", String(h.points));'), "the HUD shows the points in a stunt run");
   check(main.includes('if (stunt && !tipSeen("flip")) coach =') && main.includes('coach.stage === "fwait" && h.fly'), "the first stunt runs point a hand at 🚀 while the car flies");

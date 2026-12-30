@@ -14,9 +14,10 @@ import { CHASE } from "./chase.js";
 import { MY_HORNS } from "./horn.js";
 import { hatOf } from "./hats.js";
 import { crazyKey } from "./crazy.js";
+import { ICE, iceRoad } from "./icecream.js";
 import { STUNT_WORLDS } from "./stunt.js";
 
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 const KEY = "turbodash.save", BACKUP = "turbodash.save.backup", BEFORE = "turbodash.save.before";
 const NO_UPS = { engine: 0, turbo: 0, tires: 0, magnet: 0 };
 const DEFAULTS = () => ({
@@ -38,6 +39,7 @@ const DEFAULTS = () => ({
   opts: { tilt: false, flip: false, fx: "auto" }, // tilt to steer (flip = the tablet reports tilt the other way round); fx: effects
   trialMedals: {},     // trackId -> best medal (1 bronze, 2 silver, 3 gold)
   stunts: {},          // 🎢 v25 (1.28): trackId -> best Stunt Show points (Toy Track World, and v40 (1.75) the Moon)
+  ice: { best: {}, served: 0, runs: 0 },   // 🍦 v41 (1.77): the ice cream run (src/icecream.js), trackId -> most friends served in a run, and all of them together
   stuntMedals: {},     // 🎢 v25 (1.28): trackId -> best Stunt Show medal (1 bronze, 2 silver, 3 gold)
   myTracks: [],        // 💾 v26 (1.32): tracks made in the builder, as their pieces ("SSSLSL..."), the one raced last first
   book: { got: [], fresh: [] },   // 📖 v28 (1.38): the sticker book (src/book.js): every sticker found, in order, and the ones found since it was last opened
@@ -104,6 +106,9 @@ export function port(d) {
   s.world = WORLDS.some(w => w.id === d.world && !w.soon) ? d.world : "earth";
   s.trials = Object.fromEntries(Object.entries(obj(d.trials)).filter(([, v]) => typeof v === "number" && v > 0 && v < 3600).map(([k, v]) => [k, Math.round(v * 100) / 100]));
   s.trialMedals = Object.fromEntries(Object.entries(obj(d.trialMedals)).map(([k, v]) => [k, Math.round(num(v, 0, 0, 3))]).filter(([, v]) => v > 0));
+  // v41 (1.77): 🍦 the ice cream run, on Earth's roads only (a save before it has none)
+  s.ice = (q => ({ best: Object.fromEntries(Object.entries(obj(q.best)).filter(([k, v]) => TRACKS.some(t => t.id === k && iceRoad(t)) && typeof v === "number" && v >= 0).map(([k, v]) => [k, Math.min(ICE.friends, Math.round(v))])),
+    served: Math.round(num(q.served, 0, 0)), runs: Math.round(num(q.runs, 0, 0)) }))(obj(d.ice));
   // v25 (1.28): 🎢 Stunt Show best points and medals, only for tracks with a show (a save before v25 has none). v40 (1.75): the Moon's roads too
   const showId = k => TRACKS.some(t => t.id === k && STUNT_WORLDS.includes(t.world));
   s.stunts = Object.fromEntries(Object.entries(obj(d.stunts)).filter(([k, v]) => showId(k) && typeof v === "number" && v > 0).map(([k, v]) => [k, Math.round(Math.min(v, 1e6))]));

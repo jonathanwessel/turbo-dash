@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.77.0 — The ice cream run 🍦
+
+- **The Ice Cream shop has a job to do.** Its tap gives the day's treat as before and opens the shop. Pick any open Earth road and drive ice cream to 10 friends.
+- **Friends wait beside the road,** each on one side, with an ice cream in a bubble over their head. Drive close on their side, a scoop flies over, and they cheer.
+- **Five scoops ride on the roof** in a striped tub. A road cone or a bump costs one, and there are ten for ten friends.
+- **Medals for 5, 8 and all 10 friends** on each of the 16 roads. They pay what a Time Trial medal pays there.
+- **The friends always stand in the same places,** so a road can be learned.
+- **Every car drives at the same calm speed here,** so the first car can win gold as well as the best one.
+- **Three pictures the first time,** and the replay shows the scoops and the cones too.
+- Polish: one word at a time over the road in this mode, higher up, and nothing stands in front of a friend.
+- Races, their prizes and their speeds are the same as before. The save has a new part for the runs (v41), and older saves start with none.
+- Not checked on a real tablet or phone.
+
 ## v1.76.0 — What wins each mystery car ❓
 
 - **All cars shows how to win each mystery car.** Beside its dark shape stands the picture of what wins it: the cup, the boss's face, the ring, the snowflake. The words under it say the one thing to do, with the count so far ("Get rings, 137 / 500"). Four cars of a shut world all said "Deep Blue, Rank 25" before.

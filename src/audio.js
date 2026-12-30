@@ -98,6 +98,8 @@ export function sfx(name) {
     case "jump": tone(300, 0.35, "square", 0.12, 0, 2.5); noise(0.3, 0.2, 600, 0, 3); break;
     case "land": tone(90, 0.2, "triangle", 0.4, 0, 0.5); noise(0.2, 0.3, 250); break;
     case "bonk": tone(200, 0.3, "triangle", 0.35, 0, 0.3); noise(0.15, 0.3, 300); break;
+    case "yum": tone(784, 0.12, "triangle", 0.16, 0, 1.3); tone(1175, 0.2, "triangle", 0.14, 0.1, 1.2); break;   // 🍦 v1.77 a friend has an ice cream
+    case "splat": noise(0.16, 0.4, 500, 0.06, 0.4); tone(170, 0.16, "sine", 0.2, 0.06, 0.5); break;   // and one that fell off the roof
     case "bam": noise(0.3, 0.5, 800, 0, 0.2); tone(150, 0.25, "square", 0.15, 0, 0.4); break;
     case "click": tone(660, 0.06, "triangle", 0.15); break;
     case "snap": noise(0.05, 0.45, 3500); noise(0.08, 0.35, 1800, 0.07); tone(1400, 0.04, "square", 0.06, 0.07); break;   // 📸 a camera's click-clack

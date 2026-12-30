@@ -70,6 +70,7 @@ const FIXTURES = {
   "v1.74 (crazy races in the two modes, an unknown world and broken counts)": { v: 39, coins: 700, owned: ["zippy"], rank: 22, races: 900, knock: { lvl: 9, best: 9, wins: 30, races: 60, crazy: { earth: 3, moon: "x", nowhere: 4, toy: -2, ocean: 2.6 } }, chase: { lvl: 9, best: 9, wins: 30, races: 60, crazy: "broken" } },
   "v1.73 (crazy bosses, an unknown one and broken counts)": { v: 38, coins: 700, owned: ["zippy", "thunder"], rank: 12, races: 500, bosses: { bruno: 9 }, bossCrazy: { bruno: 3, luna: "x", nobody: 4, fang: -2, kraken: 2.6 } },
   "v1.75 (stunt shows on the Moon, an Ocean road and a broken medal)": { v: 40, coins: 90000, owned: ["zippy", "rover"], car: "rover", rank: 21, races: 1200, world: "moon", research: { moonTires: 1 }, stunts: { crater: 4870, moonbase: 2920, kelp: 900, bedroom: 640 }, stuntMedals: { crater: 2, moonbase: "gold", kelp: 3, bedroom: 1 } },
+  "v1.77 (ice cream runs, a Moon road and broken ones)": { v: 41, coins: 9000, owned: ["zippy"], rank: 12, races: 500, ice: { best: { farm: 8, sunny: 0, beach: 99, crater: 7, candy: "ten", gone: 4 }, served: 31, runs: 5 } },
   "v1.60 (a hat worn)": { v: 36, coins: 700, owned: ["zippy"], rank: 7, races: 300, hats: ["party", "duck"], hat: "duck", dareLost: 2 },
   "v1.56 (a horn picked)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["classic", "duck"], horn: "duck" },
   "v1.40 (pets, an unknown one and one twice)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny", "dragon", "puppy", "bunny", 7], pet: "puppy" },
@@ -142,6 +143,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (raw.trials) check(name, Object.entries(raw.trials).every(([k, v]) => S.trials[k] === v), "trial times lost");
   if (raw.trialMedals) check(name, Object.entries(raw.trialMedals).every(([k, v]) => S.trialMedals[k] === v), "trial medals lost");
   check(name, raw.v >= 25 || (Object.keys(S.stunts).length === 0 && Object.keys(S.stuntMedals).length === 0), "a save from before the Stunt Show has stunt scores");
+  check(name, raw.v >= 41 || JSON.stringify(S.ice) === '{"best":{},"served":0,"runs":0}', `a save from before the ice cream run has one ${JSON.stringify(S.ice)}`);
+  if (name.startsWith("v1.77")) check(name, JSON.stringify(S.ice) === '{"best":{"farm":8,"sunny":0,"beach":10},"served":31,"runs":5}', `ice cream runs not kept, or a broken one kept ${JSON.stringify(S.ice)}`);
   if (name.startsWith("v1.75")) check(name, JSON.stringify([S.stunts, S.stuntMedals]) === JSON.stringify([{ crater: 4870, moonbase: 2920, bedroom: 640 }, { crater: 2, bedroom: 1 }]), `the Moon's stunt shows not kept, or a broken one kept ${JSON.stringify([S.stunts, S.stuntMedals])}`);
   if (name.startsWith("v1.28")) check(name, S.stunts.bedroom === 1240 && S.stunts.double === 860 && !("sunny" in S.stunts) && !("blocks" in S.stunts) && S.stuntMedals.bedroom === 3 && S.stuntMedals.double === 2 && !("sunny" in S.stuntMedals) && S.stuntMedals.blocks === 3, "stunt scores and medals not kept, or a broken one kept");
   if (raw.stats?.pearls) check(name, S.stats.pearls === raw.stats.pearls, "pearl count lost");
