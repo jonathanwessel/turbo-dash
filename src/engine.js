@@ -494,7 +494,7 @@ export class Race {
   useNitro() {
     // 🎢 in a Stunt Show the Turbo button in the air starts one more flip, as in Toy Track World. Not on the tractor beam (airT under 0), which scores nothing
     const p = this.player;
-    if (this.stunt && this.state === "race" && !p.finished && p.air > 0) { if (p.airT >= 0 && addFlip(p)) this.hooks.sfx("jump"); return p.airT >= 0; }
+    if (this.stunt && this.state === "race" && !p.finished && p.air > 0) { if (p.airT >= 0 && addFlip(p)) this.hooks.sfx("jump"); return true; }   // v1.76 on the beam the tap is taken too: "Turbo is filling up!" beside a full 🚀 was wrong
     if (this.state !== "race" || this.player.finished || this.nitro < 1) return false;
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }

@@ -435,8 +435,8 @@ const bM = new THREE.Matrix4(), bB = new THREE.Matrix4(), bQ = new THREE.Quatern
 export function placeBlocks(m, T, dist, t, all) {
   let lo = Infinity, hi = -1; const H = BLOCKS.high, Z = BLOCKS.size;
   for (let k = 0; k < T.blocks.length; k++) {
-    const b = T.blocks[k], d = (((b.s - dist) % T.L) + T.L) % T.L; if (!all && d > 230 && d < T.L - 40) continue;
-    const u = t - b.hitAt, fly = u >= 0 && u < 0.75, gone = u >= 0.75 && u < BLOCKS.back - 0.3, i = b.i;
+    const b = T.blocks[k], d = (((b.s - dist) % T.L) + T.L) % T.L, u = t - b.hitAt; if (!all && d > 230 && d < T.L - 40 && !(u >= 0 && u < 1.5)) continue;   // v1.76 a smashed tower is moved until it is gone: a fast car was past it sooner, and its blocks stood still in the air
+    const fly = u >= 0 && u < 0.75, gone = u >= 0.75 && u < BLOCKS.back - 0.3, i = b.i;
     bA.set(T.rx[i], T.ry[i], T.rz[i]); bU.set(T.ux[i], T.uy[i], T.uz[i]); bF.set(-T.fx[i], -T.fy[i], -T.fz[i]); bQ.setFromRotationMatrix(bB.makeBasis(bA, bU, bF));
     for (let j = 0; j < H; j++) {
       const id = k * H + j; lo = Math.min(lo, id); hi = Math.max(hi, id);

@@ -290,6 +290,21 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
 }
 
 // a broken main save must fall back to the backup, never to an empty game
+{ // 🪞 v1.76 the game open twice: the older copy closes, and the newer save stands. Then the older one loads it, and from there it saves again
+  const b = await import("../src/save.js?second"), coins = () => JSON.parse(store.get("turbodash.save")).coins; let told = 0; store.clear(); store.set("turbodash.save", JSON.stringify({ ...base01, coins: 100 }));
+  load(); b.load(); saveMod.whenStale(() => told++); check("two copies", !saveMod.stale() && !b.stale(), "a copy is behind at its start"); b.S.coins = 99999; b.save(); b.save(); check("two copies", coins() === 99999 && !b.stale(), "the copy that plays cannot save");
+  saveMod.save(); check("two copies", coins() === 99999 && told === 1 && saveMod.stale(), `the older copy wrote ${coins()} coins over 99999, or was not told (${told})`);
+  load(); saveMod.S.coins += 1; saveMod.save(); check("two copies", coins() === 100000 && b.stale(), "after loading it the older copy cannot save"); saveMod.whenStale(null);
+  store.clear(); saveMod.save(); check("two copies", store.has("turbodash.save"), "an emptied storage is never written again");
+}
+{ // ⏰ v1.76 the clock was ahead and is right again: a break and a Lab project end within their own length
+  const far = Date.now() + 1e10, p = port({ ...base01, restUntil: far, lab: { benches: [{ p: "coinBoost", end: far }] } }), DAY = 864e5; check("clock ahead", p.restUntil <= Date.now() + 600000 && p.restUntil > Date.now() + 590000, "the break lasts " + (p.restUntil - Date.now()) / 60000 + " minutes");
+  check("clock ahead", p.lab.benches[0].p === "coinBoost" && p.lab.benches[0].end > Date.now() && p.lab.benches[0].end < Date.now() + 30 * DAY, "a project takes " + (p.lab.benches[0].end - Date.now()) / DAY + " days");
+}
+{ // 👻 v1.76 only the ghost of this save's own record races, and Undo after a reset brings both back
+  store.clear(); store.set("turbodash.save", JSON.stringify({ ...base01, trials: { sunny: 40 } })); load(); saveMod.saveGhost("sunny", { t: 40, d: [0], o: [0], a: [0] }); check("ghosts", saveMod.loadGhost("sunny")?.t === 40, "the record's own ghost is gone");
+  saveMod.resetSave(); check("ghosts", saveMod.loadGhost("sunny") === null, "a ghost with no record"); saveMod.restoreBefore(); check("ghosts", saveMod.loadGhost("sunny")?.t === 40, "Undo lost the ghost"); saveMod.S.trials.sunny = 55; check("ghosts", saveMod.loadGhost("sunny") === null, "another player's ghost");
+}
 store.clear(); store.set("turbodash.save", "{oops"); store.set("turbodash.save.backup", JSON.stringify(base01));
 load(); check("broken main save", saveMod.S.coins === base01.coins, "did not fall back to the backup copy");
 

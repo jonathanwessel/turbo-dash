@@ -1,8 +1,8 @@
 // 🐢 v1.54 the way out of a run of losses (src/ways.js): when it comes, where it goes, and that the game and the bot both use it.
 //   node scripts/test-ways.mjs   (part of npm test)
 import { readFileSync } from "node:fs";
-import { BONUS_TRACKS, BOSSES, CARS, CUPS, DIFFS, OPEN_RANK, TRACKS, worldOpen, UPGRADES, UPGRADE_MAX, playableDiffs, trackOpen, upgradeCost } from "../src/data.js";
-import { WAYS, canGoFaster, carWay, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, lossRun, rankLine } from "../src/ways.js";
+import { BONUS_TRACKS, BOSSES, CARS, CUPS, DIFFS, OPEN_RANK, TRACKS, WORLDS, worldOpen, UPGRADES, UPGRADE_MAX, playableDiffs, trackOpen, upgradeCost } from "../src/data.js";
+import { WAYS, canGoFaster, carWay, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, lossRun, rankLine, tileWay, worldLock } from "../src/ways.js";
 let fails = 0, checks = 0; const check = (ok, msg) => { checks++; if (!ok) { fails++; console.log("  ✖ " + msg); } };
 const T = id => TRACKS.find(t => t.id === id), row = p => ({ p }), ups = n => Object.fromEntries(UPGRADES.map(u => [u.id, n]));
 const save = o => ({ car: "zippy", owned: ["zippy"], ups: { zippy: ups(0) }, coins: 0, rank: 1, research: {}, opened: {}, best: {}, bestD: {}, parent: { diffs: ["easy", "normal", "hard"] }, history: [row(4), row(3)], ...o });
@@ -34,6 +34,20 @@ check(lossRun(save({ history: [] })) === 0 && lossRun(save({ history: [row(1), r
   check(["buy", "coins", "world", "rank", "school", "town", "tracksraces", "trackscups", "tracksboss"].every(k => seen.has(k)), "ways met: " + [...seen].join(" "));
   const S = save({ rank: 21, research: kits, coins: 900, stats: { rings: 137 }, chase: { wins: 16 } }), way = id => carWay(S, CARS.find(c => c.id === id));
   check(way("hopper").have === 137 && way("hopper").need === 500 && way("coinTruck").have === 16 && way("coinTruck").tab === "boss" && way("bolt")?.count === "900 / " + CARS.find(c => c.id === "bolt")?.price, "a count on a car's way is wrong");
+}
+{ // ▦ v1.76 the tiles of All cars: the same way as the car's own card, and the four cars of a shut world each show another one
+  const kits = Object.fromEntries(WORLDS.filter(w => w.kit).map(w => [w.kit, 1])), worldOf = c => c.world || CUPS.find(k => k.id === c.cup)?.world || "earth"; let shutSeen = 0;
+  for (const all of [false, true]) for (const rank of [1, 9, 14, 21, 28, 35, 43, 50]) {
+    const S = save({ rank, stats: { rings: 137 }, chase: { wins: 16 }, school: { math: { laps: 4 }, word: { laps: 3 } }, bosses: {}, research: all ? kits : {} });
+    check(tileWay(S, CARS[0]) === null, "the player's own car has a way on its tile");
+    for (const c of CARS.slice(1)) { const y = tileWay(S, c), w = carWay(S, c), far = !worldOpen(S, worldOf(c)), at = `${c.name}'s tile at Rank ${rank}`;
+      check(y.icon && /^\p{L}/u.test(y.say) && !/\d|undefined/.test(y.say) && !/^Try /.test(y.say), `${at} says ${y.say}`);
+      if (far) { shutSeen++; check(y.shut && !y.count && !/Rank/.test(y.say), at + " in a shut world has no lock, or a count of its own"); }
+      else check(w.say.endsWith(y.say) && y.count === w.count && y.icon === w.pics[0][0] && y.shut === w.pics[0][1], at + " and its card say two things"); }
+    for (const w of WORLDS) { const mine = CARS.filter(c => worldOf(c) === w.id && c.id !== "zippy"), lock = worldLock(S, w); check(!lock === worldOpen(S, w.id) && (!lock || lock === (rank < w.rank ? "🔒 Rank " + w.rank : "🔒 Turbo Lab")), `${w.id} at Rank ${rank}: ${lock}`);
+      if (lock) check(new Set(mine.map(c => tileWay(S, c).icon)).size === mine.length, `two cars of ${w.id} show the same picture`); } }
+  check(shutSeen > 100, "only " + shutSeen + " tiles of shut worlds were read");
+  const garage = readFileSync(new URL("../src/garage.js", import.meta.url), "utf8"); check(/const y = tileWay\(S, c\);/.test(garage) && /worldLock\(S, w\)/.test(garage), "All cars does not use the rule");
 }
 { // the hardest won track below this one, then lower each time, then a level down, then nothing
   const S = save({ bestD: { "sunny:normal": 1, "beach:normal": 1, "desert:normal": 2 }, opened: { desert: 1 } }), hard = ["sunny", "beach"].map(T).sort((a, b) => b.diff - a.diff);

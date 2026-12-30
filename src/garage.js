@@ -3,7 +3,7 @@ import { CARS, CUPS, WORLDS, shown, worldShown, BOSSES, BUILDINGS, UPGRADES, UPG
 import { bestTracks } from "./best.js";
 import { drawCar, carFit } from "./draw.js";
 import { drawEmojiText } from "./emoji.js";
-import { carWay } from "./ways.js";
+import { carWay, tileWay, worldLock } from "./ways.js";
 import { S, save, upsOf } from "./save.js";
 import { UPS } from "./stats.js";
 import { worldOf, homeNote } from "./physics-common.js";
@@ -41,11 +41,11 @@ export function drawCarOrMystery(ctx, x, yb, w, car, o = {}) {
 // which world a car belongs to: its own world, or the world of the cup that gives it (Earth otherwise)
 export { worldOf };
 /* What the car's button says: driving it, drive it, or how to get it (buy, a cup, a boss, a building, a new world). */
-export function howToGet(car, grid = false) {
+export function howToGet(car) {
   const owned = S.owned.includes(car.id), driving = S.car === car.id;
-  const cup = car.cup && CUPS.find(c => c.id === car.cup), home = grid ? car.world || "earth" : worldOf(car), far = !worldOpen(S, home) && !owned, w = far && WORLDS.find(x => x.id === home);   // (v1.68: the button of a cup's car in a shut world leads to that world first)
+  const cup = car.cup && CUPS.find(c => c.id === car.cup), home = worldOf(car), far = !worldOpen(S, home) && !owned, w = far && WORLDS.find(x => x.id === home);   // (v1.68: the button of a cup's car in a shut world leads to that world first)
   const boss = car.boss && BOSSES.find(b => b.id === car.boss), bld = car.building && BUILDINGS.find(b => b.id === car.building);
-  return driving ? "✔ Driving" : owned ? (grid ? "✔ Yours" : "Drive it!") : far ? (grid ? `${w.name}, Rank ${w.rank}` : `Try ${w.name}`) : cup ? `🏆 Win the ${cup.name}`
+  return driving ? "✔ Driving" : owned ? "Drive it!" : far ? `Try ${w.name}` : cup ? `🏆 Win the ${cup.name}`
     : boss ? `👑 Beat ${boss.name}` : bld ? `🚒 ${bld.name}${S.rank < bld.rank ? `, Rank ${bld.rank}` : ""}` : car.school ? "🚦 20 School laps" : car.earn ? earnText(car) : car.price != null ? `🪙 ${car.price}` : "🔒 Coming soon";
 }
 
@@ -60,7 +60,8 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
   function open(carId = S.car) { idx = Math.max(0, CARS.findIndex(c => c.id === carId && shown(c))); grid = false; showGrid(); render(); }
 
   /* ▦ All cars: a card per car, by world, with how to get it. Owned cars in full color, cars you can buy now
-     dimmed, and the rest as dark shapes still to discover. Tap a card to see that car. */
+     dimmed, and the rest as dark shapes still to discover, each with the picture of what wins it (v1.76, tileWay in
+     src/ways.js, the same rule as the car's own card). Tap a card to see that car. */
   function showGrid() {
     $("g-grid").hidden = !grid; document.querySelector("#s-garage .garage").hidden = grid;
     $("g-gridbtn").classList.toggle("on", grid); $("g-gridbtn").textContent = grid ? "🚗 One car" : "▦ All cars";
@@ -68,24 +69,30 @@ export function createGarage({ $, sfx, spend, celebrate, onCar, onPreview, onTra
     const html = [];
     for (const w of WORLDS.filter(worldShown)) {
       const list = CARS.map((c, i) => [c, i]).filter(([c]) => worldOf(c) === w.id); if (!list.length) continue;
-      html.push(`<h3 class="gg-head">${w.name}<small>${list.filter(([c]) => S.owned.includes(c.id)).length} / ${list.length}</small></h3>`);
+      html.push(`<h3 class="gg-head">${w.name}<small>${list.filter(([c]) => S.owned.includes(c.id)).length} / ${list.length}</small>${worldLock(S, w) ? `<em>${worldLock(S, w)}</em>` : ""}</h3>`);
       for (const [c, i] of list) {
         const owned = S.owned.includes(c.id), buy = !owned && c.price != null && !(c.world && !worldOpen(S, c.world));
+        if (!owned && !buy) {
+          const y = tileWay(S, c);
+          html.push(`<button class="gc way ${y.shut ? "shut" : ""}" data-gi="${i}"><span class="gc-pic"><canvas width="160" height="95"></canvas><i${y.color ? ` style="background:${y.color}"` : ""}>${y.icon === "truck" ? truckPic() : y.icon}</i>${y.shut ? "<em>🔒</em>" : ""}</span><b>${y.say}</b>${y.count ? `<small>${y.count}</small>` : ""}</button>`);
+          continue;
+        }
         // 🪙 v1.28.2 have / need: a price the player can pay is gold, one they cannot pay yet is red (one test, two looks)
-        html.push(`<button class="gc ${owned ? "mine" : ""} ${S.car === c.id ? "driving" : ""} ${buy ? (S.coins >= c.price ? "gold" : "short") : ""}" data-gi="${i}"><canvas width="160" height="95"></canvas><b>${owned || buy ? c.name + (c.ice ? " ❄️" : "") : "???"}</b><small>${howToGet(c, true)}</small></button>`);
+        html.push(`<button class="gc ${owned ? "mine" : ""} ${S.car === c.id ? "driving" : ""} ${buy ? (S.coins >= c.price ? "gold" : "short") : ""}" data-gi="${i}"><canvas width="160" height="95"></canvas><b>${c.name + (c.ice ? " ❄️" : "")}</b><small>${S.car === c.id ? "✔ Driving" : owned ? "✔ Yours" : "🪙 " + c.price}</small></button>`);
       }
     }
     $("g-grid").innerHTML = html.join(""); $("g-grid").scrollTop = 0;
     for (const b of $("g-grid").querySelectorAll("[data-gi]")) {
       const c = CARS[+b.dataset.gi], cv = b.querySelector("canvas"), x = cv.getContext("2d"), owned = S.owned.includes(c.id);
       const buy = !owned && c.price != null && !(c.world && !worldOpen(S, c.world));
+      if (!owned && !buy) { drawCarOrMystery(x, 56, 88, 88, c, { t: 0 }); continue; }
       drawCar(x, 80, 88, 96, lookOf(c), { t: 0, noShadow: !owned });
       if (!owned) {
-        x.globalCompositeOperation = "source-atop"; x.fillStyle = buy ? `rgba(20,10,50,${S.coins >= c.price ? 0 : 0.45})` : MYSTERY; x.fillRect(0, 0, 160, 95); x.globalCompositeOperation = "source-over";
-        x.font = "26px system-ui"; x.textAlign = "right"; x.textBaseline = "top"; if (!buy || S.coins < c.price) drawEmojiText(x, buy ? "🔒" : "❓", 156, 2);   // v1.68 no padlock on a car the coins cover
+        x.globalCompositeOperation = "source-atop"; x.fillStyle = `rgba(20,10,50,${S.coins >= c.price ? 0 : 0.45})`; x.fillRect(0, 0, 160, 95); x.globalCompositeOperation = "source-over";
+        x.font = "26px system-ui"; x.textAlign = "right"; x.textBaseline = "top"; if (S.coins < c.price) drawEmojiText(x, "🔒", 156, 2);   // v1.68 no padlock on a car the coins cover
       }
       // ⚡🛞💪 the car's trait in the top left corner, for a car that is no longer a mystery
-      if ((owned || buy) && traitOf(c)) { x.font = "26px system-ui"; x.textAlign = "left"; x.textBaseline = "top"; drawEmojiText(x, traitOf(c).icon, 4, 2); }
+      if (traitOf(c)) { x.font = "26px system-ui"; x.textAlign = "left"; x.textBaseline = "top"; drawEmojiText(x, traitOf(c).icon, 4, 2); }
     }
   }
   $("g-gridbtn").onclick = () => { sfx("click"); grid = !grid; showGrid(); if (!grid) render(); };

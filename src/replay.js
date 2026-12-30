@@ -54,7 +54,7 @@ export class Tape {
   /* a new race: forget the last one. Main Street's demo drive keeps no tape. */
   start(race) {
     this.on = race.mode !== "demo"; this.ready = false; this.n = 0; this.head = 0; this.lastT = -1; this.stepT = race.t; this.stopT = Infinity; this.finishT = null;
-    this.marks = []; this.pops = []; this.bits = []; this.sounds = [];
+    this.marks = []; this.late = []; this.pops = []; this.bits = []; this.sounds = [];
     // the pieces of a race that stay the same all through it, but are cleared when its screen closes
     this.weather = race.weather; this.puddles = race.puddles;
     const cols = this.f.race.length + this.f.player.length + this.f.rival.length * race.rivals.length;
@@ -69,7 +69,7 @@ export class Tape {
     // new words and bits are at the end of their lists: back to the first new one, then kept in order
     const fresh = (list, keep) => { let i = list.length; while (i > 0 && !list[i - 1].taped) i--; for (; i < list.length; i++) { list[i].taped = true; keep(list[i]); } };
     fresh(race.popups, q => this.pops.push(q.rec = { from: t, at: t - q.age, text: q.text, color: q.color, x: q.x, gone: Infinity }));
-    if (race.parts) fresh(race.parts, q => this.bits.push({ at: t, dt, x: q.x, y: q.y, vx: q.vx, vy: q.vy, life: q.life, c: q.c, r: q.r }));
+    if (race.parts) fresh(race.parts, q => this.bits.push({ at: t, dt, x: q.x, y: q.y, vx: q.vx, vy: q.vy, life: q.life, c: q.c, r: q.r, streak: q.streak }));   // streak: v1.76 a tire's spark was a dot in the replay
     if (this.finishT === null && race.state === "done") { this.finishT = t; this.stopT = t + REPLAY.after; }
     // the row at the finish line and the last one are always kept, whatever the gap
     if (t - this.lastT >= GAP - 1e-9 || t === this.finishT || t >= this.stopT) {
@@ -85,8 +85,10 @@ export class Tape {
     if (t >= this.stopT) { this.on = false; this.ready = true; }
   }
 
-  /* change one thing the drawing shows (o[k] = v), and keep what it was */
+  /* change one thing the drawing shows (o[k] = v), and keep what it was. late: what the car takes or smashes while it drives on behind the result card, after the
+     tape ended (v1.76: the replay showed a tower smashed that still stood in the race) */
   mark(race, o, k, v) {
+    if (!this.on && this.ready) { const m = this.late.find(m => m.o === o && m.k === k); if (m) m.v = v; else this.late.push({ o, k, was: o[k], v }); }
     if (this.on) { this.marks.push({ t: race.t, o, k, was: o[k], v }); if (this.marks.length > 200) this.marks = this.marks.filter(m => m.t > race.t - KEEP); }
     o[k] = v;
   }
@@ -113,6 +115,7 @@ export class Replay {
     this.objs = T.objects(race);
     this.kept = { nums: this.objs.map(([o, f]) => f.map(([n]) => o[n])), popups: race.popups, parts: race.parts, weather: race.weather, puddles: race.puddles };
     this.pops = T.pops.filter(q => coins || !/^\+\d/.test(q.text)).map(q => ({ from: q.from, at: q.at, gone: q.gone, q: { text: q.text, color: q.color, x: q.x, age: 0 } }));
+    for (const m of T.late) m.o[m.k] = m.was;
     for (let i = T.marks.length - 1; i >= 0; i--) { const m = T.marks[i]; m.o[m.k] = m.was; }
     this.m = 0; this.i = 0; this.s = 0; this.from = T.from; this.to = T.to; this.t = this.from;
     race.weather = T.weather; race.puddles = T.puddles;
@@ -145,7 +148,7 @@ export class Replay {
     race.t = t;
     while (this.m < T.marks.length && T.marks[this.m].t <= t) { const m = T.marks[this.m++]; m.o[m.k] = m.v; }
     race.popups = this.pops.filter(p => p.from <= t && t - p.at < 1 && !(p.gone < t)).map(p => { p.q.age = t - p.at; return p.q; });
-    if (race.parts) race.parts = T.bits.filter(q => q.at <= t && q.at + q.life > t).map(q => { const u = t - q.at; return { x: q.x + q.vx * u, y: q.y + q.vy * u + PULL(q.c) * u * (u - q.dt) / 2, life: q.life - u, c: q.c, r: q.r }; });
+    if (race.parts) race.parts = T.bits.filter(q => q.at <= t && q.at + q.life > t).map(q => { const u = t - q.at; return { x: q.x + q.vx * u, y: q.y + q.vy * u + PULL(q.c) * u * (u - q.dt) / 2, life: q.life - u, c: q.c, r: q.r, streak: q.streak }; });
     if (race.parts && race.lite && race.parts.length > 40) race.parts = race.parts.slice(-40);
   }
 
@@ -153,6 +156,7 @@ export class Replay {
   end() {
     const T = this.tape, race = this.race, K = this.kept;
     while (this.m < T.marks.length) { const m = T.marks[this.m++]; m.o[m.k] = m.v; }
+    for (const m of T.late) m.o[m.k] = m.v;
     this.objs.forEach(([o, f], j) => f.forEach(([n], i) => { o[n] = K.nums[j][i]; }));
     race.popups = K.popups; race.parts = K.parts; race.weather = K.weather; race.puddles = K.puddles;
     race.cut?.();

@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.76.0",
+    pics: [["❓", "See how to win every mystery car"], ["🧱", "Smashed towers fly far away"]],
+    notes: [
+      "In the Garage, All cars shows a picture of what wins each mystery car, with the words and the count so far.",
+      "With the game open twice on one tablet, the older copy could write over newer progress. It can no longer.",
+      "16 faults found by reading the code are fixed, like race music that went on in the menus.",
+      "Races, prizes and prices are the same as before.",
+      "Not checked on a real tablet or phone yet.",
+    ],
+  },
+  {
     v: "1.75.0",
     pics: [["🎢", "Do flips on the Moon in the Stunt Show"], ["🚀", "Tap in the air, then land on your wheels"]],
     notes: [

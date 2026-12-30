@@ -124,6 +124,7 @@ window.__audit = (rootSel) => {
     if (A.e.contains(B.e) || B.e.contains(A.e)) continue;
     if (A.e.parentElement === B.e.parentElement && A.e.parentElement?.classList.contains("logo")) continue;   // the TURBO / DASH lockup is drawn tight on purpose
     if (A.e.tagName === "CANVAS" && A.e.parentElement === B.e.parentElement && A.e.parentElement?.classList.contains("cc-scene")) continue;   // v1.72 a boss card's Level stands on its scene, over the sky (scripts/test-boss-scene.mjs keeps the cars and the sign under it)
+    if (A.e.closest(".gc-pic") && A.e.closest(".gc-pic") === B.e.closest(".gc-pic")) continue;   // v1.76 a car still to win, and what wins it, stand in one picture (s-garage:grid-ways reads where)
     const ix = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left), iy = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
     if (ix > 3 && iy > 3) {
       const small = Math.min((A.r.right - A.r.left) * (A.r.bottom - A.r.top), (B.r.right - B.r.left) * (B.r.bottom - B.r.top));
@@ -133,11 +134,13 @@ window.__audit = (rootSel) => {
   return [...new Set(issues)];
 };
 /* __sweepAll(): the sweep with a brand-new save, a mid-game save and the real current one (restored afterwards), then the two checks that race.
-   __sweepAll("mid") runs one of these parts alone (v1.54.1: npm run sweep gives each a page of its own), and window.__steps counts the steps it ran */
+   __sweepAll("mid") runs one of these parts alone (v1.54.1: npm run sweep gives each a page of its own), and window.__steps counts the steps it ran.
+   "mid1" and "mid2" are its two halves (v1.76: a part took 365 s of the 450 it may), cut at half = 2 in __sweep, where the save is back as it was */
 window.__sweepAll = async part => {
+  const half = +(/^(?:new|mid|now)([12])$/.exec(part)?.[1] || 0); if (half) part = part.slice(0, -1);
   if (part && !["new", "mid", "now", "races"].includes(part)) throw new Error("the audit has no part named " + part);
   const keep = JSON.stringify(window.__td.S), out = {}; window.__steps = 0;
-  const as = async (label, patch) => { if (part && part !== label) return; Object.assign(window.__td.S, JSON.parse(keep), patch); const r = await window.__sweep(); for (const [k, v] of Object.entries(r)) out[label + " " + k] = v; };
+  const as = async (label, patch) => { if (part && part !== label) return; Object.assign(window.__td.S, JSON.parse(keep), patch); const r = await window.__sweep(null, half); for (const [k, v] of Object.entries(r)) out[label + " " + k] = v; };
   await as("new", { rank: 1, wins: 0, owned: ["zippy"], car: "zippy", world: "earth", best: {}, bestD: {}, research: {}, cups: {}, bosses: {} });
   await as("mid", window.__mid());
   await as("now", {});
@@ -400,10 +403,10 @@ window.__photoCheck = async () => {
     if ((localStorage.getItem("turbodash.save") || "").includes("data:image")) throw new Error("a picture went into the save"); }, "#s-trophies");
   return out;
 };
-window.__sweep = async (only) => {
+window.__sweep = async (only, want = 0) => { let half = 1;
   const td = window.__td, wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
   const go = async (k, fn, sel) => {
-    if (only && !only.includes(k)) return;
+    if (only && !only.includes(k) || want && half !== want) return;
     window.__steps = (window.__steps || 0) + 1;
     try { await fn(); await wait(500); const root = sel || ("#" + k.split(":")[0]);
       // 📺 v1.39: every real result card has its Replay button (these cards are made with no race behind them)
@@ -513,7 +516,7 @@ window.__sweep = async (only) => {
     Object.assign(td.S, { rank: 19 }); td.garage.open(); if (ids() !== "puppy,kitten,bunny,panda,chick") throw new Error("at Rank 19 the pets are " + ids()); scrollTo(petTab()); press(petTab(), "Pets"); await wait(100); cut(); }, "#s-garage");
   { const { pets, pet, coins, owned, rank } = petKeep; Object.assign(td.S, { pets, pet, coins, owned, rank }); }
   document.querySelector('[data-gtab="up"]').click(); td.garage.open();
-  for (let k = 0; k < 40; k++) {   // step through every car (stops when it's back at the first one)
+  for (let k = 0; k < 40 && want !== 2; k++) {   // step through every car (stops when it's back at the first one)
     const before = document.getElementById("g-name").textContent;
     await go("s-garage:" + before, async () => {}, "#s-garage");
     document.getElementById("g-next").click(); await wait(30);
@@ -524,7 +527,7 @@ window.__sweep = async (only) => {
   // from the drawn color and the player's coins, with the coins set to 0 once so a red price is really drawn
   const gridPrices = () => {
     const coins = td.S.coins;
-    const cards = [...document.querySelectorAll("#g-grid .gc")].map(b => [b.querySelector("small"), /^(?:🪙)?\s*(\d+)$/.exec(b.querySelector("small").textContent.trim())]).filter(([, m]) => m);
+    const cards = [...document.querySelectorAll("#g-grid .gc:not(.way)")].map(b => [b.querySelector("small"), /^(?:🪙)?\s*(\d+)$/.exec(b.querySelector("small").textContent.trim())]).filter(([, m]) => m);
     let red = 0;
     for (const [s, m] of cards) {
       const c = getComputedStyle(s).color, want = +m[1] <= coins ? "rgb(255, 212, 0)" : "rgb(255, 92, 92)";
@@ -539,6 +542,17 @@ window.__sweep = async (only) => {
     const r = gridPrices(); td.S.coins = was; document.getElementById("g-gridbtn").click(); document.getElementById("g-gridbtn").click(); await wait(60);
     if (r.red !== r.n) throw new Error(`with 0 coins only ${r.red} of ${r.n} car prices are red`);   // a save with every buyable car owned has none (the middle save)
   }, "#s-garage");
+  // ▦ v1.76 the way on each tile is the way on that car's own card, a shut world says its lock once, and each picture stands beside its dark shape on the tile
+  await go("s-garage:grid-ways", async () => { const S = td.S, keep = JSON.stringify(S), said = new Set(), g = document.getElementById("g-grid"); let far = 0;
+    try { Object.assign(S, { rank: 21, world: "earth", car: "zippy", owned: ["zippy"], coins: 900, research: { ...S.research, moonTires: 1, snorkel: 0 }, opened: Object.fromEntries(td.TRACKS.map(t => [t.id, 1])), stats: { ...S.stats, rings: 137 }, chase: { lvl: 20, best: 20, wins: 16, races: 40 } });
+      td.garage.open("zippy"); td.show("s-garage"); document.getElementById("g-gridbtn").click(); await wait(60); const n = g.querySelectorAll(".gc.way").length, text = e => e.textContent.trim();
+      if (g.querySelectorAll(".gg-head em").length !== [...g.querySelectorAll(".gg-head")].length - 2) throw new Error("the shut worlds do not each say their lock once");
+      for (let i = 0; i < n; i++) { const t = g.querySelectorAll(".gc.way")[i], say = text(t.querySelector("b")), count = t.querySelector("small") ? text(t.querySelector("small")) : "", badge = t.querySelector(".gc-pic i").getBoundingClientRect(), box = t.getBoundingClientRect();
+        if (badge.width < 40 || badge.right > box.right || badge.top < box.top || badge.bottom > t.querySelector("b").getBoundingClientRect().top + 6) throw new Error(say + ": its picture is off its tile, or over its words");
+        t.click(); await wait(20); const act = text(document.getElementById("g-action")), card = document.querySelector("#g-ups .g-way b"); if (/^Try /.test(act)) far++; else if (!act.includes(say) || count !== (card ? text(card) : "")) throw new Error(`the tile says ${say} ${count}, its car says ${act} ${card ? text(card) : ""}`);
+        said.add(say); document.getElementById("g-gridbtn").click(); await wait(20); }
+      if (far < 12 || n - far < 8 || said.size < 12) throw new Error(`${n} tiles read, ${far} of them in shut worlds, with ${said.size} ways`);
+    } finally { Object.assign(S, JSON.parse(keep)); td.garage.open(); document.getElementById("g-gridbtn").click(); } }, "#s-garage");
   await go("s-garage:grid-end", async () => { const g = document.getElementById("g-grid"); g.scrollTop = g.scrollHeight; await wait(100); }, "#s-garage");
   document.getElementById("g-gridbtn").click();
   // 🎯 v1.13: from Rank 3 the first visit of the week to the track list shows the rival of the week's card
@@ -572,9 +586,13 @@ window.__sweep = async (only) => {
     const keep = JSON.stringify({ rank: td.S.rank, world: td.S.world, research: td.S.research, stats: td.S.stats });
     await go("s-tracks:earn", async () => {
       Object.assign(td.S, { rank: Math.max(td.S.rank, 21), world: "moon" }); td.S.research = { ...td.S.research, moonTires: 1 }; td.S.stats = { ...td.S.stats, rings: 137 };
-      td.openTracks(); await wait(60);
+      td.openTracks(); await wait(60); if (!document.getElementById("s-rival").hidden) { document.getElementById("rw-ok").click(); await wait(100); }   // v1.76 on a new save the week's rival stood over the list, and this step read nothing
+      if (document.getElementById("ec-chip").hidden) throw new Error("no car chip on the Moon's list");
     }, "#s-tracks");
-    await go("s-garage:earn", async () => { document.getElementById("ec-chip").click(); }, "#s-garage");
+    await go("s-garage:earn", async () => { const S = td.S, had = { hats: S.hats, hat: S.hat }, cv = document.getElementById("g-hat").firstElementChild, cx = cv.getContext("2d"); localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), traits: 1 }));
+      Object.assign(S, { hats: ["cowboy"], hat: "cowboy" }); cx.clearRect(0, 0, cv.width, cv.height); document.getElementById("ec-chip").click(); Object.assign(S, had); if (!cx.getImageData(0, 0, cv.width, cv.height).data.some(v => v)) throw new Error("the hat button is blank from the car chip"); }, "#s-garage");   // v1.76
+    // v1.76 a car won in a race's result leaves the world alone (Next after the Coin Truck, won on the Moon, raced on Earth)
+    await go("s-newcar:world", async () => { const S = td.S, had = JSON.stringify([S.owned, S.car, S.world, S.ups]); try { for (const [back, want] of [["s-result", "moon"], ["s-hub", "earth"]]) { S.world = "moon"; td.newCar("coinTruck", back); await wait(60); document.getElementById("nc-drive").click(); await wait(60); if (S.world !== want) throw new Error("Drive it! back to " + back + " goes to " + S.world); } } finally { td.newCar("hopper"); [S.owned, S.car, S.world, S.ups] = JSON.parse(had); } }, "#s-newcar");
     // 🗺️ v1.68 a car to win: its card stands in place of the upgrade cards, and its button and its card lead to where it is won
     {
       const all = JSON.stringify(td.S), up = () => [...document.querySelectorAll("section.screen")].find(e => !e.hidden)?.id, listed = id => !document.getElementById(id).hidden;
@@ -767,7 +785,7 @@ window.__sweep = async (only) => {
   // 📸 v1.37 the photo album: its first card the first time the wall has a picture, the full wall of 12 (newest first,
   // above the goals, or above the shelf in portrait), and a tap on a picture opening it big with ◀ ▶ and OK. Every
   // button is tapped only once it is on screen and on top. The pictures are the game's own (window.__albumFill).
-  if (td.album.list.length < 12) await window.__albumFill();
+  if (want !== 2 && td.album.list.length < 12) await window.__albumFill();
   await go("s-trophies:albumtip", async () => { forgetTip("album"); await hub("trophy")(); await wait(300);
     if (document.getElementById("al-tip").hidden) throw new Error("the first card did not open with pictures on the wall");
     if (innerHeight > innerWidth) { const card = document.querySelector("#al-tip .card").getBoundingClientRect(), w = document.getElementById("album-wrap").getBoundingClientRect(); if (card.top < w.bottom - 1) throw new Error("on an upright screen the first card covers the wall it tells about"); }
@@ -808,7 +826,7 @@ window.__sweep = async (only) => {
   // and open: every sticker this device shows in its row, found ones in color (the fresh ones marked), the rest gray,
   // each found one taking a tap that names it. Opening it ends the glow and the Main Street badge it lit. Each button
   // is tapped only once it is on screen and on top.
-  await window.__bookFill();
+  if (want !== 2) await window.__bookFill();
   await go("s-trophies:booktip", async () => { forgetTip("book"); await hub("trophy")(); await wait(300);
     if (document.getElementById("bk-tip").hidden) throw new Error("the first card did not open with stickers in the book");
     if (innerHeight > innerWidth) { const card = document.querySelector("#bk-tip .card").getBoundingClientRect(), b = document.getElementById("book-btn").getBoundingClientRect(); if (card.top < b.bottom - 1) throw new Error("on an upright screen the first card covers the book it tells about"); }
@@ -956,6 +974,8 @@ window.__sweep = async (only) => {
   await go("s-garage:three", async () => { Object.assign(td.S, { car: "puff", rank: 45, owned: [...new Set([...td.S.owned.filter(id => !["moon", "ocean", "glacier", "toy", "cloud"].includes(worldOf(CARS.find(c => c.id === id)))), "comet", "puff"])] }); td.S.ups.puff ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 }; td.S.ups.comet ||= { engine: 0, turbo: 0, tires: 0, magnet: 0 };
     td.garage.open("puff"); td.show("s-garage"); await wait(200); if (innerWidth > innerHeight) { const r = document.getElementById("g-action").getBoundingClientRect(); if (r.bottom > innerHeight + 1) throw new Error(`the Garage's button ends ${Math.round(r.bottom - innerHeight)} px under the screen's edge`); } }, "#s-garage");
   Object.assign(td.S, JSON.parse(petWas));
+  half = 2;   // v1.76 the second half starts here, on a page of its own in npm run sweep, with the first cards seen that the first half opens
+  if (want === 2) localStorage.setItem("turbodash.tips", JSON.stringify({ ...JSON.parse(localStorage.getItem("turbodash.tips") || "{}"), ...Object.fromEntries("traits kinds paint pets pet-panda pet-chick best knock stunts stuntsmoon build pieceH pieceC pieceW mytracks album book".split(" ").map(k => [k, 1])) }));
   await go("s-museum", hub("museum"));
   await go("s-progress", () => { td.show("s-title"); for (let i = 0; i < 5; i++) document.getElementById("ver").click(); document.getElementById("p-progress").click(); });
   await go("s-guide", () => { td.show("s-parent"); document.getElementById("p-guide").click(); });
@@ -1218,7 +1238,7 @@ window.__sweep = async (only) => {
       if ((c.querySelector(".cc-all")?.textContent || c.querySelector(".cc-all")?.innerHTML || "").length < 4) throw new Error(w + ": his four crowns are gone"); if (!c.querySelector(".cc-prize").textContent.includes(won < n ? "+3000" : "+1000")) throw new Error(w + ": the prize reads " + c.querySelector(".cc-prize").textContent); }
     } finally { Object.assign(S, JSON.parse(keep)); } await bossTab(); }, "#s-tracks");
   let introAt = 0; for (const [id, n] of [["bruno", 8], ["luna", 7], ["kraken", 7], ["fang", 9], ["windup", 6], ["nimbus", 6], ["chomp", 6]]) await go("s-boss:crazy-" + id, async () => { const said = new Set(); for (let k = 0; k < n; k++) { td.bossIntro(id, 4 + k, k); await wait(30); if (!$("bi-face").checkVisibility || $("bi-face").checkVisibility()) throw new Error("his face stands twice"); if (!top($("bi-go"))) throw new Error("Race the boss! is not on screen and on top"); said.add($("bi-says").textContent); if (!/[a-z][.?] Win .*3000!$/.test($("bi-info").textContent.replace(/\s+/g, " "))) throw new Error("his card says " + $("bi-info").textContent); const dots = document.querySelectorAll("#bi-marks i"), ring = document.querySelectorAll("#bi-marks .now"); if (dots.length !== n || ring.length !== 1 || dots[k] !== ring[0]) throw new Error("the ring is not on mark " + (k + 1) + " of " + dots.length); const cv = $("bi-car"), r = cv.getBoundingClientRect(); if (r.width < 150 || Math.abs(r.width / r.height - 640 / 340) > 0.05) throw new Error("the picture is " + Math.round(r.width) + "x" + Math.round(r.height)); } if (said.size !== n) throw new Error(id + " names " + said.size + " twists of " + n); introAt++; }, "#s-boss");
-  if (!only && introAt !== 7) { out["s-boss:crazy"] = [introAt + " bosses were read, not 7"]; }
+  if (!only && want !== 1 && introAt !== 7) { out["s-boss:crazy"] = [introAt + " bosses were read, not 7"]; }
   await go("s-result:boss-crazy", async () => { const S = td.S; if (!S.owned.includes("thunder")) S.owned.push("thunder"); S.bosses.bruno = 6; S.bossCrazy = { bruno: 2 }; td.bossResult("bruno", 1); await wait(300); const on = document.querySelectorAll("#r-unlock .cc-crazy i:not(.to)").length, all = document.querySelectorAll("#r-unlock .cc-crazy i").length; if ($("r-title").textContent !== "BOSS BEATEN!" || on !== 3 || all !== 8) throw new Error($("r-title").textContent + " with " + on + " of " + all + " marks"); }, "#s-result");
   // Again after a win goes to the next twist's card, and his race has that twist
   await go("s-boss:crazy-again", async () => { document.querySelector(".chest").click(); await wait(1200); if (!$("s-surprise").hidden) { $("su-ok").click(); await wait(100); } $("btn-again").click(); await wait(100); if ($("s-boss").hidden || $("bi-says").textContent !== "Boost road!") throw new Error("Again shows " + ($("s-boss").hidden ? "no card" : $("bi-says").textContent)); }, "#s-boss");
@@ -1233,11 +1253,12 @@ window.__sweep = async (only) => {
   for (const m of ["knock", "chase"]) await go("s-boss:mode-" + m, async () => { for (const [w, n] of Object.entries(MODE_N)) { const said = new Set(); for (let k = 0; k < n; k++) { modeAll(); td.modeCrazy(m, w, k, { lvl: 99, best: 99 }); td.modeGo(m); for (let i = 0; i < 40 && ($("s-boss").hidden || marksIn("#bi-marks").findIndex(q => q.classList.contains("now")) !== k); i++) await wait(50); if ($("s-boss").hidden) throw new Error(w + ": no card before crazy race " + (k + 1));
       if (!top($("bi-go")) || !top($("bi-back"))) throw new Error("Race! or Not yet is not on screen and on top"); if (/boss/i.test($("s-boss").querySelector(".boss-card").textContent)) throw new Error("the card talks of a boss"); if ($("bi-name").textContent !== (m === "knock" ? "Last Car Out" : "Coin Truck")) throw new Error("the card is called " + $("bi-name").textContent);
       said.add($("bi-says").textContent); if (!/[a-z][.?] Win .*\d!$/.test($("bi-info").textContent.replace(/\s+/g, " "))) throw new Error("the card says " + $("bi-info").textContent); const l = marksIn("#bi-marks"); if (l.length !== n || l.findIndex(q => q.classList.contains("now")) !== k || l.filter(q => q.classList.contains("now")).length !== 1) throw new Error(w + ": the ring is not on mark " + (k + 1) + " of " + l.length); const r = $("bi-car").getBoundingClientRect(); if (r.width < 150 || Math.abs(r.width / r.height - 640 / 340) > 0.05) throw new Error("the picture is " + Math.round(r.width) + "x" + Math.round(r.height)); modeIntros++; } if (said.size !== n) throw new Error(w + " names " + said.size + " twists of " + n); } }, "#s-boss");
-  if (!only && (modeCards !== 42 || modeIntros !== 98)) out["s-boss:mode"] = [modeCards + " cards of 42 and " + modeIntros + " cards before the race of 98 were read"];
+  if (!only && want !== 1 && (modeCards !== 42 || modeIntros !== 98)) out["s-boss:mode"] = [modeCards + " cards of 42 and " + modeIntros + " cards before the race of 98 were read"];
   for (const m of ["knock", "chase"]) await go("s-result:mode-crazy-" + m, async () => { const click = async id => { if (!top($(id))) throw new Error(id + " is not on screen and on top"); $(id).click(); await wait(120); }, end = async (won) => { m === "knock" ? td.knockResult(won ? 1 : 4, 140) : td.chaseResult(won ? 5 : 3, 140); await wait(300); };
       modeAll(); td.S.world = "earth"; td.modeCrazy(m, "earth", 2); td.modeGo(m); await wait(60); const name = $("bi-says").textContent; await click("bi-go"); if (td.race.crazy?.id !== "moon" || !td.race[m] || name !== "Moon jumps!") throw new Error("the race has " + td.race.crazy?.id + " after a card that says " + name); await click("btn-pause"); await click("btn-quit");
-      await end(false); if (!$("r-unlock").hidden) throw new Error("a lost race shows marks"); await click("btn-next"); if (!$("s-boss").hidden || td.race.crazy?.id !== "moon") throw new Error("Next after a loss shows the card again, or another twist"); await click("btn-pause"); await click("btn-quit");
-      const said = $("bi-info").querySelector(".keep").textContent; td.S[m].lvl = 88; await end(true); const l = marksIn("#r-unlock"); if (l.length !== 8 || l.filter(q => !q.classList.contains("to")).length !== 3) throw new Error("a won race shows " + l.length + " marks"); { const pays = 140 + +said.replace(/\D/g, ""); for (let i = 0; i < 40 && $("r-prize").textContent.replace(/\D/g, "") !== String(pays); i++) await wait(100); if ($("r-prize").textContent.replace(/\D/g, "") !== String(pays)) throw new Error("the card said " + said + " and the win shows " + $("r-prize").textContent); } await click("btn-next"); if ($("s-boss").hidden || $("bi-says").textContent !== "Boost road!") throw new Error("Next after a win shows no new card"); await click("bi-back"); if ($("s-tracks").hidden) throw new Error("Not yet does not go back to the list"); await end(true); }, "#s-result");
+      $("r-dare").hidden = false; await end(false); if (!$("r-dare").hidden) throw new Error("a rival of an older race still keeps the hat"); if (!$("r-unlock").hidden) throw new Error("a lost race shows marks"); await click("btn-next"); if (!$("s-boss").hidden || td.race.crazy?.id !== "moon") throw new Error("Next after a loss shows the card again, or another twist"); await click("btn-pause"); await click("btn-quit");
+      const said = $("bi-info").querySelector(".keep").textContent; td.S[m].lvl = 88; await end(true); const l = marksIn("#r-unlock"); if (l.length !== 8 || l.filter(q => !q.classList.contains("to")).length !== 3) throw new Error("a won race shows " + l.length + " marks"); { const pays = 140 + +said.replace(/\D/g, ""); for (let i = 0; i < 40 && $("r-prize").textContent.replace(/\D/g, "") !== String(pays); i++) await wait(100); if ($("r-prize").textContent.replace(/\D/g, "") !== String(pays)) throw new Error("the card said " + said + " and the win shows " + $("r-prize").textContent); } await click("btn-next"); if ($("s-boss").hidden || $("bi-says").textContent !== "Boost road!") throw new Error("Next after a win shows no new card"); await click("bi-back"); if ($("s-tracks").hidden) throw new Error("Not yet does not go back to the list"); if (td.mode !== "menu") throw new Error("Not yet leaves the finished race and its song on: " + td.mode);
+      await bossTab(); $("s-tracks").hidden = true; td.openTracks(); await wait(60); { const cv = document.querySelector(`#boss-list [data-${m}] canvas`), r = cv.getBoundingClientRect(), want = Math.min(480, Math.max(300, 600 * r.height / r.width)); if (Math.abs(cv.height - want) > 25) throw new Error(`the picture is ${cv.height} high for a place that asks ${Math.round(want)}`); } await end(true); }, "#s-result");
   Object.assign(td.S, JSON.parse(modeKeep));
   await bossTab();
   document.querySelector('[data-rtab="races"]').click();

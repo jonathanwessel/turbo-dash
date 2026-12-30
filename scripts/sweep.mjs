@@ -476,10 +476,10 @@ async function main() {
   }
   const report = {}, t0 = Date.now();
   const lanes = []; for (let k = 0; k < Math.min(LANES, ONLY ? ONLY.length : RACES ? LANES : sizes.length); k++) lanes.push(await openLane(k));
-  // v1.54.1: a size is four jobs, each on a fresh page and a fresh save: the audit's four parts (the same steps as in one go). The pictures follow "now" on its page,
+  // v1.54.1: a size is seven jobs (four until v1.76), each on a fresh page and a fresh save: the audit's parts (the same steps as in one go). The pictures follow "now1" on its page,
   // where every first card has been seen (on a page of their own the Best car card lay over the track list), and that longest job starts first. One audit in one go had
   // grown to 679 s against a limit of 900. Every part must come back with steps, and every size with as many steps as the others
-  const PARTS = ["now", "mid", "new", "races"], done = Object.fromEntries(sizes.map(s => [s, { steps: {}, secs: {} }]));
+  const PARTS = ["now1", "now2", "mid1", "mid2", "new1", "new2", "races"], done = Object.fromEntries(sizes.map(s => [s, { steps: {}, secs: {} }]));
   const queue = ONLY ? [] : PARTS.flatMap(part => sizes.map(size => [size, part]));
   await Promise.all(lanes.map(async ({ c, js, shot, load }) => { for (let job; (job = queue.shift());) { const [size, part] = job;
     const [w, h] = size.split("x").map(Number);
@@ -500,9 +500,11 @@ async function main() {
     const secs = Math.round((Date.now() - a0) / 1000);
     Object.assign(report[size], issues); done[size].steps[part] = await js("window.__steps"); done[size].secs[part] = secs;
     if (secs > AUDIT_MAX * 0.00075) console.log(`   ${size} ${part}: ${secs}s of ${AUDIT_MAX / 1000}, NEAR ITS LIMIT`);
-    if (part === "now") { const p0 = Date.now();
+    if (part === "now1") { const p0 = Date.now();
     // the main screens with a real mid-game save (the career bot's Rank 16), so most of Main Street and the menus
     // are open. Toasts are hidden: a pop-up left over from the sweep (a School lap's bonus) is not part of a screen.
+    // v1.76 the first cards the audit's other half has seen by then
+    await js("localStorage.setItem('turbodash.tips', JSON.stringify({ ...JSON.parse(localStorage.getItem('turbodash.tips') || '{}'), chase: 1, bosscrazy: 1, knockcrazy: 1, chasecrazy: 1 })), true");
     await js("Object.assign(__td.S, __mid()); __td.refreshCoins(); document.head.insertAdjacentHTML('beforeend', '<style>#toast,#fx{display:none!important}</style>'); true");
     // each screen opened the way the player opens it (its Main Street button), so it is painted from this save. The
     // first tap on Race shows the rival of the week's card (s-rival), the second the track list.

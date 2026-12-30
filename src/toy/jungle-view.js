@@ -2,6 +2,7 @@
 // on its road and the vines over it. ToyView (src/toy/view.js) builds these for a jungle track in place of the playroom.
 // Bright flat colors and chunky shapes, like the rest of the game. Trees and bushes are instanced, so a whole jungle is
 // a handful of draw calls.
+import { isOut } from "../knock.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { std, canvasTex, rng, mergeStatic, balloonSize } from "./view.js";
@@ -389,7 +390,7 @@ export function placeEggs(M, T, race, t, all) {
     }
     if (!all && d > 230 && d < T.L - 40) continue; lo = Math.min(lo, k); hi = Math.max(hi, k);
     const gone = u >= 0 && u < BLOCKS.back, size = gone ? Math.max(0, (u - BLOCKS.back + 0.3) / 0.3) : balloonSize(d > T.L / 2 ? d - T.L : d); let hop = 0;
-    for (const c of race.rivals) { const g = Math.abs(((c.dist - b.s) % T.L + T.L * 1.5) % T.L - T.L / 2); if (g < 6 && Math.abs(c.x - b.x) < 2) hop = Math.max(hop, 2.6 * (1 - (g / 6) ** 2)); }
+    for (const c of race.rivals) { if (isOut(c)) continue; const g = Math.abs(((c.dist - b.s) % T.L + T.L * 1.5) % T.L - T.L / 2); if (g < 6 && Math.abs(c.x - b.x) < 2) hop = Math.max(hop, 2.6 * (1 - (g / 6) ** 2)); }
     ahead(T, b.s).multiply(gR.setFromEuler(gE.set(0, b.n * 1.3, 0.1 * Math.sin(t * 5 + k * 1.7)))); toyPoint(T, b.s, b.x, EGG_UP * size + hop, gAt); gM.compose(gP.set(...gAt), gQ, gS.setScalar(size * EGG_BIG)); M.egg.setMatrixAt(k, gM); M.dots.setMatrixAt(k, gM);
   }
   if (hi >= 0) for (const m of [M.egg, M.dots]) { const im = m.instanceMatrix; im.clearUpdateRanges(); if (!all) im.addUpdateRange(lo * 16, (hi - lo + 1) * 16); im.needsUpdate = true; }

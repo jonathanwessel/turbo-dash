@@ -3,7 +3,7 @@
 // from every past release (it runs before every `npm run release`).
 // A second copy (the last save that loaded fine) protects against a bad write; a save code lets a parent copy
 // progress to another device; Google Save (cloud.js) keeps a copy in the parent's Google Drive.
-import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH, WORLDS, CUPS, BOSSES, BONUS_TRACKS } from "./data.js";
+import { CARS, TRACKS, UPGRADES, UPGRADE_MAX, DIFFS, PAINTS, STICKERS, RESEARCH, WORLDS, CUPS, BOSSES, BONUS_TRACKS, researchTime } from "./data.js";
 import { WEEK_RIVAL } from "./rival-week.js";
 import { isPieces, KEEP } from "./toy/build.js";
 import { portLook } from "./paint.js";
@@ -77,6 +77,9 @@ const carIds = new Set(CARS.map(c => c.id));
 
 export const freeLevel = engine => Math.max(Math.min(1, engine), engine - 1);
 
+export const REST_MS = 10 * 60000;   // how long the break screen lasts
+/* the longest a project can still take, whatever the clock said when it began */
+const longest = id => { const r = RESEARCH.find(q => q.id === id); return r ? 1000 * researchTime(r, r.max || 0) : 0; };
 /* Turn any older (or damaged) save into the current shape without losing anything Carter earned. */
 export function port(d) {
   if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("not a Turbo Dash save");
@@ -94,7 +97,7 @@ export function port(d) {
   s.name = typeof d.name === "string" ? d.name.replace(/[<>&"]/g, "").trim().slice(0, 14) : "";
   s.diff = DIFFS.some(x => x.id === d.diff) ? d.diff : "normal";
   s.chips = Math.round(num(d.chips, 0, 0));
-  s.restUntil = num(d.restUntil, 0, 0);
+  s.restUntil = Math.min(num(d.restUntil, 0, 0), Date.now() + REST_MS);   // v1.76 a break begun while the clock was ahead lasted for days
   s.autoOn = d.autoOn === true;
   // v23 (1.13): the rival of the week
   s.rivalWeek = (r => ({ w: Math.round(num(r.w, -1, -1, 1e6)), lvl: Math.round(num(r.lvl, 0, 0, WEEK_RIVAL.cap)), seen: Math.round(num(r.seen, -1, -1, 1e6)) }))(obj(d.rivalWeek));
@@ -148,7 +151,7 @@ export function port(d) {
   s.chipLog = Object.fromEntries(Object.entries(obj(d.chipLog)).filter(([, v]) => v));
 
   s.research = Object.fromEntries(Object.entries(obj(d.research)).map(([k, v]) => [k, Math.round(num(v, 0, 0, 100))]));
-  s.lab = { benches: arr(obj(d.lab).benches).map(b => ({ p: RESEARCH.some(r => r.id === obj(b).p) ? b.p : null, end: num(obj(b).end, 0, 0) })) };
+  s.lab = { benches: arr(obj(d.lab).benches).map(b => ({ p: RESEARCH.some(r => r.id === obj(b).p) ? b.p : null, end: Math.min(num(obj(b).end, 0, 0), Date.now() + longest(obj(b).p)) })) };
 
   const p = obj(d.parent), pd = arr(p.diffs).filter(x => DIFFS.some(y => y.id === x));
   s.parent = {
@@ -245,6 +248,7 @@ export function upsOf(carId) { return S.ups[carId] || (S.ups[carId] = { ...NO_UP
    is a separate step, so a full or blocked storage can never make the game load the older backup (and then save
    over the good one). */
 export function load() {
+  try { lastRaw = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
   const read = key => { try { const raw = localStorage.getItem(key); return raw ? { raw, s: port(JSON.parse(raw)) } : null; } catch (e) { console.warn(`Turbo Dash: could not read ${key}`, e); return null; } };
   const main = read(KEY), got = main || read(BACKUP);
   if (!got) return S;
@@ -253,16 +257,22 @@ export function load() {
   else save();   // the main save was broken: put the backup back in its place
   return S;
 }
+/* v1.76 The game can be open twice on one device (the installed app and a browser tab). Each copy holds the whole save, and the one opened first wrote its old save over
+   the newer one as it closed. A copy writes only over the save it read or wrote last. When another one stands there, that copy is behind: it writes nothing and loads again. */
+let lastRaw, onStale = null;
+export const whenStale = fn => { onStale = fn; };
+export function stale() { try { const now = localStorage.getItem(KEY); return lastRaw !== undefined && now !== null && now !== lastRaw; } catch (e) { return false; } }
 let onSaved = null, onSaveFail = null;
 export const whenSaved = fn => { onSaved = fn; };
 export const whenSaveFails = fn => { onSaveFail = fn; };
 /* Writes the save. If storage is full, the backup copy is dropped to make room and the write is tried once more. */
 export function save() {
+  if (stale()) { onStale?.(); return; }
   S.savedAt = Date.now();
   const body = JSON.stringify(S);
-  try { localStorage.setItem(KEY, body); }
+  try { localStorage.setItem(KEY, body); lastRaw = body; }
   catch (e) {
-    try { localStorage.removeItem(BACKUP); localStorage.setItem(KEY, body); }
+    try { localStorage.removeItem(BACKUP); localStorage.setItem(KEY, body); lastRaw = body; }
     catch (e2) { onSaveFail?.(e2); }
   }
   onSaved?.();
@@ -281,11 +291,12 @@ export function replaceSave(data) {
   keepBefore();
   S = s; save();
 }
-export function resetSave() { keepBefore(); S = DEFAULTS(); try { localStorage.removeItem(GHOSTS); } catch (e) { /* storage blocked */ } save(); }
+export function resetSave() { keepBefore(); S = DEFAULTS(); save(); }   // the ghosts stay for Undo (v1.76): none shows without its own record
 
 /* Time Trial ghosts live in their own key (they are big, and only replays): trackId -> { t, d: [dist], o: [offset], a: [air] } */
 const GHOSTS = "turbodash.ghosts";
-export function loadGhost(id) { try { return JSON.parse(localStorage.getItem(GHOSTS) || "{}")[id] || null; } catch (e) { return null; } }
+/* the ghost of this save's own record only (v1.76: after a loaded save or a reset it was another player's, faster than the record on the card) */
+export function loadGhost(id) { try { const g = JSON.parse(localStorage.getItem(GHOSTS) || "{}")[id]; return g && Math.abs(g.t - S.trials[id]) < 0.02 ? g : null; } catch (e) { return null; } }
 export function saveGhost(id, g) {
   try { const all = JSON.parse(localStorage.getItem(GHOSTS) || "{}"); all[id] = g; localStorage.setItem(GHOSTS, JSON.stringify(all)); } catch (e) { /* full or blocked: ghosts are optional */ }
 }

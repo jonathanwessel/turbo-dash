@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.76.0 — What wins each mystery car ❓
+
+- **All cars shows how to win each mystery car.** Beside its dark shape stands the picture of what wins it: the cup, the boss's face, the ring, the snowflake. The words under it say the one thing to do, with the count so far ("Get rings, 137 / 500"). Four cars of a shut world all said "Deep Blue, Rank 25" before.
+- **A shut world says its rank once,** beside its name.
+- **The game open twice no longer loses progress.** With the installed app and a browser tab open side by side, the older one wrote its old save over the newer one as it closed. It now loads the newer save instead.
+- **Smashed towers fly away.** On a Block road the blocks of a smashed tower stopped in the air when the car was fast.
+- **A car that is out of Last Car Out is really out.** It kept smashing towers nobody could see it hit, and eggs hopped for it.
+- **The race song ends** when "Not yet" is tapped on the card of the next crazy boss, Last Car Out or Coin Truck race. It played on in every menu.
+- **After the Coin Truck is won on the Moon,** Next stays on the Moon. It went to a race on Earth.
+- **"Keeps the hat!"** no longer stays on the card of a later Time Trial, Stunt Show, Last Car Out or Coin Truck.
+- **The Replay** no longer shows a tower smashed that was hit only after the race, and the sparks of the tires are lines there too.
+- **Smaller fixes:** 🚀 on the Moon's tractor beam no longer says it is filling up when it is full. The hat button in the Garage is never blank. The pictures of crazy races on the Boss tab are not cut off at their sides. A boss race called off while a 3D world loads does not start by itself.
+- **For the grown-ups:** a break that began while the tablet's clock was wrong ends after 10 minutes. A photo taken with the clock set back goes on the wall. Undo after a reset brings back the Time Trial ghosts, and a loaded save no longer races another player's ghost.
+- Most of these were found by a review of the code alone, and each has a test now. The save's shape, races, prizes and prices did not change.
+- Polish: something new to see, a picture for every way to win a car. Something new to use, the same screen as a list of what to do next.
+
 ## v1.75.0 — Flips on the Moon 🎢
 
 - **A Stunt Show on the Moon.** Until now it was only in Toy Track World, which opens months later. The car is alone on a Moon road and scores points for its time in the air, for each ring it flies through and for each flip.

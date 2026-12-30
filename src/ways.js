@@ -45,7 +45,7 @@ export function carWay(S, car) {
   const T = id => TRACKS.find(t => t.id === id), none = { have: 0, need: 0, count: "" };
   const cup = CUPS.find(c => c.id === car.cup), boss = BOSSES.find(b => b.id === car.boss), bld = BUILDINGS.find(b => b.id === car.building);
   const world = car.world || cup?.world || "earth", w = WORLDS.find(x => x.id === world);
-  const rankFirst = (rank, what, pics) => ({ go: "rank", say: "⭐ Rank up", rank, what, pics, have: S.rank, need: rank, count: `Rank ${S.rank} / ${rank}` });
+  const rankFirst = (rank, what, pics) => ({ go: "rank", say: "⭐ Rank up first", rank, what, pics, have: S.rank, need: rank, count: `Rank ${S.rank} / ${rank}` });
   if (!worldOpen(S, world)) return { ...(S.rank < (w.rank || 0) ? rankFirst(w.rank, "", [[w.icon, false]]) : { ...none, pics: [[w.icon, false], ["🔬", true]] }), go: "world", say: "Try " + w.name, world };   // no padlock: its button does open it, for a lap
   if (car.price != null) return { go: S.coins >= car.price ? "buy" : "coins", say: "🏁 Win coins", pics: [["🪙", false]], have: Math.min(S.coins, car.price), need: car.price, count: S.coins >= car.price ? "" : `${S.coins} / ${car.price}` };
   if (cup) {
@@ -58,8 +58,8 @@ export function carWay(S, car) {
     const open = trackOpen(S, T(boss.track));
     return { ...none, go: "tracks", say: `👑 Beat ${boss.name}`, world, tab: open ? "boss" : "races", pics: open ? [[boss.icon, false]] : [[boss.icon, true], [T(boss.track).icon, true]] };
   }
-  if (bld) return buildingOpen(S, bld.id) ? { ...none, go: "town", say: `🚒 ${bld.name}`, pics: [["🚒", false]] } : rankFirst(bld.rank, "the " + bld.name, [["🚒", true]]);
-  if (car.school) return { go: "school", say: "🚦 School laps", pics: [["🧮", false], ["📚", false]], have: Math.min(lapsDone(S), GOOD_STUDENT.patrolLaps), need: GOOD_STUDENT.patrolLaps, count: `${Math.min(lapsDone(S), GOOD_STUDENT.patrolLaps)} / ${GOOD_STUDENT.patrolLaps}` };
+  if (bld) return buildingOpen(S, bld.id) ? { ...none, go: "town", say: `🚒 Visit the ${bld.name}`, pics: [["🚒", false]] } : rankFirst(bld.rank, "the " + bld.name, [["🚒", true]]);
+  if (car.school) return { go: "school", say: "🚦 Drive School laps", pics: [["🧮", false], ["📚", false]], have: Math.min(lapsDone(S), GOOD_STUDENT.patrolLaps), need: GOOD_STUDENT.patrolLaps, count: `${Math.min(lapsDone(S), GOOD_STUDENT.patrolLaps)} / ${GOOD_STUDENT.patrolLaps}` };
   if (car.earn) {
     const truck = car.earn.stat === "trucks", pics = [[truck ? "truck" : EARN_ICON[car.earn.stat], false]];
     if (truck && S.rank < OPEN_RANK.chase) return rankFirst(OPEN_RANK.chase, "the Coin Truck", [["truck", true]]);
@@ -67,6 +67,16 @@ export function carWay(S, car) {
   }
   return null;
 }
+/* ▦ v1.76 the same way on a small tile of All cars: { icon, shut, color, say, count }, or null for a car that is the player's. Four cars of a shut world all said
+   "Deep Blue, Rank 25": the world's heading says that once now (worldLock), and each tile shows what its own car asks for. */
+const KITS = Object.fromEntries(WORLDS.filter(w => w.kit).map(w => [w.kit, 1]));
+export function tileWay(S, car) {
+  const now = carWay(S, car); if (!now) return null;
+  const far = now.go === "world", w = far ? carWay({ ...S, rank: 99, research: { ...S.research, ...KITS } }, car) : now;
+  return { icon: w.pics[0][0], shut: far || w.pics[0][1], color: CUPS.find(c => c.id === car.cup)?.color || "", say: far && car.price != null ? "Buy with coins" : w.say.replace(/^\P{L}+/u, ""), count: far ? "" : w.count };
+}
+/* what a shut world waits for, or "" for an open one */
+export const worldLock = (S, w) => worldOpen(S, w.id) ? "" : S.rank < (w.rank || 0) ? `🔒 Rank ${w.rank}` : "🔒 Turbo Lab";
 /* ⚡🛞💪 v1.55 the kind badge on a track card says nothing until its picture card has opened, and that card waits for a second car */
 export const kindsShown = (S, seen) => seen || S.owned.length > 1;
 /* the line under the rank: what the next rank opens, or what the lock just tapped is waiting for ({ what, rank }), and how to get there */

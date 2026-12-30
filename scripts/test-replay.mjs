@@ -55,12 +55,12 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   const frames = [];
   for (let n = 0; n < 6000 && !race.tape.ready; n++) {   // 🎢 v1.75 a stunt run flips in the last seconds
     const p = race.player; const to = race.chest ? race.chest.side * 0.5 : 0, room = race.chest ? 0.15 : 0.5; race.input.left = p.offset > to + room; race.input.right = p.offset < to - room;
-    if (n % 90 === 0 || race.stunt && p.air > 0 && n % 30 === 0) race.useNitro(); if (n % 70 === 0) race.usePower(); if (n % 200 === 100) race.honk();
+    if (n % 90 === 0 || race.stunt && p.air > 0 && n % 30 === 0) race.useNitro(); if (!opts.quiet && n % 70 === 0) race.usePower(); if (!opts.quiet && n % 200 === 100) race.honk();
     race.update(step);
     if (race.popups.some(q => q.age > 0.999) || race.parts?.some(q => q.life < 1e-6)) { shoot(race); continue; }   // a word or a bit in its very last moment, clear by then
     frames.push({ t: race.t, shot: draw(() => shoot(race)) });
   }
-  for (let i = 0; i < 20; i++) race.update(step);   // the race drives on behind the result card, as in the game
+  for (let i = 0; i < 400; i++) race.update(step);   // the race drives on behind the result card, as in the game
   return { frames, draw };
 }
 const hooks = () => { const h = { log: [], sfx(n) { h.log.push(n); }, engine() {}, onFinish() {}, onPower() {} }; return h; };
@@ -108,7 +108,7 @@ const probe = new ToyRace(null, hooks()), F = probe.tape.f, has = (g, k) => F[g]
 const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq", "chase", "mySize", "rivalSize"], player: [], rival: ["big", "def", "mood", "week", "dare", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
 for (const [g, list] of [["race", raceReads], ["player", playerReads], ["rival", rivalReads]]) for (const k of list) check(has(g, k) || STILL[g].includes(k), `the 3D view reads ${g}.${k}, which the tape does not keep`);
 check(raceReads.length > 8 && playerReads.length > 6 && rivalReads.length > 6, "the view's source was not read");
-for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"], ["kitchen", { crazy: "blocks" }], ["grandprix", { crazy: "pillows" }], ["windy", { crazy: "balloons" }], ["rainbow", { crazy: "rainbows" }], ["stampede", { crazy: "eggs" }], ["logs", { crazy: "vines" }]]) {   // 🧱 v1.64 smashed towers
+for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"], ["kitchen", { crazy: "blocks" }], ["kitchen", { crazy: "blocks", quiet: true }], ["grandprix", { crazy: "pillows" }], ["windy", { crazy: "balloons" }], ["rainbow", { crazy: "rainbows" }], ["stampede", { crazy: "eggs" }], ["logs", { crazy: "vines" }]]) {   // 🧱 v1.64 smashed towers
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
   const race = new ToyRace(null, hooks());
   const shoot = r => [...F.race.map(([n]) => r[n]), ...F.player.map(([n]) => r.player[n]), ...r.rivals.flatMap(c => F.rival.map(([n]) => c[n])), JSON.stringify(r.bounceAt), r.T.coins.map(c => +c.taken).join(""), r.T.boxes.map(b => b.until.map(u => u > r.t)).join(), JSON.stringify((r.T.blocks || []).map(b => r.t - b.hitAt < BLOCKS.back && [b.hitAt, b.dir, b.v])), ...r.popups.flatMap(q => [q.text, q.color, q.x, q.age])];

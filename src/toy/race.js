@@ -420,7 +420,7 @@ export class ToyRace {
         if (need > 0) { const dir = dx > 0 || (dx === 0 && c.dist > o.dist) ? 1 : -1, k = Math.min(need, dt * 6) / 2; c.x = clamp(c.x + dir * k, -LIM, LIM); o.x = clamp(o.x - dir * k, -LIM, LIM); }
       }
       c.dist += c.speed * dt;
-      if (T.blocks?.length && T.road === "blocks" && this.state !== "demo") { const to = sampleAt(T, c.dist); for (let q = ci; q !== to; q = (q + 1) % T.N) { const bs = T.blockAt.get((q + 1) % T.N); if (bs && !(c.air > 0.3)) for (const b of bs) this.smash(b, c); } }   // 🧱 rivals smash them too
+      if (T.blocks?.length && T.road === "blocks" && this.state !== "demo" && !isOut(c)) { const to = sampleAt(T, c.dist); for (let q = ci; q !== to; q = (q + 1) % T.N) { const bs = T.blockAt.get((q + 1) % T.N); if (bs && !(c.air > 0.3)) for (const b of bs) this.smash(b, c); } }   // 🧱 rivals smash them too
       // over a gap rivals fly in a neat arc (they never miss)
       const g = (T.flag[ci] & 2) && T.gaps.find(g => c.dist % T.L >= g.s0 && c.dist % T.L <= g.s1);
       c.air = g ? (g.big ? 8 : 4.5) * Math.sin(Math.PI * ((c.dist % T.L) - g.s0) / (g.s1 - g.s0)) : 0;

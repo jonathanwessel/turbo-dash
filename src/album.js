@@ -20,8 +20,10 @@ export function readAlbum(raw) {
   try { a = JSON.parse(raw || "[]"); } catch (e) { return []; }
   return Array.isArray(a) ? a.filter(okPhoto).sort(newestFirst).slice(0, ALBUM_MAX) : [];
 }
-// a new picture goes first; a 13th pushes the oldest off the wall
+// a new picture goes first; a 13th pushes the oldest off the wall. v1.76 also when the clock was set back: its time was before every picture on a full wall, so each new
+// one was dropped
 export function addPhoto(list, entry) {
+  const last = Math.max(0, ...list.filter(okPhoto).map(p => p.t)); if (okPhoto(entry) && entry.t <= last) entry = { ...entry, t: last + 1 };
   return [entry, ...list].filter(okPhoto).sort(newestFirst).slice(0, ALBUM_MAX);
 }
 // the small copy's size: the picture's shape, its longest side at most ALBUM_SIDE

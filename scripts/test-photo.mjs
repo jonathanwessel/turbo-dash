@@ -180,8 +180,8 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
   for (let t = 1; t <= 13; t++) list = addPhoto(list, pic(t * 1000));
   check("10: 13 pictures keep the newest 12", list.length === ALBUM_MAX && ALBUM_MAX === 12, String(list.length));
   check("10: newest first, the oldest fell off", list[0].t === 13000 && list[11].t === 2000 && list.every((p, i) => !i || list[i - 1].t > p.t), list.map(p => p.t / 1000).join(","));
-  const late = addPhoto(list, pic(500));   // an older picture than the wall's oldest (a clock moved back) still goes on the wall in its place
-  check("10: a picture is placed by its time", late.length === 12 && late[0].t === 13000 && !late.some(p => p.t === 500) === true);
+  const late = addPhoto(list, pic(500));   // v1.76 a clock moved back: the new picture still goes on the wall, first, and it is that picture
+  check("10: a picture taken with the clock set back is on the wall", late.length === 12 && late[0].src === pic(500).src && late[1].t === 13000 && readAlbum(JSON.stringify(late))[0].src === pic(500).src);
   const broken = [pic(9000), { t: "x", src: "data:image/jpeg;base64,QUJD" }, null, 7, { t: 8000, src: "javascript:alert(1)", w: 9, h: 9 }, { t: 7000, src: pic(1).src }, pic(6000, 0, 10), pic(5000)];
   const read = readAlbum(JSON.stringify(broken));
   check("10: broken entries are skipped (no size, not a picture, not a number)", read.length === 2 && read[0].t === 9000 && read[1].t === 5000, JSON.stringify(read.map(p => p.t)));
