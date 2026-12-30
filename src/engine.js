@@ -95,8 +95,9 @@ const trackCache = new Map();
 export const clearTrackCache = () => trackCache.clear();   // tests: build a track again from scratch
 /* extra: what a crazy race puts all over it (src/crazy.js). A track given with another theme (v1.69, a dress-up race) has the same bends, coins and ramps.
    Either is a copy of its own, so the plain road stays as it is */
-export function buildTrack(track, extra = "") {
-  const id = [track.id, track.theme, extra].join(":");
+export function buildTrack(track, extra = "", high = false) {   // high: in Moon jumps a car flies over a tunnel's roof, so the road has none (v1.78)
+  high &&= track.world === "earth" && !!THEMES[track.theme].tunnels;   // any other road is the plain one
+  const id = [track.id, track.theme, extra, high ? "high" : ""].join(":");
   if (trackCache.has(id)) { const T = trackCache.get(id); trackCache.delete(id); trackCache.set(id, T); return T; }   // most recent last
   const r = rng(track.seed * 7919), th = THEMES[track.theme], segs = [];
   const lastY = () => segs.length ? segs[segs.length - 1].p2.world.y : 0;
@@ -274,6 +275,7 @@ export function buildTrack(track, extra = "") {
     const ok = k => segs.slice(k - 6, k + len + 6).every(q => Math.abs(q.curve) < 0.9 && !q.ramp && !q.gap && q.boost === null && !q.finish && !q.rail);
     while (k < segs.length - 80 && !ok(k)) k++;
     if (k >= segs.length - 80) break;
+    if (high) { i = k + len; continue; }   // the same luck after it, so the rest of the road is as ever
     for (let j = 0; j < len; j++) { const q = segs[k + j]; q.tunnel = true; q.sprites = []; if (tun === "ship") q.ship = true; }
     segs[k].tunnelStart = true; segs[k + len - 1].tunnelEnd = true;
     i = k + len;
@@ -322,7 +324,7 @@ export class Race {
   /* opts: { diff: "easy" | "normal" | "hard", helper: 0-2 steering help from Parent Corner } */
   setup(track, mode, car, stats, opts = {}) {
     const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = Q?.rival || 1; this.mySize = Q?.me || 1;   // v1.61 a crazy race (src/crazy.js)
-    this.T = buildTrack(Q?.look ? { ...track, theme: Q.look } : track, opts.ice ? "ice" : Q?.road);
+    this.T = buildTrack(Q?.look ? { ...track, theme: Q.look } : track, opts.ice ? "ice" : Q?.road, Q?.gravity < 1);
     this.diff = diffOf(opts.diff);
     this.phys = PHYSICS[track.world] || PHYSICS.earth; if (Q?.gravity) this.phys = { ...this.phys, gravity: Q.gravity };
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };

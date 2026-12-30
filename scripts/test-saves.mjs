@@ -308,6 +308,9 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   store.clear(); store.set("turbodash.save", JSON.stringify({ ...base01, trials: { sunny: 40 } })); load(); saveMod.saveGhost("sunny", { t: 40, d: [0], o: [0], a: [0] }); check("ghosts", saveMod.loadGhost("sunny")?.t === 40, "the record's own ghost is gone");
   saveMod.resetSave(); check("ghosts", saveMod.loadGhost("sunny") === null, "a ghost with no record"); saveMod.restoreBefore(); check("ghosts", saveMod.loadGhost("sunny")?.t === 40, "Undo lost the ghost"); saveMod.S.trials.sunny = 55; check("ghosts", saveMod.loadGhost("sunny") === null, "another player's ghost");
 }
+// v1.78: a save code from a newer version is refused with a word of its own, and nothing is lost. One from this version, or older, loads
+{ const mine = JSON.stringify(saveMod.S), code = v => "TD1-" + btoa(unescape(encodeURIComponent(JSON.stringify({ ...JSON.parse(mine), v, coins: 4321 })))); let err = null; try { importSave(code(SAVE_VERSION + 1)); } catch (e) { err = e; }
+  check("newer save code", err?.newer === true && JSON.stringify(saveMod.S) === mine, "a newer save was loaded into this older game"); importSave(code(SAVE_VERSION)); check("save code", saveMod.S.coins === 4321, "a save code of this version did not load"); }
 store.clear(); store.set("turbodash.save", "{oops"); store.set("turbodash.save.backup", JSON.stringify(base01));
 load(); check("broken main save", saveMod.S.coins === base01.coins, "did not fall back to the backup copy");
 

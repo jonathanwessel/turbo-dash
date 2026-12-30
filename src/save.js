@@ -288,7 +288,9 @@ if (typeof document !== "undefined") document.addEventListener("visibilitychange
 export function exportSave() { return "TD1-" + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
 export function importSave(code) {
   const body = code.trim().replace(/^TD1-/, "");
-  replaceSave(JSON.parse(decodeURIComponent(escape(atob(body)))));
+  const d = JSON.parse(decodeURIComponent(escape(atob(body))));
+  if (d && num(d.v, 0) > SAVE_VERSION) throw Object.assign(new Error("a save from a newer version"), { newer: true });   // v1.78: port() would drop its newest things
+  replaceSave(d);
 }
 /* Swap in a whole save (from a code or the cloud). The old one is kept as the backup copy. */
 export function replaceSave(data) {

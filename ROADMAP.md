@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.78.0 🍨 Ice cream hats (shipped)
+A cone and a sundae to wear, after 50 and 150 friends served in all runs (`iceHatNext` in `src/icecream.js`). They come right after the rivals' last hat. What we learned: roads are kept in a small store under a key, so a new way to build a road goes into that key, or one race changes the next ones.
+
 ### v1.77.0 🍦 The ice cream run (shipped)
 Alone on an Earth road with ice cream on the roof, 10 friends to serve and road cones to steer around. It opens from the Ice Cream shop. Rules in `src/icecream.js`, bots in `scripts/icebot.mjs`, target in `scripts/icerun.mjs`.
 

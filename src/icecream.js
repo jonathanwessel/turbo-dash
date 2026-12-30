@@ -1,6 +1,7 @@
 // 🍦 v1.77 The ice cream run: alone on an Earth road with ice cream on the roof. Friends wait beside the road, each on one side. Drive close to a friend on their side and they get a
 // scoop. A bump drops one, into a road cone or off the road. Nobody is first or last: the run counts the friends served.
 // Pure rules (no save, no screen): the race engine, the shop's screen, the node tests and the bot (scripts/icebot.mjs) use the same numbers.
+import { HATS } from "./hats.js";
 import { PETS } from "./pet.js";
 import { BASE_MAX } from "./physics-common.js";
 
@@ -20,6 +21,9 @@ export const ICE = {
 export const ICE_MEDALS = ["", "🥉", "🥈", "🥇"];
 export const ICE_GOALS = [5, 8, 10];
 export const iceMedal = n => n >= ICE_GOALS[2] ? 3 : n >= ICE_GOALS[1] ? 2 : n >= ICE_GOALS[0] ? 1 : 0;
+/* 🎩 v1.78 the shop's own hats, for all the friends served in every run together. The next one the player has not: { hat, left, share }, left how many friends still, share how much of the way since the hat before it, or null with both won */
+export const iceHatNext = S => { const list = HATS.filter(h => h.ice), i = list.findIndex(h => !S.hats.includes(h.id)), hat = list[i], from = i > 0 ? list[i - 1].ice : 0; return hat ? { hat, left: Math.max(0, hat.ice - S.ice.served), share: Math.max(0, Math.min(1, (S.ice.served - from) / (hat.ice - from))) } : null; };
+export const iceHatSay = left => left > 1 ? `${left} more friends!` : "1 more friend!";   // the shop and the result card both say this. A save from before v1.78 with enough friends gets its hat with the next one it serves
 export const iceRoad = track => track.world === "earth" && !track.built;
 
 /* every car drives a run at the same calm speed at most, and jumps like a new one: the medals mean the same with every garage. Turbo still speeds it up */

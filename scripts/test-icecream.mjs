@@ -8,7 +8,8 @@
 import { readFileSync } from "node:fs";
 import { CARS, TRACKS, trialPay } from "../src/data.js";
 import { Race, SEG, buildTrack } from "../src/engine.js";
-import { ICE, ICE_GOALS, iceCones, iceMedal, iceRoad, iceStops, serves } from "../src/icecream.js";
+import { DARES, HATS } from "../src/hats.js";
+import { ICE, ICE_GOALS, iceCones, iceHatNext, iceHatSay, iceMedal, iceRoad, iceStops, serves } from "../src/icecream.js";
 import { iceReward } from "../src/rules.js";
 import { statsFor } from "../src/stats.js";
 import { ICE_GARAGES, ICE_ROADS, iceRun } from "./icebot.mjs";
@@ -56,9 +57,15 @@ check(!serves(1.2, 1, 0) && !serves(-1.2, -1, 0) && serves(-1, -1, 0), "the gras
       if (seen < least) { least = seen; who = `${t.id} friend ${k + 1} at ${w}x${h}`; } }); }
   const secs = least / 40; check(secs >= 1, `every friend is seen for a second or more before the scoop is thrown (${secs.toFixed(1)} s for ${who})`); console.log(`  the friend seen the shortest: ${who}, ${secs.toFixed(1)} s (1.0 at least)`); }
 check([0, 4, 5, 7, 8, 9, 10].map(iceMedal).join() === "0,0,1,1,2,2,3" && ICE_GOALS.at(-1) === ICE.friends, "medals at 5, 8 and all 10");
-{ const S = { coins: 0, ice: { best: {}, served: 0, runs: 0 }, stats: {}, school: { earned: 0, log: [], capT: 6, boosts: [] } }, t = T("farm"), r = n => iceReward(S, t, { served: n, coins: 10, time: 60, stats: {} });
+{ const S = { coins: 0, hats: [], ice: { best: {}, served: 0, runs: 0 }, stats: {}, school: { earned: 0, log: [], capT: 6, boosts: [] } }, t = T("farm"), r = n => iceReward(S, t, { served: n, coins: 10, time: 60, stats: {} });
   const a = r(8), b = r(6), c = r(10); check(a.pay === trialPay(t, 1) + trialPay(t, 2) && a.fresh && S.coins === a.pay + c.pay + 30, `silver pays both medals once (${a.pay})`);
   check(!b.fresh && !b.record && b.pay === 0 && b.medal === 2 && c.pay === trialPay(t, 3) && S.ice.best.farm === 10 && S.ice.served === 24 && S.ice.runs === 3, "a worse run keeps the best, and gold pays the last medal"); }
+// 🎩 v1.78 the shop's two hats: after 50 and 150 friends in all runs, one a run, and an older save with enough friends gets them with the next ones
+{ const S = { coins: 0, hats: ["party"], ice: { best: {}, served: 0, runs: 0 }, stats: {}, school: { earned: 0, log: [], capT: 6, boosts: [] } }, r = n => iceReward(S, T("farm"), { served: n, coins: 0, time: 60, stats: {} }).hat?.id || "", got = [];
+  for (let k = 1; k <= 20; k++) { const n = iceHatNext(S), h = r(8); if (h) got.push(h + k); check(n ? (h !== "") === (n.left <= 8) : !h, `run ${k}: ${n?.left} friends left, and the hat was ${h || "none"}`); }
+  check(got.join() === "cone7,sundae19" && S.hats.join() === "party,cone,sundae" && !iceHatNext(S), `the hats came at ${got}`);
+  S.hats = []; check(r(0) === "" && r(1) === "cone" && r(1) === "sundae" && r(1) === "", "an older save with enough friends does not get one hat a run"); S.hats = []; S.ice.served = 49; check(iceHatNext(S).left === 1 && iceHatNext(S).share === 0.98, "one friend left"); S.hats = ["cone"]; S.ice.served = 100; check(iceHatNext(S).share === 0.5 && iceHatNext(S).left === 50, "the bar for the second hat does not start at the first"); S.ice.served = 9; check(iceHatNext(S).share === 0, "a bar under nothing");
+  check([0, 1, 2, 150].map(iceHatSay).join() === "1 more friend!,1 more friend!,2 more friends!,150 more friends!" && HATS.filter(h => h.ice).length === 2 && !DARES.some(h => h.ice), "the words for the friends left, or the shop's hats"); }
 { const g = iceRun(T("candy"), "full", "good", 5), z = iceRun(T("candy"), "week", "good", 5); check(g.served === 10 && z.served === 10 && Math.abs(g.secs - z.secs) < 12, `the first car and a full one drive alike (${z.secs.toFixed(0)} s and ${g.secs.toFixed(0)} s)`); }
 { const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   check(main.includes('if (run.kind === "ice") { showIceResult(r); return; }') && main.includes("openShop(); if (!got)") && main.includes('"s-ice": () => openShop()') && ["s-ice", "ice-list", "s-icetip", "it-rows", "it-ok"].every(id => page.includes(`id="${id}"`)), "the shop, its roads, the first card and the result are connected"); }

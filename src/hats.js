@@ -9,7 +9,12 @@ export const HATS = [
   { id: "bunny", name: "Bunny ears" }, { id: "chef", name: "Chef hat" }, { id: "crown", name: "Crown" }, { id: "alien", name: "Alien eyes" }, { id: "top", name: "Top hat" },
   { id: "viking", name: "Viking hat" }, { id: "mushroom", name: "Mushroom" }, { id: "beanie", name: "Winter hat" }, { id: "wizard", name: "Wizard hat" }, { id: "pizza", name: "Pizza" },
   { id: "builder", name: "Builder hat" }, { id: "unicorn", name: "Unicorn horn" }, { id: "sun", name: "Sun hat" },
+  // 🍦 v1.78 from the Ice Cream shop: after this many friends served in all its runs (src/icecream.js). No rival brings one
+  { id: "cone", name: "Ice cream cone", ice: 50 }, { id: "sundae", name: "Sundae", ice: 150 },
 ];
+/* the hats the rivals bring, and how many of them the player has */
+export const DARES = HATS.filter(h => !h.ice);
+export const daresWon = S => DARES.filter(h => S.hats.includes(h.id)).length;
 export const hatOf = id => HATS.find(h => h.id === id) || null;
 export const DARE = { rank: 6, quiet: 4 };
 /* which rival has it, by its number in RIVALS (0 is the fastest, 4 the slowest). After a lost dare it is a slow one, so nobody is stuck on a hat */
@@ -19,8 +24,8 @@ const TURNS = [3, 2, 4, 1, 0], SLOW = [4, 3];
    chest or a rare friend has enough to look at */
 export function dareFor(track, S, { rare = null, treasure = null, week = null } = {}) {
   if (track.built || rare || treasure || S.rank < DARE.rank || (S.gifts?.quiet || 0) < DARE.quiet) return null;
-  const next = HATS.find(h => !S.hats.includes(h.id)); if (!next) return null;
-  const n = S.hats.length % TURNS.length, order = S.dareLost ? SLOW : [...TURNS.slice(n), ...TURNS.slice(0, n)];
+  const next = DARES.find(h => !S.hats.includes(h.id)); if (!next) return null;
+  const n = daresWon(S) % TURNS.length, order = S.dareLost ? SLOW : [...TURNS.slice(n), ...TURNS.slice(0, n)];
   return { hat: next.id, i: order.find(i => i !== week?.i) };
 }
 /* The race is over. standings: racer numbers in finishing order (0 the player, k rival k - 1). Ahead of the rival with the hat: it is the player's. Returns true when won */
@@ -73,6 +78,16 @@ const LOOK = {
   builder(g) { g.dome(34, 48, "#ffb300"); g.p([-7, -51, 7, -51, 9, -10, -9, -10], "#ffd84d"); for (const s of [-1, 1]) g.l([s * 20, -38, s * 23, -14], 4, "#d98a00", 0); g.o(0, -7, 45, 8, "#ffb300"); },
   unicorn(g) { for (const s of [-1, 1]) g.p([s * 16, -12, s * 38, -40, s * 36, -8], "#ffffff"); g.p([-11, -12, 11, -12, 2, -84, -2, -84], "#ffd400"); g.l([-7, -30, 8, -36], 4, "#ff9d00", 0); g.l([-5, -48, 6, -54], 4, "#ff9d00", 0); for (const [x, c] of [[-26, "#ff5fa8"], [-9, "#3cc8ff"], [9, "#b06bff"], [26, "#3ddc5a"]]) g.o(x, -9, 11, 9, c); },
   sun(g) { g.dome(27, 42, "#ffe28a"); g.p([-28, -22, 28, -22, 28, -10, -28, -10], "#ff5fa8"); g.o(0, -7, 49, 9, "#ffe28a"); for (let k = 0; k < 5; k++) g.o(18 + Math.cos(k * 1.257) * 8, -23 + Math.sin(k * 1.257) * 8, 6, 6, "#ffffff", 0); g.o(18, -23, 5, 5, "#ff9d00", 0); },
+  // 🍦 v1.78 dropped on the roof upside down, and melting
+  cone(g) {
+    g.p([-21, -36, 21, -36, 0, -92], "#e8a04a"); for (const s of [-1, 1]) { g.l([s * 15, -44, s * -5, -76], 3, "#b8712a", 0); g.l([s * 2, -42, s * -9, -62], 3, "#b8712a", 0); }
+    g.o(0, -6, 42, 9, "#ff8fcb"); g.dome(33, 38, "#ff8fcb"); g.o(-30, -4, 11, 6, "#ff8fcb", 0); g.o(27, -4, 13, 6, "#ff8fcb", 0); g.o(-14, -30, 7, 5, "#ffd3ec", 0, -0.5);
+    for (const [x, y, c, a] of [[-19, -17, "#ffd400", 0.6], [-4, -20, "#1f8cff", -0.5], [9, -31, "#ffffff", 0.4], [14, -14, "#3ddc5a", 0.9], [23, -22, "#ffd400", -0.4]]) g.o(x, y, 5, 2.4, c, 0, a);
+  },
+  sundae(g) {
+    g.l([3, -86, 10, -94], 3, "#2f9e44", 0); g.o(-19, -48, 19, 18, "#ff8fcb"); g.o(19, -48, 19, 18, "#fff3d6"); g.o(0, -61, 19, 18, "#8a5230"); g.o(-6, -68, 5, 4, "#c08a62", 0); g.o(0, -82, 8, 8, "#e8262b"); g.o(-3, -85, 2.4, 2.4, "#ffffff", 0);
+    g.o(0, -5, 25, 6, "#4fc3ff"); g.p([-41, -41, 41, -41, 18, -9, -18, -9], "#4fc3ff"); g.p([-31, -36, -21, -36, -11, -14, -16, -14], "#c9f0ff", 0);
+  },
 };
 /* one hat: (x, yb) is the middle of where it sits, w how wide its sheet is */
 export function drawHat(ctx, x, yb, w, id, t = 0) {

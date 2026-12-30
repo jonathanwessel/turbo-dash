@@ -4,7 +4,7 @@
 // 3. a race is step for step the same with and without one, on both engines, and only that rival wears it
 // 4. each hat's drawing stands on the roof, inside its sheet, and a car that wears one still fits its picture
 import { readFileSync } from "node:fs";
-import { DARE, HATS, HAT_TALL, dareFor, dareResult, drawHat, wearHat } from "../src/hats.js";
+import { DARE, DARES, HATS, HAT_TALL, dareFor, dareResult, drawHat, wearHat } from "../src/hats.js";
 import { BONUS_TRACKS, CARS, RIVALS, TRACKS } from "../src/data.js";
 import { newCount, surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
 import { carFit, hatTop } from "../src/draw.js";
@@ -19,16 +19,17 @@ check(dareFor(farm, save())?.hat === HATS[0].id, "no dare when one is due");
 check(!dareFor(farm, save({ rank: DARE.rank - 1 })) && !dareFor(farm, save({ gifts: { n: 0, quiet: DARE.quiet - 1 } })), "a dare before its rank, or right after something new");
 check(!dareFor(farm, save(), { rare: "deer" }) && !dareFor(farm, save(), { treasure: "kite" }) && !dareFor({ ...farm, built: true }, save()), "a dare beside a rare friend or a treasure chest, or on a built track");
 check(["crater", "kelp", "bedroom", "rainbow", "vines"].every(id => T(id) && dareFor(T(id), save({ rank: 50 }))) && dareFor(BONUS_TRACKS[0], save()), "no dare in some world");
-check(!dareFor(farm, save({ hats: HATS.map(h => h.id) })), "a dare with every hat won");
-for (let k = 0; k < HATS.length; k++) for (let w = 0; w < 5; w++) for (const dareLost of [0, 1, 6]) {
-  const d = dareFor(farm, save({ hats: HATS.slice(0, k).map(h => h.id), dareLost }), { week: { i: w } });
-  check(d.hat === HATS[k].id && d.i !== w && RIVALS[d.i], `hat ${k} with rival of the week ${w} went to rival ${d.i}`); if (dareLost) check(d.i >= 3, "after a lost dare the hat is still on a fast rival");
+check(!dareFor(farm, save({ hats: DARES.map(h => h.id) })) && !HATS.some(h => h.ice && DARES.includes(h)), "a dare with every hat won, or for a hat of the Ice Cream shop");
+check(JSON.stringify(dareFor(farm, save({ hats: ["cone", "party"] }))) === JSON.stringify(dareFor(farm, save({ hats: ["party"] }))), "a hat of the Ice Cream shop moves the rivals' turns");
+for (let k = 0; k < DARES.length; k++) for (let w = 0; w < 5; w++) for (const dareLost of [0, 1, 6]) {
+  const d = dareFor(farm, save({ hats: DARES.slice(0, k).map(h => h.id), dareLost }), { week: { i: w } });
+  check(d.hat === DARES[k].id && d.i !== w && RIVALS[d.i], `hat ${k} with rival of the week ${w} went to rival ${d.i}`); if (dareLost) check(d.i >= 3, "after a lost dare the hat is still on a fast rival");
 }
-check(new Set(HATS.map((_, k) => dareFor(farm, save({ hats: HATS.slice(0, k).map(h => h.id) })).i)).size === 5, "some rival never brings a hat");
+check(new Set(DARES.map((_, k) => dareFor(farm, save({ hats: DARES.slice(0, k).map(h => h.id) })).i)).size === 5, "some rival never brings a hat");
 { // played on: every hat comes, never two dares closer than the quiet races between them, and an older save past every rank finds them too
   for (const rank of [DARE.rank, 50]) { const S = save({ rank, gifts: { n: 0, quiet: 0 } }); S.gifts.n = newCount(S); let last = -99, won = 0, k = 0;
-    for (; k < 400 && S.hats.length < HATS.length; k++) { surpriseBefore(S); const d = dareFor(farm, S); S.races++; if (d) { check(k - last > DARE.quiet, "two hats too close together"); dareResult(S, d, [0, 1, 2, 3, 4, 5]); last = k; won++; } const g = surpriseAfter(S); if (g) takeSurprise(S, g); }
-    check(won === HATS.length, `at Rank ${rank} only ${won} of ${HATS.length} hats came in ${k} races`); }
+    for (; k < 400 && S.hats.length < DARES.length; k++) { surpriseBefore(S); const d = dareFor(farm, S); S.races++; if (d) { check(k - last > DARE.quiet, "two hats too close together"); dareResult(S, d, [0, 1, 2, 3, 4, 5]); last = k; won++; } const g = surpriseAfter(S); if (g) takeSurprise(S, g); }
+    check(won === DARES.length, `at Rank ${rank} only ${won} of ${DARES.length} hats came in ${k} races`); }
 }
 // 2. won and lost
 { const S = save(), d = { hat: "party", i: 2 };

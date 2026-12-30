@@ -2,7 +2,7 @@
 // No page and no storage here: every function takes the save (S), changes it, and returns what happened so the
 // screen can show it. The game (src/main.js) and the career simulator (scripts/career.mjs) both use these, so the
 // simulator checks the same rules the game plays by. Numbers live in REWARDS (src/data.js).
-import { iceMedal } from "./icecream.js";
+import { iceHatNext, iceMedal } from "./icecream.js";
 import { stuntGoals, stuntMedal } from "./stunt.js";
 import { KNOCK, knockLevel, knockPay, nextLevel } from "./knock.js";
 import { CHASE, chaseLevel, chaseNext, chasePay } from "./chase.js";
@@ -127,11 +127,12 @@ export function iceReward(S, track, r, now = 0) {
   const served = Math.round(r.served || 0), before = S.ice.best[track.id] ?? null, oldMedal = iceMedal(before || 0), medal = iceMedal(served), record = served > (before || 0);
   let pay = 0; for (let m = oldMedal + 1; m <= medal; m++) pay += trialPay(track, m);
   S.ice.runs++; S.ice.served += served; if (record || before === null) S.ice.best[track.id] = served;
+  const q = served ? iceHatNext(S) : null, hat = q && !q.left ? q.hat : null; if (hat) S.hats.push(hat.id);   // 🎩 v1.78 one a run, so each has its card
   S.coins += pay + r.coins;
   const gs = now ? goodStudentPct(S, now) : 0, student = Math.round((pay + r.coins) * gs / 100);
   S.coins += student;
   addRaceStats(S, { ...r, stats: { ...r.stats, bams: 0 } });
-  return { served, before, oldMedal, medal: Math.max(medal, oldMedal), fresh: medal > oldMedal, record, pay, student };
+  return { hat, served, before, oldMedal, medal: Math.max(medal, oldMedal), fresh: medal > oldMedal, record, pay, student };
 }
 /* 💥 a Last Car Out race finished (src/knock.js): the coins of its level and place, the next level, and the paint at the
    5th win. It counts as a race (and a win) like any other, but never toward a track's medals or stars. */

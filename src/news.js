@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.78.0",
+    pics: [["🍨", "Win two ice cream hats"], ["🍦", "Bring ice cream to more friends"]],
+    notes: [
+      "Two hats to win in the Ice Cream shop, after 50 and 150 friends served. Runs already driven count.",
+      "The shop and the result card show the next hat with a bar that fills up.",
+      "On an upright screen 3, 2, 1 and GO! no longer cover the cars.",
+      "Fixed: cars flew over tunnel roofs in Moon jumps races, and old games loaded save codes from newer ones.",
+      "Not checked on a real tablet or phone yet.",
+    ],
+  },
+  {
     v: "1.77.0",
     pics: [["🍦", "Bring ice cream to 10 friends"], ["🚧", "Steer around the cones"]],
     notes: [

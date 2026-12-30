@@ -38,6 +38,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 #countdown { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
   font-size: clamp(90px, 30vmin, 220px); font-weight: 900; color: #ffd400; -webkit-text-stroke: 4px #6a3b00; text-shadow: 0 8px 0 rgba(0,0,0,.35); }
 #countdown.pop { animation: pop .5s ease-out; }
+@media (orientation: portrait) { #countdown { place-items: start center; padding-top: 13.5vh; } }   /* v1.78: in the sky. In the middle of an upright screen it lay over the player's car */
 @keyframes pop { from { transform: scale(1.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ---------- touch controls ---------- */
@@ -251,7 +252,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .chest { font-size: clamp(42px, 12vmin, 76px); width: 1.6em; height: 1.6em; border-radius: 22px; background: rgba(255,255,255,.12); border: 3px solid rgba(255,255,255,.4); animation: wiggle 1.2s ease-in-out infinite; line-height: 1; }
 .chest:nth-child(2) { animation-delay: .2s; } .chest:nth-child(3) { animation-delay: .4s; }
 .chest.open { animation: cbump .4s; font-size: clamp(20px, 6vmin, 32px); font-weight: 900; color: #ffd400; background: rgba(255,212,0,.2); border-color: #ffd400; }
-.chest.other { animation: none; font-size: clamp(16px, 4.5vmin, 22px); font-weight: 700; opacity: .5; transform: scale(.82); }
+.chest.other { animation: none; font-size: clamp(16px, 4.5vmin, 22px); font-weight: 700; opacity: .5; transform: scale(.82); background: none; border-color: transparent; }   /* v1.78: with a box around it, it looked like one more to tap */
 @keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-8deg); } 90% { transform: rotate(8deg); } }
 .gift-day { font-size: 20px; font-weight: 700; opacity: .85; }
 #upd-now { margin-top: 12px; animation: pulse .6s ease-in-out infinite alternate; }
@@ -1801,6 +1802,16 @@ body.on-pause #controls { visibility: hidden; }
 .truck-pic.prize { height: 1.5em; margin: -.25em 0; vertical-align: -.3em; }   /* v1.50: at the text's height the prize was a 12 px speck */
 #hud.chase .hud-pos { white-space: nowrap; }
 #hud.chase .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* the big number's shadow ran into the small one */
+/* 🎩 v1.78 the shop's next hat and the friends still to serve: beside the title on a wide screen, under it on an upright one, and beside the medals on the result card */
+.ice-hat { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 900; white-space: nowrap; } .ice-hat[hidden] { display: none; } .ice-hat canvas { width: 44px; height: 44px; } .ice-hat b { display: block; font-size: clamp(14px, 3.4vmin, 22px); line-height: 1.2; }
+.ice-hat i { display: block; height: 10px; border-radius: 5px; background: #10142a; border: 2px solid #fff; overflow: hidden; } .ice-hat s { display: block; height: 100%; background: #ff5fa8; }   /* fills up toward the hat */
+#ice-list .tc-time { color: #fff; text-shadow: 0 2px 0 var(--ink), 0 0 4px var(--ink), 0 0 2px var(--ink); }   /* pale blue on sand could not be read */
+.hn.ht.far canvas { opacity: .4; }
+@media (max-height: 420px) and (orientation: landscape) { #s-ice #ice-hat { left: 64px; } #s-ice .ice-hat canvas { width: 46px; height: 46px; } }
+#ice-hat { position: absolute; left: 76px; top: 50%; transform: translateY(-50%); } @media (min-height: 600px) { .screen-head .ice-hat canvas { width: 60px; height: 60px; } }
+@media (orientation: portrait) { #s-ice .screen-head { flex-wrap: wrap; } #s-ice .screen-head h2 { flex: 1 0 60%; } #ice-hat { position: static; transform: none; flex-basis: 100%; margin-top: 8px; } #ice-hat canvas { width: 44px; height: 44px; } }
+.r-cup:has(.ice-goals) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; } .r-cup:has(.ice-goals)[hidden] { display: none; } .r-cup:has(.ice-goals) .rc-head { flex-basis: 100%; } .r-cup .ice-hat canvas { width: 40px; height: 40px; } .r-cup .ice-hat b { font-size: 15px; }
+@media (min-height: 700px) and (min-width: 700px) { .r-cup .ice-hat canvas { width: 50px; height: 50px; } .r-cup .ice-hat b { font-size: 19px; } }
 #hud.ice .hud-pos { white-space: nowrap; } #hud.ice .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* 🍦 v1.77 an ice cream beside the friends served, as the truck beside its bumps */
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.ice-goals) .rc-head { display: none; } .card.result:has(.ice-goals) .trophy { font-size: 38px; } }   /* a short phone: with a new medal the card scrolled */
 #hud.ice .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: url("/emoji/1f366.svg") center / contain no-repeat; vertical-align: -.12em; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); }   /* the outline: pale on a cloud */
@@ -1829,7 +1840,7 @@ body.on-pause #controls { visibility: hidden; }
 .g-horn[hidden] { display: none; }
 .horns-card { max-width: 640px; }
 /* 🎩 v1.60 the hats: the same card with a picture on each tile, and the lost dare's line on the result card */
-.g-hat canvas { width: 36px; height: 36px; } .hats-card { max-width: 700px; } .hn-grid.ht-grid { grid-template-columns: repeat(6, 1fr); }
+.g-hat canvas { width: 36px; height: 36px; } .hats-card { max-width: 700px; } .hn-grid.ht-grid { grid-template-columns: repeat(7, 1fr); }
 .hn.ht { height: 78px; } .hn.ht canvas { width: 62px; height: 62px; } .hn.ht.far b { font-size: 24px; }
 #cz-pic { border-radius: 14px; } #cz-say { text-wrap: balance; }
 @media (max-width: 480px) { #s-crazy .row { flex-wrap: nowrap; gap: 8px; } #s-crazy .big-btn { font-size: 20px; padding: .5em .7em; white-space: nowrap; } }
@@ -1842,7 +1853,7 @@ body.on-pause #controls { visibility: hidden; }
 .hn.on { background: #1d7a3a; border-color: #ffd84d; }
 .hn.far { background: none; border: 2px dashed rgba(255,255,255,.3); box-shadow: none; } .hn.far i { opacity: .45; font-size: 26px; } .hn.far b { color: #aab4d4; }
 @media (max-height: 430px) and (orientation: landscape) { .hn { height: 66px; } .hn i { font-size: 28px; } .hn b { font-size: 12px; } .g-horn { width: 44px; height: 44px; font-size: 22px; } #g-horn small { width: 24px; height: 24px; font-size: 16px; right: -14px; bottom: -8px; } }
-@media (max-height: 430px) and (orientation: landscape) { .hn.ht { height: 58px; } .hn.ht canvas { width: 48px; height: 48px; } .hn-grid.ht-grid { grid-template-columns: repeat(9, 1fr); } .hats-card { max-width: 720px; } .g-hat canvas { width: 30px; height: 30px; } }
+@media (max-height: 430px) and (orientation: landscape) { .hn.ht { height: 58px; } .hn.ht canvas { width: 48px; height: 48px; } .hn-grid.ht-grid { grid-template-columns: repeat(10, 1fr); } .hats-card { max-width: 720px; } .g-hat canvas { width: 30px; height: 30px; } }
 @media (orientation: portrait) and (max-width: 600px) { .hn-grid.ht-grid { grid-template-columns: repeat(4, 1fr); } .hn.ht { height: 64px; } .hn.ht canvas { width: 52px; height: 52px; } }
 @media (orientation: portrait) and (max-width: 600px) { .hn-grid { grid-template-columns: repeat(4, 1fr); } .hn b { font-size: 12px; } }
 

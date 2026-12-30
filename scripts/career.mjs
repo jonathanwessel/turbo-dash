@@ -15,7 +15,7 @@ import { weekRivalRace, weekRivalResult } from "../src/rival-week.js";
 import { addStickers, bookCount, petSticker, sticker } from "../src/book.js";
 import { RARE, rareFor } from "../src/rare.js";
 import { treasureFor } from "../src/treasure.js";
-import { HATS, dareFor, dareResult } from "../src/hats.js";
+import { DARES, dareFor, daresWon, dareResult } from "../src/hats.js";
 import { crazyDone, crazyFor } from "../src/crazy.js";
 import { bossTwist, twistsBeaten, twistsOf } from "../src/boss-crazy.js";
 import { modeBeaten, modeDiff, modeTwist, modeTwists } from "../src/mode-crazy.js";
@@ -114,7 +114,7 @@ function reward(track, r, diff, opts = {}) {
   const chests = chestValues(S, track, diff); S.coins += chests[Math.floor(Math.random() * 3)];   // he picks one of three
   for (const t of TRACKS) if (trackOpen(S, t)) gate("open:" + t.id, `Opened ${t.name}`);
   // 🎩 v1.60 a rival came with a hat, and the bot was ahead of it or not
-  if (dareNow && r.standings) { const won = dareResult(S, dareNow, r.standings); dares.push([day, S.rank, track.id, won]); if (won) { seenNew("hat:" + dareNow.hat); if (S.hats.length === HATS.length) gate("hats", `Won all ${HATS.length} hats`); } } dareNow = null;
+  if (dareNow && r.standings) { const won = dareResult(S, dareNow, r.standings); dares.push([day, S.rank, track.id, won]); if (won) { seenNew("hat:" + dareNow.hat); if (daresWon(S) === DARES.length) gate("hats", `Won all ${DARES.length} hats of the rivals`); } } dareNow = null;
   // 🤪 v1.61 a crazy race counts as something new when this twist was never on this road before
   if (crazyNow) { const first = crazyDone(S, track, crazyNow); crazies.push([day, S.rank, track.id, crazyNow, first, r.place, r.coins]); if (first) seenNew("crazy:" + crazyNow + " " + track.id); } crazyNow = null;
   // 🎁 v1.53 the surprise in the gift. Its paints and stickers count in the first hour's reading, not in the waits of days below
@@ -209,6 +209,7 @@ function playIce() {
   const { res } = iceRun(roads[0], { car: S.car, ups: upsOf(S.car), lab: S.research }, "kid", luckOf(day * 31 + 7)); if (!res) return false;
   raceNo++; clock += 75 + 35; stickers(res); const w = iceReward(S, roads[0], res);
   if (w.fresh) gate("ice" + w.medal, "First " + ["", "bronze", "silver", "gold"][w.medal] + " ice cream run");
+  if (w.hat) { gate("hat:" + w.hat.id, `${w.hat.name} hat from the Ice Cream shop (${S.ice.runs} runs)`); seenNew("hat:" + w.hat.id); }
   if (roads.length === 1 && w.medal === 3) gate("iceall", "Gold ice cream run on every open Earth road");
   return true;
 }

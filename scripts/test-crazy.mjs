@@ -3,7 +3,7 @@
 // 2. what each twist does to a race, and that the plain road and the plain race stay as they are
 // 3. they are close races: the newcomer bot wins more than it loses, and not all of them
 import { CRAZY, DOUBLES, PACES, crazyDone, crazyFor, crazyNo, doublesIn, drawTwist, paceFor, singlesIn, triplesIn, twistOf, TWISTS as EVERY, TRIPLES, lift3d, LOOKS, LOOK_TWOS, looksOn, lookTwosOn, LOOK_THREES, lookThreesOn } from "../src/crazy.js";
-import { DARE, HATS, dareFor } from "../src/hats.js";
+import { DARE, DARES, HATS, dareFor } from "../src/hats.js";
 import { BONUS_TRACKS, CARS, RIVALS, THEMES, TRACKS } from "../src/data.js";
 import { buildTrack, trackLen } from "../src/engine.js";
 import { newCount, surpriseAfter, surpriseBefore, takeSurprise } from "../src/surprise.js";
@@ -173,6 +173,9 @@ for (const [world, t, id, lab] of [["ocean", T("kelp"), "diver", DEEP], ["glacie
   const q = Q.blocks[4]; q.hitAt = 50; q.v = 60; q.dir = 1; draw(q.s + 30, 50.6); check(size(M.egg, 4) < 0.01 && M.skin.count === 1 && M.face.count === 1 && M.legs.count === 2 && size(M.skin, 0) > 0.5, "a hatched egg still stands, or has no baby"); draw(q.s + 90, 50 + EGGS.kick + 0.05); check(M.skin.count === 0 && M.shell.count === 0, "the baby or the shell stays when the push is over"); q.hitAt = -99;
   check(/eggMeshes\(T\)/.test(readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8")) && /placeEggs\(this\.eggs/.test(readFileSync(new URL("../src/toy/view.js", import.meta.url), "utf8")), "the 3D view does not draw the eggs"); }
 check(roadOf(buildTrack(farm)) === before && go(null).time === plain.time && classic.rivalSize === 1 && !classic.crazy, "the plain race is not the same after crazy ones");
+// v1.78 a road with Moon jumps in it has no tunnel to fly over, and is the same road otherwise. Every other race keeps its tunnels
+{ const lava = T("desert"), bare = R => R.segs.map(s => [s.curve, s.ramp, s.boost, s.p2.world.y, s.coins.length].join()).join("|"), tun = () => classic.T.segs.filter(s => s.tunnel).length; go("moon", lava); const none = tun(), road = bare(classic.T); go("giant+moon", lava); const two = tun(); go("giant", lava); const giant = tun(); go(null, lava);
+  check(!none && !two && giant > 0 && tun() === giant && road === bare(classic.T), `tunnels on a Moon jumps road: ${none} and ${two}, on others ${giant} and ${tun()}`); }
 check(trackLen(farm) === buildTrack(farm, "coins").length, "a crazy road is longer or shorter");
 for (const t of [...EARTH, ...BONUS_TRACKS.filter(q => q.world === "earth"), ...MOON, ...OCEAN, ...ICE]) for (const road of new Set(singlesIn(t.world).map(q => q.road).filter(Boolean))) { // every road: nothing on a ramp, a pad or the start, and no ramp in a sharp bend
   const segs = buildTrack(t, road).segs; check(segs.every((s, i) => !(s.ramp && (s.boxes || s.boost !== null)) && !(s.boxes && s.boost !== null) && !(s.rampStart && Math.abs(s.curve) >= 1.2) && !(s.star != null && (s.ramp || s.boxes || s.boost !== null || s.coins.length)) && !(s.gap && (s.boxes || s.boost !== null || s.star != null || s.coins.some(c => !c.h))) && !(i < 20 && (s.ramp || s.boxes || s.boost !== null || s.star != null || s.vent != null || s.snow != null)) && !((s.vent != null || s.snow != null) && (s.ramp || s.boxes || s.boost !== null || s.star != null || s.whirl != null && !buildTrack(t).segs[i].vent || s.coins.some(c => !c.h))) && !(s.vent != null && s.snow != null) && !(s.ball && (s.tunnel || s.bridge) && !buildTrack(t).segs[i].ball)), `${t.name} with ${road}: two things on one spot, or a ramp in a bend`);

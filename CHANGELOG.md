@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.78.0 — Ice cream hats 🍨
+
+- **Two new hats from the Ice Cream shop:** an ice cream cone that fell on the roof after 50 friends served, and a sundae after 150. Every run counts, the ones driven before this version too.
+- **The shop and the result card show the next hat** with a bar that fills up and how many friends are left.
+- **The hats card has 20 places now.** The two from the shop show as pale pictures until they are won. Rivals still bring the other 18, in the same order.
+- Polish: on an upright screen 3, 2, 1 and GO! stand in the sky, not over the cars. The gifts not picked have no box around them, so they no longer look like more to tap.
+- Fix: in a race with Moon jumps a car could fly above the roof of a tunnel. Those roads have no tunnels.
+- Fix: a save code from a newer version of the game is not loaded by an older one, which would have lost the newest things in it. Parent Corner says to update first.
+- Races, their prizes and their speeds are the same as before, and so is the save.
+- Not checked on a real tablet or phone.
+
 ## v1.77.0 — The ice cream run 🍦
 
 - **The Ice Cream shop has a job to do.** Its tap gives the day's treat as before and opens the shop. Pick any open Earth road and drive ice cream to 10 friends.

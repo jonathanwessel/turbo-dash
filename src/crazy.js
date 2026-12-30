@@ -3,7 +3,7 @@
 // while hats are left (src/hats.js). Eight twists, and then two at once, on every Earth road are more than 400 different races (and 600 more in the three worlds after it), so it does not run out as a pile of things to find does.
 // Only on a track won on that level before, so a twist never opens a track or makes a first win easy.
 // Pure rules and one drawing: the race engine, the card before the race and the career run use these (scripts/test-crazy.mjs).
-import { HATS } from "./hats.js";
+import { DARES, daresWon } from "./hats.js";
 
 /* rival, me: how big the rivals and the player's car are. gravity: 1 is Earth's. fill: how fast Turbo fills. road: what lies all over it. worlds: where it comes when not on Earth's roads alone. short: its word on the card of three at once */
 export const TWISTS = [
@@ -97,7 +97,7 @@ const key = (twist, track) => twist + ":" + track.id;
 /* The twist of this race, or null. rare and treasure: a race with a rare friend or a treasure chest has enough to look at */
 export function crazyFor(track, S, diff, { rare = null, treasure = null } = {}) {
   if (!PACES[track.world] || track.built || rare || treasure || S.rank < CRAZY.rank || (S.gifts?.quiet || 0) < CRAZY.quiet || S.bestD?.[track.id + ":" + diff] !== 1) return null;
-  if (S.hats.length < HATS.length && (S.hats.length + S.crazy.n) % 2 === 0) return null;   // a hat's turn
+  if (daresWon(S) < DARES.length && (daresWon(S) + S.crazy.n) % 2 === 0) return null;   // a hat's turn
   // the twist met least often so far that this road has not had yet. With every one met here, they start over
   // v1.69 in this order: the single ones, then the pairs and the dress-ups in turns, the threes, a dress-up with a twist, and a dress-up with a pair (v1.70)
   const had = new Set(S.crazy.met), times = {}; for (const k of had) { const id = k.slice(0, k.indexOf(":")); times[id] = (times[id] || 0) + 1; }

@@ -13,7 +13,7 @@ import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, ra
 import { surpriseBefore, surpriseAfter, surpriseTrial, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, truckDef } from "./chase.js";
-import { ICE, ICE_GOALS, ICE_MEDALS, iceMedal, iceRoad } from "./icecream.js";
+import { ICE, ICE_GOALS, ICE_MEDALS, iceHatNext, iceHatSay, iceMedal, iceRoad } from "./icecream.js";
 import { drawIceTip } from "./icecream-draw.js";
 import { drawChaseTip } from "./chase-draw.js";
 import { statsFor } from "./stats.js";
@@ -21,7 +21,7 @@ import { chipFor } from "./best.js";
 import { townSVG, SITE_PIPS } from "./town.js";
 import { holidayOn } from "./holiday.js";
 import { createLab } from "./lab.js";
-import { drawBox, drawCar, drawCoin, drawScene } from "./draw.js";
+import { drawBox, drawCar, drawCoin, drawScene, hatTop } from "./draw.js";
 import { checkTrack, builtTrack, keepTrack, openPieces, trayPieces, walkPieces } from "./toy/build.js";
 import { drawBoard, drawTrayPiece, drawPiece, openEnd } from "./build-draw.js";
 import { trackCode, readCode, readLink, dropLink, shareLink } from "./toy/share.js";
@@ -1002,6 +1002,11 @@ function showStuntResult(r) {
 }
 
 /* ---------- 🍦 v1.77 the Ice Cream shop: an ice cream run on any open Earth road (src/icecream.js) ---------- */
+/* 🎩 v1.78 the next hat of the shop and the friends still to serve, in the shop and on the result card */
+const iceHatHtml = q => `<div><b>${iceHatSay(q.left)}</b><i><s style="width:${Math.round(q.share * 100)}%"></s></i></div><canvas width="96" height="96"></canvas>`;
+function paintIceHat(el) { const q = iceHatNext(S); el.hidden = !q; el.innerHTML = q ? iceHatHtml(q) : ""; if (!q) return;
+  // on the roof of the player's own car, whose lower part is under the picture's edge: alone, an ice cream did not read as a hat. {road: 1}: nothing is made smaller to fit
+  const cv = el.lastElementChild, cx = cv.getContext("2d"), me = { ...rideOf(CARS.find(c => c.id === S.car)), pet: "", dirt: 0, hat: q.hat.id }, w = 98; cx.clearRect(0, 0, 96, 96); cx.save(); cx.beginPath(); cx.roundRect(0, 0, 96, 96, 14); cx.clip(); cx.fillStyle = "#9fdcff"; cx.fillRect(0, 0, 96, 96); drawCar(cx, 48, 2 + hatTop(me) * w, w, me, { t: 0, road: 1 }); cx.restore(); }
 function openShop() {
   $("ice-list").innerHTML = TRACKS.map((t, i) => {
     if (!iceRoad(t) || !unlocked(i)) return "";
@@ -1011,6 +1016,7 @@ function openShop() {
       ${best != null ? `<div class="tc-time">${ICE_MEDALS[medal] || "🍦"} ${best} of ${ICE.friends}</div>` : ""}
       ${medal < 3 ? `<div class="tc-prize"><span>${ICE_MEDALS[medal + 1]} ${ICE_GOALS[medal]} friends</span> <span>+🪙${trialPay(t, medal + 1)}</span></div>` : ""}</button>`;
   }).join("");
+  paintIceHat($("ice-hat"));
   if (screen !== "s-ice") $("ice-list").scrollLeft = $("ice-list").scrollTop = 0;
   show("s-ice");
 }
@@ -1030,7 +1036,7 @@ function openIceTip() {
 $("it-ok").onclick = () => { sfx("click"); markTip("ice"); goIce(iceNext || TRACKS[0]); };
 function showIceResult(r) {
   const t = currentTrack, goalsBefore = claimable().length;
-  const { served, before, medal, fresh, record, pay, student } = iceReward(S, t, r, raceStartAt || Date.now());
+  const { hat, served, before, medal, fresh, record, pay, student } = iceReward(S, t, r, raceStartAt || Date.now());
   if (student) setTimeout(() => toast(`📚 School bonus +🪙${student}`), 1200);
   newCars.push(...earnCars(S, dayKey(new Date()))); save();
   mode = "result"; setRaceUi(false); engineOff(); paintWays(null); paintGap(null); paintDareRow(null); paintRivalRow(null); paintFaces(null);
@@ -1042,11 +1048,12 @@ function showIceResult(r) {
   $("r-unlock").hidden = !fresh; if (fresh) $("r-unlock").textContent = `${ICE_MEDALS[medal]} New medal!`;
   $("r-goal").hidden = fresh || claimable().length <= goalsBefore;
   $("r-cup").hidden = false;
-  $("r-cup").innerHTML = `<div class="rc-head">🍦 Ice cream run — ${t.icon} ${t.name}</div><div class="standings ice-goals">${ICE_GOALS.map((x, k) => `<span class="${medal > k ? "me" : ""}">${ICE_MEDALS[k + 1]} ${x}</span>`).join("")}</div>`;
-  $("r-chests").hidden = true; $("r-btns").hidden = false; $("btn-again").hidden = false; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
+  $("r-cup").innerHTML = `<div class="rc-head">🍦 Ice cream run — ${t.icon} ${t.name}</div><div class="standings ice-goals">${ICE_GOALS.map((x, k) => `<span class="${medal > k ? "me" : ""}">${ICE_MEDALS[k + 1]} ${x}</span>`).join("")}</div><div class="ice-hat"></div>`; paintIceHat($("r-cup").lastElementChild); if (hat) $("r-cup").lastElementChild.hidden = true;   // its own card comes
+  $("r-chests").hidden = true; $("r-btns").hidden = !!hat; $("btn-again").hidden = false; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
+  if (hat) setTimeout(() => { $("r-btns").hidden = false; if (screen === "s-result") openSurprise({ kind: "hat", ...hat }); }, $("sticker-pop").hidden ? 1000 : 2600);   // before the buttons, as after a gift, so no quick tap skips it
   lastRun = { kind: "ice" }; nextRun = () => { menuDemo(); openShop(); }; run = RACE();   // Next goes to the shop's roads
   show("s-result"); refreshCoins(); sfx(fresh || record ? "win" : "lose"); if (fresh) confetti(140); else if (record) confetti(60);
-  if (newCars.length) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);
+  if (newCars.length && !hat) setTimeout(() => { if (screen === "s-result" && newCars.length) openNewCar("s-result"); }, $("sticker-pop").hidden ? 900 : 2600);   // with a hat too, the car's card waits for Main Street
 }
 
 /* ---------- 👑 bosses ---------- */
@@ -1743,8 +1750,8 @@ const hatPic = (cv, id) => { const cx = cv.getContext("2d"); cx.clearRect(0, 0, 
 function paintHatBtn() { if (S.hats.length) hatPic($("g-hat").firstElementChild, S.hat || S.hats[0]); }
 /* the card with all the hats: the player's own to tap, and a gift for each one still to win */
 function paintHats() {
-  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far"><b>?</b></span>`).join("");
-  for (const b of $("ht-grid").querySelectorAll("[data-hat]")) hatPic(b.firstElementChild, b.dataset.hat);
+  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far">${h.ice && buildingOpen(S, "icecream") ? `<canvas width="96" height="96" data-far="${h.id}"></canvas>` : "<b>?</b>"}</span>`).join("");   // 🍦 the shop shows its hats, so they are no secret here
+  for (const b of $("ht-grid").querySelectorAll("[data-hat]")) hatPic(b.firstElementChild, b.dataset.hat); for (const c of $("ht-grid").querySelectorAll("[data-far]")) hatPic(c, c.dataset.far);
   paintHatBtn();
 }
 $("g-hat").onclick = () => { sfx("click"); paintHats(); show("s-hats"); };
@@ -2522,7 +2529,7 @@ $("p-load").onclick = () => {
   if (same) { $("p-msg").textContent = "That's the save already on this tablet."; return; }
   if (!confirm("Replace the progress on this tablet with the pasted code?")) return;
   try { importSave(code); location.reload(); }
-  catch (e) { $("p-msg").textContent = "That code didn't work. Check that the whole code was pasted."; }
+  catch (e) { $("p-msg").textContent = e.newer ? "That code is from a newer Turbo Dash. Update this one first, then load it." : "That code didn't work. Check that the whole code was pasted."; }
 };
 $("p-close").onclick = () => { if (nav.length) back(); else show("s-title"); };
 $("p-progress").onclick = () => { sfx("click"); openProgress(); };
