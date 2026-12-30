@@ -215,6 +215,8 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A list that is centered is centered safely** (v1.72.0). `justify-content: center` on a list longer than its box puts the first card where no scroll reaches. `safe center` does not.
 - **A check waits for what it asks, not for a number of milliseconds** (v1.73.0). A step that sets a state and reads the screen loops until the screen shows it, up to a few seconds, and is red after that. A fixed 0.3 s was enough alone and not beside eleven other browsers, and it held a clean 20 minute sweep.
 - **A row of marks shows where the next one goes** (v1.73.0). Dark and bright marks alone were read as lives or a rating. The card before the race puts a ring around the mark that race can win.
+- **The number on a card is the number paid** (v1.74.0). A card before a race that promises coins asks the same function the reward does, bonuses and all, and a test plays the win and compares. The cards had left out the Coin Boost for as long as there was one, and every check of the layout was green.
+- **A test of a limit stands where the limit acts** (v1.74.0). A `Math.max` hides a broken rule wherever the other side is larger. Its test uses the slow car or the low level.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -2885,13 +2887,31 @@ A boss has four rounds, and after the fourth crown nothing about him is new agai
   Polish: the paint to win on Last Car Out and the Coin Truck is the player's own car in that paint. Full sweep clean at 8 sizes (12 lanes, 1243 s) but for one check that gave a frame 0.3 s beside eleven other browsers. It waits for the frame now, was seen red on a broken copy, and ran again at every size. No speed, prize or price of anything else changed. Not checked on a real tablet or phone.
   Released 2026-12-29 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time in 1241 s: Rank 50 on day 936 (moon 92, ocean 161, glacier 250, toy 363, cloud 528, jungle 734),
   no 3D Rank 35 on day 348, strategy bots +13%, +1%, +0%, +0%. The home play server did not answer at the end of the run, and a run never starts it.
-- [ ] **Crazy Last Car Out.** The same for the two modes with levels, if the boxes above show that a child notices it. Look first at which twists break the lines or the truck (tiny cars and the truck's bumps, jumps at a line).
+- [x] **Crazy Last Car Out.** The same for the two modes with levels, if the boxes above show that a child notices it. Look first at which twists break the lines or the truck (tiny cars and the truck's bumps, jumps at a line).
   Working on (v1.74.0): `src/mode-crazy.js`, the twists of the crazy races in 💥 Last Car Out and 🚚 the Coin Truck, once each mode has given all its prizes (5 wins, and 24). The next twist comes after each win, counted for each world on its own, and a loss keeps it.
   The level stays what makes a race close. Each twist moves the level's number by what it is worth (read by a probe), not the pace of a crazy race. Order: the rule in both engines, the probe, the rules and tests, the career bot, the cards, the audit, the pictures.
-  Stopped at: all of it is built and in the working copy, `npm test` green, the new steps and the old steps of both modes ok at all 8 sizes. Next: the picture helper, the full sweep, the release check. Not swept yet.
-- [ ] **Read visits 401 to 700** on 12 seeds from a save of the bot's own (`CAREER_SNAP`), so it takes about a minute.
+  Notes: built as v1.74.0. **Read first** (`scripts/probes/mode-levels.mjs`): the bot goes up and down the levels with each twist, on two garages in each world. No twist breaks the lines or the truck. 85 of 98 are worth less than about a level, since the level settles where the race is close anyway.
+  13 have a number (`EASE`): eggs, balloons, vines, rainbows and blocks are worth 3 to 9 levels, long Moon jumps against the truck 4 to 7 the other way (the car sails over it). With the number the same level is as close with a twist as without.
+  Decisions: no pace of a crazy race here, the level says it all. The twists start after a mode's last prize (5 wins, and 24), and each world counts its own. No extra coins for a first win, since the modes pay by level already. A giant truck is hit as wide as it is drawn. Save v39 (`crazy` in `knock` and `chase`), with a fixture.
+  Gate: `scripts/modecrazy.mjs` in `npm run check` (47 s alone): every twist is won 10 to 80 times in 100 on the level the bot holds with plain races, and within 25 in 100 of those. The farthest read 22.
+  Career with them (4 seeds): 49 of 49 won in Last Car Out and 41 to 49 with the truck, won 3.5 and 5.2 in 10, coins a minute 92% and 96% of a normal race's, all as before. How often a child goes back to them cannot be read from the bot, which races each mode by a fixed chance.
+  Broken copies, all red: always the same twist, a crazy race's pace, an unscaled truck, twists too early, a save that keeps junk, no numbers for the jungle, no card before the race, no ring, a prize with no Coin Boost. The pace one was green at first: at a high level the rivals were faster than that pace already, so the test races a low one.
+  Helper, one read of 14 screens: the card said "Win 4430" and the win paid 6645, since the cards left out the Coin Boost of the Lab. It was so on the track list too, since the Coin Boost came. One function says it now (`trackPrize`, `modePrize`), read by a node test and the audit. And "Shrinking down to toy size" lay over a card of the dinosaur road.
+  Not taken: the helper missed the rules of the two modes on the card. A child who sees it has won 5 or 24 of them.
+  Polish: a power-up box says what it gave, not "?!" (from the leftovers). Full sweep clean at 8 sizes (12 lanes, 1292 s). No change to speed, prizes or prices. Not checked on a real tablet or phone.
+- [x] **Read visits 401 to 700** on 12 seeds from a save of the bot's own (`CAREER_SNAP`), so it takes about a minute.
+  Notes: done 2026-12-30 with the rules of v1.74.0, no change to the game. None of the 3600 visits is empty, and the longest wait is 14.3 minutes (14, and 1 visit in 200 may be 2 over). Rank 31 to 39, so Glacier Rink and Toy Track World. Not a gate, for the same reason as visits 181 to 400.
+  How: `CAREER_HOUR=15 CAREER_VISITS=401 CAREER_SEED=1 CAREER_JSON=<file> CAREER_SNAP=v400:<save> node scripts/career.mjs 200 402 0` (one visit more than the save, or nothing is written), then `WEEK_START=<save> node scripts/first-week.mjs 12 300`.
 - [x] **Target:** every boss has something new in each of his next 6 wins after the fourth crown, and the kid bot wins between 40 and 90 in 100 of those races on the garage that meets them, read by `npm run sim -- boss` and a node test.
   Notes: passed at v1.73.0, by `scripts/test-boss-crazy.mjs` (every boss has 6 or more, each another one) and `scripts/crazyboss.mjs`. It is a step of its own in `npm run check`, not part of `sim -- boss`, so the two run side by side.
+
+### M17. Something else to do (planned after M16, one box per release)
+Since v1.61 nearly every release gave more twists of the same races. The readings find something new in every visit to 700, so more twists are not what is missing. This milestone gives a new thing to do, and looks at what the last 15 releases left behind.
+- [ ] **A stunt show on the Moon.** The Stunt Show is only in Toy Track World, three months or more after the Moon. The same rules on the classic engine: alone on a Moon road, points for each jump, ring and landing, medals from the bot's own points (`scripts/stuntbot.mjs`). No seventh tab (the rule of v1.31.0): look first at where it opens. Read what a full jump is worth before a medal gets a number.
+- [ ] **The way to each mystery car** in All cars: the worst line of the picture leftovers. Each tile shows the one thing to do, as the Garage's own card does since v1.68.0.
+- [ ] **A fresh code review** of v1.60 to v1.74 by helpers that see only the code (`ROADMAP.md`: one every few releases finds real bugs, and the last is long ago). Fix what a player would meet.
+- [ ] **Read visits 701 to 1000** on 12 seeds, from a save of visit 700. Cloud Kingdom opens there.
+- [ ] **Target:** the kid bot wins a new Moon medal in at least 6 of its first 10 shows, and gold on the first Moon road takes it 5 shows or more on the garage that opens the Moon.
 
 ### Found on the way
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
@@ -2935,7 +2955,7 @@ A picture review adds to this list only what a child would notice, in one line, 
 - [ ] **Volcano Night:** the headlight beam has a jagged edge.
 - [ ] **A coin or a pearl** can hide a friend, a rival's target mark or half of the player's car for a moment.
 - [ ] **The Garage's cup card:** its pictures of tracks can read as buttons, and the Green Cup is gold.
-- [ ] **Race words:** "?!" after a power-up box says nothing, and GO! lies over the car on an upright phone.
+- [ ] **Race words:** GO! lies over the car on an upright phone.
 - [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
 - [ ] **Goals in the Trophy Room:** the coin prizes sit in pills that read as buy buttons.
 - [ ] **The album's first card** on an upright screen points at a dark wall.
@@ -3517,3 +3537,6 @@ A picture review adds to this list only what a child would notice, in one line, 
   What came back: checks that say ok over too little, twice in one release (a step that read one world for seven, and a prize no step showed). The pictures showed the first and a broken copy the second. Two rules above. A bug older than the release was found by a reader who was only asked about the cards: the upright phone is still the shape looked at least. Next is **Every list can be reached to both its ends**, with **Crazy bosses**.
 - 2026-12-29 (v1.73.0): M16's **Every list can be reached to both its ends**, **Crazy bosses** and its **Target**. What went well: the twists, their roads and their pictures were there already, so 49 races came from one small file, and one process per boss read every pace in half a minute.
   What came back: a pace number that moved nothing because the car could not reach it in time (the fourth time, and the rule pointed straight at it). A picture's style rule stood after the rules for small screens and won over them. Next is **Crazy Last Car Out**, then **Read visits 401 to 700**. The bot goes back to a crowned boss by a fixed chance, so that reading says how long the twists last, not whether a child wants them.
+- 2026-12-30 (v1.74.0): M16's **Crazy Last Car Out** and **Read visits 401 to 700**, so M16 is done and M17 is planned. What went well: the box asked first which twists break the modes, and one probe of a minute and a half answered it for all 98, so nothing was tuned by guess. The levels did most of the balancing.
+  What came back: a broken copy that stayed green (the pace, see the rule above), and a fault older than the release found by a reader who saw two screens side by side (the coins on the cards). Two rules above. The node tests and the release check start more side by side, with four cores left free.
+  M17 turns away from twists: the readings are clean to visit 700, so the next release is a new thing to do. Next is **A stunt show on the Moon**.

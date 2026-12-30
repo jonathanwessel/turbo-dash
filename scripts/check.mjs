@@ -54,7 +54,8 @@ for (const [name, cmd, env] of STEPS.filter(([n]) => ALONE.has(n))) {
     process.exit(1);
   }
 }
-const failed = await pool(STEPS.filter(([n]) => !ALONE.has(n)).map(([name, cmd, env]) => ({ name, cmd, env })), 6, { times, head: j => `\n=== ${j.name}: ${j.cmd}` });
+const LONG = new Set(["career", "career, no 3D"]);   // v1.74 one process each and the longest, so they start first: started late, they ran on alone while the other cores had nothing left to do
+const side = STEPS.filter(([n]) => !ALONE.has(n)), failed = await pool([...side.filter(([n]) => LONG.has(n)), ...side.filter(([n]) => !LONG.has(n))].map(([name, cmd, env]) => ({ name, cmd, env })), 6, { times, head: j => `\n=== ${j.name}: ${j.cmd}` });
 if (failed.length) { console.error(`\n✖ CHECK FAILED at "${failed.join('", "')}". The browser steps passed before it.`); process.exit(1); }
 console.log(`\n✔ All checks passed (${times.join(", ")}; ${((Date.now() - t0) / 1000).toFixed(0)}s)`);
 if (clean) {
