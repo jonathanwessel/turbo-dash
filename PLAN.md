@@ -229,6 +229,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A bot steers as well as the bots before it** (v1.77.0). A new bot is late in what it notices, not in where its own car is. Written the other way it was worse than a car nobody steers, and the game would have been made easier for it.
 - **A picture of an effect asks for full effects** (v1.77.0). A machine with twelve browsers drops to Simple by itself, and what Simple leaves out is missing from the picture. The step sets `lite` to false.
 - **An audit step that shows a result owns every car first** (v1.77.0, the fifth time a waiting New car! card lay over a step's screen). Steps of one card pass alone: `stop-at.mjs` plays them in the real order on all three saves, in a minute, before the full sweep.
+- **What is kept under a key has every input in the key** (v1.78.0). Roads are kept after they are built (`trackCache`). A new way to build one goes into the key, and its test drives the plain race again after the new one.
+- **An edit by pattern is read as a diff** (v1.78.0). A replace over a whole file touches lines it was not meant for. The run reads `git diff` of that file before it runs any check.
+- **A prize looks like what it is** (v1.78.0, close to v1.44.0's rule). A hat drawn alone beside a bar read as an ice cream. It is shown worn, as the player will have it.
 - **A step names the screen it reads** (v1.76.0, the third time after v1.64.0 and v1.72.0). An audit step that opens a list asserts that the list, and not a card over it, is what shows, on a new save as well.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
@@ -2973,16 +2976,32 @@ Every way to race so far is about being first, or points. A young child also lik
   Six broken copies red, and a seventh (the car's own speed). Full sweep, the first run: 82 problems, one cause for 72 of them (a New car! card over the result in the audit), the count 3 px over the edge on the tall sizes, and a picture of tire sparks gone at one size because a loaded machine drops to Simple effects. All fixed.
   Not checked on a real tablet or phone: whether friends are easy to spot in time needs a real child.
   Released 2026-12-30 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). The second full sweep was clean (8 sizes, 1313 s). Check on the release commit, green the first time in 1378 s: strategy bots +13%, +3%, +1%, +1%, no 3D Rank 35 on day 355, the kid's Rank 50 on day 951 (moon 95, ocean 165, glacier 255, toy 371, cloud 534, jungle 745). The home play server did not answer, and a run never starts it.
-- [ ] **Something of its own to win:** an ice cream cone to wear on the roof (a hat), a sticker for the book, or a truck in the shop's colors, after a number of friends served that the career run says takes two to three weeks.
+- [x] **Something of its own to win:** an ice cream cone to wear on the roof (a hat), a sticker for the book, or a truck in the shop's colors, after a number of friends served that the career run says takes two to three weeks.
   Working on (v1.78.0): two hats that only the Ice Cream shop gives (`ice` in `HATS`, src/hats.js), an ice cream cone after 50 friends and a sundae after 150, counted over all runs (`S.ice.served`, in the save since v41, so runs already driven count). No rival brings them (`DARES`).
   The shop and the result card show the next hat and how many friends are left, from one function (`iceHatNext`). With it: a newer save in an older game, no tunnels on Moon jumps roads, and two lines of the picture leftovers.
+  **Read** (career, six seeds, one run a day from Rank 12): the cone after 8 runs and the sundae after 21 or 22, so about one week and three. The rivals' last hat comes on days 23 to 28, before the shop opens, so nobody has a rival's hat and the shop's to win at once. Gate: `scripts/icerun.mjs` holds the kid bot's runs to each hat (7 and 20, with 4 to 9 and 14 to 22 allowed).
+  Decisions: no truck and no new sticker (the hats card, the Put it on! card and the drawing were there already). One hat a run, so each has its card. The shop's hats show pale on the hats card, since the shop shows them anyway. No change to the save's shape.
+  Six broken copies: five red on the rule they were made for. The sixth (the tunnels) could not run in its copy, but its test had been red on the same fault in the game itself: a road is kept under a key, the key left the new flag out, and one Moon jumps race took the tunnels out of every later race on that road.
+  Helper, two reads: a bar and an ice cream did not say that a hat is won (it sits on the player's own car now), the two tiles on the hats card were alike, and "8 of 10" was pale on sand. Fixed and read again, nothing a child is stuck on.
+  Not checked on a real tablet or phone.
+  Full sweep clean the first time (8 sizes, 1445 s).
 - [x] **Target:** the kid bot serves 50 to 80 in 100 friends on the garage of the day the shop opens (Rank 12), one that never steers serves under 35, and the first bronze comes in the first run in at least 9 of 10.
   Notes: `scripts/icerun.mjs`, in `npm run check` (15 s). The kid bot 77 in 100, never steering 30, bronze in the first run 99 times in 100, gold after about 20 runs, one side all the way no silver, buttons at random no medal.
   This box came before "Something of its own to win", since the gate was needed to set the medals. That box stays open and is the next release.
 
+### M19. A look at the whole game (planned after M18, one box per release)
+The last 18 releases each added something, and most of them on Earth and the Moon. Before the next big thing, look at what a child meets where little was added, and at the lists that have grown.
+- [ ] **A job in another world.** The ice cream run is the first thing to do that is not about being first, and it ends with Earth. Read first, from the career run, which world has the longest stretch of nothing but races and twists. Then one job there with that world's own things, on the rules of `src/icecream.js` (things to reach on one side of the road, something to lose). Bots before drawing, and it opens from a place that is there already.
+- [ ] **What is new, in one look.** What's new with many releases is a lot of lines (the first of the picture leftovers). A child who was away sees the three best things as pictures, and the rest behind one button.
+- [ ] **All screens judged at once** (the rule of v1.68.0, once a milestone): a helper ranks every main screen as one list. The top five are fixed, and the picture leftovers are gone through again.
+- [ ] **Read visits 1 to 60 again** with the ice cream runs in them. The readings by the minute leave the runs out (`!HOUR` in `scripts/career.mjs`), so no gate says what a run a day does to the waits for new things.
+- [ ] **Target:** the new job's kid bot serves or finds 50 to 80 in 100, one that never steers under 35, and no visit from 1 to 60 is empty with the runs in.
+
 ### Found on the way
-- [ ] **A newer save in an older game** (code review, v1.76.0). `port()` drops what it does not know and writes its own lower version, so a save code or Google Save from a newer version loses its newest things there. Refuse a save with a higher version with a word that says to update first. It protects later versions only. Google Save itself stays as it is (see "Waiting for the owner").
-- [ ] **Over the roof of a tunnel** (code review, v1.76.0, look only). Long Moon jumps on an Earth road with a full car and Big Ramps at 5 fly above a tunnel for up to 0.9 s in a race. The state was read, the picture was not looked at. A picture first, then no tunnels on that road or a lower jump under a roof.
+- [x] **A newer save in an older game** (code review, v1.76.0). `port()` drops what it does not know and writes its own lower version, so a save code or Google Save from a newer version loses its newest things there. Refuse a save with a higher version with a word that says to update first. It protects later versions only. Google Save itself stays as it is (see "Waiting for the owner").
+  Notes: done with v1.78.0 for save codes (`importSave`, a test seen red). Google Save still loads a newer save into an older game, as the box says.
+- [x] **Over the roof of a tunnel** (code review, v1.76.0, look only). Long Moon jumps on an Earth road with a full car and Big Ramps at 5 fly above a tunnel for up to 0.9 s in a race. The state was read, the picture was not looked at. A picture first, then no tunnels on that road or a lower jump under a roof.
+  Notes: done with v1.78.0, no tunnels in any race with Moon jumps. The picture was not taken: with no roof there is nothing to fly over. The bends, ramps, boosts and coins are the same, by a test.
 - [x] **A Best badge 4.5% off on Asteroid Alley.** `BEST_SEED=5 npm run sim -- best`: garage 21 names Storm Crown, and the Dino Digger there is 4.5% faster
   (4% allowed).
   Notes: closed with v1.49.0. The first guess here (tires and grip on a track with rings) was wrong: tires 0 to 5 move a car by 0.0% on Asteroid Alley.
@@ -3021,17 +3040,17 @@ Every way to race so far is about being first, or points. A young child also lik
 One list since v1.68.0, judged by a helper that saw all the screens at once. The 18 lists before it are in this file's history (`git show c47b1f7:PLAN.md`): what later releases fixed went out, and so did every look-only line a child would not notice.
 A picture review adds to this list only what a child would notice, in one line, and a line goes out when it is done. Worst first:
 - [ ] **What's new** with many releases is a lot of lines, and "Find it on the Boss tab" can stand twice.
-- [ ] **The gifts not picked** look tappable, and the picked one stands close over the buttons.
+- [ ] **The gift picked** stands close over the buttons.
 - [ ] **On an upright phone ⏸ and 🤖** are the same dark square side by side.
 - [ ] **Volcano Night:** the headlight beam has a jagged edge.
 - [ ] **A coin or a pearl** can hide a friend, a rival's target mark or half of the player's car for a moment.
 - [ ] **The Garage's cup card:** its pictures of tracks can read as buttons, and the Green Cup is gold.
-- [ ] **Race words:** GO! lies over the car on an upright phone.
 - [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
 - [ ] **Goals in the Trophy Room:** the coin prizes sit in pills that read as buy buttons.
 - [ ] **A Stunts card's prize,** "5050 for 2580", is two bare numbers, and on the card after a show the medals won are gold pills while the gold medal's is dark.
 - [ ] **The Green Cup and the Country Cup** are both a gold cup on green, in All cars and on the cup list.
 - [ ] **The album's first card** on an upright screen points at a dark wall.
+- [ ] **The Ice Cream shop on a short phone:** the car with the next hat stands close to the title's ice cream.
 
 ## Waiting for the owner (do not act on these)
 - **Saves across devices, for every game** (owner, 2026-11-20: wanted at some point, not now). Google Save
@@ -3620,3 +3639,5 @@ A picture review adds to this list only what a child would notice, in one line, 
   A background sweep piped into `tail` said exit 0 over a red run (the rule of v1.34.0, for a sweep this time): a long check writes to a file and its own exit code ends the command.
 - 2026-12-30 (v1.77.0): M18's **Ice cream run, the rules**, **the game** and its **Target**. What went well: the bots were written before anything was drawn, and three readings changed the design (a calm speed, road cones, friends inside bends). The helper told the whole game from the pictures alone.
   What came back: a New car! card over an audit step, for the fifth time, and a bot's habit that read as the game's fault (Rank 50 45 days later). Five rules above. The first full sweep was lost to steps that had passed alone at 8 sizes, so new steps are played in the real order first. Next is **Something of its own to win**.
+- 2026-12-30 (v1.78.0): M18's **Something of its own to win**, so M18 is done and M19 is planned. With it, both open boxes under "Found on the way" and two lines of the picture leftovers. What went well: the count was in the save since v1.77.0, so runs already driven count, and the hats came with their card, their grid and their button.
+  What came back: a road built a new way was kept under the old way's key, and only the test's last line (the plain race after it) showed it. A text tool changed two lines of `styles.css` that were not its own, and the audit was red on every screen for it. Two rules above. Next is **A job in another world**.
