@@ -105,7 +105,7 @@ export class ToyRace {
 
   usePower() {
     if (this.state !== "race" || this.player.finished || !this.power) return false;
-    const p = this.power; this.power = null; this.hooks.onPower?.(null); this.runStats.powers++;
+    const p = this.power; this.power = null; this.hooks.onPower?.(null); this.runStats.powers++; this.tape.drop(this);   // v1.74 the box's word goes, or "GOT A MAGNET!" lay under "MEGA MAGNET!"
     if (p === "shield") { this.shieldT = 5; this.popup("SHIELD!", "#3cf2ff"); this.hooks.sfx("boost"); }
     else if (p === "coins") { this.coins += 8; this.popup("+8 COINS!", "#ffd400"); for (let i = 0; i < 6; i++) setTimeout(() => this.hooks.sfx("coin"), i * 70); }
     else if (p === "magnet") { this.magnetT = 8; this.popup("MEGA MAGNET!", "#ff3fa4"); this.hooks.sfx("boost"); }
@@ -379,7 +379,7 @@ export class ToyRace {
       if (!this.power) {
         const r = this.luck();
         this.power = r < 0.3 ? "shield" : r < 0.55 ? "coins" : r < 0.8 ? "magnet" : "turbo";
-        h.onPower?.(this.power); h.sfx("chest"); this.popup(POWER_WORD[this.power], "#ffffff");
+        h.onPower?.(this.power); h.sfx("chest"); this.popup(POWER_WORD[this.power], "#ffffff"); this.popups.at(-1).box = true;
       }
     });
   }

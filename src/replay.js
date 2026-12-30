@@ -68,7 +68,7 @@ export class Tape {
     const t = race.t, dt = t - this.stepT; this.stepT = t;
     // new words and bits are at the end of their lists: back to the first new one, then kept in order
     const fresh = (list, keep) => { let i = list.length; while (i > 0 && !list[i - 1].taped) i--; for (; i < list.length; i++) { list[i].taped = true; keep(list[i]); } };
-    fresh(race.popups, q => this.pops.push({ from: t, at: t - q.age, text: q.text, color: q.color, x: q.x }));
+    fresh(race.popups, q => this.pops.push(q.rec = { from: t, at: t - q.age, text: q.text, color: q.color, x: q.x, gone: Infinity }));
     if (race.parts) fresh(race.parts, q => this.bits.push({ at: t, dt, x: q.x, y: q.y, vx: q.vx, vy: q.vy, life: q.life, c: q.c, r: q.r }));
     if (this.finishT === null && race.state === "done") { this.finishT = t; this.stopT = t + REPLAY.after; }
     // the row at the finish line and the last one are always kept, whatever the gap
@@ -90,6 +90,8 @@ export class Tape {
     if (this.on) { this.marks.push({ t: race.t, o, k, was: o[k], v }); if (this.marks.length > 200) this.marks = this.marks.filter(m => m.t > race.t - KEEP); }
     o[k] = v;
   }
+  /* the word of a power-up box leaves before its second is over (v1.74), in the replay too */
+  drop(race) { race.popups = race.popups.filter(q => { if (q.box && q.rec) q.rec.gone = race.t; return !q.box; }); }
   sound(race, name) { if (this.on) { this.sounds.push({ t: race.t, name }); if (this.sounds.length > 200) this.sounds = this.sounds.filter(s => s.t > race.t - KEEP); } }
 
   /* the race's second after the line is not over yet (a slow device shows its result card early): the tape ends here */
@@ -109,7 +111,7 @@ export class Replay {
     if (!T?.ready) throw new Error("no finished race to replay");
     this.objs = T.objects(race);
     this.kept = { nums: this.objs.map(([o, f]) => f.map(([n]) => o[n])), popups: race.popups, parts: race.parts, weather: race.weather, puddles: race.puddles };
-    this.pops = T.pops.filter(q => coins || !/^\+\d/.test(q.text)).map(q => ({ from: q.from, at: q.at, q: { text: q.text, color: q.color, x: q.x, age: 0 } }));
+    this.pops = T.pops.filter(q => coins || !/^\+\d/.test(q.text)).map(q => ({ from: q.from, at: q.at, gone: q.gone, q: { text: q.text, color: q.color, x: q.x, age: 0 } }));
     for (let i = T.marks.length - 1; i >= 0; i--) { const m = T.marks[i]; m.o[m.k] = m.was; }
     this.m = 0; this.i = 0; this.s = 0; this.from = T.from; this.to = T.to; this.t = this.from;
     race.weather = T.weather; race.puddles = T.puddles;
@@ -141,7 +143,7 @@ export class Replay {
     });
     race.t = t;
     while (this.m < T.marks.length && T.marks[this.m].t <= t) { const m = T.marks[this.m++]; m.o[m.k] = m.v; }
-    race.popups = this.pops.filter(p => p.from <= t && t - p.at < 1).map(p => { p.q.age = t - p.at; return p.q; });
+    race.popups = this.pops.filter(p => p.from <= t && t - p.at < 1 && !(p.gone < t)).map(p => { p.q.age = t - p.at; return p.q; });
     if (race.parts) race.parts = T.bits.filter(q => q.at <= t && q.at + q.life > t).map(q => { const u = t - q.at; return { x: q.x + q.vx * u, y: q.y + q.vy * u + PULL(q.c) * u * (u - q.dt) / 2, life: q.life - u, c: q.c, r: q.r }; });
     if (race.parts && race.lite && race.parts.length > 40) race.parts = race.parts.slice(-40);
   }

@@ -8,7 +8,7 @@
 - **A new picture for each race,** with the player's own car, and the sign or the truck on the road of that race.
 - **The level still says how hard a race is.** A twist that makes a car much faster counts as some levels more, and one that makes the truck hard to hit counts as some less, so a level is as close with a twist as without.
 - **A giant truck is hit as wide as it looks,** and a tiny one as narrow.
-- **A power-up box says what it gave,** "GOT A SHIELD!" where it said "?!".
+- **A power-up box says what it gave,** "GOT A SHIELD!" where it said "?!", and the word leaves when the power is used. Three guard pictures were accepted for this and for the coins on the track cards.
 - **"What will you get?"** on a crazy boss's card had a dot after the question mark.
 - **The coins on a card are the coins a win pays.** The track list and the cards of these two left out the Coin Boost from the Turbo Lab, so a race paid more than its card said.
 - **For the grown-ups:** the save has a new part for these wins (version 39), and older saves are carried over with every one still to win. The release check races all 98. The node tests run on more of the computer's cores. Prizes and prices did not change.
