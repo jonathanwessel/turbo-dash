@@ -43,18 +43,19 @@ const ROW = [[0, -1], [0, 0], [0, 1], [1, -0.5], [1, 0.5], [2, -0.5], [2, 0.5], 
 export const CHICK_H = 0.2;   // how high a chick there is, in car widths
 export const towerSpot = (i, cx, yb, pw, sway) => { const [r, c] = ROW[i], a = -sway * 0.17 * r; return [cx + (c * 0.17 * Math.cos(a) + -sway * 0.032 * (r + 0.4) ** 1.7) * pw, yb - (r * 0.135 - c * 0.17 * Math.sin(-a)) * pw, a]; };
 export function drawTower(ctx, cx, yb, pw, n, sway, t = 0) { const up = Math.abs(sway) > 0.55; for (let i = 0; i < n; i++) { const [x, y, rot] = towerSpot(i, cx, yb, pw, sway); drawChick(ctx, x, y - (up ? 0 : Math.abs(Math.sin(t * 4 + i)) * pw * 0.006), pw * CHICK_H, i, { t, up, rot }); } }
-/* the race's own ▶ button with a finger on it, r its radius: what makes them fall (a reader found the way to steer only in the words) */
+/* the race's own ▶ button with a finger that taps it (the short lines around it), r its radius */
 function drawPress(ctx, x, y, r) {
   ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.fillStyle = "#4a6076"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(x - r * 0.32, y - r * 0.5); ctx.lineTo(x + r * 0.55, y); ctx.lineTo(x - r * 0.32, y + r * 0.5); ctx.closePath(); ctx.fill();
+  for (const a of [-2.5, -1.95, -1.4, -0.85, -0.3]) for (const [c, w] of [[INK, 0.3], ["#ffd400", 0.17]]) { ctx.strokeStyle = c; ctx.lineWidth = r * w; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4); ctx.lineTo(x + Math.cos(a) * r * 1.8, y + Math.sin(a) * r * 1.8); ctx.stroke(); }
   ctx.save(); ctx.translate(x + r * 0.15, y + r * 0.25); ctx.rotate(-0.35); for (const [c, g] of [[INK, r * 0.1], ["#ffd9b0", 0]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(-r * 0.24 - g, -g, r * 0.48 + g * 2, r * 1.2 + g * 2, r * 0.26); ctx.fill(); ctx.beginPath(); ctx.roundRect(-r * 0.3 - g, r * 0.75 - g, r * 1.05 + g * 2, r * 0.85 + g * 2, r * 0.3); ctx.fill(); } ctx.restore();
 }
-/* one picture of the first card. kind: "want" (one waits), "near" (the car beside one, three on the roof), "cone" (the tower leans and the top one falls) */
+/* one picture of the first card. kind: "want" (one waits), "near" (the car beside one, three on the roof), "cone" (a tall tower that stands, and a finger that taps) */
 export function drawChickTip(ctx, W, H, kind, me, drawCar, roof) {
   ctx.fillStyle = "#3f7fd0"; ctx.fillRect(0, 0, W, H * 0.45); ctx.fillStyle = "#f4faff"; ctx.fillRect(0, H * 0.45, W, H);
   ctx.fillStyle = "#8cc4e6"; ctx.beginPath(); ctx.moveTo(W * 0.38, H * 0.45); ctx.lineTo(W * 0.56, H * 0.45); ctx.lineTo(W * 0.8, H); ctx.lineTo(-W * 0.1, H); ctx.closePath(); ctx.fill();
   const def = { ...me, hat: "" }, car = (x, w, n, sway) => { drawCar(ctx, W * x, H * 0.97, W * w, def, { t: 0 }); drawTower(ctx, W * x, H * 0.97 - roof(def) * W * w, W * w, n, sway, 0); };
   if (kind === "want") drawLostChick(ctx, W * 0.72, H * 0.97, H * 0.5, 0, { want: true });
   else if (kind === "near") { car(0.34, 0.44, 3, 0); drawChick(ctx, W * 0.82, H * 0.95, H * 0.42, 3, { t: 0.1, up: true }); }
-  else { car(0.32, 0.46, 7, -0.95); drawChick(ctx, W * 0.63, H * 0.42, H * 0.28, 2, { t: 0.1, up: true, rot: 1.1 }); drawPress(ctx, W * 0.8, H * 0.62, H * 0.2); }
+  else { car(0.32, 0.46, 9, 0); drawPress(ctx, W * 0.77, H * 0.56, H * 0.2); }   // the right way: a tall tower that stands, and a tap. With one falling beside the finger, a reader saw a picture to copy that was the mistake
 }

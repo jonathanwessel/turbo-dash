@@ -1030,7 +1030,7 @@ let iceNext = null;   // the road picked before the first card
 const JOB = {
   ice: { icon: "🍦", many: "friends", title: "Ice cream run!", run: "Ice cream run", rows: ["Friends want ice cream!", "Drive close to them", "Steer around the cones!"], tip: drawIceTip, all: "All 10 friends!", some: n => `${n} of ${ICE.friends} friends`, hooray: "Yum!", lost: "Steer around the cones!", closer: "Drive closer to your friends!" },
   fish: { icon: "🐟", many: "fish", title: "Take the fish home!", run: "Baby fish run", rows: ["Baby fish are lost!", "Drive close to them", "Steer around spiky balls!"], tip: drawFishTip, all: "All 10 fish are home!", some: n => `${n} of ${ICE.friends} fish are home`, hooray: "Hooray!", lost: "Steer around spiky balls!", closer: "Drive closer to the fish!" },
-  chick: { icon: "🐧", many: "penguins", title: "Take the penguins home!", run: "Penguin tower", rows: ["Baby penguins are lost!", "Drive close to them", "Tap to steer, do not hold!"], tip: drawChickTip, all: "All 10 penguins are home!", some: n => `${n} of ${ICE.friends} penguins are home`, hooray: "Hooray!", lost: "They fell! Tap to steer, do not hold!", closer: "Drive closer to the penguins!" },
+  chick: { icon: "🐧", many: "penguins", title: "Take the penguins home!", run: "Penguin tower", rows: ["Baby penguins are lost!", "Drive close to them", "Tap to steer, do not hold!"], tip: drawChickTip, all: "All 10 penguins are home!", some: n => `${n} of ${ICE.friends} penguins are home`, hooray: "Hooray!", lost: "Some fell! Tap to steer, do not hold!", closer: "Drive closer to the penguins!" },
 };
 const jobKey = t => jobOf(t).key;
 /* 🐠 v1.79 the Fish tab of Deep Blue and 🐧 v1.82 the Tower tab of Glacier Rink: the job on that world's open roads, and the next one to open */
