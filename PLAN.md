@@ -3010,6 +3010,12 @@ The last 18 releases each added something, and most of them on Earth and the Moo
   Full sweep clean the first time (8 sizes, 1488 s).
   Released 2026-12-30 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time in 1391 s: strategy bots +13%, +4%, +1%, +0%, no 3D Rank 35 on day 353, the kid's Rank 50 on day 959 (moon 96, ocean 164, glacier 256, toy 372, cloud 541, jungle 751). The home play server did not answer, and a run never starts it.
 - [ ] **Something to win with the baby fish.** The ice cream run got its hats one release after it (v1.78.0), and the fish run gives only medals and coins. The count is in the save already (`S.fish.served`), so runs driven now will count. Read first how many fish the career's bot brings home a week.
+  Working on (v1.80.0): two hats from the sea (`fish` in `HATS`, src/hats.js), a fish bowl with one of the baby fish swimming in it after 50 fish home, and an octopus after 150. The rules are the ones of the Ice Cream shop's hats, turned for both jobs (`iceHatNext`). The next one shows on the Fish tab, where the levels stand on the Races list, and on the result card.
+  **Read** (career, seeds 1 to 3, day by day): Deep Blue opens on day 164 to 167. About 8 fish a run, a run a day until every road has silver (17 to 20 runs), then one a week. 50 fish are home after 6 or 7 runs, about a week in, and 150 after 20 or 21, on day 192 to 206, in the middle of the 46 days with nothing else.
+  Gate: `scripts/icerun.mjs 60 fish` holds the kid bot's runs to each hat too (7 and 20). Three broken copies, all red: fish counted from the shop's runs, the sea's hats brought by rivals, a bowl wider than its sheet.
+  Found by the audit: with 22 hats the hats card had hats off its edge at 1000x448 and scrolled at 740x360. It has 8 places in a row now, 11 on a short phone, and its step is red when the card scrolls (seen red at 1000x448).
+  Helper, first read: nothing a child is stuck on. Fixed: the car in the prize picture was larger than its hat (the picture shows the roof only now, in the Ice Cream shop too).
+  Stopped at: built and committed, not swept yet.
 - [ ] **What is new, in one look.** What's new with many releases is a lot of lines (the first of the picture leftovers). A child who was away sees the three best things as pictures, and the rest behind one button.
 - [ ] **All screens judged at once** (the rule of v1.68.0, once a milestone): a helper ranks every main screen as one list. The top five are fixed, and the picture leftovers are gone through again.
 - [x] **Read visits 1 to 60 again** with the ice cream runs in them. The readings by the minute leave the runs out (`!HOUR` in `scripts/career.mjs`), so no gate says what a run a day does to the waits for new things.
@@ -3067,10 +3073,9 @@ A picture review adds to this list only what a child would notice, in one line, 
 - [ ] **The Garage's cup card:** its pictures of tracks can read as buttons, and the Green Cup is gold.
 - [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
 - [ ] **Goals in the Trophy Room:** the coin prizes sit in pills that read as buy buttons.
-- [ ] **A Stunts card's prize,** "5050 for 2580", is two bare numbers, and on the card after a show the medals won are gold pills while the gold medal's is dark.
+- [ ] **The Stunts result:** on the card after a show the medals won are gold pills while the gold medal's is dark.
 - [ ] **The Green Cup and the Country Cup** are both a gold cup on green, in All cars and on the cup list.
 - [ ] **The album's first card** on an upright screen points at a dark wall.
-- [ ] **The Ice Cream shop on a short phone:** the car with the next hat stands close to the title's ice cream.
 
 ## Waiting for the owner (do not act on these)
 - **Saves across devices, for every game** (owner, 2026-11-20: wanted at some point, not now). Google Save

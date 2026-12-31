@@ -123,12 +123,12 @@ export function stuntReward(S, track, r, now = 0) {
   return { points, before, oldMedal, medal, record, pay, student, goals };
 }
 /* 🍦 v1.77 an ice cream run finished (src/icecream.js): r.served friends of 10. Each new medal pays once, as a Time Trial's on that road, and the road's coins count.
-   🐠 v1.79 on a Deep Blue road it was a baby fish run: r.served fish are home, kept in S.fish, and no hat */
+   🐠 v1.79 on a Deep Blue road it was a baby fish run: r.served fish are home, kept in S.fish, and the hats are the sea's (v1.80) */
 export function iceReward(S, track, r, now = 0) {
   const sea = fishRoad(track), I = sea ? S.fish : S.ice, served = Math.round(r.served || 0), before = I.best[track.id] ?? null, oldMedal = iceMedal(before || 0), medal = iceMedal(served), record = served > (before || 0);
   let pay = 0; for (let m = oldMedal + 1; m <= medal; m++) pay += trialPay(track, m);
   I.runs++; I.served += served; if (record || before === null) I.best[track.id] = served;
-  const q = served && !sea ? iceHatNext(S) : null, hat = q && !q.left ? q.hat : null; if (hat) S.hats.push(hat.id);   // 🎩 v1.78 one a run, so each has its card
+  const q = served ? iceHatNext(S, sea) : null, hat = q && !q.left ? q.hat : null; if (hat) S.hats.push(hat.id);   // 🎩 v1.78 one a run, so each has its card
   S.coins += pay + r.coins;
   const gs = now ? goodStudentPct(S, now) : 0, student = Math.round((pay + r.coins) * gs / 100);
   S.coins += student;

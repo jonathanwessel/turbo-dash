@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.80.0 — A fish bowl on the roof 🐠
+
+- **Two new hats from the baby fish run:** a fish bowl after 50 fish home and an octopus after 150. Every run counts, the ones driven before this version too.
+- **One of the baby fish swims in the bowl** while the car drives. The octopus holds on to the roof and waves its arms.
+- **The Fish tab and the result card show the next hat** with a bar that fills up and how many fish are left.
+- **The hats card has 22 places now.** Once Deep Blue is open, its two hats show as pale pictures until they are won. Rivals still bring the other 18, in the same order.
+- Polish: a road's prize on the Stunts tab reads +🪙2580, as on the Trials and Fish tabs. On an upright phone the Fish tab has no empty row.
+- Fix: on a small phone the next hat in the Ice Cream shop stood against the title.
+- Races, their prizes and their speeds are the same as before, and so is the save.
+- Not checked on a real tablet or phone.
+
 ## v1.79.0 — Baby fish 🐟
 
 - **Deep Blue has a job to do.** A new Fish tab beside Races, Cups, Boss and Trials opens a baby fish run on every open road there.

@@ -2,6 +2,7 @@
 // their pet's head. A dare comes from the races and never from a chance: after four races in a row with nothing new (S.gifts.quiet, src/surprise.js), so a player from
 // Rank 6 on has something to win for weeks (M13, scripts/first-week.mjs). Only for fun: a hat changes no speed, no place and no coins (scripts/test-hats.mjs).
 // Pure rules and one drawing: both race engines, the cards, the Garage and the career run use these.
+import { drawBabyFish } from "./fish-draw.js";
 
 /* in the order they come. The name reads after "New hat!" and on the card before the race */
 export const HATS = [
@@ -11,9 +12,11 @@ export const HATS = [
   { id: "builder", name: "Builder hat" }, { id: "unicorn", name: "Unicorn horn" }, { id: "sun", name: "Sun hat" },
   // 🍦 v1.78 from the Ice Cream shop: after this many friends served in all its runs (src/icecream.js). No rival brings one
   { id: "cone", name: "Ice cream cone", ice: 50 }, { id: "sundae", name: "Sundae", ice: 150 },
+  // 🐠 v1.80 from the baby fish run in Deep Blue: after this many fish home in all its runs
+  { id: "bowl", name: "Fish bowl", fish: 50 }, { id: "octopus", name: "Octopus", fish: 150 },
 ];
 /* the hats the rivals bring, and how many of them the player has */
-export const DARES = HATS.filter(h => !h.ice);
+export const DARES = HATS.filter(h => !h.ice && !h.fish);
 export const daresWon = S => DARES.filter(h => S.hats.includes(h.id)).length;
 export const hatOf = id => HATS.find(h => h.id === id) || null;
 export const DARE = { rank: 6, quiet: 4 };
@@ -88,6 +91,19 @@ const LOOK = {
     g.l([3, -86, 10, -94], 3, "#2f9e44", 0); g.o(-19, -48, 19, 18, "#ff8fcb"); g.o(19, -48, 19, 18, "#fff3d6"); g.o(0, -61, 19, 18, "#8a5230"); g.o(-6, -68, 5, 4, "#c08a62", 0); g.o(0, -82, 8, 8, "#e8262b"); g.o(-3, -85, 2.4, 2.4, "#ffffff", 0);
     g.o(0, -5, 25, 6, "#4fc3ff"); g.p([-41, -41, 41, -41, 18, -9, -18, -9], "#4fc3ff"); g.p([-31, -36, -21, -36, -11, -14, -16, -14], "#c9f0ff", 0);
   },
+  // 🐠 v1.80 one of the baby fish swims in it, drawn as in the run. The water and the sand are the lower part of the round glass
+  bowl(g, t) {
+    const low = (from, rx, ry) => { const P = [], a0 = Math.asin((from + 38) / ry); for (let k = 0; k <= 14; k++) { const a = a0 + (Math.PI - 2 * a0) * k / 14; P.push(Math.cos(a) * rx, -38 + Math.sin(a) * ry); } return P; };
+    g.o(0, -38, 44, 37, "#e4f8ff"); g.p(low(-54, 41, 34), "#4fc3ff", 0); g.p(low(-14, 41, 34), "#ffe08a", 0); g.l([-24, -12, -26, -26, -22, -36], 4, "#2f9e44", 0);
+    g.fish(Math.sin(t * 1.4) * 7 + 3, -34 + Math.sin(t * 3) * 2, 50, t, Math.cos(t * 1.4) >= 0 ? 1 : -1); g.o(27, -44, 3.5, 3.5, "#ffffff", 0); g.o(22, -52, 2.4, 2.4, "#ffffff", 0);
+    g.o(0, -73, 29, 7, "#ffffff"); g.o(0, -73, 22, 3.6, "#9fdcf5", 0); g.l([-33, -50, -28, -60], 5, "#ffffff", 0);
+  },
+  // it holds on to the roof with its arms. Orange: purple is the color of the spiky balls
+  octopus(g, t) {
+    for (const s of [-1, 1]) for (const [x, y, u, v, k] of [[20, -20, 42, -22, 0], [14, -14, 27, -5, 1]]) { const w = Math.sin(t * 4 + k * 2 + s) * 2; g.l([s * x * 0.6, -26, s * x, y, s * (u - 6), v + 14 * (1 - k), s * u, v + w], 11, "#ff7a2f"); }
+    g.o(0, -50, 33, 33, "#ff7a2f"); g.o(-13, -72, 8, 5, "#ffc08a", 0, -0.5); for (const [x, y] of [[-6, -9], [6, -9]]) g.o(x, y, 8, 7, "#ff7a2f");
+    for (const s of [-1, 1]) { g.o(s * 12, -48, 10, 12, "#ffffff", 0); g.o(s * 11, -46, 5, 6.5, INK, 0); g.o(s * 11 + 2, -49, 2, 2, "#ffffff", 0); g.o(s * 23, -34, 5, 3, "#ff4f6a", 0); } g.l([-7, -30, 0, -26, 7, -30], 3.5, INK, 0);
+  },
 };
 /* one hat: (x, yb) is the middle of where it sits, w how wide its sheet is */
 export function drawHat(ctx, x, yb, w, id, t = 0) {
@@ -102,6 +118,7 @@ export function drawHat(ctx, x, yb, w, id, t = 0) {
     // a closed soft shape: it bends at each point and passes the middle between two of them
     c(P, fill) { const n = P.length / 2, at = i => [P[(i % n) * 2], P[(i % n) * 2 + 1]], mid = i => { const a = at(i), b = at(i + 1); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; ctx.beginPath(); ctx.moveTo(...mid(n - 1)); for (let i = 0; i < n; i++) ctx.quadraticCurveTo(...at(i), ...mid(i)); ctx.closePath(); done(fill, 1); },
     dome(rx, h, fill) { ctx.beginPath(); ctx.ellipse(0, -5, rx, h, 0, Math.PI, Math.PI * 2); ctx.closePath(); done(fill, 1); },
+    fish(cx, cy, w, t, dir) { drawBabyFish(ctx, cx, cy, w, 0, { t, dir }); },
     star(cx, cy, r, fill) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } ctx.closePath(); done(fill, 0); },
   }, t);
   ctx.restore();

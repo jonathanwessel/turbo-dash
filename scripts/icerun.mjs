@@ -19,6 +19,6 @@ ok(!all(hold).some(x => x >= ICE_GOALS[1]), `keeping to one side ${DOES} ${per(h
 ok(!all(mash).some(x => x >= ICE_GOALS[0]), `holding buttons at random ${DOES} ${per(mash).toFixed(1)}, ${Math.max(...all(mash))} at most, and wins nothing`);
 const care = Object.keys(GARAGES).map(g => [g, all(play("good", 6, g))]); ok(care.every(([, r]) => r.every(x => x === ICE.friends)), `a careful player ${DOES} all 10 on ${ROADS.length} roads (at least ${care.map(([g, r]) => `${Math.min(...r)} with the ${g} car`).join(", ")})`);
 if (SEA) ok(lost / runs >= 0.15 && lost / runs <= 0.7, `an urchin scares a fish away in ${(100 * lost / runs).toFixed(0)} of 100 runs of the kid bot (15 to 70)`);
-// 🎩 v1.78 the shop's hats at one run a day: the first within about a week, the last after two to three weeks
-if (!SEA) { const each = per(kid) * ICE.friends / 100, days = HATS.filter(h => h.ice).map(h => Math.ceil(h.ice / each)); ok(days[0] >= 4 && days[0] <= 9 && days.at(-1) >= 14 && days.at(-1) <= 22, `the kid bot's runs to each hat of the shop: ${days.join(" and ")} (4 to 9, and 14 to 22)`); }
+// 🎩 v1.78 the shop's hats at one run a day: the first within about a week, the last after two to three weeks. 🐠 v1.80 and the sea's two
+{ const each = per(kid) * ICE.friends / 100, days = HATS.filter(h => h[SEA ? "fish" : "ice"]).map(h => Math.ceil(h[SEA ? "fish" : "ice"] / each)); ok(days[0] >= 4 && days[0] <= 9 && days.at(-1) >= 14 && days.at(-1) <= 22, `the kid bot's runs to each hat of ${SEA ? "the sea" : "the shop"}: ${days.join(" and ")} (4 to 9, and 14 to 22)`); }
 if (red) process.exitCode = 1;

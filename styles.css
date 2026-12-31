@@ -1807,11 +1807,12 @@ body.on-pause #controls { visibility: hidden; }
 .ice-hat i { display: block; height: 10px; border-radius: 5px; background: #10142a; border: 2px solid #fff; overflow: hidden; } .ice-hat s { display: block; height: 100%; background: #ff5fa8; }   /* fills up toward the hat */
 #ice-list .tc-time, #fish-list .tc-time { color: #fff; text-shadow: 0 2px 0 var(--ink), 0 0 4px var(--ink), 0 0 2px var(--ink); }   /* pale blue on sand could not be read */
 .hn.ht.far canvas { opacity: .4; }
-@media (max-height: 420px) and (orientation: landscape) { #s-ice #ice-hat { left: 64px; } #s-ice .ice-hat canvas { width: 46px; height: 46px; } }
+@media (max-height: 420px) and (orientation: landscape) { #s-ice #ice-hat { left: 64px; } #s-ice .ice-hat canvas { width: 46px; height: 46px; } } @media (max-height: 420px) and (max-width: 780px) and (orientation: landscape) { #s-ice h2 { font-size: 24px; position: relative; left: 36px; } }   /* v1.80 the hat's car stood close to the title, and on it at 667x375 */
 #ice-hat { position: absolute; left: 76px; top: 50%; transform: translateY(-50%); } @media (min-height: 600px) { .screen-head .ice-hat canvas { width: 60px; height: 60px; } }
 @media (orientation: portrait) { #s-ice .screen-head { flex-wrap: wrap; } #s-ice .screen-head h2 { flex: 1 0 60%; } #ice-hat { position: static; transform: none; flex-basis: 100%; margin-top: 8px; } #ice-hat canvas { width: 44px; height: 44px; } }
 .r-cup:has(.ice-goals) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; } .r-cup:has(.ice-goals)[hidden] { display: none; } .r-cup:has(.ice-goals) .rc-head { flex-basis: 100%; } .r-cup .ice-hat canvas { width: 40px; height: 40px; } .r-cup .ice-hat b { font-size: 15px; }
 @media (min-height: 700px) and (min-width: 700px) { .r-cup .ice-hat canvas { width: 50px; height: 50px; } .r-cup .ice-hat b { font-size: 19px; } }
+#fish-hat canvas { width: 48px; height: 48px; } @media (max-height: 470px) and (orientation: landscape) { #fish-hat canvas { width: 34px; height: 34px; } #fish-hat i { height: 8px; } } @media (orientation: portrait) { .track-top:has(#fish-hat:not([hidden])) #rw-chip { display: none; } }   /* 🐠 v1.80 the sea's next hat, in the place of the levels */
 #hud.ice .hud-pos { white-space: nowrap; } #hud.ice .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* 🍦 v1.77 an ice cream beside the friends served, as the truck beside its bumps */
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.ice-goals) .rc-head { display: none; } .card.result:has(.ice-goals) .trophy { font-size: 38px; } }   /* a short phone: with a new medal the card scrolled */
 #hud.ice .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: url("/emoji/1f366.svg") center / contain no-repeat; vertical-align: -.12em; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); }   /* the outline: pale on a cloud */
@@ -1841,7 +1842,7 @@ body.on-pause #controls { visibility: hidden; }
 .g-horn[hidden] { display: none; }
 .horns-card { max-width: 640px; }
 /* 🎩 v1.60 the hats: the same card with a picture on each tile, and the lost dare's line on the result card */
-.g-hat canvas { width: 36px; height: 36px; } .hats-card { max-width: 700px; } .hn-grid.ht-grid { grid-template-columns: repeat(7, 1fr); }
+.g-hat canvas { width: 36px; height: 36px; } .hats-card { max-width: 700px; } .hn-grid.ht-grid { grid-template-columns: repeat(8, 1fr); }
 .hn.ht { height: 78px; } .hn.ht canvas { width: 62px; height: 62px; } .hn.ht.far b { font-size: 24px; }
 #cz-pic { border-radius: 14px; } #cz-say { text-wrap: balance; }
 @media (max-width: 480px) { #s-crazy .row { flex-wrap: nowrap; gap: 8px; } #s-crazy .big-btn { font-size: 20px; padding: .5em .7em; white-space: nowrap; } }
@@ -1854,7 +1855,7 @@ body.on-pause #controls { visibility: hidden; }
 .hn.on { background: #1d7a3a; border-color: #ffd84d; }
 .hn.far { background: none; border: 2px dashed rgba(255,255,255,.3); box-shadow: none; } .hn.far i { opacity: .45; font-size: 26px; } .hn.far b { color: #aab4d4; }
 @media (max-height: 430px) and (orientation: landscape) { .hn { height: 66px; } .hn i { font-size: 28px; } .hn b { font-size: 12px; } .g-horn { width: 44px; height: 44px; font-size: 22px; } #g-horn small { width: 24px; height: 24px; font-size: 16px; right: -14px; bottom: -8px; } }
-@media (max-height: 430px) and (orientation: landscape) { .hn.ht { height: 58px; } .hn.ht canvas { width: 48px; height: 48px; } .hn-grid.ht-grid { grid-template-columns: repeat(10, 1fr); } .hats-card { max-width: 720px; } .g-hat canvas { width: 30px; height: 30px; } }
+@media (max-height: 520px) and (orientation: landscape) { .hn.ht { height: 62px; } .hn.ht canvas { width: 52px; height: 52px; } } @media (max-height: 430px) and (orientation: landscape) { .hn.ht { height: 58px; } .hn.ht canvas { width: 48px; height: 48px; } .hn-grid.ht-grid { grid-template-columns: repeat(11, 1fr); gap: 6px; } .hats-card { max-width: 720px; } .g-hat canvas { width: 30px; height: 30px; } }
 @media (orientation: portrait) and (max-width: 600px) { .hn-grid.ht-grid { grid-template-columns: repeat(4, 1fr); } .hn.ht { height: 64px; } .hn.ht canvas { width: 52px; height: 52px; } }
 @media (orientation: portrait) and (max-width: 600px) { .hn-grid { grid-template-columns: repeat(4, 1fr); } .hn b { font-size: 12px; } }
 

@@ -19,7 +19,7 @@ check(dareFor(farm, save())?.hat === HATS[0].id, "no dare when one is due");
 check(!dareFor(farm, save({ rank: DARE.rank - 1 })) && !dareFor(farm, save({ gifts: { n: 0, quiet: DARE.quiet - 1 } })), "a dare before its rank, or right after something new");
 check(!dareFor(farm, save(), { rare: "deer" }) && !dareFor(farm, save(), { treasure: "kite" }) && !dareFor({ ...farm, built: true }, save()), "a dare beside a rare friend or a treasure chest, or on a built track");
 check(["crater", "kelp", "bedroom", "rainbow", "vines"].every(id => T(id) && dareFor(T(id), save({ rank: 50 }))) && dareFor(BONUS_TRACKS[0], save()), "no dare in some world");
-check(!dareFor(farm, save({ hats: DARES.map(h => h.id) })) && !HATS.some(h => h.ice && DARES.includes(h)), "a dare with every hat won, or for a hat of the Ice Cream shop");
+check(!dareFor(farm, save({ hats: DARES.map(h => h.id) })) && !HATS.some(h => (h.ice || h.fish) && DARES.includes(h)) && DARES.length === 18, "a dare with every hat won, or for a hat of the Ice Cream shop or the sea");
 check(JSON.stringify(dareFor(farm, save({ hats: ["cone", "party"] }))) === JSON.stringify(dareFor(farm, save({ hats: ["party"] }))), "a hat of the Ice Cream shop moves the rivals' turns");
 for (let k = 0; k < DARES.length; k++) for (let w = 0; w < 5; w++) for (const dareLost of [0, 1, 6]) {
   const d = dareFor(farm, save({ hats: DARES.slice(0, k).map(h => h.id), dareLost }), { week: { i: w } });

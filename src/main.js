@@ -682,7 +682,7 @@ function paintRaceTabs() {
   $("diff-bar").parentElement.classList.toggle("tabs-only", raceTab === "boss");
   if (raceTab === "trial") paintTrials();
   if (raceTab === "stunt") paintStunts();
-  if (raceTab === "fish") paintFish();
+  $("fish-hat").hidden = true; if (raceTab === "fish") { paintFish(); paintIceHat($("fish-hat"), true); } $("diff-bar").hidden = !$("fish-hat").hidden;   // 🎩 v1.80 the next hat of the sea stands where the levels do on the Races list
   if (raceTab === "cups") paintCups();
   if (raceTab === "boss") paintBosses();
 }
@@ -964,7 +964,7 @@ function paintStunts() {
     return `<button class="track-card trial-card stunt-card ${open ? "" : "locked"}" data-stunt="${i}" style="background:linear-gradient(${th.sky[0]},${th.sky[1]} 55%,${th.grass[0]} 56%)">
       <div class="tc-icon">${t.icon}</div>${tcName(t.name)}
       ${best ? `<div class="tc-time">${STUNT_MEDALS[medal] || "🎢"} ${best}</div>` : ""}
-      ${medal < 3 ? `<div class="tc-prize"><span>${STUNT_MEDALS[medal + 1]} ${goals[medal]}</span> <span>for 🪙${trialPay(t, medal + 1)}</span></div>` : ""}
+      ${medal < 3 ? `<div class="tc-prize"><span>${STUNT_MEDALS[medal + 1]} ${goals[medal]}</span> <span>+🪙${trialPay(t, medal + 1)}</span></div>` : ""}
       ${open ? "" : lockLine(t, undefined, true)}</button>`;
   }).join("");
 }
@@ -1006,10 +1006,10 @@ function showStuntResult(r) {
 
 /* ---------- 🍦 v1.77 the Ice Cream shop: an ice cream run on any open Earth road (src/icecream.js) ---------- */
 /* 🎩 v1.78 the next hat of the shop and the friends still to serve, in the shop and on the result card */
-const iceHatHtml = q => `<div><b>${iceHatSay(q.left)}</b><i><s style="width:${Math.round(q.share * 100)}%"></s></i></div><canvas width="96" height="96"></canvas>`;
-function paintIceHat(el) { const q = iceHatNext(S); el.hidden = !q; el.innerHTML = q ? iceHatHtml(q) : ""; if (!q) return;
-  // on the roof of the player's own car, whose lower part is under the picture's edge: alone, an ice cream did not read as a hat. {road: 1}: nothing is made smaller to fit
-  const cv = el.lastElementChild, cx = cv.getContext("2d"), me = { ...rideOf(CARS.find(c => c.id === S.car)), pet: "", dirt: 0, hat: q.hat.id }, w = 98; cx.clearRect(0, 0, 96, 96); cx.save(); cx.beginPath(); cx.roundRect(0, 0, 96, 96, 14); cx.clip(); cx.fillStyle = "#9fdcff"; cx.fillRect(0, 0, 96, 96); drawCar(cx, 48, 2 + hatTop(me) * w, w, me, { t: 0, road: 1 }); cx.restore(); }
+const iceHatHtml = (q, sea) => `<div><b>${iceHatSay(q.left, sea)}</b><i><s style="width:${Math.round(q.share * 100)}%"></s></i></div><canvas width="96" height="96"></canvas>`;
+function paintIceHat(el, sea = false) { const q = iceHatNext(S, sea); el.hidden = !q; el.innerHTML = q ? iceHatHtml(q, sea) : ""; if (!q) return;
+  // on the roof of the player's own car, whose lower part is under the picture's edge (v1.80 wider than the picture: at 98 the car was the prize): alone, an ice cream did not read as a hat. {road: 1}: nothing is made smaller to fit
+  const cv = el.lastElementChild, cx = cv.getContext("2d"), me = { ...rideOf(CARS.find(c => c.id === S.car)), pet: "", dirt: 0, hat: q.hat.id }, w = 146; cx.clearRect(0, 0, 96, 96); cx.save(); cx.beginPath(); cx.roundRect(0, 0, 96, 96, 14); cx.clip(); cx.fillStyle = "#9fdcff"; cx.fillRect(0, 0, 96, 96); drawCar(cx, 48, 2 + hatTop(me) * w, w, me, { t: 0, road: 1 }); cx.restore(); }
 function openShop() {
   $("ice-list").innerHTML = TRACKS.map((t, i) => {
     if (!iceRoad(t) || !unlocked(i)) return "";
@@ -1070,7 +1070,7 @@ function showIceResult(r) {
   $("r-unlock").hidden = !fresh; if (fresh) $("r-unlock").textContent = `${ICE_MEDALS[medal]} New medal!`;
   $("r-goal").hidden = fresh || claimable().length <= goalsBefore;
   $("r-cup").hidden = false;
-  $("r-cup").innerHTML = `<div class="rc-head">${sea ? "🐟 Baby fish run" : "🍦 Ice cream run"} — ${t.icon} ${t.name}</div><div class="standings ice-goals">${ICE_GOALS.map((x, k) => `<span class="${medal > k ? "me" : ""}">${ICE_MEDALS[k + 1]} ${x}</span>`).join("")}</div><div class="ice-hat"></div>`; if (sea) $("r-cup").lastElementChild.hidden = true; else paintIceHat($("r-cup").lastElementChild); if (hat) $("r-cup").lastElementChild.hidden = true;   // its own card comes
+  $("r-cup").innerHTML = `<div class="rc-head">${sea ? "🐟 Baby fish run" : "🍦 Ice cream run"} — ${t.icon} ${t.name}</div><div class="standings ice-goals">${ICE_GOALS.map((x, k) => `<span class="${medal > k ? "me" : ""}">${ICE_MEDALS[k + 1]} ${x}</span>`).join("")}</div><div class="ice-hat"></div>`; paintIceHat($("r-cup").lastElementChild, sea); if (hat) $("r-cup").lastElementChild.hidden = true;   // its own card comes
   $("r-chests").hidden = true; $("r-btns").hidden = !!hat; $("btn-again").hidden = false; $("btn-next").hidden = false; $("btn-next").textContent = "Next ▶";
   if (hat) setTimeout(() => { $("r-btns").hidden = false; if (screen === "s-result") openSurprise({ kind: "hat", ...hat }); }, $("sticker-pop").hidden ? 1000 : 2600);   // before the buttons, as after a gift, so no quick tap skips it
   lastRun = { kind: "ice" }; nextRun = () => { menuDemo(); if (sea) { S.world = "ocean"; raceTab = "fish"; openTracks(); } else openShop(); }; run = RACE();   // Next goes to the shop's roads
@@ -1772,7 +1772,7 @@ const hatPic = (cv, id) => { const cx = cv.getContext("2d"); cx.clearRect(0, 0, 
 function paintHatBtn() { if (S.hats.length) hatPic($("g-hat").firstElementChild, S.hat || S.hats[0]); }
 /* the card with all the hats: the player's own to tap, and a gift for each one still to win */
 function paintHats() {
-  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far">${h.ice && buildingOpen(S, "icecream") ? `<canvas width="96" height="96" data-far="${h.id}"></canvas>` : "<b>?</b>"}</span>`).join("");   // 🍦 the shop shows its hats, so they are no secret here
+  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far">${h.ice && buildingOpen(S, "icecream") || h.fish && worldOpen(S, "ocean") ? `<canvas width="96" height="96" data-far="${h.id}"></canvas>` : "<b>?</b>"}</span>`).join("");   // 🍦 🐠 the shop and the Fish tab show their hats, so they are no secret here
   for (const b of $("ht-grid").querySelectorAll("[data-hat]")) hatPic(b.firstElementChild, b.dataset.hat); for (const c of $("ht-grid").querySelectorAll("[data-far]")) hatPic(c, c.dataset.far);
   paintHatBtn();
 }

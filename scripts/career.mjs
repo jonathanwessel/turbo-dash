@@ -212,7 +212,7 @@ function playIce() {
   if (HOUR) { hourSecs += res.time / PACE + 35; hourRaces.push([hourSecs / 60, roads[0].id, 0, day, "ice"]); }
   raceNo++; clock += 75 + 35; stickers(res); const w = iceReward(S, roads[0], res);
   if (w.fresh) gate((fish ? "fish" : "ice") + w.medal, "First " + ["", "bronze", "silver", "gold"][w.medal] + (fish ? " baby fish run" : " ice cream run"));
-  if (w.hat) { gate("hat:" + w.hat.id, `${w.hat.name} hat from the Ice Cream shop (${S.ice.runs} runs)`); seenNew("hat:" + w.hat.id); }
+  if (w.hat) { gate("hat:" + w.hat.id, `${w.hat.name} hat from the ${fish ? "baby fish run" : "Ice Cream shop"} (${(fish ? S.fish : S.ice).runs} runs)`); seenNew("hat:" + w.hat.id); }
   if (roads.length === 1 && w.medal === 3) gate(fish ? "fishall" : "iceall", fish ? "Gold baby fish run on every open Deep Blue road" : "Gold ice cream run on every open Earth road");
   return true;
 }

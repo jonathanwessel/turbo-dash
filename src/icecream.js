@@ -26,8 +26,8 @@ export const ICE_MEDALS = ["", "🥉", "🥈", "🥇"];
 export const ICE_GOALS = [5, 8, 10];
 export const iceMedal = n => n >= ICE_GOALS[2] ? 3 : n >= ICE_GOALS[1] ? 2 : n >= ICE_GOALS[0] ? 1 : 0;
 /* 🎩 v1.78 the shop's own hats, for all the friends served in every run together. The next one the player has not: { hat, left, share }, left how many friends still, share how much of the way since the hat before it, or null with both won */
-export const iceHatNext = S => { const list = HATS.filter(h => h.ice), i = list.findIndex(h => !S.hats.includes(h.id)), hat = list[i], from = i > 0 ? list[i - 1].ice : 0; return hat ? { hat, left: Math.max(0, hat.ice - S.ice.served), share: Math.max(0, Math.min(1, (S.ice.served - from) / (hat.ice - from))) } : null; };
-export const iceHatSay = left => left > 1 ? `${left} more friends!` : "1 more friend!";   // the shop and the result card both say this. A save from before v1.78 with enough friends gets its hat with the next one it serves
+export const iceHatNext = (S, sea = false) => { const job = sea ? "fish" : "ice", done = S[job].served, list = HATS.filter(h => h[job]), i = list.findIndex(h => !S.hats.includes(h.id)), hat = list[i], from = i > 0 ? list[i - 1][job] : 0; return hat ? { hat, left: Math.max(0, hat[job] - done), share: Math.max(0, Math.min(1, (done - from) / (hat[job] - from))) } : null; };   // sea: 🐠 v1.80 the two of the baby fish run, for all the fish home
+export const iceHatSay = (left, sea = false) => sea ? `${Math.max(1, left)} more fish!` : left > 1 ? `${left} more friends!` : "1 more friend!";   // the shop and the result card both say this. A save from before v1.78 with enough friends gets its hat with the next one it serves
 export const iceRoad = track => track.world === "earth" && !track.built;
 
 /* every car drives a run at the same calm speed at most, and jumps like a new one: the medals mean the same with every garage. Turbo still speeds it up */
