@@ -794,10 +794,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .news-list { display: grid; gap: 8px; text-align: left; margin: 4px 0 14px; max-height: 46vh; overflow-y: auto; scrollbar-gutter: stable; padding-right: 6px; }
 .news-row { display: flex; align-items: center; gap: 12px; font-size: clamp(16px, 4vmin, 24px); font-weight: 800; line-height: 1.25; }
 .news-pic { flex: none; font-size: 1.5em; }
-/* 2026-11-26: more than four lines go in two columns on a wide screen, so the card shows every line without a scroll */
+.news-list { scrollbar-color: #b8930a #1a1f2e; }
+/* v1.81 the three best things: big pictures side by side, under each other on an upright screen. More opens the rest as a list that scrolls */
+.news-list.best { max-height: none; overflow: visible; padding: 0; } .news-list.best .news-pic { font-size: 3em; line-height: 1.1; }
 @media (orientation: landscape) {
-  .news-list.two { grid-template-columns: 1fr 1fr; column-gap: 22px; max-height: none; overflow: visible; }
-  .install-help .card.news-card:has(.news-list.two) { max-width: min(940px, 96vw); }
+  .news-list { grid-template-columns: 1fr 1fr; column-gap: 22px; } .install-help .card.news-card { max-width: min(860px, 94vw); }
+  .news-list.best { grid-template-columns: repeat(3, 1fr); gap: 14px; } .news-list.best .news-row { flex-direction: column; justify-content: flex-start; gap: 6px; text-align: center; }
 }
 @media (orientation: portrait) { .news-list { max-height: 62vh; } }
 /* v1.24.1: on a short phone turned sideways the nine-line card scrolled and hid OK under its bottom edge */

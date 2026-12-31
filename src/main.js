@@ -28,7 +28,7 @@ import { drawBoard, drawTrayPiece, drawPiece, openEnd } from "./build-draw.js";
 import { trackCode, readCode, readLink, dropLink, shareLink } from "./toy/share.js";
 import { qrModules, drawQR } from "./share-qr.js";
 import { MISSIONS_RANK, todaysMissions, missionText, countRace, missionsReady } from "./missions.js";
-import { unseen, fullest } from "./news.js";
+import { NEWS, newsCard, unseen } from "./news.js";
 import { startSay, stopSay, fakeVoice, canSay } from "./speak.js";
 import { GAP, drawGap, gapOf, gapX } from "./gap.js";
 import { faceSlots, slotAt, raceMoods, gridMoods, faceRow, drawFace } from "./faces.js";
@@ -2424,14 +2424,13 @@ paintInstall();
 /* ✨ What's new: after an update, the title screen shows a card with every change since this device last played,
    as pictures and a few words (src/news.js). One tap closes it. A brand-new player never sees it. The version
    last seen is kept under its own key, turbodash.news, so the save's shape does not change.
-   2026-11-26: a 🔊 speaker reads its lines (it is the card with the most words), and with more than four lines a
-   wide screen lays them out in two columns, so the card never scrolls and a child who cannot read still sees every
-   picture. The sweep opens it at every size through the dev hook __td.news. */
+   v1.81: the three best things are big pictures, and More opens every line as a list (newsCard). A 🔊 speaker reads what
+   shows. The sweep opens both at every size through the dev hook __td.news. */
 function openNews(list, done = () => {}) {
-  const rows = list.flatMap(n => n.pics);
-  $("news-list").innerHTML = rows.map(([pic, words]) => `<div class="news-row"><span class="news-pic">${pic}</span><span data-say>${words}</span></div>`).join("");
-  $("news-list").classList.toggle("two", rows.length > 4);
+  const { best, all } = newsCard(list), row = ([pic, words]) => `<div class="news-row"><span class="news-pic">${pic}</span><span data-say>${words}</span></div>`, box = $("news-list");
+  box.innerHTML = best.map(row).join(""); box.classList.add("best"); box.scrollTop = 0; $("news-more").hidden = !all;
   $("news").hidden = false;
+  $("news-more").onclick = () => { sfx("click"); stopSay(); box.innerHTML = all.map(row).join(""); box.classList.remove("best"); box.scrollTop = 0; $("news-more").hidden = true; };
   $("news-ok").onclick = () => { sfx("click"); stopSay(); done(); $("news").hidden = true; };
 }
 if (VERSION !== "dev") {
@@ -2672,7 +2671,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureConte
 }
 
 if (import.meta.env.DEV) import("./dev/audit.js");
-if (import.meta.env.DEV) window.__td = { CARS, PAINTS, firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: () => { show("s-title"); openNews(fullest()); }, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
+if (import.meta.env.DEV) window.__td = { CARS, PAINTS, firstHub: () => { raceShown = false; $("town-wrap").scrollLeft = 0; goHub(); }, askName, news: list => { show("s-title"); openNews(list || NEWS.filter(n => n.pics.length)); }, NEWS, holiday: h => { devHoliday = h; paintTown(); if (screen === "s-hub") refreshHub(); }, fakeVoice, canSay, get toyDiag() { return toyDiag; }, resetDiag: () => { toyDiag = {}; saveDiag(); toyFailed = false; },
   // 🧸 v1.28.1: play as a device that cannot show 3D (for the sweep; nothing is remembered, a reload puts it back)
   no3d: on => { if (on) { DEVICE.no3d = toyFailed = true; if (WORLDS.find(w => w.id === S.world)?.nextGen) S.world = "earth"; } else { toyFailed = false; set3d(); } }, get toyView() { return toyRace?.view; }, BONUS_TRACKS, openPreview, get previewRun() { return isPreview() ? run : null; }, get run() { return run; }, fps: () => { const q = ladder(); return { ms: +q.allMs.toFixed(1), fps: Math.round(1000 / q.allMs), raceMs: +q.ms.toFixed(1), vsync: +q.vsync.toFixed(1), level: qLevel(), lite: classic.lite }; }, forceSlow: () => { ladder().level = Math.max(1, ladder().level - 1); setLite(); }, ladders, openMath, openLog, refreshCoins: () => refreshCoins(false), mathShow: q => nextMath(q), mathDone: () => { openMath(); finishLap(); }, openWord, openBank, bankTime: ms => { S.bank.t -= ms; save(); }, wordShow: q => nextWord(q), get wordQ() { return wq; }, wordDone: () => { openWord(); finishWord(); }, wordQuestion, get race() { return race; }, rivalRow: wk => paintRivalRow(wk), loadToy, levelUpCard, get S() { return S; }, newCar: (id, back = "s-hub") => { grantCar(S, id); newCars = [CARS.find(c => c.id === id)]; openNewCar(back); }, get mode() { return mode; }, startRace: t => { startRace(t); if (screen === "s-dare" && !dareNext) $("da-go").onclick(); } /* 🎩 a check that starts a race gets the race, not the card before it */, TRACKS, showResult: r => { if (!dueNext) S.gifts.quiet = 0; dueNext = false; showResult(r); }, startStunt: t => { run = { kind: "stunt" }; startRace(t); }, startIce: t => goIce(t), openShop: () => openShop(), iceResult: (id, served, dropped = 0, coins = 40) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "ice" }; showResult({ place: 1, coins, time: 60, served, dropped, stats: { stunts: 2, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [0] }); }, startKnock: t => { run = { kind: "knock" }; startRace(t); }, knockTip: openKnockTip, startChase: t => { run = { kind: "chase" }; startRace(t); }, chaseResult: (bumps, coins = 40) => { currentTrack = chaseTrack(S, S.world); run = { kind: "chase" }; showResult({ place: bumps >= CHASE.bumps ? 1 : 2, bumps, coins, time: 33, stats: { stunts: 1, turbos: 1, bams: bumps, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: bumps >= CHASE.bumps ? [0, 1] : [1, 0] }); }, knockResult: (place, coins = 40) => { currentTrack = knockTrack(S, S.world); run = { kind: "knock" }; const rest = [1, 2, 3, 4, 5]; showResult({ place, coins, time: 40, stats: { stunts: 1, turbos: 1, bams: 0, powers: 0, pads: 0, rings: 0, pearls: 0, drifts: 0, loops: 0 }, standings: [...rest.slice(0, place - 1), 0, ...rest.slice(place - 1)] }); }, stuntResult: (id, points, coins = 40, wobbles = 0) => { currentTrack = TRACKS.find(t => t.id === id); run = { kind: "stunt" }; showResult({ place: 1, coins, time: 30, points, wobbles, stats: { stunts: 4, turbos: 1, bams: 0, powers: 0, pads: 3, rings: 0, pearls: 0, drifts: 0, loops: 4 }, standings: [0] }); }, show, openTracks, openTrophies, openRank, garage, goHub, startCup, CUPS, importSave, exportSave, fakeUpdate: () => { updateReady = true; paintUpdate(); },
   // 🔧 v1.31 sweep: the builder with these pieces, and a built race's result card in this place

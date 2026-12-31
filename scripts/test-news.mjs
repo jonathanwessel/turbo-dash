@@ -2,7 +2,7 @@
 // text players see, and the card picks the right entries. Part of `npm test`.
 import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
-import { NEWS, cmpVersion, unseen, fullest } from "../src/news.js";
+import { NEWS, cmpVersion, newsCard, unseen } from "../src/news.js";
 
 const root = resolve(import.meta.dirname, "..");
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -37,12 +37,13 @@ ok(vs(null, "1.3.0", true) === "1.3.0", "a player from before the card sees the 
 ok(vs("1.2.0", "1.3.0", true) === "1.3.0,1.2.9", "every entry with a picture since the version last seen");
 ok(vs("1.3.0", "1.3.0", true) === "", "nothing new, no card");
 ok(vs("1.2.0", "1.2.10", true) === "1.2.9", "never an entry newer than the running version");
-ok(vs("0.9.0", "1.3.0", true) === "1.3.0,1.2.9,1.2.0", "a long gap shows the newest three");
+ok(vs("0.9.0", "1.3.0", true) === "1.3.0,1.2.9,1.2.0,1.1.0,1.0.0", "a long gap shows every release with a picture");
 ok(vs("1.2.9", "1.2.10", true) === "", "a release with no pictures shows no card");
-// the sweep opens the fullest card a device can get (2026-11-26): no card `unseen` can build has more lines
-{ const lines = a => a.reduce((s, n) => s + n.pics.length, 0), most = lines(fullest());
-  ok(lines(fullest(L)) === 3 && fullest(L).map(n => n.v).join(",") === "1.3.0,1.2.9,1.2.0", "fullest picks the run of three with the most lines");
-  ok(NEWS.every(n => lines(unseen(n.v, NEWS[0].v, true)) <= most), `no card has more lines than the fullest one (${most})`); }
+// v1.81 the card in one look: the first picture of each of the newest three releases, filled up from the others when there are fewer. More has every line, each once
+{ const e = (v, ...w) => ({ v, pics: w.map(x => [x, x]) }), c = l => { const q = newsCard(l); return q.best.map(r => r[1]).join("") + "|" + (q.all ? q.all.map(r => r[1]).join("") : "none"); };
+  const four = c([e("4", "a", "b"), e("3", "c"), e("2", "d", "b"), e("1", "f", "g")]); ok(four === "acd|abcdfg", "the best three are the newest releases' first, and More has every line once: " + four);
+  ok(c([e("2", "a", "b"), e("1", "c", "d")]) === "acb|abcd" && c([e("1", "a", "b")]) === "ab|none" && c([e("1", "a", "b", "c", "d")]) === "abc|abcd" && c([]) === "|none", "a card with fewer than three releases");
+  for (const n of NEWS) { const l = unseen(n.v, NEWS[0].v, true), q = newsCard(l), words = new Set(l.flatMap(x => x.pics.map(p => p[1]))), had = (q.all || q.best).map(p => p[1]); ok(q.best.length === Math.min(3, words.size) && new Set(had).size === had.length && had.length === words.size, "since " + n.v + " a line is lost or stands twice"); } }
 
 if (bad.length) { console.log("✖ What's new:\n  " + bad.join("\n  ")); process.exit(1); }
 console.log(`What's new: ${NEWS.length} entries, newest v${NEWS[0].v}, card rules hold`);

@@ -864,7 +864,7 @@ export const NEWS = [
   },
 ];
 
-const MAX_VERSIONS = 3;   // a tablet that has been away a long time still gets a card it can take in at a glance
+const BEST = 3;   // v1.81 the pictures a child sees first. The rest is behind More
 const parts = v => String(v).split(".").map(n => parseInt(n, 10) || 0);
 export function cmpVersion(a, b) {
   const x = parts(a), y = parts(b);
@@ -877,14 +877,14 @@ export function cmpVersion(a, b) {
 export function unseen(seen, now, hasPlayed, list = NEWS) {
   const shown = list.filter(n => n.pics.length && cmpVersion(n.v, now) <= 0);
   if (!seen) return hasPlayed ? shown.slice(0, 1) : [];
-  return shown.filter(n => cmpVersion(n.v, seen) > 0).slice(0, MAX_VERSIONS);
+  return shown.filter(n => cmpVersion(n.v, seen) > 0);
 }
 
-/* the fullest card a device can get: the run of MAX_VERSIONS entries with pictures that has the most lines (the
-   sweep opens it at every size, and a test checks no card from `unseen` has more lines) */
-export function fullest(list = NEWS) {
-  const shown = list.filter(n => n.pics.length), lines = a => a.reduce((s, n) => s + n.pics.length, 0);
-  let best = shown.slice(0, MAX_VERSIONS);
-  for (let i = 1; i + MAX_VERSIONS <= shown.length; i++) { const w = shown.slice(i, i + MAX_VERSIONS); if (lines(w) > lines(best)) best = w; }
-  return best;
+/* the card in one look (v1.81): the first picture of each of the newest three releases, since an entry names its best thing first. With fewer releases their other
+   pictures fill the three. all: every line since then, newest first and each once, for the More button (null when the three are all there is). The three stand there too: a second line such as "Tap one to see it big" says nothing without its first */
+export function newsCard(list) {
+  const all = list.flatMap(e => e.pics.map((row, k) => ({ row, k }))), best = all.filter(q => q.k === 0).slice(0, BEST);
+  for (const q of all) if (best.length < BEST && !best.includes(q)) best.push(q);
+  const rows = all.map(q => q.row), once = rows.filter((r, i) => rows.findIndex(o => o[1] === r[1]) === i);
+  return { best: best.map(q => q.row), all: once.length > best.length ? once : null };
 }
