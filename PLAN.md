@@ -235,6 +235,7 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A careful player's miss is traced before anything is tuned** (v1.79.0). When the bot that does everything right still misses, one run is printed step by step (place, bend, current, buttons held). Two guesses about the bot and the whirlpools moved nothing, and the trace showed a sharp bend in a minute.
 - **What rides with the player leaves the next goal in view** (v1.79.0). Things that gather around the car are looked at with all of them there and the next thing to steer to ahead. The ninth fish lay over the tenth.
 - **A search that runs at each start keeps its result** (v1.79.0). Something worked out from a road is kept with that road, and its test asks with a fresh copy, or it would only read the kept one.
+- **A picture is made in a state the game gives** (v1.81.0). Three of five top findings were states no player reaches: every world open, coins changed after the prices were drawn, a card over the screen. A step sets the save first and opens the screen after, and asserts the thing its name says.
 - **A list that grows by one is looked at full** (v1.80.0). The hats card went from 20 to 22 places and scrolled on two sizes, while every hat could still be tapped. A step that opens a full list asks that its card does not scroll.
 - **A red after a sweep is made to happen again before it is called luck** (v1.80.0). A photo step was red once in 48 runs and looked like a slow machine. Turning the one thing the step does (the drag) showed the place in a minute. A check that asks the same rule as the game leaves room on the line itself, or it uses the game's own numbers.
 - **A step names the screen it reads** (v1.76.0, the third time after v1.64.0 and v1.72.0). An audit step that opens a list asserts that the list, and not a card over it, is what shows, on a new save as well.
@@ -3021,10 +3022,13 @@ The last 18 releases each added something, and most of them on Earth and the Moo
   Full sweep (8 sizes, 1503 s): the new screens clean, and two problems at 800x1280, both from one photo step. Not the machine's load: `behind-cam.mjs` with the audit's own drag made it at will. A rival off the picture stood on the very line of the rule, where the game and the check measure a car's middle a little differently. The check lets that thin band be, and is red on a copy that hides the rivals beside the car.
   The new words and the photo step were run again after it, at every size they touch. The picture guard matches. Not checked on a real tablet or phone.
   Released 2026-12-31 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time in 1401 s: strategy bots +13%, +4%, +0%, +0%, no 3D Rank 35 on day 356, the kid's Rank 50 on day 960 (moon 97, ocean 166, glacier 258, toy 373, cloud 540, jungle 752). In the career the bowl comes on day 171 or 172 and the octopus on day 185 to 199. The home play server did not answer, and a run never starts it.
-- [ ] **What is new, in one look.** What's new with many releases is a lot of lines (the first of the picture leftovers). A child who was away sees the three best things as pictures, and the rest behind one button.
+- [x] **What is new, in one look.** What's new with many releases is a lot of lines (the first of the picture leftovers). A child who was away sees the three best things as pictures, and the rest behind one button.
   Working on (v1.81.0): the first picture of each of the newest three releases, large and side by side (`newsCard` in src/news.js), so an entry names its best thing first. More opens every line since the last look as a list that scrolls, each line once. Until now a device got the newest three releases only, and the rule for every game asks for every change.
-  Stopped at: built, looked at in six sizes (nothing cut, the three with the longest words fit a 740x360 phone). Not swept, no helper read yet, no version bump. It rides with the next box.
-- [ ] **All screens judged at once** (the rule of v1.68.0, once a milestone): a helper ranks every main screen as one list. The top five are fixed, and the picture leftovers are gone through again.
+  Stopped at: built, looked at in six sizes (nothing cut, the three with the longest words fit a 740x360 phone). Then the next box, in the same release.
+- [x] **All screens judged at once** (the rule of v1.68.0, once a milestone): a helper ranks every main screen as one list. The top five are fixed, and the picture leftovers are gone through again.
+  Notes: 44 pictures, 36 screens. Its five: a world preview that said "Opens with ." (only in the sweep, whose save had that world open; the line hides itself now, and the picture is of a shut world), "Win 6 more races!" beside a bar 66 short, no locks on the Worlds list (a save with every world open; shut worlds have a lock and a rank), goal prizes that read as prices, and paints that do not show what the coins can pay (prices were red all along, the picture drew them before it set the coins; paints one can buy are bright now).
+  In place of the two that were no fault: the cup card's four round buttons (named by two readers) and OK beside Drive it!, against the rule of v1.53.0.
+  It could not judge three result pictures, since a New car! card lay over them. Those steps close it now and are red when the result does not show.
 - [x] **Read visits 1 to 60 again** with the ice cream runs in them. The readings by the minute leave the runs out (`!HOUR` in `scripts/career.mjs`), so no gate says what a run a day does to the waits for new things.
   Notes: read with v1.79.0 (`CAREER_ICE=1 node scripts/first-week.mjs 12 60`, 12 seeds, 25 s). A run every day from Rank 12 empties no visit. The longest waits are the same as with none: 6.8 minutes to visit 14, 9.2 to 25, 14.4 after it, 1 visit of 720 over its line. Crazy races met go from 72 to 68. It is a gate in `npm run check` now.
 - [x] **Target:** the new job's kid bot serves or finds 50 to 80 in 100, one that never steers under 35, and no visit from 1 to 60 is empty with the runs in.
@@ -3072,14 +3076,15 @@ The last 18 releases each added something, and most of them on Earth and the Moo
 ### Picture leftovers (take one or two as any release's polish)
 One list since v1.68.0, judged by a helper that saw all the screens at once. The 18 lists before it are in this file's history (`git show c47b1f7:PLAN.md`): what later releases fixed went out, and so did every look-only line a child would not notice.
 A picture review adds to this list only what a child would notice, in one line, and a line goes out when it is done. Worst first:
-- [ ] **What's new** with many releases is a lot of lines, and "Find it on the Boss tab" can stand twice.
-- [ ] **The gift picked** stands close over the buttons.
 - [ ] **On an upright phone ⏸ and 🤖** are the same dark square side by side.
 - [ ] **Volcano Night:** the headlight beam has a jagged edge.
 - [ ] **A coin or a pearl** can hide a friend, a rival's target mark or half of the player's car for a moment.
-- [ ] **The Garage's cup card:** its pictures of tracks can read as buttons, and the Green Cup is gold.
 - [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
-- [ ] **Goals in the Trophy Room:** the coin prizes sit in pills that read as buy buttons.
+- [ ] **The School's "No bonus yet"** is the biggest thing on its screen, in a box that looks like a button.
+- [ ] **The Boss tab's row of eight faces** does not say what it counts.
+- [ ] **The Lab's Brain Chip Socket** is nearly black on a dark card.
+- [ ] **Main Street's ▶** scrolls the street, and ▶ means go on every other button.
+- [ ] **Track names** on the Ice Cream, Fish and Stunts lists sit at two heights from card to card.
 - [ ] **The Stunts result:** on the card after a show the medals won are gold pills while the gold medal's is dark.
 - [ ] **The Green Cup and the Country Cup** are both a gold cup on green, in All cars and on the cup list.
 - [ ] **The album's first card** on an upright screen points at a dark wall.

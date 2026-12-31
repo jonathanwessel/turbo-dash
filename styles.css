@@ -1889,3 +1889,12 @@ button.g-way:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink)
 .g-way .bar { display: block; width: min(100%, 320px); height: clamp(16px, 5vmin, 26px); border: 2px solid var(--ink); }
 .g-way b { font-size: clamp(18px, 5vmin, 28px); font-weight: 900; font-variant-numeric: tabular-nums; }
 .g-way b.poor { color: #ff5c5c; }
+
+/* v1.81 all screens judged at once */
+.goal .gp { flex: none; min-width: 86px; text-align: center; font-weight: 900; font-size: 16px; color: #fff; }   /* the prize of a goal still to reach is no button: in a raised pill it read as a price to pay */
+.goal .gp small { font-size: 1em; opacity: 1; }
+#goals, .shelf { scrollbar-width: thin; scrollbar-color: rgba(255,212,0,.7) rgba(0,0,0,.25); }
+.gw-pics { padding: clamp(4px, 1.4vmin, 10px) clamp(10px, 3vmin, 22px); border-radius: 18px; background: #cfe6ff; } .gw-pic i { background: none; border: 0; } .gw-pic.shut i { background: none; }   /* one light strip: a ring around each picture made four round buttons */
+.gw-pic em { color: var(--ink); }
+.sw.locked:not(.lablock):has(small:not(.poor)) i { opacity: .9; }   /* a color the coins can pay is as bright as one the player has */
+@media (min-height: 600px) { #r-chests { margin-bottom: 12px; } }   /* the gift picked touched the buttons */

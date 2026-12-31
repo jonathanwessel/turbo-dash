@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.81.0 ✨ What is new, in one look (shipped)
+The What's new card in three big pictures with More behind them (`newsCard` in `src/news.js`), and the second time all main screens were judged as one list. What we learned: three of the reader's top findings came from pictures of a state no player can reach (every world open, a coin count drawn too early, a New car! card over the screen). A sweep picture is made in a state the game itself gives.
+
 ### v1.80.0 🐠 A fish bowl on the roof (shipped)
 Two hats from the baby fish run, after 50 and 150 fish home in all runs (`fish` in `HATS`, `iceHatNext` in `src/icecream.js`). A baby fish swims in the bowl. What we learned: a list that gains two things can overflow its card. The hats card scrolled on two sizes, and a tap on every hat still passed, so its check asks for no scroll now.
 

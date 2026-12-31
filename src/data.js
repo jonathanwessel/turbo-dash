@@ -605,7 +605,7 @@ const MEDAL_PTS = [0, 3, 2, 1], CUP_PTS = [0, 8, 5, 3];
 export const MASTERY = [3, 10, 25, 50, 100];
 export const starsFor = wins => MASTERY.filter(n => wins >= n).length;
 /* The Racer Rank hint names a small next step: the wins left to the next multiple of 10 (or to the gauge, if that
-   is closer), so a player at 574 of 640 sees "Win 6 more races!", not a far total. */
+   is closer), so a player at 574 of 640 sees "Win 6 races!", not a far total. No "more" (v1.81): beside a bar that is 66 short, "6 more" read as a wrong count. */
 export const winsStep = (have, need) => Math.max(1, Math.min(need, (Math.floor(have / 10) + 1) * 10) - have);
 export const FRONTS = [
   { id: "wins", icon: "🏁", name: "Wins", hint: "Win races!", have: S => S.wins },

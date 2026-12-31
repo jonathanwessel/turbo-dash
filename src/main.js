@@ -1297,8 +1297,8 @@ function openPreview(worldId) {
   if (run.kind === "cup" && run.i > 0) { sfx("nope"); return; }   // never in the middle of a cup
   const car = worldCar(w), track = TRACKS.find(t => t.world === w.id);
   $("pv-name").textContent = w.name;
-  $("pv-says").textContent = `Take a peek! One lap of ${track.name} in ${carKnown(car) ? "the " + car.name : "a mystery car"}. No coins or prizes in a preview.`;
-  $("pv-info").textContent = `Opens with ${howToOpen(w)}.`;
+  $("pv-says").textContent = `Try one lap of ${track.name}!`;
+  const how = howToOpen(w); $("pv-info").hidden = !how; $("pv-info").textContent = how ? `Opens with ${how}.` : "";
   const cv = $("pv-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height); drawCarOrMystery(cx, cv.width / 2, cv.height - 8, 200, car, { t: 0 });
   $("pv-go").onclick = () => { sfx("click"); startPreview(w); };
   // ◀ ▶ flip through every world still to come
@@ -1837,7 +1837,7 @@ function openTrophies() {
     const have = Math.min(g.goal, g.have(S)), done = S.claimed.includes(g.id), ready = !done && have >= g.goal;
     return `<div class="goal ${ready ? "ready" : done ? "done" : ""}"><span class="gi">${g.icon}</span>
       <div class="gm"><b>${g.name}</b><div class="bar"><i style="width:${Math.round(100 * have / g.goal)}%"></i></div><small>${have} / ${g.goal}</small></div>
-      <button data-goal="${g.id}">${done ? "✔ Got it" : "🪙 " + g.reward}</button></div>`;
+      ${ready ? `<button data-goal="${g.id}">🪙 ${g.reward}</button>` : `<span class="gp">${done ? "✔ Got it" : `<small>🎁</small> 🪙${g.reward}`}</span>`}</div>`;
   }).join("");
   paintAlbum(); $("al-big").hidden = true; $("al-tip").hidden = true; $("bk").hidden = true; $("bk-tip").hidden = true;
   show("s-trophies");
@@ -1971,7 +1971,7 @@ function openRank(want = null) {
       <div class="gauge"><i style="width:${f.pct}%"></i></div><small>${f.label}</small><i class="fgo">▶</i></button>`).join("");   // v1.55: a bar with nothing to fill yet is not shown (Research said 0 / 0 before the Lab opens)
   $("rk-up").hidden = !ready;
   const step = lowest?.id === "wins" ? winsStep(lowest.have, lowest.need) : 0;
-  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 Win ${step}${lowest.have ? " more" : ""} race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`) + " ▶";
+  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 Win ${step} race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`) + " ▶";
   $("rk-hint").dataset.front = lowest?.id || "";
   show("s-rank");
 }

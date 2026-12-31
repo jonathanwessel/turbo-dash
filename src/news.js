@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.81.0",
+    pics: [["✨", "See the best new things first"], ["🎨", "Bright paints are ones you can buy"]],
+    notes: [
+      "After an update the What's new card shows the three best things as big pictures. More lists the rest.",
+      "In the Trophy Room only a prize that is ready is a button. Before, every prize looked like a price to pay.",
+      "In the painter the colors the coins can pay are bright, and the others are dim.",
+      "The button beside Drive it! says Later now. It said OK, which reads as yes.",
+      "Not checked on a real tablet or phone yet.",
+    ],
+  },
+  {
     v: "1.80.0",
     pics: [["🐠", "Win a fish bowl for your car"], ["🐙", "Then win the octopus"]],
     notes: [

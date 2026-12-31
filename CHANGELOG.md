@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.81.0 — What is new, in one look ✨
+
+- **The What's new card shows the three best things** as big pictures side by side, the best thing of each of the newest three releases.
+- **More lists every change** since this device last played, each line once. Before, the card stopped at three releases.
+- **All main screens were judged at once,** as one list. What came first is fixed:
+  - Trophy Room: a prize still to reach is a gift with its coins, not a raised pill that looked like a price. Only a prize that is ready is a button.
+  - Racer Rank: "Win 6 races!" with no "more", which stood beside a bar that was 66 short.
+  - Painter: colors and stickers the coins can pay are bright, the others stay dim with a red price.
+  - Garage: what a cup asks for is one light strip of pictures, not four round buttons.
+  - New car and Best car: the small button says Later, not OK. The world preview and the boss's card say Later too.
+- Polish: the preview of a world says "Try one lap of Crater Hop!" in one line. The gift picked no longer touches the buttons on a tablet. The Trophy Room's scrollbars are gold.
+- Races, prizes and speeds are the same as before, and so is the save.
+- Not checked on a real tablet or phone.
+
 ## v1.80.0 — A fish bowl on the roof 🐠
 
 - **Two new hats from the baby fish run:** a fish bowl after 50 fish home and an octopus after 150. Every run counts, the ones driven before this version too.
