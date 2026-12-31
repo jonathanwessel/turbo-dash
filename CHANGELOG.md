@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.83.0 — Teddy run 🧸
+
+- **Toy Track World has a job to do,** the first one in 3D. A Teddy run card comes first on its Stunts tab (the tab row is full there) and opens a teddy run on every open road.
+- **Ten teddies sit on top of the walls and want to go to bed.** A yellow bubble with a bed is over the next one. Drive close and it hops onto the car.
+- **Do not touch the wall.** A touch knocks one teddy off, and so does a fall. A shield keeps them safe. So the car goes near the edge and never onto it.
+- **Every car drives a run alike,** with the same calm speed, tires and motor.
+- **Medals for 5, 8 and all 10 teddies in bed,** paid like a Time Trial's.
+- **Two new hats:** a sleepy hat after 45 teddies in bed and a teddy bear after 130, over all runs.
+- Polish: on the Stunts, Ice Cream, Fish and Tower lists every road's name is at one height, and the School's "No bonus yet" is a small line and no longer looks like a button.
+- The 3D frame gate has two cases with nine teddies on the car.
+- Save v44: the teddy runs. Older saves get an empty list. Races, their prizes and their speeds are the same as before.
+- Not checked on a real tablet or phone.
+
 ## v1.82.0 — Penguin tower 🐧
 
 - **Glacier Rink has a job to do.** A new Tower tab beside Races, Cups, Boss and Trials opens a baby penguin run on every open road there.

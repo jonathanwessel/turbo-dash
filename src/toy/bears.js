@@ -24,7 +24,8 @@ function find(T) {
   // hard: things a teddy never sits by. A gate's towers stand over the wall, over a gap there is none, and in a loop the camera is upside down
   const cost = (at, side) => {
     const s = at % T.L; let c = 0;
-    for (let q = -34; q <= 6; q += DS * 2) { const f = T.flag[sampleAt(T, s + q)]; if (f & 1) c += q > -24 ? 12 : 2; if (f & 2) c += q > -26 ? 12 : 2; if (f & 4) c += q > -12 ? 12 : 0; }
+    for (let q = -34; q <= 6; q += DS * 2) { const f = T.flag[sampleAt(T, s + q)]; if (f & 1) c += q > -24 ? 12 : 2; if (f & 2) c += q > -26 ? 12 : 2; if (f & 4) c += q > -12 ? 12 : 1.5; }   // (a gate farther before one still hides it from afar)
+    if (T.boxes.some(b => Math.abs(b.s - s) < 16)) c += 25;   // a ? box stands before it, or shines beside it
     for (let q = 0; q <= 14; q += DS * 2) if (T.flag[sampleAt(T, s + q)] & 3) c += 3;   // room to steer back
     if (s < 20 || s > T.L - 8) c += 60;   // the start arch's poles
     const v = bearView(T, s, side); c += (1 - v.wide) * 60 + (1 - v.up) * 40;

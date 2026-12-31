@@ -673,6 +673,7 @@ function paintRaceTabs() {
     b.hidden = !ok && !soon; shown += ok || soon; b.classList.toggle("soon", soon); b.dataset.rank = need; b.classList.toggle("on", b.dataset.rtab === (JOB_FROM[raceTab] || raceTab));
   });
   document.querySelector(".race-tabs").hidden = shown < 2;
+  document.querySelector("#s-tracks h2").textContent = JOB_FROM[raceTab] ? `${JOB[raceTab].icon} ${JOB[raceTab].run}` : "Pick a track";   // 🧸 v1.83 no tab names this list
   $("track-list").hidden = raceTab !== "races"; $("cup-list").hidden = raceTab !== "cups"; $("boss-list").hidden = raceTab !== "boss"; $("trial-list").hidden = raceTab !== "trial"; $("stunt-list").hidden = raceTab !== "stunt"; $("fish-list").hidden = !JOB_WORLD[raceTab];
   $("diff-bar").style.visibility = raceTab === "trial" || raceTab === "boss" || raceTab === "stunt" || JOB_WORLD[raceTab] ? "hidden" : "";
   document.querySelector('[data-rtab="boss"]').classList.toggle("fresh", (S.rank >= OPEN_RANK.knock && !tipSeen("knock") || S.rank >= OPEN_RANK.chase && !tipSeen("chase") || ["knock", "chase"].some(m => crazyMode(S, m) && !tipSeen(m + "crazy")) || !tipSeen("bosscrazy") && BOSSES.some(b => b.world === S.world && crazyBoss(S, b) && !crazyWins(S, b))) && raceTab !== "boss");   // 💥 🚚 until the first race of each, and 👑 v1.73 until the first look at a crazy boss, and v1.74 at a crazy race of each mode
@@ -960,7 +961,7 @@ $("be-build").onclick = () => { sfx("click"); run = RACE(); menuDemo(); show("s-
 function paintStunts() {
   // this world's open tracks and the next one to open, as on the Races tab
   const nextLocked = TRACKS.findIndex((t, i) => t.world === S.world && !unlocked(i));
-  $("stunt-list").innerHTML = (S.world === "toy" ? `<button class="track-card trial-card stunt-card bear-card ${tipSeen("beartab") ? "" : "fresh"}" data-bears><canvas width="300" height="150"></canvas>${tcName("Teddies")}<div class="tc-prize"><span>Off to bed!</span></div></button>` : "") + TRACKS.map((t, i) => {
+  $("stunt-list").innerHTML = (S.world === "toy" ? `<button class="track-card trial-card stunt-card bear-card ${tipSeen("beartab") ? "" : "fresh"}" data-bears><canvas width="300" height="150"></canvas>${tcName("Teddy run")}<div class="tc-prize"><span>Off to bed!</span></div></button>` : "") + TRACKS.map((t, i) => {
     const goals = stuntGoals(t.id); if (t.world !== S.world || !goals || (!unlocked(i) && i !== nextLocked)) return "";
     const th = THEMES[t.theme], open = unlocked(i), best = S.stunts[t.id], medal = S.stuntMedals[t.id] || 0;
     // one line for the best run (its medal and points) and one for the next medal (v1.28 sweep: a medal row of its own

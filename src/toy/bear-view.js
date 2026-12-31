@@ -51,7 +51,7 @@ export function placeBears(M, race, car, t) {
       const u = fly.u, e = u * u * (3 - 2 * u); wallAt(T, fly.s.at, fly.s.side, pA, qA); seatOf(i).decompose(pB, qB, sA); X.copy(pA).lerp(pB, e); Y.set(T.ux[sampleAt(T, p.dist)], T.uy[sampleAt(T, p.dist)], T.uz[sampleAt(T, p.dist)]); X.addScaledVector(Y, Math.sin(Math.PI * e) * 1.6);
       m4.compose(X, qA.slerp(qB, e), sA.setScalar(BIG + (BEAR_H - BIG) * e)); set(k, 1, 0.2);
     } else if (drop && i === I.scoops) {   // knocked off: up, over to the other side of the car and away, head over heels
-      const u = fell / FALL, d = -I.fellTo; m4.copy(seatOf(i)).multiply(mA.compose(pB.set(d * 3.4 * u, 3.2 * u - 4.6 * u * u, 2.2 * u * u), qB.setFromEuler(E.set(u * 3, 0, -d * u * 5)), sA.setScalar(BEAR_H * (1 + 0.5 * u) * Math.min(1, (1 - u) * 5)))); set(k, 1, 0.3);
+      const u = fell / FALL, d = -I.fellTo; m4.copy(seatOf(i)).multiply(mA.compose(pB.set(d * 4.6 * u, 1 + 4.2 * u - 5.4 * u * u, 1.6 * u * u), qB.setFromEuler(E.set(u * 3, 0, -d * u * 5)), sA.setScalar(BEAR_H * (1 + 0.5 * u) * Math.min(1, (1 - u) * 5)))); set(k, 1, 0.3);
     } else hide(k);
   }
   for (const m of [M.bodies, M.arms, M.bows]) m.instanceMatrix.needsUpdate = true;

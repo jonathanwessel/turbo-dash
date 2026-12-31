@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.83.0",
+    pics: [["🧸", "Take 10 teddies to bed"], ["🎢", "Tap Stunts in Toy Track World"], ["🎩", "Win a sleepy hat"]],
+    notes: [
+      "Toy Track World has a Teddy run card on its Stunts tab now, with a run on every open road there.",
+      "Ten teddies sit on the walls. Drive close and one hops onto the car. Touch the wall and one falls off.",
+      "Medals for 5, 8 and all 10 teddies, and two new hats after 45 and 130 teddies in bed.",
+      "Races and their prizes are the same.",
+      "Not checked on a real tablet or phone yet. Please see if the teddies are easy to spot in time.",
+    ],
+  },
+  {
     v: "1.82.0",
     pics: [["🐧", "Take 10 baby penguins home"], ["🧊", "Tap Tower on Glacier Rink"], ["🎩", "Win an igloo for your car"]],
     notes: [
