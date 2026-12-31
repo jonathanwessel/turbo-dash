@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.82.0",
+    pics: [["🐧", "Take 10 baby penguins home"], ["🧊", "Tap Tower on Glacier Rink"], ["🎩", "Win an igloo for your car"]],
+    notes: [
+      "Glacier Rink has a Tower tab now, with a baby penguin run on every open road there.",
+      "They ride on the roof in a tower. Hold a steering button and the top one falls. Short taps keep them up.",
+      "Medals for 5, 8 and all 10 penguins, and two new hats after 40 and 110 penguins home.",
+      "Races and their prizes are the same.",
+      "Not checked on a real tablet or phone yet. Please see if short taps feel right with real fingers.",
+    ],
+  },
+  {
     v: "1.81.0",
     pics: [["✨", "See the best new things first"], ["🎨", "Bright paints are ones you can buy"]],
     notes: [

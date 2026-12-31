@@ -19,11 +19,12 @@ import { Tape } from "./replay.js";
 import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knock.js";
 import { drawIceFriend, drawRoadCone, drawToss } from "./icecream-draw.js";
 import { SCHOOL_W, drawBabyFish, drawFishHome, drawLostFish, drawSchool, drawUrchin, schoolSpot } from "./fish-draw.js";
-import { ICE, clearRoad, iceStats, startIce, tickIce, dropScoop } from "./icecream.js";
+import { CHICK_H, drawChick, drawChickHome, drawLostChick, drawTower, towerSpot } from "./chick-draw.js";
+import { ICE, clearRoad, iceStats, rockTower, startIce, tickIce, dropScoop } from "./icecream.js";
 import { drawOutSign } from "./knock-draw.js";
 import { drawSpill } from "./chase-draw.js";
 import { TRUCK_PICK, TRUCK_SLOW, startChase, truckSpeed, truckLane, bumpTruck, tickChase } from "./chase.js";
-import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP, hatTop } from "./draw.js";
+import { drawCar, drawSprite, drawCoin, drawPearl, drawBackground, drawBox, drawRing, SPRITES, shade, drawSpritePic, drawCarPic, COIN_TOP, RING_TOP, PEARL_TOP, BOX_TOP, CAR_TOP, hatTop, roofOf } from "./draw.js";
 
 export const SEG = 200;            // segment length (world units)
 import { KICK, POWER_WORD, BASE_MAX, rivalBase, rubberBand, rng as seededRng, strSeed, perStep, trackBonus, bonusWord, bumpKeep, curveShare, lapTop } from "./physics-common.js";
@@ -329,7 +330,7 @@ export class Race {
     this.diff = diffOf(opts.diff);
     this.phys = PHYSICS[track.world] || PHYSICS.earth; if (Q?.gravity) this.phys = { ...this.phys, gravity: Q.gravity };
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
-    if (opts.ice) stats = iceStats(stats);
+    if (opts.ice) stats = iceStats(stats, track);
     this.assist = Math.max(this.diff.assist, opts.helper || 0);   // softer curves (Easy, or the parent helper)
     this.pull = opts.helper || 0;                                   // steering FOR the kid: only if a grown-up turns it on
     this.stunt = mode === "race" && !!opts.stunt; this.points = 0; this.flips = 0; this.wobbles = 0;   // 🎢 v1.75 a Stunt Show run on the Moon (src/stunt.js): alone, scored on stunts, with no Auto Steer
@@ -509,7 +510,7 @@ export class Race {
     this.nitro = 0; this.nitroT = this.nitroFull = this.stats.nitroTime; this.hooks.sfx("nitro"); this.runStats.turbos++; this.popup("TURBO!", "#ffd400"); return true;
   }
 
-  update(dt) { this.step(dt); tickIce(this, SEG); tickPet(this, dt); tickDare(this); this.tape.add(this); }
+  update(dt) { this.step(dt); tickIce(this, SEG, dt); tickPet(this, dt); tickDare(this); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks;
@@ -821,7 +822,7 @@ export class Race {
       // skipping the slowdown too was worth 5.6% of a race with no Snowplow research, far over the 3% the Best rule counts
       if (S.smash) { this.kickT = Math.max(this.kickT, S.smash); this.hooks.sfx("boost"); }
       for (let k = 0; k < 18; k++) this.parts.push({ x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.9, vx: (Math.random() - 0.5) * 0.6, vy: -0.4 - Math.random() * 0.4, life: 0.7, c: "#ffffff", r: 0.008 + Math.random() * 0.012 });
-      this.shake = Math.max(this.shake, 0.15); this.hooks.sfx("bonk"); this.popup(S.smash ? "SMASH!" : "POOF!", "#ffffff");
+      rockTower(this); this.shake = Math.max(this.shake, 0.15); this.hooks.sfx("bonk"); this.popup(S.smash ? "SMASH!" : "POOF!", "#ffffff");
     }
     for (const c of s.coins) {
       if (c.pearl) {
@@ -981,7 +982,7 @@ export class Race {
 
     if (this.ice) {   // 🍦 v1.77
       const put = (at, item) => { const g = at - p.dist / SEG; if (g < -4 || g > 170) return; const z = mod(this.startZ + at * SEG, L), idx = Math.floor(z / SEG) % N; if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).push({ ...item, s: segs[idx], gap: g }); };
-      this.ice.stops.forEach((q, k) => put(q.at, { iceStop: q, k })); this.ice.cones.forEach(q => put(q.at, { iceCone: q })); if (this.ice.fish) put(Math.round(this.finishDist / SEG) + 3, { iceHome: true });   // 🐠 v1.79 home is at the finish
+      this.ice.stops.forEach((q, k) => put(q.at, { iceStop: q, k })); this.ice.cones.forEach(q => put(q.at, { iceCone: q })); if (this.ice.keeps) put(Math.round(this.finishDist / SEG) + 3, { iceHome: true });   // 🐠 v1.79 home is at the finish
     }
     const gp = this.trial && this.state !== "countdown" ? this.ghostAt(this.raceTime) : null;
     if (gp) {
@@ -1078,9 +1079,10 @@ export class Race {
     const spinA = (this.spinT > 0 ? 1 - this.spinT / SPIN_T : (p.flipA || 0) % 1) * Math.PI * 2,   // 🎢 v1.75 a flip of the Stunt Show: from behind, the car rolls over
       carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
-    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, scoops: this.ice?.fish ? undefined : this.ice?.scoops, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
+    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, scoops: this.ice?.keeps ? undefined : this.ice?.scoops, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
     if (spinA) ctx.restore();
     if (this.ice?.fish) this.drawFishAround(ctx, W / 2 + carShift, carY, pw);
+    else if (this.ice?.chick) this.drawChicksOn(ctx, W / 2 + carShift, carY, pw);
     else if (this.ice) {   // 🍦 v1.77 a scoop in the air: to a friend, or off the roof after a bump
       if (this.iceFly) drawToss(ctx, ...this.iceFly); this.iceFly = null;
       const u = this.t - this.ice.fellAt; if (u >= 0 && u < 0.7) drawToss(ctx, W / 2 + carShift + pw * 0.2, carY - pw * 0.62, W / 2 + carShift + pw * 1.1, H * 1.05, u / 0.7, pw * 0.09, 0);
@@ -1232,10 +1234,18 @@ export class Race {
     const u = t - I.fellAt; if (u >= 0 && u < 0.8) { const [x, y, dir] = schoolSpot(I.scoops, cx, yb, pw, t); drawBabyFish(ctx, x - dir * u * pw * 2.2, y - u * pw * 0.7, pw * SCHOOL_W, I.scoops, { t: t * 2, dir: -dir, sad: true }); }
   }
 
+  /* 🐧 v1.82 the tower of chicks on the roof: the newest one hops up from the side of the road, and one that fell slides off over the ice */
+  drawChicksOn(ctx, cx, yb, pw) {
+    const I = this.ice, t = this.t, fly = this.iceFly, roof = yb - roofOf(this.player.def) * pw; this.iceFly = null;
+    drawTower(ctx, cx, roof, pw, I.scoops - (fly ? 1 : 0), this.sway, t);
+    if (fly) { const [x0, y0, u, h0, k] = fly, [x, y] = towerSpot(I.scoops - 1, cx, roof, pw, this.sway), e = u * u * (3 - 2 * u); drawChick(ctx, lerp(x0, x, e), lerp(y0, y, e) - Math.sin(e * Math.PI) * pw * 0.25, lerp(h0, pw * CHICK_H, e), u < 0.7 ? k : I.scoops - 1, { t, up: true }); }
+    const u = (t - I.fellAt) / 0.9, H = this.canvas.height; if (u >= 0 && u < 1 && I.scoops < 10) { const [x, y] = towerSpot(I.scoops, cx, roof, pw, I.fellTo * -0.9), d = I.fellTo, land = Math.min(1, u / 0.5); drawChick(ctx, x + d * u * pw * 1.5, Math.min(H * 0.985, lerp(y, H * 0.97, land * land)), pw * CHICK_H * (1 + u * 0.3), I.scoops, { t, up: true, rot: d * Math.min(1.5, u * 3.4) }); }   // it lands on its belly and slides away
+  }
+
   /* 🍦 v1.77 a friend who waits for an ice cream, or a road cone. The scoop flies over from the car's roof */
   drawIce(ctx, { iceStop: q, iceCone: c, iceHome, s, gap, k }, F) {
     if (s.p1.camera.z <= this.camDepth) return;
-    if (iceHome) { const h = s.p1.screen.scale * 2300 * F, y = s.p1.screen.y; if (y - h * 1.1 < s.clip) this.clipped(ctx, s, y, () => { for (const side of [-1, 1]) drawFishHome(ctx, s.p1.screen.x + s.p1.screen.w * side * 2.15, y, h, side, this.t); }); return; }
+    if (iceHome) { const h = s.p1.screen.scale * 2300 * F, y = s.p1.screen.y; if (y - h * 1.1 < s.clip) this.clipped(ctx, s, y, () => { for (const side of [-1, 1]) if (this.ice.chick) drawChickHome(ctx, s.p1.screen.x + s.p1.screen.w * side * 2.15, y, h * 0.8, side, this.t, drawSprite); else drawFishHome(ctx, s.p1.screen.x + s.p1.screen.w * side * 2.15, y, h, side, this.t); }); return; }
     const sc = s.p1.screen.scale, y = s.p1.screen.y, W = this.canvas.width, H = this.canvas.height, at = o => s.p1.screen.x + s.p1.screen.w * o, since = this.t - ((q || c).when ?? 1e9);
     if (c) {
       const w = sc * 460 * F, off = c.hit ? Math.max(0, since) : 0, x = at(c.x) + c.hit * off * w * 7; if (off > 0.8 || y - w * 1.3 - off * w * 6 >= s.clip) return;
@@ -1243,6 +1253,11 @@ export class Race {
     }
     const h = sc * 1200 * F, x = at(q.side * ICE.x), got = q.got === 1 && since > 0.24, next = q === this.ice.stops.find(z => !z.got), min = H * 0.042; if (x + h < 0 || x - h > W) return;
     this.drawn.ice = { x, y, h, gap, clip: s.clip };   // for scripts/test-icecream.mjs
+    if (this.ice.chick) {
+      if (q.got !== 1 && y - h * 2.2 - min * 3 < s.clip) this.clipped(ctx, s, y, () => drawLostChick(ctx, x, y, h, k, { t: this.t, want: next && !q.got, side: q.side, min, top: H * 0.2 }));
+      if (q.got === 1 && since < 0.45 && since >= 0) this.iceFly = [x, y, since / 0.45, h * 0.85, k];
+      return;
+    }
     if (this.ice.fish) {
       if (q.got !== 1 && y - h * 2.2 - min * 3 < s.clip) this.clipped(ctx, s, y, () => drawLostFish(ctx, x, y, h, k, { t: this.t, want: next && !q.got, side: q.side, min, top: H * 0.2 }));
       if (q.got === 1 && since < 0.45 && since >= 0) this.iceFly = [x, y - h * 0.55, since / 0.45, h * 0.85, k];

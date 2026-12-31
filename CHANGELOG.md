@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.82.0 — Penguin tower 🐧
+
+- **Glacier Rink has a job to do.** A new Tower tab beside Races, Cups, Boss and Trials opens a baby penguin run on every open road there.
+- **Ten lost baby penguins wait beside the ice.** Drive close and one hops onto the roof. They stand in a tower, and it leans as the car slides, more with each penguin.
+- **How you steer is what matters.** Hold ◀ or ▶ with a tall tower and the top one falls off. Short taps keep them all up. Five or fewer never fall over. A BONK! still costs one, and a snowbank rocks the tower. There are no cones.
+- **Every car drives a run alike,** with the same calm speed and the same tires.
+- **Medals for 5, 8 and all 10 penguins home,** paid like a Time Trial's.
+- **Two new hats:** an igloo after 40 penguins home and a penguin after 110, over all runs. The hats card has 24 places.
+- Polish: on a short phone the levels and the two chips on the track list stay in one row, so a road's picture no longer touches its name.
+- Save v43: the baby penguin runs. Older saves get an empty list. Races, their prizes and their speeds are the same as before.
+- Not checked on a real tablet or phone.
+
 ## v1.81.0 — What is new, in one look ✨
 
 - **The What's new card shows the three best things** as big pictures side by side, the best thing of each of the newest three releases.

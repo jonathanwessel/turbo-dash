@@ -22,7 +22,7 @@ const STATES = ["countdown", "race", "done", "demo"];
    b is yes or no, st is the race's state */
 const FIELDS = {
   classic: {
-    race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["camDepth", "l"], ["camOff", "l"], ["skyX", "w"], ["hillX", "w"], ["steerVis", "l"], ["spinT", "d"], ["nitroT", "d"], ["boostT", "d"],
+    race: [["t", "l"], ["raceTime", "l"], ["shake", "d"], ["camDepth", "l"], ["camOff", "l"], ["skyX", "w"], ["hillX", "w"], ["steerVis", "l"], ["sway", "l"], ["spinT", "d"], ["nitroT", "d"], ["boostT", "d"],
       ["beamT", "d"], ["shieldT", "d"], ["cheerT", "d"], ["fastT", "u"], ["autoTarget", "n"], ["braking", "b"], ["inTunnel", "b"], ["drafting", "b"], ["state", "st"]],
     player: [["dist", "l"], ["offset", "l"], ["speed", "l"], ["air", "l"], ["flipA", "u"], ["landT", "d"], ["landV", "s"]],
     rival: [["dist", "l"], ["offset", "l"], ["lane", "s"], ["air", "l"], ["speed", "l"], ["knockT", "d"], ["wobT", "d"], ["honkT", "d"]],

@@ -48,6 +48,7 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   while (race.state === "countdown") race.update(1 / 60);
   if (race.rare) race.rare.from = race.T.segs.length - 330;   // its run is in the last seconds
   if (opts.miss) race.ice.cones.at(-1).at = race.finishDist / 200 - 90;   // 🍦 the last cone just before the line
+  if (opts.zig) race.ice.scoops = race.ice.served = 9;   // 🐧 v1.82 a tall tower and left and right in turns, so one falls in the last seconds
   if (race.chest) race.chest.from = race.T.segs.length - 420;   // caught just before the line
   for (let i = 0; i < 200; i++) race.update(step);
   const jump = race.finishDist - race.player.dist - unit;   // everyone moves up together, about 9 seconds before the line
@@ -57,6 +58,7 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   for (let n = 0; n < 6000 && !race.tape.ready; n++) {   // 🎢 v1.75 a stunt run flips in the last seconds
     const p = race.player; const stop = race.ice && race.ice.stops[race.ice.next], cone = race.ice && race.ice.cones[race.ice.cone];   // 🍦 v1.77 to the friends, or into the cones
     const to = race.chest ? race.chest.side * 0.5 : opts.miss ? (cone ? cone.x : 0) : stop ? stop.side * 0.7 : 0, room = race.chest || race.ice ? 0.15 : 0.5; race.input.left = p.offset > to + room; race.input.right = p.offset < to - room;
+    if (opts.zig) { const d = Math.floor(n * step / 0.6) % 2; race.input.left = !d; race.input.right = !!d; }
     if (n % 90 === 0 || race.stunt && p.air > 0 && n % 30 === 0) race.useNitro(); if (!opts.quiet && n % 70 === 0) race.usePower(); if (!opts.quiet && n % 200 === 100) race.honk();
     race.update(step);
     if (race.popups.some(q => q.age > 0.999) || race.parts?.some(q => q.life < 1e-6)) { shoot(race); continue; }   // a word or a bit in its very last moment, clear by then
@@ -70,7 +72,7 @@ const everything = race => JSON.stringify([race, race.player, race.rivals].flat(
   + JSON.stringify(race.T.segs ? race.T.segs.map(s => [s.coins.map(c => c.taken), s.boxes, s.starLap]) : [race.T.coins.map(c => c.taken), race.T.boxes.map(b => b.until)]);
 
 // 1. the classic road, drawing call by drawing call
-const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["crater", { stunt: true }], ["farm", { ice: true }], ["night", { ice: true, miss: true }], ["kelp", { ice: true }], ["reef", { ice: true, miss: true }], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
+const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["crater", { stunt: true }], ["farm", { ice: true }], ["night", { ice: true, miss: true }], ["kelp", { ice: true }], ["reef", { ice: true, miss: true }], ["icecave", { ice: true }], ["penguins", { ice: true, zig: true }], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
   ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }], ["farm", { rare: "deer" }], ["beach", { rare: "hotair" }], ["farm", { treasure: "carrot" }], ["farm", { crazy: "likecaves+turbo" }], ["bigcrater", { crazy: "likefair+tiny+stars" }], ["turtles", { crazy: "likedesert+bubbles" }], ["kelp", { crazy: "bubbles" }], ["frozenlake", { crazy: "balls" }], ["frozenlake", { crazy: "moon+tiny+balls" }], ["farm", { crazy: "giant+coins+moon" }]];   // 🔑 v1.57 the treasure chest, caught just before the line   // 🦌 v1.41 a rare friend running along at the end   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
 for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const car = { ...CARS[0], pet };
@@ -91,7 +93,7 @@ for (const [id, { pet = "", ...opts } = {}] of RUNS) {
     const d = differ(f.shot, draw(() => shoot(race))); if (d) { bad = `${(f.t - race.tape.finishT).toFixed(2)} s from the line, ${d}`; break; }
   }
   check(!bad, `${id}: the replay draws another picture at ${bad}`);
-  if (opts.ice) { const keys = race.tape.marks.map(m => m.k); check(keys.includes(opts.miss ? "hit" : "got"), `${id}: no ${opts.miss ? "cone hit" : "friend served"} in the last seconds, so the replay shows nothing of the run`); }
+  if (opts.ice) { const keys = race.tape.marks.map(m => m.k); check(keys.includes(opts.miss ? "hit" : opts.zig ? "fellTo" : "got"), `${id}: no ${opts.miss ? "cone hit" : opts.zig ? "penguin that fell" : "friend served"} in the last seconds, so the replay shows nothing of the run`); }
   check(n > 150, `${id}: only ${n} frames were compared`);
   if (opts.stunt) check(turned > 30, `${id}: the car is mid-flip in only ${turned} of the replay's frames`);
   if (opts.rare) check(friends > 60, `${id}: the ${opts.rare} was drawn in only ${friends} of the replay's frames`);

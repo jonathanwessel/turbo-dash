@@ -387,6 +387,9 @@ the release check.
 The first crazy races on the 3D engine (`crazyToy` in `src/toy/track.js`, a copy of the road with its own coins, boxes, towers and pillows). Block road and Pillow road are its own. What we learned: by Rank 36 Turbo burns 87% of a
 race, so a reward of Turbo is worth nothing there, and a pace number needs rivals that can speed up in time.
 
+### v1.82.0 🐧 Penguin tower (shipped)
+The third job, on Glacier Rink (`CHICK` in `src/icecream.js`, drawn in `src/chick-draw.js`): ten baby penguins ride on the roof in a tower that leans with the steering (`race.sway`). What we learned: a gate that counts losses says nothing about what caused them. The first numbers passed with 24 runs in 100 losing a penguin, and the tower had done it in 1 of them. The rest were trees.
+
 ### v1.81.0 ✨ What is new, in one look (shipped)
 The What's new card in three big pictures with More behind them (`newsCard` in `src/news.js`), and the second time all main screens were judged as one list. What we learned: three of the reader's top findings came from pictures of a state no player can reach (every world open, a coin count drawn too early, a New car! card over the screen). A sweep picture is made in a state the game itself gives.
 

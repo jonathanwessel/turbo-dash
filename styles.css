@@ -1818,6 +1818,8 @@ body.on-pause #controls { visibility: hidden; }
 #hud.ice .hud-pos { white-space: nowrap; } #hud.ice .hud-pos small { text-shadow: 2px 2px 0 var(--ink); }   /* 🍦 v1.77 an ice cream beside the friends served, as the truck beside its bumps */
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.ice-goals) .rc-head { display: none; } .card.result:has(.ice-goals) .trophy { font-size: 38px; } }   /* a short phone: with a new medal the card scrolled */
 #hud.ice .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: url("/emoji/1f366.svg") center / contain no-repeat; vertical-align: -.12em; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); }   /* the outline: pale on a cloud */
+@media (max-height: 430px) and (max-width: 800px) and (orientation: landscape) { .track-top { column-gap: 6px; } .diff-bar { gap: 6px; } }   /* 🐧 v1.82 "99 / 100 drifts" went to a row of its own on Glacier Rink, and the cards below had no room for a road's name */
+#hud.ice.chick .hud-pos::before { background-image: url("/emoji/1f427.svg"); }   /* 🐧 v1.82 */
 #hud.ice.fish .hud-pos::before { background-image: url("/emoji/1f420.svg"); }   /* 🐠 v1.79 */
 #hud.chase .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: var(--truck) center / contain no-repeat; vertical-align: -.12em; }   /* the truck beside the bumps: a bare 2/5 read as second of five */
 .kn-lvl { align-items: center; }
@@ -1857,7 +1859,7 @@ body.on-pause #controls { visibility: hidden; }
 .hn.on { background: #1d7a3a; border-color: #ffd84d; }
 .hn.far { background: none; border: 2px dashed rgba(255,255,255,.3); box-shadow: none; } .hn.far i { opacity: .45; font-size: 26px; } .hn.far b { color: #aab4d4; }
 @media (max-height: 430px) and (orientation: landscape) { .hn { height: 66px; } .hn i { font-size: 28px; } .hn b { font-size: 12px; } .g-horn { width: 44px; height: 44px; font-size: 22px; } #g-horn small { width: 24px; height: 24px; font-size: 16px; right: -14px; bottom: -8px; } }
-@media (max-height: 520px) and (orientation: landscape) { .hn.ht { height: 62px; } .hn.ht canvas { width: 52px; height: 52px; } } @media (max-height: 430px) and (orientation: landscape) { .hn.ht { height: 58px; } .hn.ht canvas { width: 48px; height: 48px; } .hn-grid.ht-grid { grid-template-columns: repeat(11, 1fr); gap: 6px; } .hats-card { max-width: 720px; } .g-hat canvas { width: 30px; height: 30px; } }
+@media (max-height: 520px) and (orientation: landscape) { .hn.ht { height: 62px; } .hn.ht canvas { width: 52px; height: 52px; } } @media (max-height: 430px) and (orientation: landscape) { .hn.ht { height: 58px; } .hn.ht canvas { width: 48px; height: 48px; } .hn-grid.ht-grid { grid-template-columns: repeat(12, 1fr); gap: 6px; } .hats-card { max-width: 720px; } .g-hat canvas { width: 30px; height: 30px; } }
 @media (orientation: portrait) and (max-width: 600px) { .hn-grid.ht-grid { grid-template-columns: repeat(4, 1fr); } .hn.ht { height: 64px; } .hn.ht canvas { width: 52px; height: 52px; } }
 @media (orientation: portrait) and (max-width: 600px) { .hn-grid { grid-template-columns: repeat(4, 1fr); } .hn b { font-size: 12px; } }
 

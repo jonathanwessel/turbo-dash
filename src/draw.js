@@ -55,6 +55,7 @@ export function carFit(ctx, x, yb, w, def) {
 /* 🎩 v1.60 where a hat sits, in car widths over the ground: on the roof and what stands on it, or on the head of the pet that rides (HEAD of the pet's height). hatTop: how high the
    tallest hat reaches there, with the pet hopping */
 const HEAD = 0.8;
+export const roofOf = def => hatSeat({ ...def, pet: "" });   // 🐧 v1.82 how high the roof is over the road, in car widths
 const hatSeat = def => { const p = backPanel(1, def); return def.pet ? -p.top - 0.012 + PET_H * HEAD : def.load != null ? truckTall(def.load) - 0.1 : -p.top + 0.215 + (def.type === "fire" ? 0.12 : def.type === "patrol" ? 0.06 : def.roof ? 0.04 : 0); };
 export const hatTop = def => hatSeat(def) + (def.pet ? HAT_PET : HAT_W) * HAT_TALL + (def.pet ? PET_H * 0.14 : 0);
 /* A car seen from behind. (x, yb) = middle of the ground under it, w = width in pixels. */
