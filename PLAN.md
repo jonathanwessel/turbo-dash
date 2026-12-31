@@ -242,6 +242,9 @@ Turbo Dash's own rules on top, and they win where the two disagree.
 - **A loss is counted by its cause** (v1.82.0). The gate for "loses one now and then" was green while the new thing itself caused 1 fall in 100 runs and trees the rest. A gate for a new rule counts what that rule did, not the sum it is part of.
 - **A target's reader is run without the thing it is for** (v1.82.0). The count of days with nothing but races read 4, then 25, with the new job switched off, and the line was 30. Only the third version was red without it. A reader of a target gets a switch that takes the new thing out, and is seen red with it.
 - **A picture shows what to do, not the mistake** (v1.82.0). A first card's picture is copied. The falling penguin beside a finger on ▶ told a child to do what makes it fall. The right way is in the picture, and the mistake only in the words.
+- **What the camera sees is asked from the camera** (v1.83.0, the third time: v1.45.0's rare friend behind a road's edge, v1.46.0's behind the lap counter). A quick estimate may search for a place. A test with the race's own camera, and everything that can stand in the way, says whether the place is good.
+- **A new way into a race is tried on a page that has loaded no 3D yet** (v1.83.0). The loader starts the waiting race only from the screens in its list (`loadToy` in src/main.js), and a new card is not on it. Go! did nothing, once, for the player who came first.
+- **Right and wrong are a tick and a cross** (v1.83.0). An arrow in a picture that explains is a way to go. Where not to go is a red cross on the thing, and the right place has a green tick.
 - **Never touch a real save.** Browser checks run in a headless browser with a throwaway profile. Never open
   the play server on port 5183 in a browser, and never start, stop or change that server.
 - **No stuck gates.** `npm run career` plays the whole game day by day. A release cannot ship if a gate never
@@ -3060,7 +3063,7 @@ The ice cream run (Earth) and the baby fish run (Deep Blue) are the two things t
   Released 2026-12-31 and live (Pages, version.json and the live install test ok, the GitHub release made from the tag). Check on the release commit, green the first time in 1434 s: strategy bots +13%, +4%, +0%, +0%, no 3D Rank 35 on day 357, the kid's Rank 50 on day 965 (moon 95, ocean 163, glacier 256, toy 374, cloud 541, jungle 754). The home play server did not answer, and a run never starts it.
 - [x] **Something to win with it,** in the same release if it fits (the hats came one release later twice). At the runs the career's bot drives, the last one in the middle of the 53 days.
   Notes: done with v1.82.0, an igloo after 40 penguins home and a penguin after 110 (day 261 to 265 and 274 to 278 in the career). That is before the empty stretch (day 322 on), not in its middle: a later hat would be more than three weeks of runs away. The runs themselves fill the stretch.
-- [ ] **A job in Toy Track World,** the first one on the 3D engine. Read first which rules of `src/icecream.js` hold there (places beside a banked road, `strollSeen`), and whether Cloud Kingdom and Dino Jungle can use the same code with their own things.
+- [x] **A job in Toy Track World,** the first one on the 3D engine. Read first which rules of `src/icecream.js` hold there (places beside a banked road, `strollSeen`), and whether Cloud Kingdom and Dino Jungle can use the same code with their own things.
   Working on (v1.83.0): the teddy run. Ten lost teddies sit on top of the track's walls, each on one side. Drive close and one hops onto the car, but a touch of the wall knocks one off: near the edge and never on it, which only a road with walls can ask.
   `BEAR` in src/icecream.js, the places in src/toy/bears.js, the drawing in src/toy/bear-view.js. The tab row is full there (six), so it opens from a card on the Stunts tab. Order: the rules and the bots' readings, the engine, the drawing, the list, save v44, its two hats, the audit and pictures.
   **Read** (`node scripts/icebot.mjs 12 bear`, 8 roads): with a wide band beside the wall the kid bot never touched it, so the wall was not in the game. What touches it is a child who holds the button until the teddy hops, and the kid bot does that at 3 teddies in 10 now.
@@ -3069,10 +3072,25 @@ The ice cream run (Earth) and the baby fish run (Deep Blue) are the two things t
   The search for places counted only walls between the camera and a teddy (`strollSeen`). A test with the race's own camera read 0.3 s for one behind a jump's ramp. The road counts too now: 1.7 s at least, on a tablet and both phones.
   Career, seeds 1 and 2: the sleepy hat after 6 runs, the teddy after 17 or 18 (day 412 to 419), Rank 50 on day 969 to 979 (967 to 969 without the runs). Longest stretch in Toy Track World with nothing else to do: 7 days (73 and 75 with `CAREER_NOJOB=bear`, red).
   The audit found a dead button: Go! on the first card did nothing for a player whose 3D had never loaded, since the loader starts a race only from the screens in a list.
-  Stopped at: rules, engine, drawing, list, save, hats, career, tests, audit and sweep steps built and run at 8 sizes. Left: the picture helper, the full sweep, the frame gate's two new cases, the release.
+  Four broken copies, all red on the rule they were made for (no wall, the road left out of the view, the dead Go!, each car's own tires).
+  Helper, 19 pictures: it told the whole game from the pictures alone. Fixed: a green arrow between car and wall read as "steer here" (a tick over the car and a cross on the wall now), the bubble read as "the bed is here" (a thought now), the list was headed "Pick a track" (Teddy run), and two teddies sat behind a gate's post or a ? box.
+  Look only, left: the beds at the finish are the only sign that the finish is bed, and a waiting teddy is small from far away, so the bubble is what shows it.
+  The hats card scrolled at two short sizes with 26 hats. It has 10 and 13 places in a row there now, and room for 30.
+  3D frame gate with nine teddies on the car: median 5.1 ms, and 3.9 ms on the lowest look (16.7 at most).
+  For the next two worlds: the rules, the places and the drawing ask only for walls beside the road, and Cloud Kingdom and Dino Jungle have them. What is still for the toys alone is the drawing of the teddies and the beds, and `bearRoad`.
+  Not checked on a real tablet or phone: whether the teddies are easy to spot in time needs a real child.
+  Full sweep clean the first time (8 sizes, 1628 s).
 - [ ] **The five small lines** added to the picture leftovers in v1.81.0 (the School's box, the Boss tab's faces, the Lab's socket, Main Street's ▶, the two heights of track names), one or two with each release above.
+  Notes: two of them went out with v1.83.0 (the School's box, the heights of track names). Three are left, and go with the releases of M21.
 - [x] **Target:** on Glacier Rink the longest stretch with nothing but races and twists is under 30 days in the career (53 now), the kid bot brings 50 to 80 in 100, one that never steers under 35, and no visit from 1 to 60 is empty.
   Notes: met with v1.82.0: 7 days (51 without the job), the kid bot 59, never steering 21, and the visits are "first weeks with a job" in `npm run check`. The two boxes left are the next releases, Toy Track World's job first.
+
+### M21. A job in the sky and in the jungle (planned after M20, one box per release)
+The two worlds left with nothing but races and their twists for the longest: 98 days in Cloud Kingdom (of 210) and 98 in Dino Jungle (of 222) in the reading of v1.79.0. Both run on the 3D engine, and their tab rows have four tabs, so a job has its own tab there.
+- [ ] **A job in Cloud Kingdom,** on the rules of the teddy run (`BEAR` in src/icecream.js, `bearStops`, src/toy/bear-view.js). Read first the longest empty stretch with today's career, and what a bounce, wind and a rainbow do to a careful bot near a wall. It must not be the teddies again in white: pick what is new in it from the sky's own things. One idea to try first: baby stars that float over the road at two heights, so a bouncy cloud is the way to the high ones.
+  Bots before drawing, its two hats in the same release, and the audit's steps from the list of jobs (`J` in src/dev/audit.js). The hats card has room for 30.
+- [ ] **A job in Dino Jungle,** the same way, with what the jungle has (vines, mud, log bridges, eggs). The Egg road has eggs on the road already, so not eggs.
+- [ ] **Target:** the longest stretch with nothing but races and twists is under 30 days in Cloud Kingdom and in Dino Jungle in the career (`CAREER_NOJOB` reads each without its job, red), the kid bot brings 50 to 80 in 100, one that never steers under 35, and no visit from 1 to 60 is empty.
 
 ### Found on the way
 - [x] **A newer save in an older game** (code review, v1.76.0). `port()` drops what it does not know and writes its own lower version, so a save code or Google Save from a newer version loses its newest things there. Refuse a save with a higher version with a word that says to update first. It protects later versions only. Google Save itself stays as it is (see "Waiting for the owner").
@@ -3120,11 +3138,9 @@ A picture review adds to this list only what a child would notice, in one line, 
 - [ ] **Volcano Night:** the headlight beam has a jagged edge.
 - [ ] **A coin or a pearl** can hide a friend, a rival's target mark or half of the player's car for a moment.
 - [ ] **The car painter:** nothing says a sticker can be dragged once its first card is closed.
-- [ ] **The School's "No bonus yet"** is the biggest thing on its screen, in a box that looks like a button.
 - [ ] **The Boss tab's row of eight faces** does not say what it counts.
 - [ ] **The Lab's Brain Chip Socket** is nearly black on a dark card.
 - [ ] **Main Street's ▶** scrolls the street, and ▶ means go on every other button.
-- [ ] **Track names** on the Ice Cream, Fish and Stunts lists sit at two heights from card to card.
 - [ ] **The Stunts result:** on the card after a show the medals won are gold pills while the gold medal's is dark.
 - [ ] **The Green Cup and the Country Cup** are both a gold cup on green, in All cars and on the cup list.
 - [ ] **The album's first card** on an upright screen points at a dark wall.
@@ -3724,3 +3740,4 @@ A picture review adds to this list only what a child would notice, in one line, 
 - 2026-12-31 (v1.81.0): M19 done. The What's new card in one look, and all main screens as one list for the second time. New rule: a picture is made in a state the game gives, since three of the reader's five top findings were states no player reaches. M20 planned from the readings of v1.79.0: a job in every world, Glacier Rink first. The last two releases were a prize and screens, so the next one brings a new thing to do.
 - 2026-12-31 (v1.82.0): M20's first job, its two hats and its target, in one release. What went well: the shared rules carried a third job with a new idea in it (how to steer, not what to steer around), and the three job gates run in 18 s side by side (over a minute each before). What came back: the career bot's habit of driving a job every day, the fifth reading it moved, so it has a limit of 40 now.
   Three rules above, all from checks that were green for the wrong reason or a picture that taught the wrong thing. Next: a job in Toy Track World, the first on the 3D engine. The tower may be worth a second look there, since a banked road tips it by itself.
+- 2026-12-31 (v1.83.0): the first job on the 3D engine. Three rules added (the camera is asked, a new way in is tried with no 3D loaded, a tick and a cross). M21 planned: a job in Cloud Kingdom and one in Dino Jungle, on the same code. Two picture leftovers went out.
