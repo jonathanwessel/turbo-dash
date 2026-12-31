@@ -1,4 +1,4 @@
-import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, rankWait, nextLockedIn, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsStep, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
+import { is3d, earnLine, earnHave, earnCarIn, BONUS_TRACKS, CARS, TRACKS, THEMES, WORLDS, BOSSES, PAINTS, BOSS_ROUNDS, BUILDINGS, buildingOpen, trackOpen, rankWait, nextLockedIn, worldOpen, MASTERY, starsFor, ACTIVITIES, MATH_LAP, MATH_LEVELS, MATH_CAPS, mathQuestion, mathChoices, WORD_LAP, WORD_LEVELS, wordQuestion, BANK_DAY, bankMax, bankPayOn, bankSettle, bankDeposit, bankWithdraw, bankServerTime, playableDiffs, easyCounts, GOOD_STUDENT, lapsDone, GOALS, CUPS, RIVALS, DIFFS, diffOf, FRONTS, rankGauges, DEVICE, shown, worldShown, rankCap, rankUnlock, rankNeeds, rankTitle, winsHint, RESEARCH, TRIAL_MEDALS, trialTimes, trialPay, OPEN_RANK, REWARDS, TRAITS, perkOf } from "./data.js";
 import { Race, trackLen } from "./engine.js";
 import { advance, newClock, resetClock, stepCounter } from "./pace.js";
 import { qualityLadder, QUALITY_CAP } from "./quality.js";
@@ -1291,14 +1291,15 @@ function goWorld(w) {
 const UPS3 = { engine: 3, turbo: 3, tires: 3, magnet: 0 };
 const worldCar = w => CARS.find(c => c.world === w.id && c.price != null) || CARS.find(c => c.world === w.id) || CARS[0];
 const lockedWorlds = () => WORLDS.filter(w => worldShown(w) && !worldOpen(S, w.id));
-const howToOpen = w => [S.rank < w.rank ? `Rank ${w.rank}` : "", w.kit && !S.research[w.kit] ? `the ${RESEARCH.find(r => r.id === w.kit)?.name || "World Kit"} from the Turbo Lab` : ""].filter(Boolean).join(" and ");
+/* what still shuts a world, in one short line, or "" for an open one */
+const howToOpen = w => { const kit = w.kit && !S.research[w.kit] ? RESEARCH.find(r => r.id === w.kit)?.name || "World Kit" : "", rank = S.rank < w.rank; return rank ? `Opens with Rank ${w.rank}${kit ? ` and the ${kit}` : ""}.` : kit ? `Get the ${kit} in the Turbo Lab!` : ""; };
 function openPreview(worldId) {
   const w = WORLDS.find(x => x.id === worldId); if (!worldShown(w)) return;
   if (run.kind === "cup" && run.i > 0) { sfx("nope"); return; }   // never in the middle of a cup
   const car = worldCar(w), track = TRACKS.find(t => t.world === w.id);
   $("pv-name").textContent = w.name;
   $("pv-says").textContent = `Try one lap of ${track.name}!`;
-  const how = howToOpen(w); $("pv-info").hidden = !how; $("pv-info").textContent = how ? `Opens with ${how}.` : "";
+  const how = howToOpen(w); $("pv-info").hidden = !how; $("pv-info").textContent = how;
   const cv = $("pv-car"), cx = cv.getContext("2d"); cx.clearRect(0, 0, cv.width, cv.height); drawCarOrMystery(cx, cv.width / 2, cv.height - 8, 200, car, { t: 0 });
   $("pv-go").onclick = () => { sfx("click"); startPreview(w); };
   // ◀ ▶ flip through every world still to come
@@ -1315,7 +1316,7 @@ function showPreviewResult(r) {
   mode = "menu"; setRaceUi(false); engineOff(); setRain(false);
   $("pe-title").textContent = r.place === 1 ? "You won the preview!" : "Preview done!";
   $("pe-place").textContent = `You came ${r.place}${suffix(r.place)} in ${w.name}, ${who()}!`;
-  $("pe-info").textContent = `${w.name} opens with ${howToOpen(w)}.`;
+  $("pe-info").textContent = howToOpen(w);
   show("s-pvend"); sfx(r.place <= 3 ? "win" : "lose"); if (r.place === 1) confetti(80);
 }
 $("pv-back").onclick = () => { sfx("click"); back(); };
@@ -1970,8 +1971,7 @@ function openRank(want = null) {
   $("fronts").innerHTML = fr.filter(f => maxed || f.need > 0).map(f => `<button class="front ${f.full ? "full" : f === lowest ? "behind" : ""}" data-front="${f.id}"><div class="fi">${f.icon}</div><b>${f.name}</b>
       <div class="gauge"><i style="width:${f.pct}%"></i></div><small>${f.label}</small><i class="fgo">▶</i></button>`).join("");   // v1.55: a bar with nothing to fill yet is not shown (Research said 0 / 0 before the Lab opens)
   $("rk-up").hidden = !ready;
-  const step = lowest?.id === "wins" ? winsStep(lowest.have, lowest.need) : 0;
-  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 Win ${step} race${step === 1 ? "" : "s"}!` : `${lowest.icon} ${lowest.hint}`) + " ▶";
+  $("rk-hint").textContent = ready || maxed || !lowest ? "" : (lowest.id === "wins" ? `🏁 ${winsHint(lowest.have, lowest.need)}` : `${lowest.icon} ${lowest.hint}`) + " ▶";
   $("rk-hint").dataset.front = lowest?.id || "";
   show("s-rank");
 }

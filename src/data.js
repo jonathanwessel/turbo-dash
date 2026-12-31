@@ -604,9 +604,9 @@ const MEDAL_PTS = [0, 3, 2, 1], CUP_PTS = [0, 8, 5, 3];
 /* Track Mastery: keep winning a track on a difficulty to earn up to 5 stars (each one is a trophy point). */
 export const MASTERY = [3, 10, 25, 50, 100];
 export const starsFor = wins => MASTERY.filter(n => wins >= n).length;
-/* The Racer Rank hint names a small next step: the wins left to the next multiple of 10 (or to the gauge, if that
-   is closer), so a player at 574 of 640 sees "Win 6 races!", not a far total. No "more" (v1.81): beside a bar that is 66 short, "6 more" read as a wrong count. */
-export const winsStep = (have, need) => Math.max(1, Math.min(need, (Math.floor(have / 10) + 1) * 10) - have);
+/* The Racer Rank hint for the wins bar. It names a number only when that is what the bar still needs, at 10 or fewer (v1.81: a small step, "Win 6 races!" beside a bar at
+   574 of 640, read as a wrong count to two readers) */
+export const winsHint = (have, need) => { const left = need - have; return left > 10 ? "Win races!" : left > 1 ? `Win ${left} races!` : "Win 1 race!"; };
 export const FRONTS = [
   { id: "wins", icon: "🏁", name: "Wins", hint: "Win races!", have: S => S.wins },
   { id: "trophies", icon: "🏆", name: "Trophies", hint: "Get medals on every track and claim goals!",

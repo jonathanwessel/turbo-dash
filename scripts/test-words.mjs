@@ -5,7 +5,7 @@
 //   node scripts/test-words.mjs   (part of npm test)
 import { readFileSync } from "node:fs";
 import { resolve, join } from "node:path";
-import { UPGRADES, TRACKS, BONUS_TRACKS, RESEARCH, winsStep } from "../src/data.js";
+import { UPGRADES, TRACKS, BONUS_TRACKS, RESEARCH, winsHint } from "../src/data.js";
 
 const root = resolve(import.meta.dirname, "..");
 let fails = 0, checks = 0;
@@ -25,12 +25,8 @@ const MONTHS = /\b(January|February|March|April|May|June|July|August|September|O
 for (const t of [...TRACKS, ...BONUS_TRACKS]) if (t.season) check(!MONTHS.test(t.season.when), `${t.name} opens "in ${t.season.when}": use a season word`);
 // 3. upgrade cards use words a young player knows
 for (const u of UPGRADES) check(!/nitro|boost meter|stat/i.test(u.desc), `upgrade ${u.name} says "${u.desc}"`);
-// 4. the Racer Rank hint: the wins to the next multiple of 10, never more than 10, never past the gauge
-check(winsStep(574, 640) === 6, `574 of 640 wins should ask for 6 more (got ${winsStep(574, 640)})`);
-check(winsStep(0, 640) === 10 && winsStep(630, 640) === 10 && winsStep(635, 640) === 5 && winsStep(8, 10) === 2 && winsStep(0, 3) === 3, "winsStep small steps");
-for (let need = 1; need < 700; need += 7) for (let have = 0; have < need; have += 3) {
-  const s = winsStep(have, need); if (s < 1 || s > 10 || have + s > need) { check(false, `winsStep(${have}, ${need}) = ${s}`); break; }
-}
+// 4. the Racer Rank hint: a number of wins only when the bar needs just that many
+check(winsHint(574, 640) === "Win races!" && winsHint(630, 640) === "Win 10 races!" && winsHint(629, 640) === "Win races!" && winsHint(639, 640) === "Win 1 race!" && winsHint(0, 3) === "Win 3 races!", "the wins hint names another number than the bar still needs");
 // 5. Turbo Lab (v1.12): every card has a short line of one or two words, no grown-up "tier", no "39k" prices,
 //    and finished cards all say MAX! like the Garage
 for (const r of RESEARCH) check(typeof r.tag === "string" && r.tag.split(/ +/).length <= 2 && r.tag.length <= 16 && !/[:;]/.test(r.tag), `lab card ${r.name} needs a one- or two-word line (got "${r.tag}")`);

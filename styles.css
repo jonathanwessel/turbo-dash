@@ -798,7 +798,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 /* v1.81 the three best things: big pictures side by side, under each other on an upright screen. More opens the rest as a list that scrolls */
 .news-list.best { max-height: none; overflow: visible; padding: 0; } .news-list.best .news-pic { font-size: 3em; line-height: 1.1; }
 @media (orientation: landscape) {
-  .news-list { grid-template-columns: 1fr 1fr; column-gap: 22px; } .install-help .card.news-card { max-width: min(860px, 94vw); }
+  .news-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } .install-help .card.news-card { max-width: min(860px, 94vw); }
   .news-list.best { grid-template-columns: repeat(3, 1fr); gap: 14px; } .news-list.best .news-row { flex-direction: column; justify-content: flex-start; gap: 6px; text-align: center; }
 }
 @media (orientation: portrait) { .news-list { max-height: 62vh; } }
