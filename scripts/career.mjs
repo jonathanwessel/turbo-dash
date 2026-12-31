@@ -20,7 +20,7 @@ import { crazyDone, crazyFor } from "../src/crazy.js";
 import { bossTwist, twistsBeaten, twistsOf } from "../src/boss-crazy.js";
 import { modeBeaten, modeDiff, modeTwist, modeTwists } from "../src/mode-crazy.js";
 import { KNOCK, knockLevel, knockTrack, levelDiff } from "../src/knock.js";
-import { chickRoad, fishRoad, iceRoad, iceMedal, jobOf } from "../src/icecream.js";
+import { bearRoad, chickRoad, fishRoad, iceRoad, iceMedal, jobOf } from "../src/icecream.js";
 import { iceRun, luckOf } from "./icebot.mjs";
 import { surpriseAfter, surpriseBefore, surpriseTrial, takeSurprise } from "../src/surprise.js";
 import { easierRace, goalTrack } from "../src/ways.js";
@@ -76,7 +76,7 @@ const S = {
   cups: {}, chips: 0, chipLog: {}, claimed: [], stats: { roadCoins: 0, stunts: 0, turbos: 0, bams: 0, powers: 0, rings: 0, pearls: 0, drifts: 0, loops: 0, bounces: 0, swings: 0 }, trials: {}, trialMedals: {},
   bosses: {}, bossCrazy: {}, knock: { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} }, chase: { lvl: 0, best: 0, wins: 0, races: 0, crazy: {} }, wins: 0, races: 0, rank: 1, giftStreak: 0, diff: "normal", paints: ["stock"], stickers: ["none"], mastery: {},
   school: { earned: 0, log: [], capT: 6, boosts: [], math: { laps: 0 }, word: { laps: 0 } }, parent: {},
-  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, crazy: { n: 0, met: [] }, ice: { best: {}, served: 0, runs: 0 }, fish: { best: {}, served: 0, runs: 0 }, chick: { best: {}, served: 0, runs: 0 }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
+  museum: [], days: {}, history: [], dirt: {}, sparkle: "", gifts: { n: 0, quiet: 0 }, horns: ["classic"], horn: "classic", hats: [], hat: "", dareLost: 0, crazy: { n: 0, met: [] }, ice: { best: {}, served: 0, runs: 0 }, fish: { best: {}, served: 0, runs: 0 }, chick: { best: {}, served: 0, runs: 0 }, bear: { best: {}, served: 0, runs: 0 }, daily: {}, lastGift: "", pets: [], pet: "", bank: { bal: 0, low: 0, t: 0, paid: 0, news: 0 },
 };
 // ⏱️ v1.52 CAREER_HOUR=60 plays the first minutes of a new save in one sitting and prints them by the minute (scripts/first-hour.mjs). A minute here is
 // a real one: the race's own seconds at the game's pace, and 35 seconds of cards and menus after each race
@@ -206,10 +206,10 @@ function playTrial() {
 const JOB_DAILY = 40, jobDays = [];
 function playIce() {
   // 🐠 v1.79 the same with the baby fish run once Deep Blue is open, and 🐧 v1.82 the baby penguin run on Glacier Rink: the newest world's roads come first until each has silver, then each job has its day of the week
-  const medalOn = t => iceMedal(S[jobOf(t).key].best[t.id] || 0), left = road => TRACKS.filter(t => road(t) && trackOpen(S, t) && medalOn(t) < 3).sort((a, b) => medalOn(a) - medalOn(b)), DAY = { chick: 5, fish: 3, ice: 0 };
+  const medalOn = t => iceMedal(S[jobOf(t).key].best[t.id] || 0), left = road => TRACKS.filter(t => road(t) && trackOpen(S, t) && medalOn(t) < 3).sort((a, b) => medalOn(a) - medalOn(b)), DAY = { bear: 6, chick: 5, fish: 3, ice: 0 };
   const daily = t => medalOn(t) < 2 && S[jobOf(t).key].runs < JOB_DAILY;   // v1.82 and at most 40 of them: silver on every road is hard with the tower on the roof, and a run a day for two years put Rank 50 35 days later (v1.77's habit again)
-  const roads = [chickRoad, fishRoad].map(left).find(q => q.length && process.env.CAREER_NOJOB !== jobOf(q[0]).key && (daily(q[0]) || day % 7 === DAY[jobOf(q[0]).key])) || left(iceRoad); if (!roads.length) return false;
-  const job = jobOf(roads[0]).key, SAY = { ice: ["ice cream run", "Ice Cream shop", "Earth"], fish: ["baby fish run", "baby fish run", "Deep Blue"], chick: ["baby penguin run", "baby penguin run", "Glacier Rink"] }[job];
+  const roads = (DEVICE.no3d ? [chickRoad, fishRoad] : [bearRoad, chickRoad, fishRoad]).map(left).find(q => q.length && process.env.CAREER_NOJOB !== jobOf(q[0]).key && (daily(q[0]) || day % 7 === DAY[jobOf(q[0]).key])) || left(iceRoad); if (!roads.length) return false;
+  const job = jobOf(roads[0]).key, SAY = { ice: ["ice cream run", "Ice Cream shop", "Earth"], fish: ["baby fish run", "baby fish run", "Deep Blue"], chick: ["baby penguin run", "baby penguin run", "Glacier Rink"], bear: ["teddy run", "teddy run", "Toy Track World"] }[job];
   if (!daily(roads[0]) && day % 7 !== DAY[job]) return false;   // once every road has silver, the gold ones come once a week: a run a day until the last gold (day 745) was one race in twelve less for two years, and Rank 50 came 43 days later
   const { res } = iceRun(roads[0], { car: S.car, ups: upsOf(S.car), lab: S.research }, "kid", luckOf(day * 31 + 7)); if (!res) return false;
   if (HOUR) { hourSecs += res.time / PACE + 35; hourRaces.push([hourSecs / 60, roads[0].id, 0, day, "ice"]); }
@@ -521,10 +521,11 @@ const LONG_GAP = 50;
 }
 
 // 🐧 v1.82 the M20 target: on Glacier Rink, the most days in a row with nothing but races and their twists: no run of this world's own job, and nothing new to do or to drive. A friend beside the road and a thing in the Lab are not something else to do, and without the job it reads 51 days (the runs of the other two worlds do not count: with them it read 4 days with no job here at all). CAREER_NOJOB=chick reads it as it was
-if (isFinite(opened("glacier")) && isFinite(opened("toy"))) {
-  const JOB_GAP = 30, a = opened("glacier"), b = opened("toy"), own = jobDays.filter(q => q[1] === "chick").map(q => q[0]), on = [a, ...newThings.filter(([k]) => /^(w|open|car|boss|cup|pet|paint):/.test(k)).map(([, d]) => d), ...own, b].filter(d => d >= a && d <= b).sort((x, y) => x - y), far = on.slice(1).map((d, i) => [d - on[i], on[i], d]).sort((x, y) => y[0] - x[0])[0];
-  console.log(`Glacier Rink (day ${a} to ${b}): ${own.filter(d => d <= b).length} penguin runs there, and at most ${far[0]} days in a row with nothing but races (day ${far[1]} to ${far[2]}, ${JOB_GAP} at most)`);
-  if (BOT === "kid" && far[0] > JOB_GAP) place.push(`${far[0]} days on Glacier Rink with nothing but races (${JOB_GAP} at most)`);
+// 🧸 v1.83 and the same in Toy Track World, up to the day Cloud Kingdom opens
+for (const [w, next, id, name, what] of [["glacier", "toy", "chick", "Glacier Rink", "penguin"], ["toy", "cloud", "bear", "Toy Track World", "teddy"]]) if (isFinite(opened(w)) && isFinite(opened(next))) {
+  const JOB_GAP = 30, a = opened(w), b = opened(next), own = jobDays.filter(q => q[1] === id).map(q => q[0]), on = [a, ...newThings.filter(([k]) => /^(w|open|car|boss|cup|pet|paint):/.test(k)).map(([, d]) => d), ...own, b].filter(d => d >= a && d <= b).sort((x, y) => x - y), far = on.slice(1).map((d, i) => [d - on[i], on[i], d]).sort((x, y) => y[0] - x[0])[0];
+  console.log(`${name} (day ${a} to ${b}): ${own.filter(d => d <= b).length} ${what} runs there, and at most ${far[0]} days in a row with nothing but races (day ${far[1]} to ${far[2]}, ${JOB_GAP} at most)`);
+  if (BOT === "kid" && far[0] > JOB_GAP) place.push(`${far[0]} days in ${name} with nothing but races (${JOB_GAP} at most)`);
 }
 
 // 🐼 v1.52 the M11 target: from Rank MID_FROM to the day the Moon opens, the same count of new things. Seeds 1 to 12 read 7 to 13 days (10 to 16

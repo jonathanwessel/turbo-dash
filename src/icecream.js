@@ -24,7 +24,11 @@ export const FISH = { ...ICE, key: "fish", fish: true, scoops: 0, up: 1e9 };   /
 /* 🐧 v1.82 and on Glacier Rink: ten penguin chicks want to go home, and ride on the roof in a tower. The tower's top lags behind the car as it slides, more with each chick, and at 1 the top chick falls off.
    No cones: how the car is steered is what matters. The score is the chicks still up there at the finish */
 export const CHICK = { ...ICE, key: "chick", chick: true, scoops: 0, up: 1e9, spring: 7, damp: 6, lean: 0.6, tall: 0.25, rest: 1.6, snow: 3 };   // spring, damp: how the top follows the car (each second). lean: how far it leans for a road half-width it lags, tall: more for each chick. rest: seconds after a fall in which none falls. snow: the push of a snowbank. up: a chick hops up to a car in the air
-export const jobOf = track => track.world === "ocean" ? FISH : track.world === "glacier" ? CHICK : ICE;
+/* 🧸 v1.83 and in Toy Track World, the first one on the 3D engine (src/toy/race.js): ten teddies sit on top of the walls and want to go to bed. Drive close and one hops onto the car. A touch of a wall knocks one off, so a player
+   goes near the edge and not onto it. Places on that road are in its own units, a car is about 28 of them a second. The score is the teddies still on the car at the finish. Where they sit: src/toy/bears.js */
+export const BEAR = { ...ICE, key: "bear", bear: true, scoops: 0, up: 1e9, reach: 14, rest: 1.2, near: 0.62 };   // rest: seconds after one fell in which a wall takes no more
+export const bearRoad = track => track.world === "toy" && !track.built;
+export const jobOf = track => track.world === "toy" ? BEAR : track.world === "ocean" ? FISH : track.world === "glacier" ? CHICK : ICE;
 export const chickRoad = track => track.world === "glacier" && !track.built;
 export const fishRoad = track => track.world === "ocean" && !track.built;
 export const ICE_MEDALS = ["", "🥉", "🥈", "🥇"];
@@ -32,14 +36,17 @@ export const ICE_GOALS = [5, 8, 10];
 export const iceMedal = n => n >= ICE_GOALS[2] ? 3 : n >= ICE_GOALS[1] ? 2 : n >= ICE_GOALS[0] ? 1 : 0;
 /* 🎩 v1.78 the shop's own hats, for all the friends served in every run together, and v1.80 the sea's for the fish home, v1.82 the ice's for the chicks (job: S[job] counts them, and the hat's own number is under the same name). The next one the player has not: { hat, left, share }, left how many friends still, share how much of the way since the hat before it, or null with both won */
 export const iceHatNext = (S, job = "ice") => { const done = S[job].served, list = HATS.filter(h => h[job]), i = list.findIndex(h => !S.hats.includes(h.id)), hat = list[i], from = i > 0 ? list[i - 1][job] : 0; return hat ? { hat, left: Math.max(0, hat[job] - done), share: Math.max(0, Math.min(1, (done - from) / (hat[job] - from))) } : null; };
-const UNIT = { ice: ["friend", "friends"], fish: ["fish", "fish"], chick: ["penguin", "penguins"] };
+const UNIT = { ice: ["friend", "friends"], fish: ["fish", "fish"], chick: ["penguin", "penguins"], bear: ["teddy", "teddies"] };
 export const iceHatSay = (left, job = "ice") => `${Math.max(1, left)} ${UNIT[job][left > 1 ? 1 : 0]} to a hat!`;   // v1.80 the words say hat: two readers took the picture for a pet or an ice cream. the shop and the result card both say this. A save from before v1.78 with enough friends gets its hat with the next one it serves
 export const iceRoad = track => track.world === "earth" && !track.built;
 
 /* every car drives a run at the same calm speed at most, and jumps like a new one: the medals mean the same with every garage. Turbo still speeds it up */
-export const iceStats = (S, track) => ({ ...S, maxSpeed: Math.min(S.maxSpeed, BASE_MAX * ICE.top), curveTop: 0, jump: 1, ...(track && jobOf(track).chick ? CHICK_TIRES : {}) });
+export const iceStats = (S, track) => ({ ...S, maxSpeed: Math.min(S.maxSpeed, BASE_MAX * ICE.top), curveTop: 0, jump: 1, ...(track && jobOf(track).chick ? CHICK_TIRES : track && jobOf(track).bear ? BEAR_TIRES : {}) });
 /* 🐧 v1.82 and with the chicks on the roof the same tires too: the first car slid wide in every bend, and the tower fell with nobody steering hard, while the Snow Cat does not slide at all */
 const CHICK_TIRES = { handling: 1.6, grip: 0.7, slide: 1, studs: 0.3, fins: 0 };
+
+/* 🧸 v1.83 how fast a car crosses the road decides how near a wall it can stop, so every car has the same tires and motor there, and no bonus of the world or the Lab. With their own the fast cars got 37 in 100 where the first one got 60 */
+const BEAR_TIRES = { handling: 1.9, grip: 0.6, slide: 1, boosterTune: 1, windUp: 1, wallBumper: 0, accel: BASE_MAX * 0.3 };
 
 /* a small number from a road and a friend's turn, the same every time: a child learns where they stand */
 const pick = (seed, k) => { let x = Math.imul(seed * 31 + k + 1, 0x2c1b3c6d); x = Math.imul(x ^ x >>> 12, 0x297a2d39); return ((x ^ x >>> 15) >>> 0) / 4294967296; };
@@ -90,14 +97,14 @@ export function iceCones(segs, track, start, stops) {
   return out;
 }
 /* is the car near enough to a friend on this side? */
-export const serves = (offset, side, air, high = ICE.high) => air < high && offset * side >= ICE.near && offset * side <= ICE.far;
+export const serves = (offset, side, air, high = ICE.high, near = ICE.near) => air < high && offset * side >= near && offset * side <= ICE.far;
 
 /* ---------- in a race: the engine calls these ---------- */
-export function startIce(race, on, start) {
+export function startIce(race, on, start, places = null) {   // places: v1.83 on a 3D road, found by the caller
   race.ice = null; race.sway = 0; if (!on) return;
-  const stops = iceStops(race.T.segs, race.track, start), J = jobOf(race.track);
-  if (!J.fish) race.player.def = { ...race.player.def, hat: "" };   // the scoops stand where the hat was
-  race.ice = { key: J.key, fish: !!J.fish, chick: !!J.chick, keeps: !!(J.fish || J.chick), lag: 0, topV: 0, stops: stops.map(s => ({ ...s, got: 0 })), cones: iceCones(race.T.segs, race.track, start, stops).map(c => ({ ...c, hit: 0 })), scoops: J.scoops, tipped: 0, fellAt: -9, fellTo: 1, served: 0, dropped: 0, next: 0, cone: 0 };   // got: 1 served, -1 driven by. scoops: on the roof, or in Deep Blue the fish that swim along
+  const J = jobOf(race.track), stops = places || iceStops(race.T.segs, race.track, start);
+  if (!J.fish) race.player.def = { ...race.player.def, hat: "", ...(J.bear ? { pet: "" } : {}) };   // the scoops stand where the hat was, and the teddies where the pet sat too
+  race.ice = { key: J.key, fish: !!J.fish, chick: !!J.chick, bear: !!J.bear, reach: J.reach, near: J.near, keeps: !!(J.fish || J.chick || J.bear), lag: 0, topV: 0, stops: stops.map(s => ({ ...s, got: 0 })), cones: places ? [] : iceCones(race.T.segs, race.track, start, stops).map(c => ({ ...c, hit: 0 })), scoops: J.scoops, tipped: 0, fellAt: -9, fellTo: 1, served: 0, dropped: 0, next: 0, cone: 0 };   // got: 1 served, -1 driven by. scoops: on the roof, or in Deep Blue the fish that swim along
 }
 /* 🐧 v1.82 how the tower of n chicks leans (race.sway, 1 and it falls). Its top is a weight on a spring over the car, which moves only as the car is steered (slideV), never as a bend pushes it: a careful player lost one in a sharp bend. Held on one line it stands still, a slow turn leans it a little, a hard one or left and right in turns a lot */
 export const chickLean = (lag, n) => lag * CHICK.lean * (1 + CHICK.tall * n);
@@ -109,12 +116,14 @@ function tickTower(race, dt) {
 }
 /* a snowbank rocks the tower */
 export function rockTower(race) { const I = race.ice; if (I?.chick) I.topV -= CHICK.snow * (Math.sign(I.lag) || 1); }
+/* 🧸 a touch of a wall knocks a teddy off, one at a time (the 3D engine calls it) */
+export function wallTouch(race) { const I = race.ice; if (!I?.bear || !I.scoops || race.t - I.fellAt < BEAR.rest) return; race.tape.mark(race, I, "fellTo", race.player.x > 0 ? 1 : -1); race.popup("OOPS!", "#ffffff"); dropScoop(race); }
 /* the end of a step. seg: the length of a road piece */
 export function tickIce(race, seg, dt = 0) {
   const I = race.ice; if (I?.chick && race.state !== "countdown") tickTower(race, dt); if (!I || race.state !== "race") return;
   const p = race.player;
-  for (let s; (s = I.stops[I.next]) && p.dist >= (s.at - ICE.reach) * seg;) {
-    const ok = (I.keeps || I.scoops > 0) && serves(p.offset, s.side, p.air, I.keeps ? FISH.up : ICE.high);
+  for (let s; (s = I.stops[I.next]) && p.dist >= (s.at - I.reach) * seg;) {
+    const ok = (I.keeps || I.scoops > 0) && serves(p.offset, s.side, p.air, I.keeps ? FISH.up : ICE.high, I.near);
     if (!ok && p.dist < s.at * seg) break;   // not there yet: the car can still steer over
     I.next++; race.tape.mark(race, s, "got", ok ? 1 : -1); race.tape.mark(race, s, "when", race.t);
     if (ok && I.keeps) { race.tape.mark(race, I, "scoops", I.scoops + 1); I.served = I.scoops; race.popup("YAY!", "#ffb35c"); race.hooks.sfx("friend"); }

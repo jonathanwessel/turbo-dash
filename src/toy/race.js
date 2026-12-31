@@ -15,6 +15,8 @@ import { BALLOONS, BLOCKS, EGGS, VINES, buildToyTrack, sampleAt, trainRolling, D
 import { honk, tickHonks } from "../horn.js";
 import { startPet, tickPet } from "../pet.js";
 import { startDare, tickDare } from "../hats.js";
+import { dropScoop, iceStats, startIce, tickIce, wallTouch } from "../icecream.js";
+import { bearStops } from "./bears.js";
 import { weekBase } from "../rival-week.js";
 import { STUNT, addFlip, atFinish, landing, landWord, turnFlip } from "../stunt.js";
 import { raceStickers } from "../book.js";
@@ -41,15 +43,16 @@ export class ToyRace {
   setup(track, mode, car, stats, opts = {}) {
     const Q = this.crazy = mode === "race" ? twistOf(opts.crazy) : null; this.rivalSize = sizeIn3d(Q?.rival); this.mySize = this.rivalSize > 1 ? SIZE3D.beside : sizeIn3d(Q?.me);   // v1.64 a crazy race (src/crazy.js)
     if (Q?.fill) stats = { ...stats, nitroFill: stats.nitroFill * Q.fill };
+    if (opts.ice) stats = iceStats(stats, track);   // 🧸 v1.83 the teddy run (src/icecream.js)
     const T = this.T = buildToyTrack(track, Q?.road);
-    this.track = track; this.mode = mode; this.stats = stats; this.home = trackBonus(car, track); this.bonusWord = bonusWord(car, track);   // 🏠 v1.11, ⚡🛞💪 v1.21: the home bonus and the track's kind
+    this.track = track; this.mode = mode; this.stats = stats; this.home = opts.ice ? 1 : trackBonus(car, track); this.bonusWord = opts.ice ? null : bonusWord(car, track);   // 🏠 v1.11, ⚡🛞💪 v1.21: the home bonus and the track's kind
     this.phys = PHYSICS[track.world] || PHYSICS.toy;
     this.diff = diffOf(opts.diff);
     this.assist = Math.max(this.diff.assist, opts.helper || 0); this.pull = opts.helper || 0;
     // 🎢 a Stunt Show run (src/stunt.js): alone, scored on stunts, with no Auto Steer (the player does the stunts)
     this.stunt = !!opts.stunt; this.points = 0; this.flips = 0; this.wobbles = 0;
     this.bookOpts = { boss: opts.boss || null, rare: opts.rare || null };   // 📖 v1.38: what the finish tells the sticker book
-    this.autoLvl = mode === "race" && !this.stunt ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
+    this.autoLvl = mode === "race" && !this.stunt && !opts.ice ? (opts.autoSteer || 0) : 0; this.autoTarget = null;
     for (const c of T.coins) c.taken = false;
     for (const b of T.boxes) b.until = [0, 0, 0];
     for (const b of T.blocks || []) { b.hitAt = -99; b.dir = 0; b.v = 0; }
@@ -77,7 +80,7 @@ export class ToyRace {
     startChase(this, opts, 1, V0 * this.phys.rival, { x: 0, lane: 0 }, car);   // 🚚 v1.49 the Coin Truck (src/chase.js)
     this.trial = !!opts.trial; this.ghost = opts.ghost || null; this.rec = { d: [], o: [], a: [] }; this.recT = 0;
     this.ghostDef = { ...car, body: "#cfefff", accent: "#ffffff", rainbow: false, shiny: false, stamps: [], roof: null, rims: null, dirt: 0, pet: "", hat: "" };
-    if (this.trial || this.stunt) this.rivals = [];
+    if (this.trial || this.stunt || opts.ice) this.rivals = [];
     // 🎯 the rival of the week (src/rival-week.js): a little faster for every time the player beat them this week, but
     // never past the player's own top speed
     const wk = mode === "race" && !opts.boss && !this.trial && opts.weekRival, wr = wk && this.rivals[wk.i];
@@ -87,7 +90,8 @@ export class ToyRace {
     if (mode === "demo") this.player.dist = 2;
     this.prevIdx = sampleAt(T, this.player.dist);
     this.lastPad = null; this.stompAt = 0;
-    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial && !this.stunt ? opts.dare : null);   // 🎩 v1.60
+    startPet(this); startDare(this, mode === "race" && !opts.boss && !this.trial && !this.stunt && !opts.ice ? opts.dare : null);   // 🎩 v1.60
+    startIce(this, mode === "race" && opts.ice, 0, opts.ice ? bearStops(T) : null);   // 🧸 v1.83
     this.bringFriend(mode === "race" ? opts.rare : null);   // 🌴 v1.45
     this.tape.start(this);
     this.view?.reset?.(this);
@@ -101,7 +105,7 @@ export class ToyRace {
     if (i >= g.d.length - 1) return null;
     return { dist: lerp(g.d[i], g.d[i + 1], k), x: lerp(g.o[i], g.o[i + 1], k), air: lerp(g.a?.[i] || 0, g.a?.[i + 1] || 0, k) };
   }
-  popup(text, color = "#fff") { this.popups.push({ text, color, age: 0, x: (Math.random() - 0.5) * 0.2 }); }
+  popup(text, color = "#fff") { if (this.ice) this.tape.drop(this); const x = (Math.random() - 0.5) * 0.2, q = { text, color, age: 0, x }; if (this.ice) { const d = this.player.dist, s = this.ice.stops.reduce((a, b) => Math.abs(b.at - d) < Math.abs(a.at - d) ? b : a); q.x = -0.2 * s.side; q.box = true; } this.popups.push(q); }   // 🧸 one word at a time in a teddy run, as in the other jobs, and on the side of the road with no teddy (YAY! lay over the one in the air)
 
   usePower() {
     if (this.state !== "race" || this.player.finished || !this.power) return false;
@@ -137,7 +141,7 @@ export class ToyRace {
     return clamp((target - p.x) * (0.6 + L / 60) + T.k[i] * p.speed * 0.6 * (L / 100), -1, 1);
   }
 
-  update(dt) { this.step(dt); tickPet(this, dt); tickDare(this); this.tape.add(this); }
+  update(dt) { this.step(dt); tickIce(this, 1, dt); tickPet(this, dt); tickDare(this); this.tape.add(this); }
   step(dt) {
     this.t += dt;
     const p = this.player, S = this.stats, h = this.hooks, T = this.T, N = T.N;
@@ -228,6 +232,7 @@ export class ToyRace {
       p.x = Math.sign(p.x) * lim;
       if (!auto && this.wallCD <= 0) {
         if (this.shieldT <= 0) p.speed *= bumpKeep(1 - (lim < LIMIT ? LOGS.bump * (1 - (S.logRollers || 0)) : 0.1) * (1 - (S.wallBumper || 0)), S);
+        if (racing && !p.fly && this.shieldT <= 0) wallTouch(this);   // 🧸
         this.wallCD = 0.35; h.sfx("bump"); this.fx.push({ type: "spark", dist: p.dist, x: p.x, t: this.t });
       }
     }
@@ -274,7 +279,7 @@ export class ToyRace {
       p.finished = true; this.state = "done"; this.order.push(p);
       const rest = this.rivals.filter(c => !c.finished).sort((a, b) => b.dist - a.dist);
       const standings = [...this.order, ...rest].map(r => r === p ? 0 : this.rivals.indexOf(r) + 1);
-      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, flips: this.flips, wobbles: this.wobbles, seen: raceStickers(this.track, this.bookOpts) });
+      h.onFinish({ place: this.order.length, behind: this.wonAt == null ? 0 : this.raceTime - this.wonAt, coins: this.coins, time: this.raceTime, stats: this.runStats, standings, bumps: this.chase?.bumps, rec: this.trial ? this.rec : null, points: this.stunt ? this.points : undefined, served: this.ice?.served, dropped: this.ice?.dropped, flips: this.flips, wobbles: this.wobbles, seen: raceStickers(this.track, this.bookOpts) });
     }
     h.engine(p.speed / V0, fast);
   }
@@ -291,7 +296,7 @@ export class ToyRace {
 
   fall(backTo, text) {
     const p = this.player;
-    p.fallT = 1.4; p.backTo = backTo; p.fly = false; p.vine = -1; p.flipA = p.flipTo = 0; this.hooks.sfx("bonk"); this.popup(text, "#ffffff"); this.shake = 0.3; this.fx.push({ type: "fall", t: this.t });
+    p.fallT = 1.4; p.backTo = backTo; p.fly = false; p.vine = -1; p.flipA = p.flipTo = 0; dropScoop(this); this.hooks.sfx("bonk"); this.popup(text, "#ffffff"); this.shake = 0.3; this.fx.push({ type: "fall", t: this.t });
   }
 
   land() {
@@ -361,7 +366,7 @@ export class ToyRace {
       if (reachH && Math.abs(c.x - p.x) < 1.25 + S.magnet * 4 + (this.magnetT > 0 ? 5 : 0)) {
         this.tape.mark(this, c, "taken", true); this.coins++; this.nitro = Math.min(1, this.nitro + 0.012); h.sfx("coin");
         // v1.28: no coin count popup in a Stunt Show, where "+15" read as stunt points beside a points counter at 0
-        if (this.coins % 5 === 0 && !this.stunt) this.popup("+" + this.coins, "#ffd400");
+        if (this.coins % 5 === 0 && !this.stunt && !this.ice) this.popup("+" + this.coins, "#ffd400");
       }
     }
     // 🧱 v1.64 a tower of toy blocks: smash through it for a short burst of speed. It never slows the car
@@ -455,7 +460,7 @@ export class ToyRace {
     const p = this.player, all = [p, ...this.rivals];
     const pos = p.finished ? this.order.indexOf(p) + 1 : 1 + this.rivals.filter(c => c.dist > p.dist).length;
     return {
-      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.fly && p.fallT <= 0,
+      state: this.state, count: Math.ceil(this.count - 0.6), pos, total: all.length, trial: this.trial, time: this.raceTime, stunt: this.stunt, points: this.points, flips: this.flips, fly: p.fly && p.fallT <= 0, ice: this.ice ? this.ice.served : null,
       lap: clamp(Math.floor(Math.max(0, p.dist) / this.T.L) + 1, 1, this.track.laps), laps: this.track.laps,
       coins: this.coins, nitro: this.nitro, nitroOn: this.nitroT > 0, tankBurn: this.nitroT > 0 && this.nitroFull ? Math.min(1, this.nitroT / this.nitroFull) : null, speed: Math.round(p.speed * 10), mph: Math.max(0, Math.round(p.speed / V0 * MPH)),
       chase: this.chase ? this.chase.bumps : null,   // 🚚 v1.49

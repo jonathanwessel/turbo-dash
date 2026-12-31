@@ -61,6 +61,8 @@ const CASES = [
   { name: "cloud friend (light)", world: "cloud", track: "storm", car: "glider", tier: "light", lite: false, sky: true, near: "friend", rare: "dragon", line: { median: 16.7, p90: 25, script: 16 } },
   { name: "volcano low (min, Simple)", world: "jungle", track: "volcano", car: "digger", tier: "min", lite: true, sky: true, near: "herd", line: { median: 16.7, p90: 25, script: 13 } },
   // 🤪 v1.64 crazy races: the roads with the most on them, and a car driving through it
+  { name: "teddies (light)", world: "toy", track: "kitchen", car: "toyRacer", tier: "light", lite: false, ice: true, line: { median: 16.7, p90: 25, script: 16 } },   // 🧸 v1.83
+  { name: "teddies low (min, Simple)", world: "toy", track: "kitchen", car: "toyRacer", tier: "min", lite: true, ice: true, line: { median: 16.7, p90: 25, script: 13 } },
   { name: "crazy blocks (light)", world: "toy", track: "kitchen", car: "toyRacer", tier: "light", lite: false, crazy: "giant+blocks", line: { median: 16.7, p90: 25, script: 16 } },
   { name: "crazy blocks low (min, Simple)", world: "toy", track: "kitchen", car: "toyRacer", tier: "min", lite: true, crazy: "giant+blocks", line: { median: 16.7, p90: 25, script: 13 } },
   { name: "crazy coins (light)", world: "toy", track: "kitchen", car: "toyRacer", tier: "light", lite: false, crazy: "coins", line: { median: 16.7, p90: 25, script: 16 } },
@@ -99,7 +101,7 @@ const inPage = async ({ c, W, H, WARM, FRAMES, HEAVY }) => {
   const track = TRACKS.find(t => c.track ? t.id === c.track : t.world === c.world), car = { ...CARS.find(k => k.id === c.car), pet: "bunny" };   // 🐾 v1.40 with a pet on it, the most a player's car draws
   const race = new ToyRace(null, { sfx() {}, engine() {}, onFinish() {}, onPower() {} });
   race.view = view;
-  race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal", rare: c.rare, crazy: c.crazy });
+  race.setup(track, "race", car, statsFor(car, { engine: 0, turbo: 0, tires: 0, magnet: 0 }, {}), { diff: "normal", rare: c.rare, crazy: c.crazy, ice: c.ice }); if (c.ice) race.ice.scoops = 9;   // 🧸 v1.83 nine teddies on the car and one still on its wall
   const step = () => { const p = race.player; race.input.left = p.offset > 0.7; race.input.right = p.offset < -0.7; race.update(1 / 60); };
   while (race.state === "countdown") race.update(1 / 60);
   view.draw(race);   // builds the track's meshes and compiles every shader while the case loads

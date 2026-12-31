@@ -31,6 +31,7 @@ const STEPS = [
   ["stunt shows", "node scripts/stuntshow.mjs"],          // v1.75: M17's target, the kid bot's medals in the Stunt Show on the Moon, and tapping all the time wins no silver
   ["baby fish runs", "node scripts/icerun.mjs 60 fish"],  // v1.79: M19's target, the same in Deep Blue on the garage of the day it opens
   ["baby penguin runs", "node scripts/icerun.mjs 60 chick"],  // v1.82: M20's target, the same on Glacier Rink
+  ["teddy runs", "node scripts/icerun.mjs 60 bear"],  // v1.83: the same in Toy Track World, on the 3D engine
   ["ice cream runs", "node scripts/icerun.mjs"],          // v1.77: M18's target, what each bot serves on the garage of the day the shop opens
   ["track builder bot", "node scripts/buildbot.mjs"],    // M5 target (v1.36.1): 50 tray tracks and 50 typed codes, every accepted one finished by the kid bot, every refused one names a piece
   ["best badges", "node scripts/sim.mjs best"],          // v1.17: each Best badge names a car the sim finds fastest (or within 4%)

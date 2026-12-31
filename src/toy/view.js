@@ -20,6 +20,8 @@ import { STAMP_R } from "../paint.js";
 import { jungleland, mudPatches, vineMeshes, placeVines, logBridges, herdMeshes, placeHerd, wildMesh, placeWild, wildTop, wildFoot, jungleTick, eggMeshes, placeEggs, JUNGLE_BG, JUNGLE_NIGHT } from "./jungle-view.js";
 import { DARK, dressed, dressland, dressTick, hazeOf } from "./dress.js";
 import { THEMES } from "../data.js";
+import { drawBedBubble } from "../bear-draw.js";
+import { bearMark, bearMeshes, placeBears } from "./bear-view.js";
 import { cam3d, inTheWay, offPicture, IN_WAY_GAP } from "../photo.js";
 
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c);
@@ -782,6 +784,8 @@ export class ToyView {
       const Z = race.rivalSize || 1, b = Z !== 1 && g.children.find(o => o.userData.badge); if (b) { b.position.y = 1.9 + (b.position.y - 1.9) / Z; b.scale.divideScalar(Z); } });   // the mark keeps its own size, right over a giant's or a tiny car's roof
     if (race.trial && race.ghost) make("g", race.ghostDef, true);
     if (this.gate) { this.scene.remove(this.gate); this.gate.traverse(m => [].concat(m.material || []).forEach(x => x.map?.dispose())); free(this.gate); this.gate = null; }
+    if (this.bears) { this.scene.remove(this.bears.grp); free(this.bears.grp); this.bears = null; }
+    if (race.ice) { this.bears = bearMeshes(race, night); this.scene.add(this.bears.grp); if (this.lite) this.bears.grp.traverse(m => { m.castShadow = false; }); }   // 🧸 v1.83 the teddy run
     if (race.knock) { this.gate = outGate(); this.scene.add(this.gate); }   // 💥 v1.48 the next line of Last Car Out
     this.shield = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshBasicMaterial({ color: "#3cf2ff", transparent: true, opacity: 0.18 })); this.scene.add(this.shield);
     this.snapCam = true;
@@ -963,6 +967,7 @@ export class ToyView {
     if (pg.userData.extra.pet) posePet(pg.userData.extra.pet, t, petCheer(race, 1));   // 🐾 v1.40
     const kick = (p.landN || 0) !== this.landSeen ? p.landV : 0; this.landSeen = p.landN || 0;
     this.bounce(pg, dt, kick, p.speed, race.steerVis || 0);
+    if (this.bears && race.ice) placeBears(this.bears, race, pg, t);   // 🧸
     // 📷 in a photo, a rival between the camera and the player is left out (the camera is placed here first, and
     // again below where the race camera would go)
     const phCam = this.shot ? (photoCamera(this.camera, pPos, fr, this.shot), this.camera.updateMatrixWorld(), this.camera.position.clone()) : null, phAim = phCam && pPos.clone().addScaledVector(fr.up, PHOTO_AIM);
@@ -1073,7 +1078,7 @@ export class ToyView {
     if (this.shot) { if (this.ovHad) { this.ctx.clearRect(0, 0, W, H); this.ovHad = false; } return; }   // 📷 a photo has nothing on top
     const honking = race.rivals.some(c => c.honkT > 0), you = faceShow(race), faces = you > 0 && race.rivals.some(c => c.mood);
     const tag = this.friendTag(race);   // 🌴 the rare friend's name over it as it starts to run
-    const ctx = this.ctx, windy = !!race.wind && !falling, need = fast || falling || windy || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0 || tag;
+    const ctx = this.ctx, windy = !!race.wind && !falling, need = fast || falling || windy || race.autoTarget !== null || race.popups.length > 0 || honking || you > 0 || tag || !!race.ice;
     if (!need && !this.ovHad) return;   // nothing on it now or last frame: leave the clear canvas alone (v1.10)
     this.ovHad = need; ctx.clearRect(0, 0, W, H);
     if (fast) {
@@ -1098,6 +1103,7 @@ export class ToyView {
       ctx.font = `${Math.round(H * 0.4)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; drawEmojiText(ctx, "🖐️", W / 2, y);
     }
     if (race.autoTarget !== null && Math.sin(t * 6) > -0.6) { ctx.font = `${Math.round(H * 0.06)}px system-ui`; ctx.textAlign = "center"; drawEmojiText(ctx, "🤖", W * 0.58, H * 0.72); }
+    if (race.ice && !falling) { const v = V(), s = bearMark(race, v); if (s) { v.project(this.camera); if (v.z < 1 && Math.abs(v.x) < 1.1) drawBedBubble(ctx, (v.x + 1) / 2 * W, (1 - v.y) / 2 * H, Math.min(H, W) * 0.05, s.side, H * 0.2); } }   // 🧸 the next teddy wants to go to bed
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if (race.chase) {   // 🚚 v1.49 the coins fly out of the truck, over the picture
       const g = this.cars.get("r0"), a = g.position.clone().add(V(0, 1.8, 0)).project(this.camera), b = g.position.clone().add(V(0, 1.8, 0)).add(V(1, 0, 0).applyQuaternion(g.quaternion).multiplyScalar(1.9)).project(this.camera);
@@ -1140,7 +1146,7 @@ export class ToyView {
       // 🌴 v1.45 while a rare friend shows its name, a word slides to the other side of the road ("SPLAT!" lay over one)
       const hw = q.text.length * px * 0.39, spot = wordSpot(name, tag ? tag.a : 0, race.rare ? -race.T.stroll.side : 1, W / 2 + q.x * W, hw, W, H);
       if (spot.low) q.low = true;   // it stays low: a word that moved up again would hop
-      const qx = spot.x, qy = H * (q.low ? 0.56 : 0.42) - q.age * H * 0.15 - q.lift * H * 0.11;   // an upright phone has no room aside, so there the word waits lower
+      const qx = spot.x, qy = H * (race.ice && W < H * 1.2 ? 0.86 : q.low ? 0.56 : 0.42) - q.age * H * 0.15 - q.lift * H * 0.11;   // an upright phone has no room aside, so there the word waits lower
       drawEmojiText(ctx, q.text, qx, qy, true, q.color);
     });
     ctx.globalAlpha = 1;

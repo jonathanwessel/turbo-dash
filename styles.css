@@ -1230,6 +1230,7 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 .gs-big { background: var(--asphalt-2); border: 3px solid var(--lane); border-radius: 16px; padding: var(--s3) var(--s4); text-align: center; box-shadow: 0 5px 0 var(--ink); }
 .gs-big b { display: block; font-family: var(--race); font-weight: 400; font-size: var(--t-xxl); color: var(--lane); line-height: 1.1; }
 .gs-big.on b { color: var(--sign); }
+.gs-big:not(.on) { background: none; border: 2px dashed var(--lane); box-shadow: none; padding: var(--s2) var(--s3); } .gs-big:not(.on) b { font-size: var(--t-lg); }   /* v1.83 "No bonus yet" was the biggest thing on the screen, in a box that looked like a button */
 .gs-big small { font-size: var(--t-md); font-weight: 800; }
 .gs-list { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; }
 .gs-list span { background: var(--lane); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 2px var(--s3); font-weight: 900; font-size: var(--t-md); }
@@ -1481,6 +1482,8 @@ body.on-panel .coinbar { left: auto; right: max(12px, env(safe-area-inset-right)
 .track-card.stunt-card .tc-prize { padding: 2px 8px; font-size: clamp(12px, 3vmin, 17px); }
 .track-card.stunt-card .tc-prize span { white-space: nowrap; }   /* a narrow card breaks the line before "for", never inside it */
 @media (max-height: 430px) and (orientation: landscape) { .track-card.stunt-card .tc-prize { font-size: 12px; padding: 2px 5px; } }
+/* v1.83: the rows of a Stunts, Ice Cream, Fish, Tower or Teddies card have their own places, so every road's name is at one height, with a best run or without */
+@media (orientation: landscape) { .track-card.stunt-card:not(.bear-card) { display: grid; grid-template: auto minmax(0, 1fr) 1.5em minmax(var(--prize, 1.9em), auto) / minmax(0, 100%); justify-items: center; align-items: center; } .stunt-card:not(.bear-card) > .tc-icon { grid-row: 1; } .stunt-card:not(.bear-card) > .tc-name { grid-row: 2; } .stunt-card:not(.bear-card) > .tc-time { grid-row: 3; } .stunt-card:not(.bear-card) > .tc-prize { grid-row: 4; } }
 /* v1.28: on a locked Trials or Stunts card (fewer rows than a race card, so its picture sits lower) the lock is smaller
    and lower, clear of the picture */
 .track-card.trial-card .tc-lock { font-size: clamp(30px, 8vmin, 50px); padding-bottom: 6%; }
@@ -1819,6 +1822,8 @@ body.on-pause #controls { visibility: hidden; }
 @media (max-height: 470px) and (orientation: landscape) { .r-cup:has(.ice-goals) .rc-head { display: none; } .card.result:has(.ice-goals) .trophy { font-size: 38px; } }   /* a short phone: with a new medal the card scrolled */
 #hud.ice .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: url("/emoji/1f366.svg") center / contain no-repeat; vertical-align: -.12em; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); }   /* the outline: pale on a cloud */
 @media (max-height: 430px) and (max-width: 800px) and (orientation: landscape) { .track-top { column-gap: 6px; } .diff-bar { gap: 6px; } }   /* 🐧 v1.82 "99 / 100 drifts" went to a row of its own on Glacier Rink, and the cards below had no room for a road's name */
+#hud.ice.bear .hud-pos::before { background-image: url("/emoji/1f9f8.svg"); }   /* 🧸 v1.83 */
+.bear-card { background: linear-gradient(#8fd0ff, #cdeaff); } .bear-card canvas { width: 100%; max-height: 50%; min-height: 0; object-fit: contain; } .bear-card.fresh { outline: 5px solid #ffd400; }
 #hud.ice.chick .hud-pos::before { background-image: url("/emoji/1f427.svg"); }   /* 🐧 v1.82 */
 #hud.ice.fish .hud-pos::before { background-image: url("/emoji/1f420.svg"); }   /* 🐠 v1.79 */
 #hud.chase .hud-pos::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .1em; background: var(--truck) center / contain no-repeat; vertical-align: -.12em; }   /* the truck beside the bumps: a bare 2/5 read as second of five */

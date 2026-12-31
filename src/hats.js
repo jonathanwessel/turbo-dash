@@ -4,6 +4,7 @@
 // Pure rules and one drawing: both race engines, the cards, the Garage and the career run use these.
 import { drawBabyFish } from "./fish-draw.js";
 import { drawChick } from "./chick-draw.js";
+import { drawTeddy } from "./bear-draw.js";
 
 /* in the order they come. The name reads after "New hat!" and on the card before the race */
 export const HATS = [
@@ -17,9 +18,11 @@ export const HATS = [
   { id: "bowl", name: "Fish bowl", fish: 50 }, { id: "octopus", name: "Octopus", fish: 150 },
   // 🐧 v1.82 from the baby penguin run on Glacier Rink: after this many penguins home in all its runs
   { id: "igloo", name: "Igloo", chick: 40 }, { id: "penguin", name: "Penguin", chick: 110 },
+  // 🧸 v1.83 from the teddy run in Toy Track World: after this many teddies in bed in all its runs
+  { id: "nightcap", name: "Sleepy hat", bear: 45 }, { id: "teddy", name: "Teddy bear", bear: 130 },
 ];
 /* the hats the rivals bring, and how many of them the player has */
-export const DARES = HATS.filter(h => !h.ice && !h.fish && !h.chick);
+export const DARES = HATS.filter(h => !h.ice && !h.fish && !h.chick && !h.bear);
 export const daresWon = S => DARES.filter(h => S.hats.includes(h.id)).length;
 export const hatOf = id => HATS.find(h => h.id === id) || null;
 export const DARE = { rank: 6, quiet: 4 };
@@ -118,6 +121,9 @@ const LOOK = {
     g.o(0, -44, 27, 41, "#22304f"); g.o(0, -33, 19, 28, "#ffffff", 0); for (const s of [-1, 1]) { g.o(s * 8, -64, 9, 9, "#ffffff", 0); g.o(s * 7, -63, 4, 5, INK, 0); g.o(s * 7 + 1.5, -65, 1.6, 1.6, "#ffffff", 0); }
     g.p([-8, -57, 8, -57, 0, -48], "#ffb01f"); g.l([-22, -43, 0, -39, 22, -43], 8, "#ff3b4e"); g.l([13, -40, 17, -22], 8, "#ff3b4e");
   },
+  // 🧸 v1.83 a sleeping cap: its tip hangs down on one side with a white ball
+  nightcap(g, t) { const w = Math.sin(t * 3) * 2; g.c([-34, -4, -28, -48, 0, -76, 30, -64, 38 + w, -34, 26, -42, 24, -26, 34, -4], "#3f6fe8"); for (const [x, y, r] of [[-12, -30, 7], [8, -52, 6], [14, -26, 5]]) g.star(x, y, r, "#ffe14d"); g.l([-31, -7, 31, -7], 14, "#ffffff"); g.o(37 + w, -30, 9, 9, "#ffffff"); },
+  teddy(g, t) { g.teddy(0, -3, 84, t); },
 };
 /* one hat: (x, yb) is the middle of where it sits, w how wide its sheet is */
 export function drawHat(ctx, x, yb, w, id, t = 0) {
@@ -132,6 +138,7 @@ export function drawHat(ctx, x, yb, w, id, t = 0) {
     // a closed soft shape: it bends at each point and passes the middle between two of them
     c(P, fill) { const n = P.length / 2, at = i => [P[(i % n) * 2], P[(i % n) * 2 + 1]], mid = i => { const a = at(i), b = at(i + 1); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; ctx.beginPath(); ctx.moveTo(...mid(n - 1)); for (let i = 0; i < n; i++) ctx.quadraticCurveTo(...at(i), ...mid(i)); ctx.closePath(); done(fill, 1); },
     dome(rx, h, fill) { ctx.beginPath(); ctx.ellipse(0, -5, rx, h, 0, Math.PI, Math.PI * 2); ctx.closePath(); done(fill, 1); },
+    teddy(cx, yb, h, t) { drawTeddy(ctx, cx, yb, h, 0, { t, up: true }); },
     chick(cx, yb, h, t) { drawChick(ctx, cx, yb, h, 0, { t }); },
     fish(cx, cy, w, t, dir) { drawBabyFish(ctx, cx, cy, w, 0, { t, dir }); },
     star(cx, cy, r, fill) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } ctx.closePath(); done(fill, 0); },

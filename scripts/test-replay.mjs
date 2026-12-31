@@ -58,7 +58,8 @@ function drive(race, track, car, opts, unit, shoot, step = STEP) {
   for (let n = 0; n < 6000 && !race.tape.ready; n++) {   // 🎢 v1.75 a stunt run flips in the last seconds
     const p = race.player; const stop = race.ice && race.ice.stops[race.ice.next], cone = race.ice && race.ice.cones[race.ice.cone];   // 🍦 v1.77 to the friends, or into the cones
     const to = race.chest ? race.chest.side * 0.5 : opts.miss ? (cone ? cone.x : 0) : stop ? stop.side * 0.7 : 0, room = race.chest || race.ice ? 0.15 : 0.5; race.input.left = p.offset > to + room; race.input.right = p.offset < to - room;
-    if (opts.zig) { const d = Math.floor(n * step / 0.6) % 2; race.input.left = !d; race.input.right = !!d; }
+    if (opts.zig) { const d = Math.floor(n * step / (race.T.L ? 1.6 : 0.6)) % 2;   // (on a toy road until the wall)
+      race.input.left = !d; race.input.right = !!d; }
     if (n % 90 === 0 || race.stunt && p.air > 0 && n % 30 === 0) race.useNitro(); if (!opts.quiet && n % 70 === 0) race.usePower(); if (!opts.quiet && n % 200 === 100) race.honk();
     race.update(step);
     if (race.popups.some(q => q.age > 0.999) || race.parts?.some(q => q.life < 1e-6)) { shoot(race); continue; }   // a word or a bit in its very last moment, clear by then
@@ -110,15 +111,16 @@ const body = src.slice(src.indexOf("  draw(race) {"), src.indexOf("export const 
 const reads = (re) => [...new Set([...body.matchAll(re)].map(m => m[1]))];
 const raceReads = reads(/\brace\.(\w+)/g), playerReads = reads(/\bp\.(\w+)/g), rivalReads = reads(/\bc\.(\w+)/g);
 const probe = new ToyRace(null, hooks()), F = probe.tape.f, has = (g, k) => F[g].some(([n]) => n === k);
-const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq", "chase", "mySize", "rivalSize"], player: [], rival: ["big", "def", "mood", "week", "dare", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
+const STILL = { race: ["T", "player", "rivals", "popups", "ghostAt", "popup", "bounceAt", "rare", "raceSeq", "chase", "mySize", "rivalSize", "ice"], player: [], rival: ["big", "def", "mood", "week", "dare", "taken", "s", "x", "h", "i"] };   // the same all race, or kept as marks and births
 for (const [g, list] of [["race", raceReads], ["player", playerReads], ["rival", rivalReads]]) for (const k of list) check(has(g, k) || STILL[g].includes(k), `the 3D view reads ${g}.${k}, which the tape does not keep`);
 check(raceReads.length > 8 && playerReads.length > 6 && rivalReads.length > 6, "the view's source was not read");
-for (const [id, opts = {}] of [["bedroom"], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"], ["kitchen", { crazy: "blocks" }], ["kitchen", { crazy: "blocks", quiet: true }], ["grandprix", { crazy: "pillows" }], ["windy", { crazy: "balloons" }], ["rainbow", { crazy: "rainbows" }], ["stampede", { crazy: "eggs" }], ["logs", { crazy: "vines" }]]) {   // 🧱 v1.64 smashed towers
+for (const [id, opts = {}] of [["bedroom"], ["blocks", { ice: true }], ["kitchen", { ice: true, zig: true }], ["toybox", { stunt: true }], ["storm"], ["bounce"], ["vines"], ["logs"], ["volcano"], ["kitchen", { crazy: "blocks" }], ["kitchen", { crazy: "blocks", quiet: true }], ["grandprix", { crazy: "pillows" }], ["windy", { crazy: "balloons" }], ["rainbow", { crazy: "rainbows" }], ["stampede", { crazy: "eggs" }], ["logs", { crazy: "vines" }]]) {   // 🧱 v1.64 smashed towers
   const track = TRACKS.find(t => t.id === id); if (!track) { check(false, "no track " + id); continue; }
   const race = new ToyRace(null, hooks());
-  const shoot = r => [...F.race.map(([n]) => r[n]), ...F.player.map(([n]) => r.player[n]), ...r.rivals.flatMap(c => F.rival.map(([n]) => c[n])), JSON.stringify(r.bounceAt), r.T.coins.map(c => +c.taken).join(""), r.T.boxes.map(b => b.until.map(u => u > r.t)).join(), JSON.stringify((r.T.blocks || []).map(b => r.t - b.hitAt < BLOCKS.back && [b.hitAt, b.dir, b.v])), ...r.popups.flatMap(q => [q.text, q.color, q.x, q.age])];
+  const shoot = r => [...F.race.map(([n]) => r[n]), ...F.player.map(([n]) => r.player[n]), ...r.rivals.flatMap(c => F.rival.map(([n]) => c[n])), JSON.stringify(r.bounceAt), r.T.coins.map(c => +c.taken).join(""), r.T.boxes.map(b => b.until.map(u => u > r.t)).join(), JSON.stringify((r.T.blocks || []).map(b => r.t - b.hitAt < BLOCKS.back && [b.hitAt, b.dir, b.v])), ...(r.ice ? [r.ice.scoops, r.ice.fellTo, r.t - r.ice.fellAt < 1 ? r.ice.fellAt : -9, r.ice.stops.map(s => s.got).join(), r.ice.stops.map(s => s.got === 1 && r.t - s.when < 1 ? s.when : 0).join()] : []), ...r.popups.flatMap(q => [q.text, q.color, q.x, q.age])];   // 🧸 v1.83 what bear-view.js draws from
   const { frames, draw } = drive(race, track, CARS.find(c => c.id === "toyRacer"), opts, 60 * 9 * PACE, shoot);
   check(race.tape.ready, `${id}: no tape after the finish`); if (!race.tape.ready) continue;
+  if (opts.ice) { const keys = race.tape.marks.map(m => m.k); check(keys.includes(opts.zig ? "fellTo" : "got"), `${id}: no teddy ${opts.zig ? "knocked off" : "passed"} in the last seconds, so the replay shows nothing of the run`); }
   const before = everything(race), marks = race.tape.marks.length, rp = new Replay(race); let n = 0, bad = null;
   for (const f of frames) {
     if (f.t < rp.from || f.t > rp.to) continue;

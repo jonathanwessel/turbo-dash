@@ -123,7 +123,7 @@ export function stuntReward(S, track, r, now = 0) {
   return { points, before, oldMedal, medal, record, pay, student, goals };
 }
 /* 🍦 v1.77 an ice cream run finished (src/icecream.js): r.served friends of 10. Each new medal pays once, as a Time Trial's on that road, and the road's coins count.
-   🐠 v1.79 on a Deep Blue road it was a baby fish run: r.served fish are home, kept in S.fish, and the hats are the sea's (v1.80). 🐧 v1.82 and on Glacier Rink the baby penguin run, kept in S.chick */
+   🐠 v1.79 on a Deep Blue road it was a baby fish run: r.served fish are home, kept in S.fish, and the hats are the sea's (v1.80). 🐧 v1.82 and on Glacier Rink the baby penguin run, kept in S.chick. 🧸 v1.83 and in Toy Track World the teddy run, kept in S.bear */
 export function iceReward(S, track, r, now = 0) {
   const job = jobOf(track).key, I = S[job], served = Math.round(r.served || 0), before = I.best[track.id] ?? null, oldMedal = iceMedal(before || 0), medal = iceMedal(served), record = served > (before || 0);
   let pay = 0; for (let m = oldMedal + 1; m <= medal; m++) pay += trialPay(track, m);

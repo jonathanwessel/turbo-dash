@@ -5,10 +5,11 @@
 //   🐠 v1.79 node scripts/icerun.mjs 60 fish: M19's target, the same for the baby fish run in Deep Blue on the garage of the day that world opens (Rank 25). A fish can be lost again there, and the kid bot must lose some
 //   - a careful player serves all 10 on every road with the first car, the shop's and a full one, and holding buttons at random wins nothing
 import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
-import { HATS } from "../src/hats.js"; import { ICE, ICE_GOALS } from "../src/icecream.js"; import { CHICK_GARAGES, CHICK_ROADS, FISH_GARAGES, FISH_ROADS, ICE_GARAGES, ICE_ROADS, iceRun, luckOf } from "./icebot.mjs";
+import { HATS } from "../src/hats.js"; import { ICE, ICE_GOALS } from "../src/icecream.js"; import { BEAR_GARAGES, BEAR_ROADS, CHICK_GARAGES, CHICK_ROADS, FISH_GARAGES, FISH_ROADS, ICE_GARAGES, ICE_ROADS, iceRun, luckOf } from "./icebot.mjs";
 //   🐧 v1.82 node scripts/icerun.mjs 60 chick: M20's target, the same for the penguin chick run on Glacier Rink on the garage of the day that world opens (Rank 30), where hard steering costs the kid bot a chick now and then and tapping none
-const JOB = process.argv[3] || "ice"; if (!["ice", "fish", "chick"].includes(JOB)) throw new Error("no job named " + JOB);
-const SEA = JOB !== "ice", [ROADS, GARAGES, WHO] = { ice: [ICE_ROADS, ICE_GARAGES, "friends"], fish: [FISH_ROADS, FISH_GARAGES, "fish"], chick: [CHICK_ROADS, CHICK_GARAGES, "chicks"] }[JOB], DOES = SEA ? "brings home" : "serves";
+//   🧸 v1.83 node scripts/icerun.mjs 60 bear: the same for the teddy run in Toy Track World on the garage of the day it opens (Rank 35), where a touch of the wall knocks a teddy off
+const JOB = process.argv[3] || "ice"; if (!["ice", "fish", "chick", "bear"].includes(JOB)) throw new Error("no job named " + JOB);
+const SEA = JOB !== "ice", [ROADS, GARAGES, WHO] = { ice: [ICE_ROADS, ICE_GARAGES, "friends"], fish: [FISH_ROADS, FISH_GARAGES, "fish"], chick: [CHICK_ROADS, CHICK_GARAGES, "chicks"], bear: [BEAR_ROADS, BEAR_GARAGES, "teddies"] }[JOB], DOES = SEA ? "brings home" : "serves";
 const N = +(process.argv[2] || 60) * (SEA ? 2 : 1), from = +(process.env.ICE_SEED || 1000); let red = 0;
 const ok = (c, s) => { console.log(`${c ? "✔" : "✖"} ${s}`); red += !c; };
 // v1.82 each bot's runs in a process of its own, the long ones in four parts, at most 6 at a time: the same runs with the same luck as one after the other, in a quarter of the time
@@ -27,7 +28,8 @@ ok(!all(hold).some(x => x >= ICE_GOALS[1]), `keeping to one side ${DOES} ${per(h
 ok(!all(mash).some(x => x >= ICE_GOALS[0]), `holding buttons at random ${DOES} ${per(mash).toFixed(1)}, ${Math.max(...all(mash))} at most, and wins nothing`);
 ok(care.every(([, r]) => r.every(x => x === ICE.friends)), `a careful player ${DOES} all 10 on ${ROADS.length} roads (at least ${care.map(([g, r]) => `${Math.min(...r)} with the ${g} car`).join(", ")})`);
 if (tap) { ok(per(tap) >= per(kid) + 5, `that kid ${DOES} ${per(tap).toFixed(1)}, more than one who holds the button (5 more at least)`); ok(tipped / runs >= 0.3 && tipped / runs <= 0.85, `the tower itself drops one in ${(100 * tipped / runs).toFixed(0)} of 100 runs of the kid bot (30 to 85), and in ${(100 * taps.flat().filter(x => x[2]).length / taps.flat().length).toFixed(0)} of the one who taps`); }
+if (JOB === "bear") ok(lost / runs >= 0.15 && lost / runs <= 0.7, `a wall knocks a teddy off in ${(100 * lost / runs).toFixed(0)} of 100 runs of the kid bot (15 to 70)`);
 if (JOB === "fish") ok(lost / runs >= 0.15 && lost / runs <= 0.7, `an urchin scares a fish away in ${(100 * lost / runs).toFixed(0)} of 100 runs of the kid bot (15 to 70)`);
 // 🎩 v1.78 the shop's hats at one run a day: the first within about a week, the last after two to three weeks. 🐠 v1.80 and the sea's two
-{ const each = per(kid) * ICE.friends / 100, days = HATS.filter(h => h[JOB]).map(h => Math.ceil(h[JOB] / each)); ok(days[0] >= 4 && days[0] <= 9 && days.at(-1) >= 14 && days.at(-1) <= 22, `the kid bot's runs to each hat of ${{ ice: "the shop", fish: "the sea", chick: "the ice" }[JOB]}: ${days.join(" and ")} (4 to 9, and 14 to 22)`); }
+{ const each = per(kid) * ICE.friends / 100, days = HATS.filter(h => h[JOB]).map(h => Math.ceil(h[JOB] / each)); ok(days[0] >= 4 && days[0] <= 9 && days.at(-1) >= 14 && days.at(-1) <= 22, `the kid bot's runs to each hat of ${{ ice: "the shop", fish: "the sea", chick: "the ice", bear: "the playroom" }[JOB]}: ${days.join(" and ")} (4 to 9, and 14 to 22)`); }
 if (red) process.exitCode = 1;

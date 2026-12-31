@@ -13,10 +13,11 @@ import { canGoFaster, easierRace, goalTrack, heldByEasy, keyRace, kindsShown, ra
 import { surpriseBefore, surpriseAfter, surpriseTrial, takeSurprise, wearSurprise, POOL } from "./surprise.js";
 import { applyLook } from "./paint.js";
 import { CHASE, chaseLevel, chaseTrack, truckDef } from "./chase.js";
-import { ICE, chickRoad, fishRoad, ICE_GOALS, ICE_MEDALS, iceHatNext, iceHatSay, iceMedal, iceRoad, jobOf } from "./icecream.js";
+import { ICE, bearRoad, chickRoad, fishRoad, ICE_GOALS, ICE_MEDALS, iceHatNext, iceHatSay, iceMedal, iceRoad, jobOf } from "./icecream.js";
 import { drawIceTip } from "./icecream-draw.js";
 import { drawFishTip } from "./fish-draw.js";
 import { drawChickTip } from "./chick-draw.js";
+import { drawBearTip, drawTeddy } from "./bear-draw.js";
 import { drawChaseTip } from "./chase-draw.js";
 import { statsFor } from "./stats.js";
 import { chipFor } from "./best.js";
@@ -440,7 +441,7 @@ function paintRest() {
   if (left <= 0) { S.restUntil = 0; save(); show("s-title"); }
 }
 /* ---------- the race being played: one object instead of separate cup/boss/trial/preview flags ----------
-   run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "chase" (🚚 the Coin Truck) | "ice" (🍦 the ice cream run, and 🐠 on a Deep Blue road the baby fish run, 🐧 on a Glacier Rink road the baby penguin run) | "preview" (run.world).
+   run.kind: "race" | "cup" (run.cup, run.i: race 0-2, run.pts, run.diff) | "boss" (run.boss) | "trial" | "stunt" | "knock" (💥 Last Car Out) | "chase" (🚚 the Coin Truck) | "ice" (🍦 the ice cream run, and 🐠 on a Deep Blue road the baby fish run, 🐧 on a Glacier Rink road the baby penguin run, 🧸 on a Toy Track World road the teddy run) | "preview" (run.world).
    lastRun is what "Again" replays. */
 const RACE = diff => diff ? { kind: "race", diff } : { kind: "race" };
 let run = RACE(), lastRun = null;
@@ -455,7 +456,7 @@ function startRace(track) {
     if (toyFailed) { sfx("nope"); toast("🧸 This tablet can't show Toy Track World yet. Try updating its browser!"); return; }
     if (toyWaiting) { toyWaiting = { track, run }; return; }   // a second tap while it loads: the last thing tapped is what starts
     toyWaiting = { track, run }; { const w = WORLDS.find(q => q.id === track.world); toast(w.id === "toy" ? "🧸 Shrinking down to toy size…" : `${w.icon} Off to ${w.name}…`); }   // v1.74 it named the toys on the way to the dinosaurs, and lay over the card that came next
-    loadToy().then(() => { const w = toyWaiting; toyWaiting = false; $("toast").hidden = true; if (w.run === run && ["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-dare", "s-crazy"].includes(screen)) startRace(w.track); }); return;   // v1.76 "Not yet" makes a new run, so a boss race called off while 3D loaded no longer started by itself
+    loadToy().then(() => { const w = toyWaiting; toyWaiting = false; $("toast").hidden = true; if (w.run === run && ["s-tracks", "s-boss", "s-result", "s-preview", "s-pvend", "s-build", "s-bdend", "s-knocktip", "s-chasetip", "s-icetip", "s-dare", "s-crazy"].includes(screen)) startRace(w.track); }); return;   // v1.76 "Not yet" makes a new run, so a boss race called off while 3D loaded no longer started by itself
   }
   if (!isPreview() && !track.built) surpriseBefore(S);   // 🎁 v1.53
   // before engineFor: it makes the other engine the one the frame loop draws, and an engine with no race set up in it stopped the whole game under the card
@@ -502,7 +503,7 @@ function startRace(track) {
   // ☁️ v1.29: the first race with a rainbow, a bouncy cloud or wind says what it does, at GO (one at a time, the first not seen)
   skyTip = crazy || bossQ || modeQ ? null : track.rainbow && !tipSeen("rainbow") ? "rainbow" : track.clouds && !tipSeen("clouds") ? "clouds" : track.wind && !tipSeen("wind") ? "wind"
     : track.logs && !tipSeen("logs") ? "logs" : track.herd && !tipSeen("herd") ? "herd" : track.vines && !tipSeen("vines") ? "vines" : track.mud && !tipSeen("mud") ? "mud" : null;   // 🌴 v1.43
-  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water && !(crazy && twistOf(crazy).look)); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("ice", ice); $("hud").classList.toggle("fish", ice && fishRoad(track)); $("hud").classList.toggle("chick", ice && chickRoad(track)); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
+  show(null); setRaceUi(true); requestAnimationFrame(paintCoach); setRain(!isPreview() && race.weather === "rain"); setSong("race", (crazy && twistOf(crazy).look) || track.theme); setEngineVoice(car.type); setWater(!!race.phys.water && !(crazy && twistOf(crazy).look)); $("hud").classList.toggle("trial", trial || stunt); $("hud").classList.toggle("ice", ice); $("hud").classList.toggle("fish", ice && fishRoad(track)); $("hud").classList.toggle("chick", ice && chickRoad(track)); $("hud").classList.toggle("bear", ice && bearRoad(track)); $("hud").classList.toggle("chase", !!chase); if (chase) $("hud").style.setProperty("--truck", `url(${truckUrl(chased())})`);
   if (solo || boss || chase || isPreview()) $("btn-auto").hidden = true;
   buildProgress(race.rivals.length + 1, knock ? [1, 2, 3, 4].map(k => lineAt(race, k) / race.finishDist) : []); lastCount = null; hudCache = {};
 }
@@ -657,9 +658,10 @@ function paintCups() {
 }
 /* Keep the race screen simple for a 6-year-old: a mode tab only shows once it's open. */
 const TAB_NAME = { trial: "⏱️ Trials", cups: "🏆 Cups", boss: "👑 Boss" };
-const TAB_RANK = { races: 0, trial: OPEN_RANK.trial, cups: OPEN_RANK.cups, boss: OPEN_RANK.boss, stunt: 0, fish: 0, chick: 0, build: 0 };
+const TAB_RANK = { races: 0, trial: OPEN_RANK.trial, cups: OPEN_RANK.cups, boss: OPEN_RANK.boss, stunt: 0, fish: 0, chick: 0, bear: 0, build: 0 };
 // 🎢 v1.28: the Stunts tab is in the worlds with long jumps, Toy Track World and (v1.75) the Moon. 🔧 Build is Toy Track World's, 🐠 v1.79 Fish is Deep Blue's and 🐧 v1.82 Tower is Glacier Rink's
-const JOB_WORLD = { fish: "ocean", chick: "glacier" };   // the jobs with a tab of their own
+const JOB_WORLD = { fish: "ocean", chick: "glacier", bear: "toy" };   // the jobs with a list of their own on this screen
+const JOB_FROM = { bear: "stunt" };   // 🧸 v1.83 no room for a seventh tab in Toy Track World: the teddy run opens from a card on its Stunts list, and that tab stays lit
 const tabHere = id => JOB_WORLD[id] ? S.world === JOB_WORLD[id] : id === "stunt" ? STUNT_WORLDS.includes(S.world) : id !== "build" || S.world === "toy";
 const stuntTip = () => S.world === "toy" ? "stunts" : "stunts" + S.world;   // the tab is new once in each world
 function paintRaceTabs() {
@@ -668,15 +670,15 @@ function paintRaceTabs() {
   document.querySelectorAll("[data-rtab]").forEach(b => {
     if (!tabHere(b.dataset.rtab)) { b.hidden = true; b.classList.remove("on", "soon"); return; }
     const need = TAB_RANK[b.dataset.rtab] || 0, ok = S.rank >= need, soon = !ok && S.rank === need - 1;
-    b.hidden = !ok && !soon; shown += ok || soon; b.classList.toggle("soon", soon); b.dataset.rank = need; b.classList.toggle("on", b.dataset.rtab === raceTab);
+    b.hidden = !ok && !soon; shown += ok || soon; b.classList.toggle("soon", soon); b.dataset.rank = need; b.classList.toggle("on", b.dataset.rtab === (JOB_FROM[raceTab] || raceTab));
   });
   document.querySelector(".race-tabs").hidden = shown < 2;
   $("track-list").hidden = raceTab !== "races"; $("cup-list").hidden = raceTab !== "cups"; $("boss-list").hidden = raceTab !== "boss"; $("trial-list").hidden = raceTab !== "trial"; $("stunt-list").hidden = raceTab !== "stunt"; $("fish-list").hidden = !JOB_WORLD[raceTab];
   $("diff-bar").style.visibility = raceTab === "trial" || raceTab === "boss" || raceTab === "stunt" || JOB_WORLD[raceTab] ? "hidden" : "";
   document.querySelector('[data-rtab="boss"]').classList.toggle("fresh", (S.rank >= OPEN_RANK.knock && !tipSeen("knock") || S.rank >= OPEN_RANK.chase && !tipSeen("chase") || ["knock", "chase"].some(m => crazyMode(S, m) && !tipSeen(m + "crazy")) || !tipSeen("bosscrazy") && BOSSES.some(b => b.world === S.world && crazyBoss(S, b) && !crazyWins(S, b))) && raceTab !== "boss");   // 💥 🚚 until the first race of each, and 👑 v1.73 until the first look at a crazy boss, and v1.74 at a crazy race of each mode
   // the new Stunts tab glows until its first tap
-  document.querySelector('[data-rtab="stunt"]').classList.toggle("fresh", tabHere("stunt") && !tipSeen(stuntTip()));
-  for (const id in JOB_WORLD) document.querySelector(`[data-rtab="${id}"]`).classList.toggle("fresh", tabHere(id) && !tipSeen(id + "tab"));
+  document.querySelector('[data-rtab="stunt"]').classList.toggle("fresh", tabHere("stunt") && (!tipSeen(stuntTip()) || S.world === "toy" && !tipSeen("beartab")));
+  for (const id in JOB_WORLD) if (!JOB_FROM[id]) document.querySelector(`[data-rtab="${id}"]`).classList.toggle("fresh", tabHere(id) && !tipSeen(id + "tab"));
   document.querySelector('[data-rtab="build"]').classList.toggle("fresh", tabHere("build") && (!tipSeen("build") || newPieces().length > 0));   // 🔧 until the builder's first visit, and 🔧 v1.33 while the tray has a piece not seen yet
   document.querySelector('[data-rtab="build"]').classList.remove("on");   // it opens its own screen, never a list here
   // the rival of the week races in races and cups only, so its chip hides on the Boss and Trials tabs (v1.15.1)
@@ -958,7 +960,7 @@ $("be-build").onclick = () => { sfx("click"); run = RACE(); menuDemo(); show("s-
 function paintStunts() {
   // this world's open tracks and the next one to open, as on the Races tab
   const nextLocked = TRACKS.findIndex((t, i) => t.world === S.world && !unlocked(i));
-  $("stunt-list").innerHTML = TRACKS.map((t, i) => {
+  $("stunt-list").innerHTML = (S.world === "toy" ? `<button class="track-card trial-card stunt-card bear-card ${tipSeen("beartab") ? "" : "fresh"}" data-bears><canvas width="300" height="150"></canvas>${tcName("Teddies")}<div class="tc-prize"><span>Off to bed!</span></div></button>` : "") + TRACKS.map((t, i) => {
     const goals = stuntGoals(t.id); if (t.world !== S.world || !goals || (!unlocked(i) && i !== nextLocked)) return "";
     const th = THEMES[t.theme], open = unlocked(i), best = S.stunts[t.id], medal = S.stuntMedals[t.id] || 0;
     // one line for the best run (its medal and points) and one for the next medal (v1.28 sweep: a medal row of its own
@@ -969,8 +971,10 @@ function paintStunts() {
       ${medal < 3 ? `<div class="tc-prize"><span>${STUNT_MEDALS[medal + 1]} ${goals[medal]}</span> <span>+🪙${trialPay(t, medal + 1)}</span></div>` : ""}
       ${open ? "" : lockLine(t, undefined, true)}</button>`;
   }).join("");
+  const cv = $("stunt-list").querySelector("[data-bears] canvas"); if (cv) { const c = cv.getContext("2d"); c.fillStyle = "#ff7a1a"; c.fillRect(0, 118, 300, 32); c.fillStyle = "#ffffff"; c.fillRect(0, 108, 300, 12); [[58, 78, 2], [242, 78, 1], [150, 98, 0]].forEach(([x, h, k]) => drawTeddy(c, x, 114, h, k, { up: !k })); }   // 🧸 three of them on a wall
 }
 $("stunt-list").addEventListener("click", e => {
+  if (e.target.closest("[data-bears]")) { sfx("click"); markTip("beartab"); raceTab = "bear"; paintRaceTabs(); $("fish-list").scrollLeft = $("fish-list").scrollTop = 0; return; }   // 🧸 v1.83
   const c = e.target.closest("[data-stunt]"); if (!c) return;
   const i = +c.dataset.stunt;
   if (!unlocked(i)) { trackLock(c, TRACKS[i]); return; }
@@ -1031,6 +1035,7 @@ const JOB = {
   ice: { icon: "🍦", many: "friends", title: "Ice cream run!", run: "Ice cream run", rows: ["Friends want ice cream!", "Drive close to them", "Steer around the cones!"], tip: drawIceTip, all: "All 10 friends!", some: n => `${n} of ${ICE.friends} friends`, hooray: "Yum!", lost: "Steer around the cones!", closer: "Drive closer to your friends!" },
   fish: { icon: "🐟", many: "fish", title: "Take the fish home!", run: "Baby fish run", rows: ["Baby fish are lost!", "Drive close to them", "Steer around spiky balls!"], tip: drawFishTip, all: "All 10 fish are home!", some: n => `${n} of ${ICE.friends} fish are home`, hooray: "Hooray!", lost: "Steer around spiky balls!", closer: "Drive closer to the fish!" },
   chick: { icon: "🐧", many: "penguins", title: "Take the penguins home!", run: "Penguin tower", rows: ["Baby penguins are lost!", "Drive close to them", "Tap to steer, do not hold!"], tip: drawChickTip, all: "All 10 penguins are home!", some: n => `${n} of ${ICE.friends} penguins are home`, hooray: "Hooray!", lost: "Some fell! Tap to steer, do not hold!", closer: "Drive closer to the penguins!" },
+  bear: { icon: "🧸", many: "teddies", title: "Take the teddies to bed!", run: "Teddy run", rows: ["Teddies want to go to bed!", "Drive close to them", "Do not touch the wall!"], tip: drawBearTip, all: "All 10 teddies are in bed!", some: n => `${n} of ${ICE.friends} teddies are in bed`, hooray: "Good night!", lost: "Do not touch the wall!", closer: "Drive closer to the teddies!" },
 };
 const jobKey = t => jobOf(t).key;
 /* 🐠 v1.79 the Fish tab of Deep Blue and 🐧 v1.82 the Tower tab of Glacier Rink: the job on that world's open roads, and the next one to open */
@@ -1782,7 +1787,7 @@ const hatPic = (cv, id) => { const cx = cv.getContext("2d"); cx.clearRect(0, 0, 
 function paintHatBtn() { if (S.hats.length) hatPic($("g-hat").firstElementChild, S.hat || S.hats[0]); }
 /* the card with all the hats: the player's own to tap, and a gift for each one still to win */
 function paintHats() {
-  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far">${h.ice && buildingOpen(S, "icecream") || h.fish && worldOpen(S, "ocean") || h.chick && worldOpen(S, "glacier") ? `<canvas width="96" height="96" data-far="${h.id}"></canvas>` : "<b>?</b>"}</span>`).join("");   // 🍦 🐠 🐧 the shop and the jobs' tabs show their hats, so they are no secret here
+  $("ht-grid").innerHTML = HATS.map(h => S.hats.includes(h.id) ? `<button class="hn ht${h.id === S.hat ? " on" : ""}" data-hat="${h.id}" aria-label="${h.name}"><canvas width="96" height="96"></canvas></button>` : `<span class="hn ht far">${h.ice && buildingOpen(S, "icecream") || h.fish && worldOpen(S, "ocean") || h.chick && worldOpen(S, "glacier") || h.bear && worldOpen(S, "toy") ? `<canvas width="96" height="96" data-far="${h.id}"></canvas>` : "<b>?</b>"}</span>`).join("");   // 🍦 🐠 🐧 the shop and the jobs' tabs show their hats, so they are no secret here
   for (const b of $("ht-grid").querySelectorAll("[data-hat]")) hatPic(b.firstElementChild, b.dataset.hat); for (const c of $("ht-grid").querySelectorAll("[data-far]")) hatPic(c, c.dataset.far);
   paintHatBtn();
 }
