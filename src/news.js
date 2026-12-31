@@ -7,6 +7,17 @@
 // The card shows every entry since the version this device last opened (kept under turbodash.news).
 export const NEWS = [
   {
+    v: "1.79.0",
+    pics: [["🐟", "Take 10 lost baby fish home"], ["🌊", "Tap Fish in Deep Blue"]],
+    notes: [
+      "Deep Blue has a Fish tab now, with a baby fish run on every open road there.",
+      "Lost baby fish wait beside the road. Drive close and they swim along beside the car, home to the finish.",
+      "Hitting a spiky ball scares one fish away. Each road has medals for 5, 8 and all 10 fish.",
+      "Every car drives at the same calm speed there. Races and their prizes are the same.",
+      "Not checked on a real tablet or phone yet. Please see if the fish are easy to spot in time.",
+    ],
+  },
+  {
     v: "1.78.0",
     pics: [["🍨", "Win two ice cream hats"], ["🍦", "Bring ice cream to more friends"]],
     notes: [

@@ -9,12 +9,13 @@ import { readFileSync } from "node:fs";
 import { CARS, TRACKS, trialPay } from "../src/data.js";
 import { Race, SEG, buildTrack } from "../src/engine.js";
 import { DARES, HATS } from "../src/hats.js";
-import { ICE, ICE_GOALS, iceCones, iceHatNext, iceHatSay, iceMedal, iceRoad, iceStops, serves } from "../src/icecream.js";
+import { FISH, ICE, ICE_GOALS, fishRoad, iceCones, iceHatNext, iceHatSay, iceMedal, iceRoad, iceStops, serves } from "../src/icecream.js";
 import { iceReward } from "../src/rules.js";
 import { statsFor } from "../src/stats.js";
-import { ICE_GARAGES, ICE_ROADS, iceRun } from "./icebot.mjs";
+import { FISH_ROADS, ICE_GARAGES, ICE_ROADS, iceRun } from "./icebot.mjs";
 let failed = 0, n = 0;
 const check = (ok, msg) => { n++; if (!ok) { failed++; console.log("  ✖ " + msg); } };
+import { schoolSpot } from "../src/fish-draw.js";
 const START = 15, DT = 1 / 80, T = id => TRACKS.find(t => t.id === id), full = ICE_GARAGES.full;
 const fake = () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : k === "measureText" ? () => ({ width: 50 }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
 const run = (id = "sunny", opts = { ice: true }, w = 1, h = 1) => { const ctx = fake(), log = [], r = new Race({ getContext: () => ctx, width: w, height: h }, { sfx: x => log.push(x), engine() {}, onPower() {}, onFinish: x => { r.done = x; } });
@@ -24,14 +25,15 @@ const put = (r, at, offset, air = 0) => { r.player.dist = at * SEG; r.player.off
 const past = (r, at, offset, air = 0) => { put(r, at - ICE.reach - 3, offset, air); for (let k = 0; k < 400 && r.player.dist < (at + 1) * SEG; k++) { r.player.offset = offset; if (air) { r.player.air = air; r.player.vy = 0; } r.update(DT); } return r; };
 
 check(ICE_ROADS.length === 16 && ICE_ROADS.every(iceRoad) && !iceRoad(T("crater")), "16 Earth roads, and none elsewhere");
-for (const t of ICE_ROADS) {
+check(FISH_ROADS.length === 8 && FISH_ROADS.every(t => fishRoad(t) && !iceRoad(t)) && !fishRoad(T("farm")) && !fishRoad(T("crater")), "8 Deep Blue roads with fish, and none elsewhere");
+for (const t of [...ICE_ROADS, ...FISH_ROADS]) {
   const { segs } = buildTrack(t), N = segs.length, S = iceStops(segs, t, START), C = iceCones(segs, t, START, S), seg = i => segs[(START + i) % N], sides = S.map(s => s.side);
   check(S.length === ICE.friends && S.every((s, i) => s.at > 60 && s.at < N * t.laps - 20 && (!i || s.at - S[i - 1].at > 90)), `${t.id}: 10 friends, well apart (${S.map(s => s.at)})`);
   check(sides.filter(s => s > 0).length >= 4 && sides.filter(s => s < 0).length >= 4 && !sides.some((s, i) => i > 1 && s === sides[i - 1] && s === sides[i - 2]), `${t.id}: friends on both sides, never three in a row (${sides})`);
-  const bad = S.filter(s => { for (let k = -30; k <= 2; k++) if (seg(s.at + k).ramp || k > -20 && seg(s.at + k).tunnel) return true; return false; });
+  const bad = S.filter(s => { for (let k = fishRoad(t) ? -11 : -30; k <= 2; k++) if (seg(s.at + k).ramp || k > -20 && seg(s.at + k).tunnel || seg(s.at + k).vent != null || k > -12 && seg(s.at + k).whirl != null) return true; return false; });
   check(!bad.length, `${t.id}: a friend stands behind a ramp or in a tunnel (${bad.map(s => s.at)})`);
-  check(C.length >= 7 && C.every(c => S.every(s => Math.abs(s.at - c.at) > 30)) && C.every(c => { for (let k = -4; k <= 4; k++) if (seg(c.at + k).boxes || seg(c.at + k).ramp) return false; return true; }), `${t.id}: ${C.length} cones, none near a friend, a box or a ramp`);
-  check(JSON.stringify([S, C]) === JSON.stringify([iceStops(segs, t, START), iceCones(segs, t, START, iceStops(segs, t, START))]), `${t.id}: the same places every time`);
+  check(C.length >= 7 && C.every(c => S.every(s => Math.abs(s.at - c.at) > 30)) && C.every(c => { for (let k = -4; k <= 4; k++) if (seg(c.at + k).boxes || seg(c.at + k).ramp || seg(c.at + k).vent != null || seg(c.at + k).whirl != null) return false; return true; }), `${t.id}: ${C.length} cones, none near a friend, a box or a ramp`);
+  check(JSON.stringify([S, C]) === JSON.stringify([iceStops([...segs], t, START), iceCones([...segs], t, START, iceStops([...segs], t, START))]), `${t.id}: the same places every time`);
 }
 { const r = run(), q = run("sunny", {});
   check(r.rivals.length === 0 && r.autoLvl === 0 && r.ice.scoops === ICE.scoops && r.hud().ice === 0 && r.player.def.hat === "", "a run is alone, with no Auto Steer, and the scoops take the hat's place");
@@ -50,7 +52,7 @@ check(!serves(1.2, 1, 0) && !serves(-1.2, -1, 0) && serves(-1, -1, 0), "the gras
 { let bonk = null; const r = run(); for (let i = 60; i < 900 && !bonk; i++) { const tree = r.T.segs[i].sprites.find(q => q.type !== "lamp" && Math.abs(q.offset) < 2 && !r.T.segs[i].rail); if (!tree) continue; const q = run(); put(q, i - START - 1, tree.offset); q.ice.next = 10; q.ice.cone = 99; for (let k = 0; k < 20; k++) q.update(DT); if (q.log.includes("bonk")) bonk = q; }
   check(bonk?.ice.scoops === 9 && bonk.ice.dropped === 1, `a BONK! costs one scoop (${bonk?.ice.scoops})`); }
 { let least = Infinity, who = ""; // the real render says where each friend is as the scoop is thrown (driving on their side), and for how long before that
-  for (const [w, h] of [[1280, 800], [740, 360], [360, 740]]) for (const t of ICE_ROADS) { const r = run(t.id, { ice: true }, w, h);
+  for (const [w, h] of [[1280, 800], [740, 360], [360, 740]]) for (const t of [...ICE_ROADS, ...FISH_ROADS]) { const r = run(t.id, { ice: true }, w, h);
     r.ice.stops.forEach((s, k) => { let seen = 0; put(r, s.at - 110, 0); r.ice.stops.forEach((q, j) => { q.got = j < k ? 1 : 0; });
       for (let g = 110; g >= ICE.reach - 2; g -= 4) { put(r, s.at - g, g < 40 ? s.side * 0.65 : 0); r.camOff = r.player.offset; r.drawn && (r.drawn.ice = null); r.render(); const d = r.drawn.ice; if (d && Math.abs(d.gap - g) < 2 && d.x > -d.h * 0.2 && d.x < w + d.h * 0.2 && d.y - d.h * 0.8 < d.clip && d.h > h * 0.02) seen += 4; }
       if (process.env.ICE_SHOW && seen < 60) console.log(`  ${t.id} ${k + 1} ${w}x${h} ${seen / 40} s`);
@@ -66,8 +68,17 @@ check([0, 4, 5, 7, 8, 9, 10].map(iceMedal).join() === "0,0,1,1,2,2,3" && ICE_GOA
   check(got.join() === "cone7,sundae19" && S.hats.join() === "party,cone,sundae" && !iceHatNext(S), `the hats came at ${got}`);
   S.hats = []; check(r(0) === "" && r(1) === "cone" && r(1) === "sundae" && r(1) === "", "an older save with enough friends does not get one hat a run"); S.hats = []; S.ice.served = 49; check(iceHatNext(S).left === 1 && iceHatNext(S).share === 0.98, "one friend left"); S.hats = ["cone"]; S.ice.served = 100; check(iceHatNext(S).share === 0.5 && iceHatNext(S).left === 50, "the bar for the second hat does not start at the first"); S.ice.served = 9; check(iceHatNext(S).share === 0, "a bar under nothing");
   check([0, 1, 2, 150].map(iceHatSay).join() === "1 more friend!,1 more friend!,2 more friends!,150 more friends!" && HATS.filter(h => h.ice).length === 2 && !DARES.some(h => h.ice), "the words for the friends left, or the shop's hats"); }
+// 🐠 v1.79 the baby fish run: a fish joins from near and also from a floating car, an urchin and a BONK! scare one away, and with none left nothing is lost
+{ const r = run("kelp"), s = r.ice.stops[0], got = (o, air) => { const q = past(run("kelp"), s.at, o, air); return [q.ice.served, q.ice.scoops, q.hud().ice].join(); };
+  check(r.ice.fish && r.ice.scoops === 0 && r.rivals.length === 0 && r.player.def.hat === "top" && FISH.friends === ICE.friends, "a baby fish run starts alone, with no fish and the car's hat on");
+  check(got(s.side * 0.7) === "1,1,1" && got(s.side * 0.7, 900) === "1,1,1" && got(0) === "0,0,0" && got(-s.side * 0.7) === "0,0,0", `a fish comes along from near and to a floating car, not from the middle or the other side (${[got(s.side * 0.7), got(s.side * 0.7, 900), got(0), got(-s.side * 0.7)]})`);
+  const c = r.ice.cones[0], hit = n => { const q = run("kelp"); q.ice.scoops = q.ice.served = n; past(q, c.at, c.x); return q; }, a = hit(5), b = hit(0);
+  check(a.ice.served === 4 && a.ice.scoops === 4 && a.ice.dropped === 1 && a.popups.some(p => p.text === "OUCH!") && a.log.includes("splat"), `an urchin scares one fish away (${a.ice.served} of 5 left)`); check(b.ice.served === 0 && b.ice.scoops === 0 && b.ice.dropped === 0 && b.ice.cones[0].hit, "an urchin with no fish there takes none");
+  const spots = Array.from({ length: 10 }, (_, i) => schoolSpot(i, 0, 0, 1)); check(spots.every(([x, y], i) => spots.every(([X, Y], j) => i === j || Math.hypot(x - X, y - Y) > 0.17)) && spots.every(([x, y]) => Math.abs(x) < 1.05 && Math.abs(x) > 0.54 && y > -0.8), "the ten fish swim apart from each other, and none over the car or the road ahead"); }
+{ const S = { coins: 0, hats: [], ice: { best: {}, served: 49, runs: 6 }, fish: { best: {}, served: 0, runs: 0 }, stats: {}, school: { earned: 0, log: [], capT: 6, boosts: [] } }, t = T("kelp"), w = iceReward(S, t, { served: 8, coins: 10, time: 60, stats: {} });
+  check(w.pay === trialPay(t, 1) + trialPay(t, 2) && w.medal === 2 && !w.hat && S.fish.best.kelp === 8 && S.fish.served === 8 && S.fish.runs === 1 && S.ice.served === 49 && !S.hats.length, "a baby fish run pays its medals, is kept apart from the ice cream runs, and wins none of the shop's hats"); }
 { const g = iceRun(T("candy"), "full", "good", 5), z = iceRun(T("candy"), "week", "good", 5); check(g.served === 10 && z.served === 10 && Math.abs(g.secs - z.secs) < 12, `the first car and a full one drive alike (${z.secs.toFixed(0)} s and ${g.secs.toFixed(0)} s)`); }
 { const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8"), page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  check(main.includes('if (run.kind === "ice") { showIceResult(r); return; }') && main.includes("openShop(); if (!got)") && main.includes('"s-ice": () => openShop()') && ["s-ice", "ice-list", "s-icetip", "it-rows", "it-ok"].every(id => page.includes(`id="${id}"`)), "the shop, its roads, the first card and the result are connected"); }
+  check(main.includes('if (run.kind === "ice") { showIceResult(r); return; }') && main.includes("openShop(); if (!got)") && main.includes('"s-ice": () => openShop()') && main.includes('if (raceTab === "fish") paintFish();') && main.includes("(sea ? drawFishTip : drawIceTip)") && page.includes('data-rtab="fish"') && page.includes('id="fish-list"') && ["s-ice", "ice-list", "s-icetip", "it-rows", "it-ok"].every(id => page.includes(`id="${id}"`)), "the shop, its roads, the first card and the result are connected"); }
 if (failed) { console.log(`✖ ${failed} of ${n} ice cream checks failed`); process.exit(1); }
 console.log(`All ${n} ice cream checks passed`);

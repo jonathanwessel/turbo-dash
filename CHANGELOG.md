@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.79.0 — Baby fish 🐟
+
+- **Deep Blue has a job to do.** A new Fish tab beside Races, Cups, Boss and Trials opens a baby fish run on every open road there.
+- **Ten lost baby fish wait beside the road,** each on one side, with a little house in a bubble over their head. Drive close on their side and they swim along beside the car, even while it floats up on bubbles.
+- **Spiky sea urchins sit on the road.** Hitting one scares a fish away, so a fish that came along can be lost again.
+- **Home is at the finish,** two houses with the mother fish. The fish still beside the car are the score.
+- **Medals for 5, 8 and all 10 fish** on each of the 8 roads. They pay what a Time Trial medal pays there.
+- **The fish always stand in the same places,** where a bend does not hide them, and no urchin sits in a current or a sharp bend.
+- Polish: the first run shows a card of three pictures. The next fish's bubble moves beside it on a short phone, clear of the lap sign.
+- Save v42 keeps the runs. Races, their prizes and their speeds are the same as before.
+- Not checked on a real tablet or phone.
+
 ## v1.78.0 — Ice cream hats 🍨
 
 - **Two new hats from the Ice Cream shop:** an ice cream cone that fell on the roof after 50 friends served, and a sundae after 150. Every run counts, the ones driven before this version too.

@@ -70,7 +70,7 @@ const everything = race => JSON.stringify([race, race.player, race.rivals].flat(
   + JSON.stringify(race.T.segs ? race.T.segs.map(s => [s.coins.map(c => c.taken), s.boxes, s.starLap]) : [race.T.coins.map(c => c.taken), race.T.boxes.map(b => b.until)]);
 
 // 1. the classic road, drawing call by drawing call
-const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["crater", { stunt: true }], ["farm", { ice: true }], ["night", { ice: true, miss: true }], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
+const RUNS = [["sunny", { weather: "rain" }], ["snow", { weather: "snow" }], ["crater"], ["crater", { stunt: true }], ["farm", { ice: true }], ["night", { ice: true, miss: true }], ["kelp", { ice: true }], ["reef", { ice: true, miss: true }], ["meteor"], ["kelp"], ["icecave"], ["fair"], ["sunny", { trial: true, ghost: { t: 60, d: [0, 1e4, 2e4, 9e6], o: [0, 0, 0, 0], a: [0, 0, 0, 0] } }],
   ["snow", { pet: "bunny" }], ["crater", { pet: "puppy" }], ["farm", { rare: "deer" }], ["beach", { rare: "hotair" }], ["farm", { treasure: "carrot" }], ["farm", { crazy: "likecaves+turbo" }], ["bigcrater", { crazy: "likefair+tiny+stars" }], ["turtles", { crazy: "likedesert+bubbles" }], ["kelp", { crazy: "bubbles" }], ["frozenlake", { crazy: "balls" }], ["frozenlake", { crazy: "moon+tiny+balls" }], ["farm", { crazy: "giant+coins+moon" }]];   // 🔑 v1.57 the treasure chest, caught just before the line   // 🦌 v1.41 a rare friend running along at the end   // 🐾 v1.40 with a pet on the car: it cheers at the same moments
 for (const [id, { pet = "", ...opts } = {}] of RUNS) {
   const car = { ...CARS[0], pet };

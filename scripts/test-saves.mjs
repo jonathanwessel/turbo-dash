@@ -73,6 +73,7 @@ const FIXTURES = {
   "v1.77 (ice cream runs, a Moon road and broken ones)": { v: 41, coins: 9000, owned: ["zippy"], rank: 12, races: 500, ice: { best: { farm: 8, sunny: 0, beach: 99, crater: 7, candy: "ten", gone: 4 }, served: 31, runs: 5 } },
   "v1.60 (a hat worn)": { v: 36, coins: 700, owned: ["zippy"], rank: 7, races: 300, hats: ["party", "duck"], hat: "duck", dareLost: 2 },
   "v1.56 (a horn picked)": { v: 34, coins: 700, owned: ["zippy"], rank: 4, races: 60, horns: ["classic", "duck"], horn: "duck" },
+  "v1.79 (baby fish runs, an Earth road and broken ones)": { v: 42, coins: 90000, owned: ["zippy"], rank: 26, races: 2100, ice: { best: { farm: 9, kelp: 8 }, served: 200, runs: 25 }, fish: { best: { kelp: 7, reef: 0, trench: 99, farm: 7, wreck: "ten", gone: 4 }, served: 24, runs: 4 } },
   "v1.40 (pets, an unknown one and one twice)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny", "dragon", "puppy", "bunny", 7], pet: "puppy" },
   "v1.40 (a pet riding that is not the player's)": { v: 29, coins: 700, owned: ["zippy"], rank: 3, races: 20, pets: ["bunny"], pet: "kitten" },
   "v1.34 (paint and one sticker per car)": { v: 26, coins: 52000, owned: ["zippy", "bolt", "monster", "toyRacer"], car: "bolt", rank: 30, paints: ["stock", "red", "gold", "rainbow"], stickers: ["none", "flames", "checker", "one"], look: { zippy: { paint: "red", sticker: "flames" }, bolt: { paint: "gold", sticker: "none" }, monster: { paint: "rainbow", sticker: "checker" }, toyRacer: { paint: "blue", sticker: "stars" } } },
@@ -144,6 +145,8 @@ for (const [name, raw] of Object.entries(FIXTURES)) {
   if (raw.trialMedals) check(name, Object.entries(raw.trialMedals).every(([k, v]) => S.trialMedals[k] === v), "trial medals lost");
   check(name, raw.v >= 25 || (Object.keys(S.stunts).length === 0 && Object.keys(S.stuntMedals).length === 0), "a save from before the Stunt Show has stunt scores");
   check(name, raw.v >= 41 || JSON.stringify(S.ice) === '{"best":{},"served":0,"runs":0}', `a save from before the ice cream run has one ${JSON.stringify(S.ice)}`);
+  check(name, raw.v >= 42 || JSON.stringify(S.fish) === '{"best":{},"served":0,"runs":0}', `a save from before the baby fish run has one ${JSON.stringify(S.fish)}`);
+  if (name.startsWith("v1.79")) check(name, JSON.stringify([S.ice, S.fish]) === '[{"best":{"farm":9},"served":200,"runs":25},{"best":{"kelp":7,"reef":0,"trench":10},"served":24,"runs":4}]', `baby fish runs not kept, or a broken one kept ${JSON.stringify([S.ice, S.fish])}`);
   if (name.startsWith("v1.77")) check(name, JSON.stringify(S.ice) === '{"best":{"farm":8,"sunny":0,"beach":10},"served":31,"runs":5}', `ice cream runs not kept, or a broken one kept ${JSON.stringify(S.ice)}`);
   if (name.startsWith("v1.75")) check(name, JSON.stringify([S.stunts, S.stuntMedals]) === JSON.stringify([{ crater: 4870, moonbase: 2920, bedroom: 640 }, { crater: 2, bedroom: 1 }]), `the Moon's stunt shows not kept, or a broken one kept ${JSON.stringify([S.stunts, S.stuntMedals])}`);
   if (name.startsWith("v1.28")) check(name, S.stunts.bedroom === 1240 && S.stunts.double === 860 && !("sunny" in S.stunts) && !("blocks" in S.stunts) && S.stuntMedals.bedroom === 3 && S.stuntMedals.double === 2 && !("sunny" in S.stuntMedals) && S.stuntMedals.blocks === 3, "stunt scores and medals not kept, or a broken one kept");

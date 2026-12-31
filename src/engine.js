@@ -18,6 +18,7 @@ import { cam2d, carSpot2d } from "./photo.js";
 import { Tape } from "./replay.js";
 import { tickKnock, rivalPick, rivalPace, isOut, isLast, nextLine } from "./knock.js";
 import { drawIceFriend, drawRoadCone, drawToss } from "./icecream-draw.js";
+import { SCHOOL_W, drawBabyFish, drawFishHome, drawLostFish, drawSchool, drawUrchin, schoolSpot } from "./fish-draw.js";
 import { ICE, clearRoad, iceStats, startIce, tickIce, dropScoop } from "./icecream.js";
 import { drawOutSign } from "./knock-draw.js";
 import { drawSpill } from "./chase-draw.js";
@@ -980,7 +981,7 @@ export class Race {
 
     if (this.ice) {   // 🍦 v1.77
       const put = (at, item) => { const g = at - p.dist / SEG; if (g < -4 || g > 170) return; const z = mod(this.startZ + at * SEG, L), idx = Math.floor(z / SEG) % N; if (!bySeg.has(idx)) bySeg.set(idx, []); bySeg.get(idx).push({ ...item, s: segs[idx], gap: g }); };
-      this.ice.stops.forEach((q, k) => put(q.at, { iceStop: q, k })); this.ice.cones.forEach(q => put(q.at, { iceCone: q }));
+      this.ice.stops.forEach((q, k) => put(q.at, { iceStop: q, k })); this.ice.cones.forEach(q => put(q.at, { iceCone: q })); if (this.ice.fish) put(Math.round(this.finishDist / SEG) + 3, { iceHome: true });   // 🐠 v1.79 home is at the finish
     }
     const gp = this.trial && this.state !== "countdown" ? this.ghostAt(this.raceTime) : null;
     if (gp) {
@@ -1036,7 +1037,7 @@ export class Race {
       }
       if (clipped) ctx.restore();
       const list = bySeg.get(s.index);
-      if (list) for (const it of list) if (it.iceStop || it.iceCone) this.drawIce(ctx, it, F); else if (it.rare) this.drawFriend(ctx, it, F); else if (it.chest) this.drawChest(ctx, it, F); else this.drawRival(ctx, it, F);
+      if (list) for (const it of list) if (it.iceStop || it.iceCone || it.iceHome) this.drawIce(ctx, it, F); else if (it.rare) this.drawFriend(ctx, it, F); else if (it.chest) this.drawChest(ctx, it, F); else this.drawRival(ctx, it, F);
     }
 
     ctx.globalAlpha = 1;
@@ -1077,9 +1078,10 @@ export class Race {
     const spinA = (this.spinT > 0 ? 1 - this.spinT / SPIN_T : (p.flipA || 0) % 1) * Math.PI * 2,   // 🎢 v1.75 a flip of the Stunt Show: from behind, the car rolls over
       carY = H - H * 0.02 + bounce - lift;   // 🌀 v1.25
     if (spinA) { ctx.save(); ctx.translate(W / 2 + carShift, carY - pw * 0.3); ctx.rotate(spinA); ctx.translate(-(W / 2 + carShift), -(carY - pw * 0.3)); }
-    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, scoops: this.ice?.scoops, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
+    drawCar(ctx, W / 2 + carShift, carY, pw, p.def, { road: true, t, steer: this.steerVis, nitro: this.nitroT > 0 || this.boostT > 0, spin: p.dist / 900, lean, squash, brake: this.braking && this.state === "race", flat: this.lite, scoops: this.ice?.fish ? undefined : this.ice?.scoops, petCheer: p.def.pet ? petCheer(this, 200) : 0 });
     if (spinA) ctx.restore();
-    if (this.ice) {   // 🍦 v1.77 a scoop in the air: to a friend, or off the roof after a bump
+    if (this.ice?.fish) this.drawFishAround(ctx, W / 2 + carShift, carY, pw);
+    else if (this.ice) {   // 🍦 v1.77 a scoop in the air: to a friend, or off the roof after a bump
       if (this.iceFly) drawToss(ctx, ...this.iceFly); this.iceFly = null;
       const u = this.t - this.ice.fellAt; if (u >= 0 && u < 0.7) drawToss(ctx, W / 2 + carShift + pw * 0.2, carY - pw * 0.62, W / 2 + carShift + pw * 1.1, H * 1.05, u / 0.7, pw * 0.09, 0);
     }
@@ -1222,16 +1224,30 @@ export class Race {
     });
   }
 
+  /* 🐠 v1.79 the baby fish around the car: the newest one swims over from the side of the road, and one that an urchin scared swims off */
+  drawFishAround(ctx, cx, yb, pw) {
+    const I = this.ice, t = this.t, fly = this.iceFly; this.iceFly = null;
+    drawSchool(ctx, cx, yb, pw, I.scoops - (fly ? 1 : 0), t);
+    if (fly) { const [x0, y0, u, w0, k] = fly, [x, y, dir] = schoolSpot(I.scoops - 1, cx, yb, pw, t), e = u * u * (3 - 2 * u); drawBabyFish(ctx, lerp(x0, x, e), lerp(y0, y, e) - Math.sin(e * Math.PI) * pw * 0.12, lerp(w0, pw * SCHOOL_W, e), u < 0.7 ? k : I.scoops - 1, { t, dir }); }
+    const u = t - I.fellAt; if (u >= 0 && u < 0.8) { const [x, y, dir] = schoolSpot(I.scoops, cx, yb, pw, t); drawBabyFish(ctx, x - dir * u * pw * 2.2, y - u * pw * 0.7, pw * SCHOOL_W, I.scoops, { t: t * 2, dir: -dir, sad: true }); }
+  }
+
   /* 🍦 v1.77 a friend who waits for an ice cream, or a road cone. The scoop flies over from the car's roof */
-  drawIce(ctx, { iceStop: q, iceCone: c, s, gap, k }, F) {
+  drawIce(ctx, { iceStop: q, iceCone: c, iceHome, s, gap, k }, F) {
     if (s.p1.camera.z <= this.camDepth) return;
+    if (iceHome) { const h = s.p1.screen.scale * 2300 * F, y = s.p1.screen.y; if (y - h * 1.1 < s.clip) this.clipped(ctx, s, y, () => { for (const side of [-1, 1]) drawFishHome(ctx, s.p1.screen.x + s.p1.screen.w * side * 2.15, y, h, side, this.t); }); return; }
     const sc = s.p1.screen.scale, y = s.p1.screen.y, W = this.canvas.width, H = this.canvas.height, at = o => s.p1.screen.x + s.p1.screen.w * o, since = this.t - ((q || c).when ?? 1e9);
     if (c) {
       const w = sc * 460 * F, off = c.hit ? Math.max(0, since) : 0, x = at(c.x) + c.hit * off * w * 7; if (off > 0.8 || y - w * 1.3 - off * w * 6 >= s.clip) return;
-      this.clipped(ctx, s, y, () => drawRoadCone(ctx, x, y - (off * 7 - off * off * 7) * w, w, c.hit * off * 9)); return;
+      this.clipped(ctx, s, y, () => (this.ice.fish ? drawUrchin : drawRoadCone)(ctx, x, y - (off * 7 - off * off * 7) * w, w, c.hit * off * 9)); return;
     }
     const h = sc * 1200 * F, x = at(q.side * ICE.x), got = q.got === 1 && since > 0.24, next = q === this.ice.stops.find(z => !z.got), min = H * 0.042; if (x + h < 0 || x - h > W) return;
     this.drawn.ice = { x, y, h, gap, clip: s.clip };   // for scripts/test-icecream.mjs
+    if (this.ice.fish) {
+      if (q.got !== 1 && y - h * 2.2 - min * 3 < s.clip) this.clipped(ctx, s, y, () => drawLostFish(ctx, x, y, h, k, { t: this.t, want: next && !q.got, side: q.side, min, top: H * 0.2 }));
+      if (q.got === 1 && since < 0.45 && since >= 0) this.iceFly = [x, y - h * 0.55, since / 0.45, h * 0.85, k];
+      return;
+    }
     if (y - h * 2.2 - min * 3 < s.clip) this.clipped(ctx, s, y, () => drawIceFriend(ctx, x, y, h, q.who, { t: this.t, got, want: next && !q.got && this.ice.scoops > 0, side: q.side, min, turn: k }));
     if (q.got === 1 && since < 0.24 && since >= 0) { const pw = CAR_W * ROAD_W * F / CAM_H, u = since / 0.24; this.iceFly = [W / 2 + (this.player.offset - (this.camOff ?? this.player.offset)) * H, H - pw * 0.6, x, y - h * 0.6, u, lerp(pw * 0.09, h * 0.17, u), k]; }
   }

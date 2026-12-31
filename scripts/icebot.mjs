@@ -3,7 +3,7 @@
 //   kid  : steers to a friend 45 pieces away as loosely as the kid of scripts/racebot.mjs steers to a chest, but starts a third of a second late, and looks somewhere else for 1 friend in 4. Around a cone the same way
 //   mash : holds ◀ or ▶ at random, for a moment each
 //   good : steers to every friend's side as soon as the one before is passed, and around every cone
-//   node scripts/icebot.mjs [runs]   prints how often friends come, and what each bot serves
+//   node scripts/icebot.mjs [runs] [fish] [garage]   prints how often friends come, and what each bot serves
 import { CARS, PACE, TRACKS } from "../src/data.js";
 import { rng } from "../src/physics-common.js";
 import { statsFor } from "../src/stats.js";
@@ -18,10 +18,18 @@ export const ICE_GARAGES = {
   shop: { car: "champX", ups: { engine: 5, turbo: 5, tires: 5, magnet: 5 }, lab: { coinBoost: 8, pitCrew: 7, headStart: 5, luckyChests: 5, turboTanks: 5, magnetField: 5, bumper: 5, bigRamps: 5, superPaint: 1 } },
   full: { car: "champX", ups: { engine: 12, turbo: 12, tires: 12, magnet: 12 }, lab: { headStart: 10, turboTanks: 10, magnetField: 10, bumper: 10, bigRamps: 10 } },
 };
+/* 🐠 v1.79 the baby fish run in Deep Blue: the career bot's garage on the day that world opens (Rank 25), the first car, and a full one */
+const SEA = { snorkel: 1 };
+export const FISH_GARAGES = {
+  week: { car: "zippy", ups: ICE_GARAGES.week.ups, lab: SEA },
+  open: { car: "champX", ups: ICE_GARAGES.full.ups, lab: { ...ICE_GARAGES.full.lab, ...SEA } },
+  full: { car: "kraken", ups: ICE_GARAGES.full.ups, lab: { ...ICE_GARAGES.full.lab, ...SEA, propellers: 5, fins: 5, pearlDiver: 5 } },
+};
+export const FISH_ROADS = TRACKS.filter(t => t.world === "ocean");
 export const ICE_BOTS = ["none", "hold", "mash", "kid", "good"];
 export const ICE_ROADS = TRACKS.filter(t => t.world === "earth");
 export function iceRun(track, garage, bot, seed) {
-  const g = typeof garage === "string" ? ICE_GARAGES[garage] : garage, car = CARS.find(c => c.id === g.car), random = Math.random, luck = rng(seed * 7919 + 13); let res = null, at = [], n = 0;
+  const g = typeof garage === "string" ? (track.world === "ocean" ? FISH_GARAGES : ICE_GARAGES)[garage] : garage, car = CARS.find(c => c.id === g.car), random = Math.random, luck = rng(seed * 7919 + 13); let res = null, at = [], n = 0;
   race.hooks = { sfx() {}, engine() {}, onPower() {}, onFinish: r => { res = r; } }; race.raceSeq = seed; Math.random = rng(900 + seed);
   race.setup(track, "race", car, statsFor(car, g.ups, g.lab), { diff: "normal", ice: true });
   const stops = race.ice.stops, minds = stops.map(() => luck() >= 0.25), NOTICE = 0.33 * PACE, heeds = race.ice.cones.map(() => luck() >= 0.25); let seen = 0, spied = 0, hold = 0, until = 0; const side = seed % 2 ? 1 : -1;
@@ -50,9 +58,9 @@ export function iceRun(track, garage, bot, seed) {
 export const luckOf = n => { let x = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); x = Math.imul(x ^ x >>> 12, 0x297a2d39); return (x ^ x >>> 15) >>> 1; };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const N = +(process.argv[2] || 6), t0 = Date.now();
-  for (const g of Object.keys(ICE_GARAGES)) for (const bot of ICE_BOTS) {
-    const rows = ICE_ROADS.map((t, i) => Array.from({ length: N }, (_, k) => iceRun(t, g, bot, luckOf(1000 * i + k)))), all = rows.flat(), mean = f => all.reduce((a, r) => a + f(r), 0) / all.length;
+  const N = +(process.argv[2] || 6), t0 = Date.now(), sea = process.argv[3] === "fish";   // fish: Deep Blue
+  for (const g of Object.keys(sea ? FISH_GARAGES : ICE_GARAGES).filter(k => !process.argv[4] || k === process.argv[4])) for (const bot of ICE_BOTS) {
+    const rows = (sea ? FISH_ROADS : ICE_ROADS).map((t, i) => Array.from({ length: N }, (_, k) => iceRun(t, g, bot, luckOf(1000 * i + k)))), all = rows.flat(), mean = f => all.reduce((a, r) => a + f(r), 0) / all.length;
     const gaps = all.flatMap(r => r.at.slice(1).map((s, i) => s - r.at[i])).sort((a, b) => a - b), per = rows.map(rs => rs.reduce((a, r) => a + r.served, 0) / rs.length);
     console.log(`${g.padEnd(5)} ${bot.padEnd(5)} served ${(100 * mean(r => r.served) / ICE.friends).toFixed(0).padStart(3)} in 100 (road by road ${Math.min(...per).toFixed(1)} to ${Math.max(...per).toFixed(1)} of 10), dropped ${mean(r => r.dropped).toFixed(1)}, run ${mean(r => r.secs).toFixed(0)} s, a friend every ${gaps[Math.floor(gaps.length * 0.05)]?.toFixed(1)} to ${gaps[Math.floor(gaps.length * 0.95)]?.toFixed(1)} s, first after ${mean(r => r.at[0] ?? 0).toFixed(1)} s, coins ${mean(r => r.coins).toFixed(0)}`);
   }

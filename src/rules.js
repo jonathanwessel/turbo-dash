@@ -2,7 +2,7 @@
 // No page and no storage here: every function takes the save (S), changes it, and returns what happened so the
 // screen can show it. The game (src/main.js) and the career simulator (scripts/career.mjs) both use these, so the
 // simulator checks the same rules the game plays by. Numbers live in REWARDS (src/data.js).
-import { iceHatNext, iceMedal } from "./icecream.js";
+import { fishRoad, iceHatNext, iceMedal } from "./icecream.js";
 import { stuntGoals, stuntMedal } from "./stunt.js";
 import { KNOCK, knockLevel, knockPay, nextLevel } from "./knock.js";
 import { CHASE, chaseLevel, chaseNext, chasePay } from "./chase.js";
@@ -122,12 +122,13 @@ export function stuntReward(S, track, r, now = 0) {
   addRaceStats(S, { ...r, stats: { ...r.stats, bams: 0 } });
   return { points, before, oldMedal, medal, record, pay, student, goals };
 }
-/* 🍦 v1.77 an ice cream run finished (src/icecream.js): r.served friends of 10. Each new medal pays once, as a Time Trial's on that road, and the road's coins count */
+/* 🍦 v1.77 an ice cream run finished (src/icecream.js): r.served friends of 10. Each new medal pays once, as a Time Trial's on that road, and the road's coins count.
+   🐠 v1.79 on a Deep Blue road it was a baby fish run: r.served fish are home, kept in S.fish, and no hat */
 export function iceReward(S, track, r, now = 0) {
-  const served = Math.round(r.served || 0), before = S.ice.best[track.id] ?? null, oldMedal = iceMedal(before || 0), medal = iceMedal(served), record = served > (before || 0);
+  const sea = fishRoad(track), I = sea ? S.fish : S.ice, served = Math.round(r.served || 0), before = I.best[track.id] ?? null, oldMedal = iceMedal(before || 0), medal = iceMedal(served), record = served > (before || 0);
   let pay = 0; for (let m = oldMedal + 1; m <= medal; m++) pay += trialPay(track, m);
-  S.ice.runs++; S.ice.served += served; if (record || before === null) S.ice.best[track.id] = served;
-  const q = served ? iceHatNext(S) : null, hat = q && !q.left ? q.hat : null; if (hat) S.hats.push(hat.id);   // 🎩 v1.78 one a run, so each has its card
+  I.runs++; I.served += served; if (record || before === null) I.best[track.id] = served;
+  const q = served && !sea ? iceHatNext(S) : null, hat = q && !q.left ? q.hat : null; if (hat) S.hats.push(hat.id);   // 🎩 v1.78 one a run, so each has its card
   S.coins += pay + r.coins;
   const gs = now ? goodStudentPct(S, now) : 0, student = Math.round((pay + r.coins) * gs / 100);
   S.coins += student;
